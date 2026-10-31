@@ -1,2 +1,7 @@
 # Byte ranges of PPJ2DD.EXE state excluded from the per-tick hash (nondeterministic by nature).
 # Format: 0xADDR SIZE reason   or   0xLO-0xHI reason
+# HGL plug-in function pointers: with DRAWHASH=1 the harness wraps g_hgl slots 7..14 (0x52b85c..0x52b87c) and hands the EXE
+# its own hFunc wrapper (0x52b8d4). They are code pointers, not game state; excluding them makes hashes comparable with and
+# without DRAWHASH.
+0x52b85c 0x20 g_hgl slots 7..14 (wrapped by drawhash.c)
+0x52b8d4 4 hFunc pointer (wrapped by drawhash.c)

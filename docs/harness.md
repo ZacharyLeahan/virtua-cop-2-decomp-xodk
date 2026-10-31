@@ -5,7 +5,8 @@ proves each replacement is behaviour-equivalent. It does this by replaying recor
 fixed-step mode and comparing a hash of the game's whole mutable state after every tick.
 
 ```
-tools/m1/m1.sh [RUNDIR] [INPUT.vc2i]     # build -> deploy -> (record) -> replay x4 -> diffs, on the droplet
+tools/m1/m1.sh [RUNDIR] [INPUT.vc2i | RECORDING]   # build -> deploy -> (record) -> replay x5 -> diffs, on the droplet
+                                                    # e.g. tools/m1/m1.sh /work/m1/runs/s1 arcade-stage1
 ```
 
 ## 1. Architecture
@@ -20,7 +21,8 @@ PPJ2DD.EXE ──imports──> DINPUT.DLL  = our proxy (build/dinput.dll, next 
                              ├─ clock.c     IAT timeGetTime -> virtual fixed-step clock, end-of-tick callback
                              ├─ input.c     DInput_PollKeyboard / DInput_PollMouse -> record or replay
                              ├─ arena.c     IAT GlobalAlloc/LocalAlloc/... -> fixed-address deterministic heap
-                             └─ statehash.c per-tick hash of .data + state heap -> hashes.bin, optional dumps
+                             ├─ statehash.c per-tick hash of .data + state heap -> hashes.bin, optional dumps
+                             └─ drawhash.c  optional per-tick hash of every HGL slot call -> draw.bin
 ```
 
 | Path | What it is |
@@ -58,6 +60,8 @@ Keys in `vc2re.ini` `[vc2re]` next to the exe, or the env var `VC2RE_<KEY>`, whi
 | `REALTIME` | 1 in record | sleep so wall time keeps up with the virtual clock (30.3 Hz). 0 = as fast as possible |
 | `DETHEAP` | 1 unless off | deterministic heap arenas |
 | `HASH` | 1 unless off | write `hashes.bin` |
+| `DRAWHASH` | 0 | hash every HGL plug-in slot call (§1 "Draw-call stream"), write `draw.bin`. `m1.sh` and `record.sh` turn it on |
+| `DRAWDUMP` | 0 | write the full call list of tick N as `draw_N.bin` (for the field-level diff) |
 | `MAXTICKS` | 0 | exit after N ticks (replay also exits when the input runs out) |
 | (crash) | | in record/replay an unhandled exception is logged as `CRASH ... during tick N` and the process exits 4; `replay_diff.py` reports the early end as a divergence |
 | `DUMPTICK` | 0 | write the full state `dump_N.bin` after tick N |
@@ -103,6 +107,56 @@ and the used part of the *state* heap arena, in 4 KB pages, with excluded ranges
 
 `m1.sh` does the re-run automatically.
 
+### Draw-call stream hash (drawhash.c)
+The state hash cannot see what is sent to the renderer: a replacement for an `R3d_*`, `Gfx_*` or `Camera_*`
+function can emit wrong polygons while every byte of `.data` stays right. With `DRAWHASH=1` the harness
+hashes every call the EXE makes through the plug-in slot table `g_hgl` (0x52b840), in order, per tick.
+
+- **Where it wraps:** `PPJ2DD.EXE` gets the plug-in entry with `GetProcAddress(module, "hFunc")` and calls
+  `hFunc(&g_hgl, device)` (stdcall), which fills the 15 slots. We IAT-hook `GetProcAddress`, return a wrapper
+  for `"hFunc"`, and after the real one has filled the table we swap slots 7..14 for wrappers. Every call
+  is therefore seen, including the texture uploads at load time, and a plug-in reload re-wraps. Slots 0-6
+  (init, display mode, dialogs, GetInfo) are not wrapped. All slots are stdcall; each wrapper has the
+  slot's exact argument count and forwards to the real function.
+- **What is hashed per call** (slot number, then):
+
+  | Slot | Call | Hashed |
+  |---|---|---|
+  | 7 | DrawText(str) | the string (to NUL, max 256) |
+  | 8 | BeginFrame() | nothing (marks the frame boundary) |
+  | 9 | Flip(flag) | flag |
+  | 10 | UploadTexture(pix, pal, table, first, count, bank) | first, count, bank; the `count x 16`-byte table (`u16 w, u16 h, ...`), the 0x400-byte palette and the `sum(w*h)` pixel bytes |
+  | 11 | DrawPoly(poly*) | 0x58 bytes of the poly, plus 16 more (`q[23..26]`) when `flags & 0x40000` |
+  | 12 | DrawSprite(spr*) | only the dwords the calling builder writes (chosen by return address `0x4458f3`/`0x445aa3`: dwords 0-10 and 19-21; `0x444a3e`: 0,1,2,4,5,7,8,9,13,14,17,18 and 19-21). The block lives on the stack and the builders leave other dwords uninitialised; hashing them gave a spurious orig/orig divergence in 4 of 6000 ticks |
+  | 13 | SetBackColor(rgb*) | 3 dwords |
+  | 14 | SetLight(rgb*) | 3 dwords |
+
+  Pointer *values* are never hashed, only what they point to. Sizes come from `hgl_view.c` (NeuralF's
+  proxy, which reads exactly these bytes) and the HGL_D3D disassembly (`ret N` of each slot, the table loop
+  in `FUN_10006630`). The unused 4th dword of the colour blocks is stack garbage and is skipped. **If a new draw-stream diff shows a divergence between two
+  runs of the *same* code, suspect more uninitialised stack in a struct** (use `DRAWDUMP` on both runs, as above, and mask the differing dword).
+- **Log:** `<out>/draw.bin` = `"VC2W"`, version, then per tick `'DRAW', tick, ncalls, total` +
+  `u8 slot[ncalls]` + `u32 hash[ncalls]`. The tick number matches `hashes.bin`: the calls made between the end
+  of tick N-1 and the end of tick N (previous Flip + BeginFrame, then this tick's draws) belong to tick N.
+  About 5 bytes per call; a busy stage has a few hundred calls per tick (~10 MB for 5000 ticks).
+- **`DRAWDUMP=N`:** also writes `draw_N.bin` with every call of tick N (slot, hash, args, data up to 64 KB).
+- **Diff:** `replay_diff.py A B` compares `draw.bin` after the state hash (skip with `--no-draw`). It prints
+  the first divergent draw tick, the first divergent call index with slot name and neighbouring calls, and
+  `DRAW_FIRST_DIVERGENT_TICK=` / `DRAW_FIRST_DIVERGENT_CALL=`. With `--draw-dump N` (both runs re-run with
+  `VC2RE_DRAWDUMP=N`) it lists which argument or data dword differs, as hex and float. A state-clean,
+  draw-dirty replacement ends with `RESULT draw-divergent first_draw_tick=T call=I slot=S ... (state identical)`
+  and exit status 1. `m1.sh` re-runs the pair with `DRAWDUMP` automatically.
+- **Proof:** `Gfx_SetBackColor_DRAWONLY` (a `HOOK_TEST` entry in `src/game/broken.c`) replaces `Gfx_SetBackColor`
+  (0x445cd0) with a version that sends the green channel +8 to slot 13. The function keeps nothing in `.data`,
+  so the state hash is identical for the whole replay, while the draw stream diverges at the first tick that
+  sets a back colour. See `docs/recordings.md` for the measured result.
+- **Limits:** the hash covers what the plug-in is *told*. Texture pixels are hashed only through slot 10, so
+  a replacement of a *loader* that corrupts pixels after upload is not seen. Slots 0-6 are not hashed. The poly
+  struct beyond 0x58 bytes (other than the piece shades) is not hashed; if a replacement fills more fields, extend
+  `w11` in `drawhash.c`. With DRAWHASH on, the wrappers add a few microseconds per call. The state hash is the same with DRAWHASH on and
+  off: the HGL pointers it rewrites are in the exclusion list, and with it off the harness opens one dummy handle so that Win32
+  handle values stored in `.data` (asset file handles, 0x459638) are the same.
+
 ### Nondeterminism found, and how it was fixed
 | Source | Symptom | Fix |
 |---|---|---|
@@ -112,7 +166,7 @@ and the used part of the *state* heap arena, in 4 KB pages, with excluded ranges
 | **Process environment** | `.data` 0x806c0c (CRT `_acmdln`), 0x4cdfb8 (CRT small-block-heap map at 0x4cdfa8), COM pointers `g_dinput/g_diMouse/g_diKeyboard` | The EXE's CRT copies every env string into its heap. `SSH_CLIENT`, or a different `VC2RE_HOOKS` value, shifted everything. `launch.sh` runs wine under `env -i` with a fixed minimal environment and passes the settings through `vc2re.ini` |
 | Game RNG | none found | the CRT has no `rand`, and the game's own generator is pure state in .data, so it is covered by replay |
 
-With these fixes `vc2re_exclude.txt` is **empty**: every byte of .data is reproducible.
+With these fixes `vc2re_exclude.txt` holds only the HGL code pointers that `DRAWHASH=1` rewrites (g_hgl slots 7..14, the hFunc pointer; 36 bytes). Every other byte of .data is reproducible.
 Keep the exclusion mechanism for real Windows, where handles may differ.
 
 ## 2. Adding a replacement function (the recipe)
@@ -183,24 +237,33 @@ Keep the exclusion mechanism for real Windows, where handles may differ.
   (game in `C:\vcop2\PROJECT`), Xvfb `:98`, and runs in `/work/m1/runs/`.
 - `deploy.sh` copies the DLLs and exclusion list, and pins `vcop2.ini` (DirectDraw 640x480x16 windowed,
   `FrameSkip=0`). `launch.sh` restores the pinned ini before every run, so the game's own ini writes can't leak between runs.
-- `record.sh OUT play` drives `tools/wine/play.sh`'s route with xdotool at real-time pace.
-  Reference recording: `/work/m1/runs/rec_play/input.vc2i` (114 KB), 2476 ticks: boot → attract demo → title →
-  Proving Ground how-to → field select → in-game (mode 7) with shooting. Latest full pipeline output: `/work/m1/runs/p4/m1.log`.
+- `record.sh OUT <route> [seconds]` records with xdotool at real-time pace; routes `play` (the old click-through),
+  `arcade1|2|3` (course select, then a closed-loop shooter, `tools/m1/drive.py`), `idle`. Recordings live under
+  `/work/m1/recordings/<name>/` and are listed, with ticks, modes and wall time, in **docs/recordings.md**.
+  The old reference `rec_play` (2476 ticks, in `/work/m1/runs/rec_play`, copied to `recordings/legacy-play-route`) is
+  the *Arcade Game* menu path: boot -> attract demo -> title -> course select -> arcade stage in mode 7.
+- **Choosing a recording:** for any code that runs during stage play (enemies, weapons, HUD, rendering) use an
+  `arcade-stageN` recording: 5000+ ticks of mode 7 under player control with continues, ~6000 ticks, ~2.5 M draw calls. Use
+  `arcade-stage1/2/3` in turn because each course loads different models, motions, scenes and textures. Use
+  `legacy-play-route` only for a fast smoke test (2476 ticks, ~20 s per replay). Boot, attract demo, title and menus (modes
+  0-6) are in all of them. Nothing covers Proving Ground (modes 0xb/0xc) or finishing a course.
+  `tools/m1/m1.sh /work/m1/runs/x arcade-stage2` runs the whole pipeline on a recording by name; one pass takes 8-10 minutes for 6000 ticks.
 - From an ssh session, start long runs with `setsid nohup ... &` and poll. Killing the wine job of a
   foreground ssh command dropped the ssh connection.
 
 ## 5. Limitations and risks
 - **Hashing happens only in fixed-step mode.** Frame-skip paths (`g_skipDraw = 1`) are never exercised in replay.
 - **Hash scope:** EXE .data + state arena only. Renderer (HGL/DDGL) memory, the stack, and the bulk arena
-  (asset data) are not compared. Replacements in the 3D pipeline (`R3d_*`) only change what they send to
-  the renderer, so they need an extra check: hash the arguments of slot 11/12 calls (planned for M2).
-- **Coverage is whatever the recording reaches.** The reference session (2476 ticks) covers boot (mode 0/2),
-  the attract demo (modes 5/6, ticks 239–450, which plays stage gameplay), title/menus (3/4) and Proving
-  Ground gameplay with shooting (mode 7, from tick 761). It does not cover arcade stage 1 under player control
-  (modes 0xb/0xc). An instrumented run showed all 9 current replacements executing: Game_Frame and
-  Camera_CopyToRender every tick, Math_Sin/CosLut and Task_RunPhase10/20 more than 1000 times each, and
-  Mot_SelectTable, Model_RelocatePack and Scene_Relocate at load points (ticks 0, 239, 1049). Record an arcade
-  session (title → Arcade Game) before replacing stage-only code.
+  (asset data) are not compared by the state hash. Replacements in the 3D pipeline (`R3d_*`, `Gfx_*`) only
+  change what they send to the renderer, so run those with `DRAWHASH=1` (the default in `m1.sh`) and read the
+  draw-stream result too (§1 "Draw-call stream hash").
+- **Coverage is whatever the recording reaches.** `legacy-play-route` (2476 ticks) covers boot (mode 0/2), the attract demo
+  (modes 5/6, ticks 239-450, which plays stage gameplay), title/menus (3/4) and arcade play with shooting (mode 7, from
+  tick 761). The three `arcade-stageN` recordings (~6200 ticks) add roughly 5300 ticks each of mode-7 play on each of the
+  three courses, with damage, continues and a game over. Not covered: Proving Ground (0xb/0xc), clearing a course, bosses,
+  rank/name entry. An instrumented run of the legacy route showed all 9 replacements of the time executing: Game_Frame and
+  Camera_CopyToRender every tick, Math_Sin/CosLut and Task_RunPhase10/20 more than 1000 times each, and Mot_SelectTable,
+  Model_RelocatePack and Scene_Relocate at load points. Check that a new replacement actually runs in the recording you use.
 - Input recordings are tied to the exact code path: a replacement that changes when input is polled desyncs
   the replay (logged as `input record tick X replayed at tick Y`).
 - A JMP patch breaks a function shorter than 5 bytes, or one with a branch target inside its first 5 bytes.

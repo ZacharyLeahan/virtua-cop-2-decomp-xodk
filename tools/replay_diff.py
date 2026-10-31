@@ -9,8 +9,18 @@ Reports the first divergent tick (and game mode / g_tickCounter there), the dive
 of that tick and the tick at which every page first diverged; with dumps, the exact divergent byte
 ranges mapped to symbols (names.csv labels, curated globals in ppj2dd_signatures.txt, and every
 DAT_/PTR_ address the Ghidra decompile dump references, with the functions that reference it).
-Exit status: 0 identical, 1 divergent, 2 error. The last line is machine readable:
-  RESULT identical ticks=N   |   RESULT divergent first_tick=T ticks=N
+
+Draw-call stream (runs made with VC2RE_DRAWHASH=1 have draw.bin; skipped with --no-draw or when either
+run lacks it): compares the per-tick hash of every HGL slot call. Reports the first divergent tick and
+the first divergent call index with its slot, with neighbouring calls; with --draw-dump N (both runs
+re-run with VC2RE_DRAWDUMP=N) it also prints which argument / data dword of that call differs.
+A draw divergence with identical state hashes means a renderer-facing function (R3d_*, Gfx_*, Camera_*)
+sends something different to the plug-in while the game state is the same.
+
+Exit status: 0 identical, 1 divergent (state or draw), 2 error. The last line is machine readable:
+  RESULT identical ticks=N [draw=identical|absent]
+  RESULT divergent first_tick=T ticks=N [draw=...]
+  RESULT draw-divergent first_draw_tick=T call=I slot=S ticks=N (state identical)
 """
 import argparse
 import bisect
@@ -52,6 +62,116 @@ def read_hashes(path):
         ticks.append((tick, mode, tc, total, regs))
         off = o
     return page, ticks
+
+
+SLOT_NAMES = {7: "DrawText", 8: "BeginFrame", 9: "Flip", 10: "UploadTexture", 11: "DrawPoly",
+              12: "DrawSprite", 13: "SetBackColor", 14: "SetLight"}
+
+
+def read_draw(path):
+    """-> list of (tick, ncalls, total, slots bytes, hashes tuple)"""
+    data = open(path, "rb").read()
+    if data[:4] != b"VC2W":
+        raise SystemExit("%s: not a vc2re draw log" % path)
+    off, out = 8, []
+    while off + 16 <= len(data):
+        magic, tick, n, total = struct.unpack_from("<IIII", data, off)
+        if magic != 0x57415244:
+            raise SystemExit("%s: corrupt at offset %d" % (path, off))
+        pad = (4 - (n & 3)) & 3
+        end = off + 16 + n + pad + 4 * n
+        if end > len(data):
+            break  # truncated last record
+        slots = data[off + 16: off + 16 + n]
+        hashes = struct.unpack_from("<%dI" % n, data, off + 16 + n + pad)
+        out.append((tick, n, total, slots, hashes))
+        off = end
+    return out
+
+
+def read_draw_dump(path):
+    """-> list of (slot, hash, args[6], data)"""
+    data = open(path, "rb").read()
+    if data[:4] != b"VC2X":
+        raise SystemExit("%s: not a vc2re draw dump" % path)
+    off, out = 8, []
+    while off + 36 <= len(data):
+        slot, h = struct.unpack_from("<II", data, off)
+        args = struct.unpack_from("<6I", data, off + 8)
+        (dl,) = struct.unpack_from("<I", data, off + 32)
+        out.append((slot, h, args, data[off + 36: off + 36 + dl]))
+        off += 36 + ((dl + 3) & ~3)
+    return out
+
+
+def compare_draw(ra, rb, dump_tick):
+    """Print the draw-stream comparison; -> (status, first_tick, call, slot, nticks)
+    status is 'identical', 'divergent' or 'absent'."""
+    pa, pb = os.path.join(ra, "draw.bin"), os.path.join(rb, "draw.bin")
+    if not (os.path.exists(pa) and os.path.exists(pb)):
+        print("\ndraw-call stream: no draw.bin in %s (run with VC2RE_DRAWHASH=1)" % (ra if not os.path.exists(pa) else rb))
+        return "absent", None, None, None, 0
+    da, db = read_draw(pa), read_draw(pb)
+    n = min(len(da), len(db))
+    calls = sum(t[1] for t in da[:n])
+    print("\ndraw-call stream: A %d ticks, B %d ticks, %d slot calls in the common prefix" % (len(da), len(db), calls))
+    first = next((i for i in range(n) if da[i][1:3] != db[i][1:3]), None)
+    if first is None:
+        print("draw stream identical over %d ticks" % n)
+        return "identical", None, None, None, n
+    tick = da[first][0]
+    ndiv = sum(1 for i in range(first, n) if da[i][1:3] != db[i][1:3])
+    ca, cb = da[first], db[first]
+    k = next((j for j in range(min(ca[1], cb[1])) if (ca[3][j], ca[4][j]) != (cb[3][j], cb[4][j])), min(ca[1], cb[1]))
+    slot = ca[3][k] if k < ca[1] else (cb[3][k] if k < cb[1] else -1)
+    print("FIRST DIVERGENT DRAW TICK: %d  (calls: A %d, B %d; divergent draw ticks from there: %d of %d)" %
+          (tick, ca[1], cb[1], ndiv, n - first))
+    print("first divergent call index %d in that tick (slot %d %s)" % (k, slot, SLOT_NAMES.get(slot, "?")))
+
+    def show(label, c):
+        for j in range(max(0, k - 2), min(c[1], k + 3)):
+            print("   %s [%4d] slot %2d %-13s hash %08x%s" % (label, j, c[3][j], SLOT_NAMES.get(c[3][j], "?"), c[4][j],
+                                                              "   <== differs" if j == k else ""))
+    show("A", ca); show("B", cb)
+    if dump_tick is not None:
+        xa = os.path.join(ra, "draw_%d.bin" % dump_tick)
+        xb = os.path.join(rb, "draw_%d.bin" % dump_tick)
+        if os.path.exists(xa) and os.path.exists(xb):
+            ea, eb = read_draw_dump(xa), read_draw_dump(xb)
+            print("\ndraw-call dump of tick %d: %d vs %d calls" % (dump_tick, len(ea), len(eb)))
+            shown = 0
+            for j in range(min(len(ea), len(eb))):
+                if ea[j][:2] == eb[j][:2] and ea[j][3] == eb[j][3]:
+                    continue
+                sa, _, aa, xa_ = ea[j]
+                sb, _, ab, xb_ = eb[j]
+                print("  call %d: slot %d (%s) vs slot %d" % (j, sa, SLOT_NAMES.get(sa, "?"), sb))
+                for q in range(6):
+                    if aa[q] != ab[q]:
+                        print("    arg%d  A=%08x B=%08x" % (q, aa[q], ab[q]))
+                m = max(len(xa_), len(xb_))
+                nd = 0
+                for q in range(0, m, 4):
+                    wa = xa_[q:q + 4].ljust(4, b"\0"); wb = xb_[q:q + 4].ljust(4, b"\0")
+                    if wa != wb:
+                        fa, fb = struct.unpack("<f", wa)[0], struct.unpack("<f", wb)[0]
+                        print("    data dword %2d (+0x%02x)  A=%08x B=%08x   as float A=%g B=%g" %
+                              (q // 4, q, struct.unpack("<I", wa)[0], struct.unpack("<I", wb)[0], fa, fb))
+                        nd += 1
+                        if nd >= 12:
+                            print("    ..."); break
+                if len(xa_) != len(xb_):
+                    print("    data length A=%d B=%d (dump capped at 64 KB)" % (len(xa_), len(xb_)))
+                shown += 1
+                if shown >= 6:
+                    break
+            if not shown:
+                print("  all calls identical inside the dumped data (difference beyond the 64 KB dump cap?)")
+        else:
+            print("(no draw_%d.bin in both runs: re-run with VC2RE_DRAWDUMP=%d to see the differing fields)" % (dump_tick, tick))
+    print("DRAW_FIRST_DIVERGENT_TICK=%d" % tick)
+    print("DRAW_FIRST_DIVERGENT_CALL=%d" % k)
+    return "divergent", tick, k, slot, n
 
 
 def read_dump(path):
@@ -182,6 +302,8 @@ def main():
     ap.add_argument("b")
     ap.add_argument("--dumps", type=int, help="also byte-diff dump_N.bin of both runs")
     ap.add_argument("--exclude", default=os.path.join(REPO, "tools/m1/vc2re_exclude.txt"))
+    ap.add_argument("--no-draw", action="store_true", help="skip the draw-call stream comparison")
+    ap.add_argument("--draw-dump", type=int, help="byte-diff draw_N.bin of both runs (re-run with VC2RE_DRAWDUMP=N)")
     ap.add_argument("--max-ranges", type=int, default=40)
     ap.add_argument("--allow-length-mismatch", action="store_true",
                     help="treat a shorter run without a crash as a prefix (e.g. record vs replay)")
@@ -299,12 +421,19 @@ def main():
                 print("    %08x-%08x (%3d B)  %-40s A=%s B=%s%s" % (
                     lo, hi, hi - lo, sym.describe(lo, hi), ax[:16].hex(), bx[:16].hex(),
                     ("  used by " + ", ".join(us[:5]) + (" ..." if len(us) > 5 else "")) if us else ""))
+    dstat, dtick, dcall, dslot = "absent", None, None, None
+    if not a.no_draw:
+        dstat, dtick, dcall, dslot, _ = compare_draw(a.a, a.b, a.draw_dump)
+    dtxt = "" if a.no_draw else (" draw=%s" % dstat if dstat != "divergent" else " draw=divergent@%d:%d" % (dtick, dcall))
+    if rc == 0 and dstat == "divergent":
+        print("RESULT draw-divergent first_draw_tick=%d call=%d slot=%d ticks=%d (state identical)" % (dtick, dcall, dslot, n))
+        return 1
     if rc == 0:
-        print("RESULT identical ticks=%d" % n)
+        print("RESULT identical ticks=%d%s" % (n, dtxt))
     elif first >= n:
-        print("RESULT divergent first_tick=%d ticks=%d (run stopped early)" % (tick, n))
+        print("RESULT divergent first_tick=%d ticks=%d (run stopped early)%s" % (tick, n, dtxt))
     else:
-        print("RESULT divergent first_tick=%d ticks=%d" % (ta[first][0], n))
+        print("RESULT divergent first_tick=%d ticks=%d%s" % (ta[first][0], n, dtxt))
     return rc
 
 

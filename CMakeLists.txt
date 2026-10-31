@@ -23,6 +23,7 @@ add_library(vc2re SHARED
   src/harness/input.c
   src/harness/arena.c
   src/harness/statehash.c
+  src/harness/drawhash.c
   src/harness/hooks.c
   src/game/math.c
   src/game/loaders.c

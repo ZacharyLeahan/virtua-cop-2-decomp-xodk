@@ -17,3 +17,4 @@ HOOK(0x00446210, Game_Frame, 0)                     /* frame.c */
 HOOK(0x004411e0, Mot_SelectTable_BROKEN, HOOK_TEST) /* broken.c: off-by-one + ignores index 2 */
 HOOK(0x004411e0, Mot_SelectTable_LATE, HOOK_TEST)   /* broken.c: wrong copy count for table 2 */
 HOOK(0x004050c0, Math_SinLut_BROKEN, HOOK_TEST)     /* broken.c: skips the interpolation for one angle */
+HOOK(0x00445cd0, Gfx_SetBackColor_DRAWONLY, HOOK_TEST) /* broken.c: wrong colour sent to the renderer only (draw-stream hash proof) */

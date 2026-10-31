@@ -35,3 +35,15 @@ long double __cdecl re_Math_SinLut_BROKEN(short angle)
     uint32_t i = ((int)angle & 0xfffc) >> 2;
     return g_sinTable[i];
 }
+
+/* Draw-only bug (proves the draw-call stream hash): Gfx_SetBackColor (0x445cd0, cdecl, three shorts)
+ * passes the colour to HGL slot 13 through a 16-byte stack block and keeps nothing in .data, so a wrong
+ * colour changes only what the renderer is told, never the state hash. Here the green channel is
+ * off by 8 (a plausible sign/shift mistake). Compare: replay_diff.py reports "state identical" and
+ * "draw stream DIVERGENT" at the first stage that sets a back colour. */
+void __cdecl re_Gfx_SetBackColor_DRAWONLY(int16_t r, int16_t g, int16_t b)
+{
+    int32_t c[4] = { r, g + 8, b, 0 };
+    typedef uint32_t (__stdcall *HglFn)(void *);
+    MEM(HglFn, 0x52b874)(c);   /* g_hgl[13] SetBackColor */
+}

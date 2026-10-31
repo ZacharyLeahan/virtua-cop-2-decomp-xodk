@@ -181,8 +181,8 @@ copy camera (`FUN_00441840`) → **`Game_ModeDispatch` (`0x436e30`)** → `++g_t
 debug print `TIME:` → `Game_FrameEndHook`.
 
 `Game_ModeDispatch` switches on `g_gameMode` (`0x4cf1b4`): 0 = boot (loads common assets),
-1–2 = logo/attract, 3–6 = title/select, 8–9 = front-end menus through table `0x4b6420`,
-0xb = stage load (MOT, P_, T_/L_ packs), **0xc = in-game** with its own sub-state switch (0..0x1a). The
+1–2 = logo/attract, 3–6 = title/select (6 is the attract demo), **7 = Arcade Game: course select (BEGINNER/MEDIUM/EXPERT = FILE 1/2/3) and the arcade stage play itself, observed in Wine (docs/recordings.md)**, 8–9 = front-end menus through table `0x4b6420`,
+0xb = stage load (MOT, P_, T_/L_ packs), **0xc = in-game** (in the one session that reached it this was a Versus-like game, probably Proving Ground, not the arcade course) with its own sub-state switch (0..0x1a). The
 in-game sub-state 9 is the per-tick gameplay update. In order it calls: player input/gun
 (`0x40c7d0`), `Camera_Update` (`0x4296d0`), stage/scene timers, enemy/actor update `Enemy_UpdateAll`
 (`0x414b10`, 0x5d0-byte records at `0x52bbe0`), scene events `SceneEvent_Update` (`0x42a2f0`), the task-list runners

@@ -1,6 +1,7 @@
 /* vc2re.dll entry: reads the config and installs everything from DllMain, i.e. after the loader has
  * resolved PPJ2DD.EXE's imports but before the EXE's CRT entry point runs. */
 #include "vc2re.h"
+#include "../generated/symbols.h"
 #include <stdarg.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -42,6 +43,7 @@ void re_exit(int code)
 {
     re_input_close();
     re_hash_close();
+    re_draw_close();
     if (g_re.det_heap) re_arena_stats();
     re_log("exit(%d) after %u ticks", code, g_reTick);
     if (g_logFile != INVALID_HANDLE_VALUE) CloseHandle(g_logFile);
@@ -82,6 +84,8 @@ static void load_config(void)
     g_re.realtime = cfg_int("REALTIME", g_re.mode == MODE_RECORD);
     g_re.det_heap = cfg_int("DETHEAP", on);
     g_re.hash = cfg_int("HASH", on);
+    g_re.draw_hash = cfg_int("DRAWHASH", 0);
+    g_re.draw_dump = cfg_int("DRAWDUMP", 0);
     g_re.max_ticks = cfg_int("MAXTICKS", 0);
     g_re.dump_tick = cfg_int("DUMPTICK", 0);
     cfg_str("HOOKS", "none", g_re.hooks, sizeof g_re.hooks);
@@ -111,8 +115,8 @@ static void init(void)
     char path[MAX_PATH];
     snprintf(path, sizeof path, "%s\\vc2re.log", g_re.out_dir);
     g_logFile = CreateFileA(path, GENERIC_WRITE, FILE_SHARE_READ, NULL, CREATE_ALWAYS, 0, NULL);
-    re_log("vc2re loaded: mode=%d fixed_step=%d realtime=%d det_heap=%d hash=%d max_ticks=%u dump_tick=%u hooks=%s",
-           g_re.mode, g_re.fixed_step, g_re.realtime, g_re.det_heap, g_re.hash, g_re.max_ticks,
+    re_log("vc2re loaded: mode=%d fixed_step=%d realtime=%d det_heap=%d hash=%d draw_hash=%d max_ticks=%u dump_tick=%u hooks=%s",
+           g_re.mode, g_re.fixed_step, g_re.realtime, g_re.det_heap, g_re.hash, g_re.draw_hash, g_re.max_ticks,
            g_re.dump_tick, g_re.hooks);
 
     /* sanity: is this the EXE we were built for? (.text size + entry point) */
@@ -128,6 +132,13 @@ static void init(void)
     if (g_re.fixed_step) re_clock_init();
     if (g_re.mode != MODE_OFF) re_input_init();
     if (g_re.hash) re_hash_init();
+    if (g_re.draw_hash) re_draw_init();
+    else if (g_re.hash) {
+        /* DRAWHASH opens draw.bin here. Win32 handle values are stored in the EXE's .data (e.g. 0x459638 and the
+         * asset file handles) and the Wine server hands them out sequentially, so open one dummy handle to keep
+         * the state hash comparable with and without DRAWHASH. */
+        CreateFileA("NUL", GENERIC_WRITE, FILE_SHARE_WRITE, NULL, OPEN_EXISTING, 0, NULL);
+    }
     re_hooks_install_internal();
     re_hooks_install();
 }
@@ -142,6 +153,11 @@ void re_on_tick_end(void)
         re_exit(0);
     }
     if (g_re.hash) re_hash_tick();
+    if (g_re.draw_hash) re_draw_tick();
+    {   /* live mode timeline in vc2re.log (handy while recording) */
+        static int lastMode = -1;
+        if (g_gameMode != lastMode) { lastMode = g_gameMode; re_log("game mode %#x at tick %u", g_gameMode, g_reTick); }
+    }
     if (g_re.max_ticks && g_reTick >= g_re.max_ticks) re_exit(0);
 }
 
