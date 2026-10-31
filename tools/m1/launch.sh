@@ -1,0 +1,31 @@
+#!/bin/bash
+# usage: launch.sh OUTDIR [timeout_s]  -- run PPJ2DD.EXE once with the harness, VC2RE_* taken from the
+# environment (MODE, HOOKS, INPUT, MAXTICKS, ...). OUT is set to OUTDIR. Blocks until the game exits
+# or the timeout expires (then kills it). Restores the pinned vcop2.ini first so every run starts
+# from identical config.
+. "$(dirname "$0")/env.sh"
+OUT=$1; T=${2:-600}
+mkdir -p "$OUT"; rm -f "$OUT"/hashes.bin "$OUT"/vc2re.log "$OUT"/dump_*.bin
+[ -f "$M1_ROOT/vcop2.ini.pinned" ] && cp "$M1_ROOT/vcop2.ini.pinned" "$GAMEDIR/vcop2.ini"
+ensure_x
+stop_game
+export VC2RE_OUT=$(winpath "$OUT")
+[ -n "$VC2RE_INPUT_UNIX" ] && export VC2RE_INPUT=$(winpath "$VC2RE_INPUT_UNIX")
+cd "$GAMEDIR"
+start=$(date +%s.%N)
+# Settings go to vc2re.ini next to the EXE, NOT the environment: the EXE's CRT copies every
+# environment string into its own heap (16-byte granularity) and keeps pointers in .data, so any
+# variable that differs between runs or configurations (SSH_CLIENT, VC2RE_HOOKS=...) changes the state.
+# Wine runs with a fixed, minimal environment.
+{ printf '[vc2re]\r\n'; env | grep '^VC2RE_' | grep -v '^VC2RE_INPUT_UNIX=' | sed 's/^VC2RE_//; s/$/\r/'; } > "$GAMEDIR/vc2re.ini"
+setsid env -i PATH=/usr/bin:/bin HOME=/root USER=root LANG=C DISPLAY="$DISPLAY" WINEPREFIX="$WINEPREFIX" \
+  WINEARCH=win32 WINEDEBUG="$WINEDEBUG" WINEDLLOVERRIDES="$WINEDLLOVERRIDES" \
+  wine explorer /desktop=vc2re,640x480 PPJ2DD.EXE > "$OUT/wine.log" 2>&1 < /dev/null &
+if [ "${LAUNCH_BG:-0}" = 1 ]; then exit 0; fi
+sleep 3
+while [ -n "$(game_pid)" ]; do
+  sleep 0.5
+  if [ $(echo "$(date +%s.%N) - $start > $T" | bc) = 1 ]; then echo "timeout: killing game" >&2; break; fi
+done
+stop_game
+echo "run took $(echo "$(date +%s.%N) - $start" | bc) s; $(tail -1 "$OUT/vc2re.log" 2>/dev/null)"

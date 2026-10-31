@@ -1,0 +1,2 @@
+# Byte ranges of PPJ2DD.EXE state excluded from the per-tick hash (nondeterministic by nature).
+# Format: 0xADDR SIZE reason   or   0xLO-0xHI reason
