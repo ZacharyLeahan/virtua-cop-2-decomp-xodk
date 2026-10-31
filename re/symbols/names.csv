@@ -1,0 +1,198 @@
+# Hand-assigned names, applied to the Ghidra project by re/ghidra_scripts/ApplyNames.java.
+# address,kind,name,comment,module      kind: func | crt | label
+# Comments: "V:" = verified from decompiled code, "G:" = guess / needs confirmation.
+address,kind,name,comment,module
+# ---------------- PPJ2DD.EXE: app shell / main loop ----------------
+0x0040d5a0,func,WinMain,"V: mutex, CD check, window class NvTut, HGL init, PeekMessage loop with 33ms fixed tick + frame skip",ppj2dd
+0x0040d950,func,MainWndProc,"V: WM_CREATE loads ini, enumerates HGL plug-ins, PG_STG DLLs; WM_ACTIVATEAPP pauses; menu commands",ppj2dd
+0x004461b0,func,Game_Init,"V: called once from WinMain before the loop; sets g_gameMode=0",ppj2dd
+0x00446210,func,Game_Frame,"V: one logic tick: Input_Update, camera copy, Game_ModeDispatch, frame counter, debug print; draws are gated by g_skipDraw",ppj2dd
+0x00436e30,func,Game_ModeDispatch,"V: top-level game state machine switch(g_gameMode); mode 0xc = in-game with its own sub-state switch",ppj2dd
+0x00429bc0,func,Sprite_FlushBuckets,"V: walks 2D priority buckets and calls Gfx_DrawSprite (HGL slot 12); only called on rendered frames",ppj2dd
+0x00418ad0,func,Game_FrameEndHook,"G: calls optional hook ptr at 0x470e6c then resets two 0xc0000 values",ppj2dd
+0x0040e7d0,func,Locale_InitDefault,"G: sets language index g_language=1",ppj2dd
+0x0040e770,func,Ime_Disable,"V: WINNLSEnableIME(0,0) via USER32",ppj2dd
+0x0040e420,func,Cd_FindDrive,"V: scans logical CD drives for VCOP2\\PROJECT\\PPJ2DD.EXE",ppj2dd
+0x0040e4b0,func,Cd_CheckDisc,"V: loops Cd_FindDrive with insert-CD dialog",ppj2dd
+# ---------------- config (vcop2.ini) ----------------
+0x0040609f,func,Config_LoadIni,"V: reads every vcop2.ini key ([System] FrameSkip/Shading, [Secret] DebugString, [GraphicDevice], KeyConfig, GameSetting, BookKeep...)",ppj2dd
+0x00406eb0,func,Config_SaveIni,"V: writes vcop2.ini (WritePrivateProfileString)",ppj2dd
+0x00405fc0,func,Config_GetIniPath,"G: builds ini path next to the exe (GetModuleFileNameA)",ppj2dd
+# ---------------- HGL renderer plug-in ----------------
+0x00409de0,func,Hgl_EnumPlugins,"V: FindFirstFile HGL_*.dll, builds Device menu",ppj2dd
+0x00409fd0,func,Hgl_QueryPlugin,"V: LoadLibrary + hFunc/hGetDLLName, copies device names",ppj2dd
+0x0040a0e0,func,Hgl_SelectPlugin,"V: LoadLibrary, hFunc(&g_hgl, devname), slot0 Init(hInst,hWnd,bmpNames,&g_hglInfo), slot2, re-uploads textures via slot10",ppj2dd
+0x0040a400,func,Hgl_SelectByName,"V: picks plug-in by Dllname/Devicename from ini, default Direct Draw",ppj2dd
+0x0040a4d0,func,Hgl_Unload,"V: slot1 then FreeLibrary",ppj2dd
+0x0040a500,func,Hgl_Shutdown,"V: Hgl_Unload + free texture pack buffers",ppj2dd
+0x0040a5d0,func,Gfx_UpdateViewport,"V: slot6 GetInfo(&g_hglInfo); recomputes half-size and Gfx_UpdateProjection",ppj2dd
+0x0040e7b0,func,Gfx_SetSuspend,"G: stores flag at 0x459634 and calls HGL slot 3",ppj2dd
+0x00442100,func,Gfx_UpdateProjection,"V: focal = (w/2)/tan(fov/2), fy = 1.5*(h/2)/tan -> fy=1.125fx at 640x480",ppj2dd
+0x00437bc0,func,Gfx_SetLight,"V: (r,g,b) shorts -> HGL slot 14",ppj2dd
+0x00445cd0,func,Gfx_SetBackColor,"V: (r,g,b) shorts -> HGL slot 13; D3D plug-in uses it as the RGB555 clear colour in BeginFrame",ppj2dd
+0x004459d0,func,Gfx_DrawSprite,"V: calls HGL slot 12",ppj2dd
+0x004421c0,func,R3d_DrawObject,"V: per-object draw dispatch on type bits, skipped when g_skipDraw; calls R3d_DrawModel / 0x443c90",ppj2dd
+0x004422b0,func,R3d_DrawObjectAlt,"V: like R3d_DrawObject, skipped when g_skipDraw",ppj2dd
+0x00442530,func,R3d_DrawModel,"V: software T&L, emits polys through HGL slot 11",ppj2dd
+0x0040a630,func,Tex_LoadPack,"V: loads T_xxx.BIN + L_xxx.BIN from ..\\BIN or CD and uploads via HGL slot 10",ppj2dd
+# ---------------- PG_STG stage DLLs ----------------
+0x00409cb0,func,PgStg_LoadAll,"V: FindFirstFile PG_STG*.DLL",ppj2dd
+0x00409d80,func,PgStg_LoadDll,"V: LoadLibrary + GetPGDLLInfo(&g_pgStgInfo[n]) (0x88-byte record)",ppj2dd
+0x00409d50,func,PgStg_FreeAll,"V",ppj2dd
+0x0041e120,func,PgStg_BuildList,"V: builds the list of usable PG_STG records at 0x535700 (in netplay only the ones both sides have)",ppj2dd
+0x0040a8c0,func,Tex_UploadFromMemory,"V: uploads texture+palette that live in a PG_STG DLL via HGL slot 10",ppj2dd
+0x00535700,label,g_pgStgList,"V: pointers to usable g_pgStgInfo records",ppj2dd
+# ---------------- file / asset loading ----------------
+0x00426b90,func,File_OpenBin,"V: tries ..\\BIN\\name then <cd>\\VCOP2\\BIN\\name; MessageBox 'not found'",ppj2dd
+0x00426c40,func,File_ReadRequests,"V: ReadFile whole file into each buffer of a request list (Saturn GFS-style)",ppj2dd
+0x0041a490,func,Asset_LoadFile,"V: File_OpenBin + File_ReadRequests into a fixed destination buffer",ppj2dd
+0x0041a5e0,func,Asset_LoadMot,"V: MOTxxx.BIN from table 0x472e90",ppj2dd
+0x0041a610,func,Asset_LoadModelPack,"V: P_xxx.BIN from table 0x472f20, then Model_RelocatePack",ppj2dd
+0x0041a650,func,Asset_LoadTexPack,"V: wrapper for Tex_LoadPack",ppj2dd
+0x0041a660,func,Asset_LoadCamMov,"V: CAMMOVn.BIN from table 0x4733c0 (index/3)",ppj2dd
+0x0041a6d0,func,Asset_LoadScene,"V: SCENExx.BIN from table 0x473430 then Scene_Relocate",ppj2dd
+0x0041a750,func,Asset_LoadCommon,"V: MOTCMN, MOT 3, T_/L_COMMON, P_COMMON",ppj2dd
+0x00441150,func,Model_RelocatePack,"V: turns file offsets in a P_ pack into pointers",ppj2dd
+0x00441180,func,Scene_Relocate,"V: turns file offsets in SCENE buffer (0x556020) into pointers",ppj2dd
+0x004411e0,func,Mot_SelectTable,"G: copies 0x274 dwords of motion pointers into 0x5d6020",ppj2dd
+0x00426cc0,func,Saturn_GfsStatusStub,"V: stub, always returns 0x100 (done) - leftover Saturn async loader API",ppj2dd
+0x00426770,func,Event_Alloc,"G: allocates task/event RAM, error 'EVENT RAM OVER'",ppj2dd
+# ---------------- input ----------------
+0x0040beb0,func,Input_Update,"V: per tick: polls devices (via 0x40bdf0), net sync, converts both ports",ppj2dd
+0x00426a50,func,Input_PollDevices,"V: DInput keyboard + mouse, then Input_ReadPort for both players",ppj2dd
+0x00432840,func,Input_ReadPort,"G: converts PC devices (mouse/keys/joystick) into Saturn-style peripheral data for one player",ppj2dd
+0x0040bfe0,func,Input_DecodePort,"G: decodes peripheral id (0x02 pad, 0x16, 0x25, 0xe3, 0xff none) per player",ppj2dd
+0x004334e0,func,DInput_Init,"V: DirectInputCreateA(ver 0x500), mouse (DISCL 5) + keyboard (DISCL 6)",ppj2dd
+0x004335f0,func,DInput_Acquire,"V: acquire/unacquire on WM_ACTIVATE",ppj2dd
+0x00433660,func,DInput_Shutdown,"V",ppj2dd
+0x00433270,func,DInput_PollKeyboard,"V: GetDeviceState 256 bytes",ppj2dd
+0x004332c0,func,DInput_PollMouse,"V: GetDeviceState DIMOUSESTATE (16 bytes)",ppj2dd
+0x00433310,func,Joy_Init,"V: segajoy.vxd DeviceIoControl / joyGetDevCaps",ppj2dd
+# ---------------- sound / music ----------------
+0x00437c60,func,Snd_Init,"V: DirectSoundCreate, primary buffer, channel table",ppj2dd
+0x00437d70,func,Snd_Shutdown,"V",ppj2dd
+0x00437ff0,func,Snd_LoadWvp,"V: loads SE\\*.WVP (sound12.wvp etc.)",ppj2dd
+0x00412720,func,CdAudio_Open,"V: MCI_OPEN cdaudio",ppj2dd
+0x00412780,func,Music_PlayTrack,"V: id<=0x2c: MCI play CD track; id>0x2c: SONG*.MDS via MIDI stream",ppj2dd
+0x00412a40,func,Music_Stop,"V",ppj2dd
+0x00412a60,func,Music_Pause,"V",ppj2dd
+0x00412b10,func,Music_Resume,"V",ppj2dd
+0x00412bb0,func,CdAudio_GetMode,"V: MCI_STATUS mode",ppj2dd
+0x00447330,func,Midi_StreamPlay,"V: midiStreamOpen/Out/Restart",ppj2dd
+0x00447470,func,Midi_StreamPause,"V",ppj2dd
+0x004474c0,func,Midi_StreamClose,"V",ppj2dd
+0x004475a0,func,Song_Play,"G: plays an MDS song file through Midi_*",ppj2dd
+0x00446e70,func,File_MapWhole,"G: CreateFileMapping/MapViewOfFile loader (used by MDS songs)",ppj2dd
+# ---------------- netplay (DPCTRL.DLL) ----------------
+0x0042c600,func,Net_LoadDpCtrl,"V: LoadLibrary DPCTRL.DLL + 13 GetProcAddress",ppj2dd
+0x0042c730,func,Net_Unload,"V",ppj2dd
+0x0042cc90,func,Net_SyncInput,"V: exchanges port data with the remote player each tick",ppj2dd
+# ---------------- gameplay (in-game sub-state 9) ----------------
+0x004296d0,func,Camera_Update,"G: updates camera struct 0x4db8b0 (rail / CAMMOV)",ppj2dd
+0x00414b10,func,Enemy_UpdateAll,"G: loops 0x5d0-byte actor records at 0x52bbe0",ppj2dd
+0x0042a2f0,func,SceneEvent_Update,"G: walks event list keyed on stage timer 0x4db8d8",ppj2dd
+0x0041bfe0,func,Task_RunPhase10,"G: runs task list entries with flag 0x10",ppj2dd
+0x0041c010,func,Task_RunPhase20,"G: runs task list entries with flag 0x20 then compacts",ppj2dd
+0x00401f10,func,Stage_TimedEvents,"G: per-stage scripted events switch on stage id vs stage timer",ppj2dd
+# ---------------- math ----------------
+0x004050c0,func,Math_SinLut,"G: interpolated table lookup on 16-bit angle; sin (pairs with Math_CosLut in Gfx_UpdateProjection)",ppj2dd
+0x00404f20,func,Math_CosLut,"G: see Math_SinLut",ppj2dd
+# ---------------- CRT extras FID did not name ----------------
+0x00448860,crt,__chkstk,"V: stack probe (_alloca_probe); causes in_stack_XXXX params in big-frame callers",ppj2dd
+# ---------------- globals ----------------
+0x0052b840,label,g_hgl,"V: HGL slot table, 15 function pointers filled by hFunc",ppj2dd
+0x0052b844,label,g_hgl_Shutdown,,ppj2dd
+0x0052b848,label,g_hgl_SetDisplayMode,,ppj2dd
+0x0052b84c,label,g_hgl_Suspend,,ppj2dd
+0x0052b850,label,g_hgl_Paint,,ppj2dd
+0x0052b854,label,g_hgl_ConfigDialog,,ppj2dd
+0x0052b858,label,g_hgl_GetInfo,,ppj2dd
+0x0052b85c,label,g_hgl_DrawText,,ppj2dd
+0x0052b860,label,g_hgl_BeginFrame,,ppj2dd
+0x0052b864,label,g_hgl_Flip,,ppj2dd
+0x0052b868,label,g_hgl_UploadTexture,,ppj2dd
+0x0052b86c,label,g_hgl_DrawPoly,,ppj2dd
+0x0052b870,label,g_hgl_DrawSprite,,ppj2dd
+0x0052b874,label,g_hgl_SetBackColor,,ppj2dd
+0x0052b878,label,g_hgl_SetLight,,ppj2dd
+0x0052b880,label,g_hglInfo,"V: in/out display info: width, height, bpp, ... (filled by slot 6)",ppj2dd
+0x0052b8c4,label,g_hglModule,,ppj2dd
+0x0052b87c,label,g_hWnd,,ppj2dd
+0x0052b8c0,label,g_hInstance,,ppj2dd
+0x004cebb8,label,g_tickStartTime,"V: timeGetTime at start of tick",ppj2dd
+0x004cebbc,label,g_nextTickTime,"V: deadline, += 33 ms per tick",ppj2dd
+0x004cebb4,label,g_skippedFrames,"V: consecutive skipped renders, resync after 5",ppj2dd
+0x0052b8e0,label,g_skipDraw,"V: 1 while running a logic tick without rendering",ppj2dd
+0x00459618,label,g_cfgFrameSkip,"V: [System] FrameSkip (default 1), toggled by menu 0x9c4c",ppj2dd
+0x0045961c,label,g_appActive,"V: WM_ACTIVATEAPP; main loop only ticks while set",ppj2dd
+0x00459614,label,g_cfgShading,"V: [System] Shading",ppj2dd
+0x00459610,label,g_debugString,"V: [Secret] DebugString=ON shows 'Main %4dms'",ppj2dd
+0x0045963c,label,g_showFps,,ppj2dd
+0x0052b8c8,label,g_fpsCount,,ppj2dd
+0x0052b8b0,label,g_mainMs,,ppj2dd
+0x00786a48,label,g_iniPath,,ppj2dd
+0x00786a44,label,g_cfgWidth,,ppj2dd
+0x00786a40,label,g_cfgHeight,,ppj2dd
+0x00786a9c,label,g_cfgColorBits,,ppj2dd
+0x00786ab0,label,g_cfgDisplayMode,"V: [GraphicDevice] Mode (default 1); 0 forces 640x480x16. G: 1 = fullscreen",ppj2dd
+0x00786a50,label,g_cfgDllName,,ppj2dd
+0x00786a00,label,g_cfgDeviceName,,ppj2dd
+0x00455648,label,g_cdRoot,"V: '%c:\\vcop2\\'",ppj2dd
+0x004cf1b4,label,g_gameMode,"V: top-level state for Game_ModeDispatch",ppj2dd
+0x004cf168,label,g_tickCounter,"V: incremented once per Game_Frame",ppj2dd
+0x004db8d8,label,g_stageTimer,"G: per-stage frame counter used by scripts",ppj2dd
+0x004db8b0,label,g_camera,"G",ppj2dd
+0x0052bbe0,label,g_actors,"G: 0x5d0-byte enemy/actor records",ppj2dd
+0x004cf1c0,label,g_player1,"G: 0x44-byte player record",ppj2dd
+0x004cf204,label,g_player2,"G",ppj2dd
+0x0052b8f0,label,g_port1,"G: decoded input port, 0x50 bytes",ppj2dd
+0x0052b940,label,g_port2,"G",ppj2dd
+0x00535740,label,g_pgStgCount,,ppj2dd
+0x00535750,label,g_pgStgInfo,"V: GetPGDLLInfo records, 0x88 bytes each",ppj2dd
+0x00535fd0,label,g_pgStgModules,,ppj2dd
+0x004dcda8,label,g_taskList,"G",ppj2dd
+0x00458fe8,label,g_texPackTable,"V: 0x18-byte entries {T_ name*, L_ name*, ...}, 22 entries",ppj2dd
+0x00472e90,label,g_motFileTable,"V: 0x14-byte {char name[16]; void *dest}",ppj2dd
+0x00472f20,label,g_modelFileTable,"V: 0x14-byte {char name[16]; void *dest}",ppj2dd
+0x004733c0,label,g_camMovFileTable,"V",ppj2dd
+0x00473430,label,g_sceneFileTable,"V",ppj2dd
+0x004b40f0,label,g_dsound,,ppj2dd
+0x004cee5c,label,g_dinput,,ppj2dd
+0x004ced84,label,g_diMouse,,ppj2dd
+0x004cee54,label,g_diKeyboard,,ppj2dd
+0x004cedf8,label,g_mouseState,"V: DIMOUSESTATE",ppj2dd
+0x004cee90,label,g_keyState,"V: 256-byte DInput keyboard state",ppj2dd
+0x0046c414,label,g_cdAudioOpen,,ppj2dd
+0x0052b47c,label,g_cdDeviceId,,ppj2dd
+# ---------------- HGL_D3D.DLL slot implementations ----------------
+0x10001000,func,hgl_Init,"V: slot 0",hgl_d3d
+0x10002410,func,hgl_Shutdown,"slot 1",hgl_d3d
+0x10001430,func,hgl_SetDisplayMode,"slot 2",hgl_d3d
+0x10002460,func,hgl_Suspend,"slot 3: leave exclusive mode on deactivate (G)",hgl_d3d
+0x100024e0,func,hgl_Paint,"slot 4",hgl_d3d
+0x10006f00,func,hgl_ConfigDialog,"slot 5: device settings dialog",hgl_d3d
+0x100013d0,func,hgl_GetInfo,"slot 6",hgl_d3d
+0x10005d20,func,hgl_DrawText,"slot 7: queues a debug text line (max 32)",hgl_d3d
+0x10005d80,func,hgl_BeginFrame,"slot 8",hgl_d3d
+0x100037e0,func,hgl_Flip,"slot 9",hgl_d3d
+0x100069d0,func,hgl_UploadTexture,"slot 10",hgl_d3d
+0x10005160,func,hgl_DrawPoly,"slot 11",hgl_d3d
+0x100056e0,func,hgl_DrawSprite,"slot 12",hgl_d3d
+0x10005c50,func,hgl_SetBackColor,"slot 13: background/clear colour",hgl_d3d
+0x10005c80,func,hgl_SetLight,"slot 14",hgl_d3d
+# ---------------- HGL_DD.DLL slot implementations ----------------
+0x10002960,func,hgl_Init,"slot 0",hgl_dd
+0x10003870,func,hgl_Shutdown,"slot 1",hgl_dd
+0x10002d20,func,hgl_SetDisplayMode,"slot 2",hgl_dd
+0x100038d0,func,hgl_Suspend,"slot 3: leave exclusive mode on deactivate (G)",hgl_dd
+0x100038f0,func,hgl_Paint,"slot 4",hgl_dd
+0x10001000,func,hgl_ConfigDialog,"slot 5: device settings dialog",hgl_dd
+0x10002c30,func,hgl_GetInfo,"slot 6",hgl_dd
+0x100045a0,func,hgl_DrawText,"slot 7: queues a debug text line (max 32)",hgl_dd
+0x10004600,func,hgl_BeginFrame,"slot 8",hgl_dd
+0x10001ed0,func,hgl_Flip,"slot 9",hgl_dd
+0x10001e00,func,hgl_UploadTexture,"slot 10",hgl_dd
+0x10003d20,func,hgl_DrawPoly,"slot 11",hgl_dd
+0x10003f60,func,hgl_DrawSprite,"slot 12",hgl_dd
+0x100047e0,func,hgl_SetBackColor,"slot 13: background/clear colour",hgl_dd
+0x10004810,func,hgl_SetLight,"slot 14",hgl_dd
