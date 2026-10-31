@@ -40,3 +40,6 @@ target_compile_options(dinput_proxy PRIVATE ${VC2_CFLAGS})
 set_target_properties(dinput_proxy PROPERTIES PREFIX "" OUTPUT_NAME dinput)
 target_link_options(dinput_proxy PRIVATE -static-libgcc -Wl,--kill-at)
 target_link_libraries(dinput_proxy PRIVATE vc2re kernel32 user32)
+
+# M2 renderer plug-in (HGL_GL.DLL) and capture proxy (HGL_CAP.DLL)
+add_subdirectory(src/hgl_gl)
