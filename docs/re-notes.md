@@ -25,6 +25,13 @@ Tags: **[V]** = verified by reading the decompiled code, **[G]** = a guess that 
 | `ExportStrings.java <dir>` | `<mod>_strings.csv`: address,length,string,xref_count,xref_functions,xref_addresses |
 | `ExportCallGraph.java <dir>` | `<mod>_calls.csv`: direct call edges (indirect calls through slot tables are not resolved) |
 | `DecompileAll.java <dir>` | `<mod>.c` + `<mod>_crt.c` |
+| `FixChkstk.java` | Sets the stock call-fixup `alloca_probe` on `__chkstk` (see section 2) |
+| `SweepFunctions.java <report> [data=0xA-0xB]` | Code sweep of the game `.text` gaps (see section 2); marks padding and leftover jump tables |
+| `FindPointerTables.java <csv> [label]` | Finds and labels function-pointer tables in `.data`/`.rdata`, writes `.singles.csv` and `.orphans.csv` (section 7) |
+| `RegArgs.java <csv> [fix]` | Register-argument spot check (section 2) |
+| `GapReport.java <txt>` | Diagnostic: lists `.text` ranges outside all function bodies |
+| `DecompOne.java <addr...>` | Diagnostic: decompile single functions to the log |
+| `run_pipeline.sh` | Whole PPJ2DD.EXE pipeline in one headless session (below) |
 
 Typical run (from scratch, about 3 minutes in total on 6 cores):
 
@@ -39,6 +46,14 @@ $H /work/ghidra/vc2 vc2 -process -noanalysis -scriptPath re/ghidra_scripts \
    -postScript DecompileAll.java decomp
 ```
 
+PPJ2DD.EXE has an extended pipeline (M0.5, `re/ghidra_scripts/run_pipeline.sh`, about 10 minutes with `-max-cpu 4`).
+Order matters: `LabelCrt.java 0x4487a0` (explicit CRT start, because after the sweep the CRT autodetect is fooled by
+a sweep-found function named `__break` at `0x41786f`) -> `FixChkstk` -> `SweepFunctions ... data=0x4476e0-0x448786`
+-> `FindPointerTables ... label` -> `ApplyNames` -> `RegArgs ... fix` -> the exporters -> `DecompileAll`.
+`SweepFunctions` calls `analyzeAll()` between rounds, so use `-noanalysis` on the command line.
+Caveat learned the hard way: do not mark "padding" bytes in gaps before all code is found (a `00`/`90` operand byte
+inside undiscovered code becomes a data array and blocks disassembly); `SweepFunctions` only does it at the end.
+
 `re/symbols/names.csv` is the source of truth for the names we assign. `re/symbols/<mod>_functions.csv`
 is the exported list after applying them.
 
@@ -46,7 +61,7 @@ is the exported list after applying them.
 
 | Module | Functions | CRT | Non-CRT | Notes |
 |---|---|---|---|---|
-| PPJ2DD.EXE | 1266 | 89 | 1177 (1171 + 6 import thunks) | CRT = `0x4487a0–0x44cb72` (static libc, MSVC 4.x/5.0). Game code = `0x401000–0x448787`, 217 KB in functions |
+| PPJ2DD.EXE | 1646 (was 1266) | 89 | 1557 (was 1177) | CRT = `0x4487a0–0x44cb72` (static libc, MSVC 4.x/5.0). Game code = `0x401000–0x448787`, 269,096 of 292,743 bytes (91.9%) in functions (was 217,291 = 74.2%) |
 | HGL_D3D.DLL | 204 | 142 | 62 | 15 slot functions named |
 | HGL_DD.DLL | 123 | 75 | 48 | 15 slot functions named |
 | DDGL.DLL | 313 | 142 | 171 | Span rasteriser. `DdglFunc(fmt)` returns a 12-entry table per pixel format |
@@ -60,10 +75,38 @@ FP-hook initialiser at `0x4487d0` and two small helpers. The decompiler produces
 in callers of `__chkstk` (big stack frames such as `R3d_DrawObject`). Fix that in Ghidra by marking
 `__chkstk` as a stack-probe, or ignore it.
 
-**314 of 1171 game functions have no direct caller.** They are reached through function-pointer tables:
-actor/task callbacks, menu tables (`0x4b6420`), and the mode tables. Expect some undiscovered code
-as well. 217 KB of the 302 KB `.text` is inside functions. A follow-up should sweep the gaps
-for missed functions and jump tables.
+[V] **`__chkstk` fix (done).** Ghidra 12.2 `x86win.cspec` already ships a call-fixup `alloca_probe`
+(pcode `ESP = ESP + 4 - EAX;`) whose targets are matched by function *name*. Our function was named `__chkstk` but the
+fixup was never attached, so `FixChkstk.java` sets it with `Function.setCallFixup("alloca_probe")`. Verified: callers
+now carry the banner `__chkstk replaced with injection: alloca_probe`, and `R3d_DrawObject` shows real locals
+(`undefined1 auStack_36b0 [8000]; auStack_1770 [5996]`, passed to `FUN_00442400` / `R3d_DrawModel`) instead of
+`in_stack_000036b4`. `in_stack_` hits in `ppj2dd.c` dropped from 29 to 6. The 6 left are real caller-supplied stack
+parameters of two dialog helpers (around `ppj2dd.c` lines 4612 and 50133) whose signatures are still unknown.
+Cosmetic leftover: a dead `uStack_4 = 0x4421ca;` return-address store appears in big-frame functions.
+
+**Code sweep (done).** The old gap estimate was wrong in the other direction too: functions with non-contiguous bodies
+(switch case chunks) hide gaps if you jump to the function's max address. `SweepFunctions.java` found **+380
+functions** (1266 -> 1646 exported) in 3 rounds: 353+16 from `.data` function pointers and from the first non-padding
+byte after an INT3 run, then a few follow-on functions. Coverage 74.2% -> 91.9%. What is left (23,647 bytes) is
+data: ~11.4 KB of INT3/NOP padding (1480 runs, marked as byte arrays with an EOL comment `padding`), 108 switch
+jump tables left in gaps (labelled `tbl_CodePtrs_XXXXXXXX`, pointer arrays) plus their 1-byte case-index tables, and
+`0x4476e0–0x448786`, a 4 KB array of 20-byte records `{ptr 0x44def0, index, 0x8000000c|index, 0}` that lives in `.text`
+(labelled `tbl_Records_004476e0`, passed to the sweep as `data=`; looks like an id/error-code table, meaning unknown).
+Functions found by the sweep keep their `FUN_xxxxxxxx` names. Residual risk: a handful of sweep functions may be
+fragments of switch statements whose parent never got a resolved jump table.
+
+**Register arguments (spot check, done).** `RegArgs.java` decompiles every non-CRT function and flags those that read
+EAX/ECX/EDX before writing them, then counts how many direct callers load that register in the 12 instructions before the
+call. 13 functions flagged, **0 genuine register-argument functions**: all are partial-register reads (a `char`/`short`
+returned in AL/AX and re-used, or uninitialised high halves) which Ghidra shows as `in_EAX`. The earlier
+`__fastcall` / `__thiscall` labels on `FUN_00403660`, `FUN_0040eb20`, `FUN_00416e8f`, `FUN_00418830` were artefacts of that.
+So the game uses plain cdecl; the `short`-typed arguments are pushed as 32-bit values with undefined upper halves
+(`CONCAT22(uVar,...)` in the decompile is noise). No signature changes were needed.
+
+**Callers.** 492 game functions have no direct call or jump reference (was 314 of 1171; the sweep added more
+table-only code). **361 of them are targets of the 36 pointer tables below**; of the other 131, 112 have a data/other
+reference (e.g. `push offset` callbacks) and 19 have no reference at all (`re/symbols/` orphan list is in
+`extract/ghidra/tables/pointer_tables.csv.orphans.csv`).
 
 ## 3. Program structure (PPJ2DD.EXE)
 
@@ -287,10 +330,35 @@ Code that stays in C versus code that becomes the platform layer:
 10. **Platform rewrite**: sound, music, ini and netplay last (or drop netplay).
 
 ## 6. Open items / next steps
-- Sweep `.text` gaps for missed functions (302 KB section vs 217 KB in functions). Several
-  hundred callbacks are only reachable through pointer tables, so a pointer-scan script for `.data` would help.
-- Mark `__chkstk` as a stack probe so big-frame functions decompile without `in_stack_` artefacts.
+- Done in M0.5: `.text` sweep, `__chkstk` call-fixup, `.data` pointer tables (sections 2 and 7).
+- Name the ~380 sweep-found `FUN_` functions via their table slots (section 7) and fix the remaining 19 reference-less functions.
+- Identify the `0x4476e0` record table and the actor-definition structs behind the `tbl_ActorCallbacks_*` tables.
+- DLLs were not re-swept (cheap check: they are small and CRT-dominated); run `GapReport` on them if needed.
 - Struct recovery: `g_hglInfo`, poly and sprite structs (cross-check hgl_view.c), the 0x5d0 actor record,
   the 0x44 player record, the 0x50 port record, the camera struct `0x4db8b0`, and the PG_STG 0x88 record.
 - Confirm the meaning of each `g_gameMode` value and of in-game sub-state 0..0x1a in a Wine run (breakpoints).
 - Confirm the Saturn peripheral IDs and the mouse→gun mapping in `Input_ReadPort`.
+
+## 7. Pointer tables (M0.5) [G unless marked]
+
+`FindPointerTables.java` scans `.data` and `.rdata` for runs of >= 2 aligned dwords that all point into `0x401000–0x448787`
+and are mostly function entries. It found **36 tables**, all in `.data`. They are typed as pointer arrays, labelled in
+Ghidra, and listed in `re/symbols/names.csv` (rows `label`, module `ppj2dd`) and `re/symbols/ppj2dd_pointer_tables.csv`
+(start, count, xref functions, targets). Full run data (orphan list, single pointers) is in `extract/ghidra/tables/`.
+Switch jump tables inside `.text` are separate: `tbl_CodePtrs_*` (108 left in gaps) and Ghidra's own `switchdataD_*`.
+
+| Table | Entries | Name | Notes |
+|---|---|---|---|
+| `0x4b6420` | 13 | `tbl_ModeDispatch_Menus` | **[V]** front-end menu handlers, indexed from `Game_ModeDispatch` (g_gameMode 8-9) |
+| `0x4b6400` | 5 | `tbl_MenuPages_4b6400` | menu page handlers `0x43c6f0–0x43c9d0`, next to the menu table |
+| `0x489cc8` | 27 | `tbl_ModeDispatch_Stages` | read by `Game_ModeDispatch`; mixed stage/mode handlers (21 entries are function entries, 6 are mid-function, so treat as partly switch data) |
+| `0x45fc08`, `0x480048`, `0x48f4d0` | 2 / 6 / 5 | `tbl_ModeDispatch_<addr>` | other tables read by `Game_ModeDispatch` |
+| `0x461640`, `0x46d858`, `0x475d70`, `0x48ae7c`, `0x4ccd18`, `0x4866f0` | 28 / 16 / 52 / 31 / 6 / 13 | `tbl_ActorCallbacks_<addr>` | each starts with the same five callbacks `41b450, 4310e0, 422980, 422d90, 41c070` (probably init/update/draw/destroy/hit of a common actor/task base), then per-type handlers. No code xref: they are walked through a pointer in a record. |
+| `0x46d8a8`, `0x46d914`, `0x46d964`, `0x475c60`, `0x475c90`, `0x476718`, `0x47ff10`, `0x47ffe0`, `0x4867c0` | 26 / 19 / 29 / 11 / 24 / 23 / 23 / 12 / 8 | `tbl_ActorCallbacks_<addr>` | further actor/task callback arrays in the `.data` definition area (`0x46d8a8–0x46d964` is one contiguous block of three) |
+| `0x451930`, `0x4519e0`, `0x459478`, `0x4899a8`, `0x489c30`, `0x48aa88`, `0x48ae08`, `0x48f480`, `0x48f498`, `0x4afc88`, `0x4afd04`, `0x4afd14`, `0x4b4c98`, `0x4b7388`, `0x4b8690` | 2-15 | `tbl_StateFns_<fn>` | small per-subsystem state/handler tables; `<fn>` is the function that indexes them (e.g. `tbl_StateFns_43f410`: 15 entries in `0x440010–0x440450`) |
+
+How to use them: for a caller-less function, look it up in `ppj2dd_pointer_tables.csv` (targets column); the table name
+gives the subsystem (mode dispatch, actor type, menu). Decompile `Game_ModeDispatch` and the indexing function to see
+the index variable and turn `tbl_*_<addr>` into real names (`tbl_ActorCallbacks_46d964` -> an enemy-type table, etc.).
+Not covered: tables whose entries are interleaved with non-pointer fields (the runs break at the first int), and
+callback pointers stored singly in structs (`pointer_tables.csv.singles.csv` lists only 13 clean ones).

@@ -1,0 +1,61 @@
+# Curated C prototypes and global types for PPJ2DD.EXE, consumed by tools/gen_symbols.py.
+# One declaration per line: 0xADDRESS <C declaration>;   Lines here override names.csv names and Ghidra guesses.
+# Add a line whenever you have checked a function's calling convention / arg list in the disassembly,
+# or a global's type. Use explicit calling conventions (__cdecl / __stdcall / __fastcall / __thiscall).
+# MSVC returns float/double in ST0; declare such returns as 'long double' so GCC never rounds them.
+
+# ---- main loop / frame ----
+0x00446210 void __cdecl Game_Frame(void);
+0x00436e30 void __cdecl Game_ModeDispatch(void);
+0x0040beb0 void __cdecl Input_Update(void);
+0x0041a540 int __cdecl Gfs_PollStatus(void);
+0x00441840 void __cdecl Camera_CopyToRender(const uint32_t *src);
+0x004366c0 void __cdecl Dbg_PrintNum(int x, int y, int value);
+0x004366f0 void __cdecl Dbg_PrintStr(int x, int y, const char *s);
+0x00418ad0 void __cdecl Game_FrameEndHook(void);
+0x00429bc0 void __cdecl Sprite_FlushBuckets(void);
+# ---- tasks ----
+0x0041bfe0 void __cdecl Task_RunPhase10(void);
+0x0041c010 void __cdecl Task_RunPhase20(void);
+0x00426890 void __cdecl Task_Free(uint8_t *task);
+# ---- math ----
+0x004050c0 long double __cdecl Math_SinLut(short angle);
+0x00404f20 long double __cdecl Math_CosLut(short angle);
+# ---- loaders ----
+0x00441150 void __cdecl Model_RelocatePack(int32_t *pack);
+0x00441180 void __cdecl Scene_Relocate(void);
+0x004411e0 void __cdecl Mot_SelectTable(uint8_t index);
+# ---- input ----
+0x00433270 void __cdecl DInput_PollKeyboard(void);
+0x004332c0 void __cdecl DInput_PollMouse(void);
+0x00426a50 int __cdecl Input_PollDevices(void);
+
+# ---- globals ----
+0x004cf1b4 int32_t g_gameMode;
+0x004cf168 int32_t g_tickCounter;
+0x004cebb8 uint32_t g_tickStartTime;
+0x004cebbc uint32_t g_nextTickTime;
+0x00459618 int32_t g_cfgFrameSkip;
+0x0045961c int32_t g_appActive;
+0x0052b8e0 int32_t g_skipDraw;
+0x004dcda8 uint8_t *g_taskList;
+0x004cf24c uint32_t *g_renderCamera;
+0x004c8940 uint8_t g_cameraSelect;
+0x004c8948 uint32_t g_cameraA[12];
+0x004c8978 uint32_t g_cameraB[12];
+0x004c8a38 char s_TIME[8];
+0x00492a10 float g_sinTable[0x5001];  // one sine table; Math_SinLut indexes 0..0x4000, cos = sin + quarter turn
+0x00496a10 float g_cosTable[0x4001];  // = &g_sinTable[0x1000]
+0x004c8928 float g_lutFrac[4];
+0x00556020 uint8_t g_sceneBuf[1];
+0x006069f0 uint8_t g_sceneDataBase[1];
+0x004c88c0 uint32_t *g_motTables[6];
+0x005d6020 uint32_t g_motTable[0x274];
+0x004cee54 void *g_diKeyboard;
+0x004ced84 void *g_diMouse;
+0x004cebe8 int32_t g_diKeyboardHr;
+0x004cee18 int32_t g_diMouseHr;
+0x004cee90 uint8_t g_keyState[256];
+0x004cedf8 uint8_t g_mouseState[16];
+0x00459620 int32_t g_menuReq9c51;  // set by WndProc on menu command 0x9c51 (in-game), consumed by Input_ReadPort
+0x00459624 int32_t g_menuReq9c42;  // set by WndProc on menu command 0x9c42, consumed by Input_ReadPort

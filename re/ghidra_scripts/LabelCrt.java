@@ -55,6 +55,12 @@ public class LabelCrt extends GhidraScript {
 		}
 		MemoryBlock blk = currentProgram.getMemory().getBlock(start);
 		int tagged = 0;
+		if (args.length > 0) { // explicit start: drop stale CRT tags below it (e.g. after the code sweep)
+			for (Function f : currentProgram.getFunctionManager().getFunctions(true)) {
+				if (f.getEntryPoint().compareTo(start) >= 0) break;
+				if (VcUtil.isCrt(f)) f.removeTag(VcUtil.CRT_TAG);
+			}
+		}
 		FunctionIterator it = currentProgram.getFunctionManager().getFunctions(start, true);
 		while (it.hasNext()) {
 			Function f = it.next();

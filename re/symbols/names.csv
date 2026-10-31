@@ -98,7 +98,7 @@ address,kind,name,comment,module
 0x004050c0,func,Math_SinLut,"G: interpolated table lookup on 16-bit angle; sin (pairs with Math_CosLut in Gfx_UpdateProjection)",ppj2dd
 0x00404f20,func,Math_CosLut,"G: see Math_SinLut",ppj2dd
 # ---------------- CRT extras FID did not name ----------------
-0x00448860,crt,__chkstk,"V: stack probe (_alloca_probe); causes in_stack_XXXX params in big-frame callers",ppj2dd
+0x00448860,crt,__chkstk,"V: stack probe (_alloca_probe), size in EAX. FixChkstk.java applies the alloca_probe call-fixup so callers show real stack arrays",ppj2dd
 # ---------------- globals ----------------
 0x0052b840,label,g_hgl,"V: HGL slot table, 15 function pointers filled by hFunc",ppj2dd
 0x0052b844,label,g_hgl_Shutdown,,ppj2dd
@@ -196,3 +196,40 @@ address,kind,name,comment,module
 0x10003f60,func,hgl_DrawSprite,"slot 12",hgl_dd
 0x100047e0,func,hgl_SetBackColor,"slot 13: background/clear colour",hgl_dd
 0x10004810,func,hgl_SetLight,"slot 14",hgl_dd
+# ---------------- pointer tables in .data (FindPointerTables.java; see docs/re-notes.md section 7) ----------------
+0x00451930,label,tbl_StateFns_403a60,"G: 6-entry state/handler pointer table, used by caseD_1",ppj2dd
+0x004519e0,label,tbl_StateFns_404080,"G: 2-entry state/handler pointer table, used by FUN_00404080",ppj2dd
+0x00459478,label,tbl_StateFns_40b350,"G: 6-entry state/handler pointer table, used by FUN_0040b350",ppj2dd
+0x0045fc08,label,tbl_ModeDispatch_45fc08,"G: 2 entries read by Game_ModeDispatch (mode sub-handlers)",ppj2dd
+0x00461640,label,tbl_ActorCallbacks_461640,"G: 28 callbacks, begins with the common actor/task set 41b450,4310e0,422980,422d90,41c070",ppj2dd
+0x0046d858,label,tbl_ActorCallbacks_46d858,"G: 16 callbacks, begins with the common actor/task set 41b450,4310e0,422980,422d90,41c070",ppj2dd
+0x0046d8a8,label,tbl_ActorCallbacks_46d8a8,"G: 26 actor/task callbacks in the .data actor-definition area",ppj2dd
+0x0046d914,label,tbl_ActorCallbacks_46d914,"G: 19 actor/task callbacks in the .data actor-definition area",ppj2dd
+0x0046d964,label,tbl_ActorCallbacks_46d964,"G: 29 actor/task callbacks in the .data actor-definition area",ppj2dd
+0x00475c60,label,tbl_ActorCallbacks_475c60,"G: 11 actor/task callbacks in the .data actor-definition area",ppj2dd
+0x00475c90,label,tbl_ActorCallbacks_475c90,"G: 24 actor/task callbacks in the .data actor-definition area",ppj2dd
+0x00475d70,label,tbl_ActorCallbacks_475d70,"G: 52 callbacks, begins with the common actor/task set 41b450,4310e0,422980,422d90,41c070",ppj2dd
+0x00476718,label,tbl_ActorCallbacks_476718,"G: 23 actor/task callbacks in the .data actor-definition area",ppj2dd
+0x0047ff10,label,tbl_ActorCallbacks_47ff10,"G: 23 actor/task callbacks in the .data actor-definition area",ppj2dd
+0x0047ffe0,label,tbl_ActorCallbacks_47ffe0,"G: 12 actor/task callbacks in the .data actor-definition area",ppj2dd
+0x00480048,label,tbl_ModeDispatch_480048,"G: 6 entries read by Game_ModeDispatch (mode sub-handlers)",ppj2dd
+0x004866f0,label,tbl_ActorCallbacks_4866f0,"G: 13 callbacks, begins with the common actor/task set 41b450,4310e0,422980,422d90,41c070",ppj2dd
+0x004867c0,label,tbl_ActorCallbacks_4867c0,"G: 8 actor/task callbacks in the .data actor-definition area",ppj2dd
+0x004899a8,label,tbl_StateFns_42a9e0,"G: 5-entry state/handler pointer table, used by FUN_0042a9e0",ppj2dd
+0x00489c30,label,tbl_StateFns_42b4d0,"G: 7-entry state/handler pointer table, used by FUN_0042b4d0",ppj2dd
+0x00489cc8,label,tbl_ModeDispatch_Stages,"G: 27 entries, referenced from Game_ModeDispatch; per-mode/stage handlers",ppj2dd
+0x0048aa88,label,tbl_StateFns_42d500,"G: 2-entry state/handler pointer table, used by FUN_0042d500",ppj2dd
+0x0048ae08,label,tbl_StateFns_42ffb0,"G: 4-entry state/handler pointer table, used by FUN_0042ffb0",ppj2dd
+0x0048ae7c,label,tbl_ActorCallbacks_48ae7c,"G: 31 actor/task callbacks (shares 41b450/4310e0/422980 set)",ppj2dd
+0x0048f480,label,tbl_StateFns_432060,"G: 2-entry state/handler pointer table, used by FUN_00432060",ppj2dd
+0x0048f498,label,tbl_StateFns_432530,"G: 3-entry state/handler pointer table, used by FUN_00432530",ppj2dd
+0x0048f4d0,label,tbl_ModeDispatch_48f4d0,"G: 5 entries read by Game_ModeDispatch (mode sub-handlers)",ppj2dd
+0x004afc88,label,tbl_StateFns_436800,"G: 9-entry state/handler pointer table, used by FUN_00436800",ppj2dd
+0x004afd04,label,tbl_StateFns_4afd04,"G: 3-entry state/handler pointer table, no direct code xref found (reached by index arithmetic)",ppj2dd
+0x004afd14,label,tbl_StateFns_4afd14,"G: 2-entry state/handler pointer table, no direct code xref found (reached by index arithmetic)",ppj2dd
+0x004b4c98,label,tbl_StateFns_43a420,"G: 5-entry state/handler pointer table, used by FUN_0043a420",ppj2dd
+0x004b6400,label,tbl_MenuPages_4b6400,"G: 5 entries, menu page handlers (43c6f0..43c9d0), sits just before tbl_ModeDispatch_Menus",ppj2dd
+0x004b6420,label,tbl_ModeDispatch_Menus,"V: 13-entry front-end menu handler table, indexed by Game_ModeDispatch for g_gameMode 8-9 (all 13 are function entries)",ppj2dd
+0x004b7388,label,tbl_StateFns_43ce20,"G: 5-entry state/handler pointer table, used by FUN_0043ce20",ppj2dd
+0x004b8690,label,tbl_StateFns_43f410,"G: 15-entry state/handler pointer table, used by FUN_0043f410",ppj2dd
+0x004ccd18,label,tbl_ActorCallbacks_4ccd18,"G: 6 callbacks, begins with the common actor/task set 41b450,4310e0,422980,422d90,41c070",ppj2dd
