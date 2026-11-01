@@ -171,3 +171,43 @@ void __cdecl re_Gfx_DrawSaturnRect(const float *r, const uint16_t *attr, uint32_
     p.c[0] = p.c[2] = p.c[1] = 0;
     R3D_HGL_DRAWPOLY(&p);
 }
+
+/* HUD sprite helpers, 0x404090-0x4041a2, around Gfx_DrawSpriteRot (0x444360, still original).
+ * Positions are integer Saturn screen units; the sprite sits just in front of the focal plane. */
+void __cdecl re_Hud_DrawSpriteAt(int16_t x, int16_t y, const void *spr)
+{
+    static const float one = 1.0f;                      /* .rdata 0x44d130 */
+    float pos[4];
+    long double z = (long double)g_focal + one;
+    pos[0] = x;
+    pos[1] = y;
+    pos[2] = z;
+    pos[3] = 1.0f;
+    if (spr == (const void *)0x4616b0)                  /* this one sprite is drawn at 1/6 scale */
+        pos[3] = r3d_bitsf(0x3e2aaaabu);
+    Gfx_DrawSpriteRot(pos, spr, 0);
+}
+
+/* Sprite i of a table: positions from the int8 {x, y} pairs at *0x4519b4, sprites from *0x4519ac. */
+void __cdecl re_Hud_DrawTableSprite(int32_t i)
+{
+    const int8_t *xy = MEM(const int8_t *, 0x4519b4);
+    const void *spr = MEM(const void *const *, 0x4519ac)[i];
+    Hud_DrawSpriteAt(xy[2 * i], xy[2 * i + 1], spr);
+}
+
+/* Icon for an input port whose device byte (g_port1 + port*0x50 + 1) is 0x25: x from the u16 table
+ * at 0x4519a0, y = 60, sprite icon from the pointer table at 0x451998. */
+void __cdecl re_Hud_DrawPortIcon(int32_t icon, uint8_t port)
+{
+    if (MEM(uint8_t, VA_g_port1 + 1 + port * 0x50) != 0x25)
+        return;
+    Hud_DrawSpriteAt(MEM(int16_t, 0x4519a0 + port * 2), 0x3c, MEM(const void *, 0x451998 + icon * 4));
+}
+
+/* Two sprites at x -/+ 200, y = 84. */
+void __cdecl re_Hud_DrawSpritePair(int16_t x)
+{
+    Hud_DrawSpriteAt(x - 200, 0x54, (const void *)0x4764d8);
+    Hud_DrawSpriteAt(x + 200, 0x54, (const void *)0x4764e8);
+}

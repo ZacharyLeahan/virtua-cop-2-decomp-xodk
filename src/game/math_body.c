@@ -188,3 +188,75 @@ void __cdecl re_Body_Update(uint8_t *actor, RigidBody *b)
     if (s == 0.0f || s != s)
         b->dirty = 0;
 }
+
+/* 0x408a50: the contact matrix K = 1 + [r]x^T diag(1/I) [r]x for a contact point r (body space), with
+ * I the body's inertia diagonal. Symmetric; each off-diagonal is computed once and stored twice. */
+void __cdecl re_Body_ContactK(const RigidBody *b, float *out, const float *r)
+{
+    static const float one = 1.0f;                          /* .rdata 0x44d164 */
+    long double ix = one / b->inertia[0];
+    long double iy = one / b->inertia[1];
+    long double iz = one / b->inertia[2];
+    long double t;
+    t = -((long double)r[1] * r[0] * iz); out[3] = t; out[1] = t;
+    t = -((long double)r[2] * r[0] * iy); out[6] = t; out[2] = t;
+    t = -((long double)r[1] * r[2] * ix); out[7] = t; out[5] = t;
+    out[0] = ((long double)r[1] * r[1] * iz + (long double)r[2] * r[2] * iy) + one;
+    out[4] = ((long double)r[2] * r[2] * ix + (long double)r[0] * r[0] * iz) + one;
+    out[8] = ((long double)r[1] * r[1] * ix + (long double)r[0] * r[0] * iy) + one;
+}
+
+/* 0x404220: contact response at point r (body space). The contact-point velocity v (in/out) gets
+ * w x r added and is scaled by the mass; the impulse j solving K j = -v is found by Cramer's rule.
+ * If j points along up (d = j.up > 0), the queued force at r is d(1 + p70) * (up + mu * t/|t|), with
+ * t = j - d*up the tangential part and mu = min(|t| / (d(1 + p70)), p6c) the friction (p6c the cap). */
+void __cdecl re_Body_Collide(uint8_t *actor, const float *r, float *v, const float *up, RigidBody *b)
+{
+    static const float zero = 0.0f, one = 1.0f;             /* .rdata 0x44d138, 0x44d13c */
+    float K[9], k[3], j[3], n[3], fv[3], F[3];
+    const float *w = b->angVel;
+    (void)actor;
+    v[0] = ((long double)w[1] * r[2] - (long double)w[2] * r[1]) + v[0];
+    v[1] = ((long double)r[0] * w[2] - (long double)w[0] * r[2]) + v[1];
+    v[2] = ((long double)w[0] * r[1] - (long double)r[0] * w[1]) + v[2];
+    Body_ContactK(b, K, r);
+    v[0] = (long double)v[0] * b->mass;
+    v[1] = (long double)v[1] * b->mass;
+    v[2] = (long double)b->mass * v[2];
+    float det = Mat3_Det(K);
+    k[0] = K[0]; k[1] = K[1]; k[2] = K[2];
+    K[0] = -v[0]; K[1] = -v[1]; K[2] = -v[2];
+    float d0 = Mat3_Det(K);
+    K[0] = k[0]; K[1] = k[1]; K[2] = k[2];
+    k[0] = K[3]; k[1] = K[4]; k[2] = K[5];
+    K[3] = -v[0]; K[4] = -v[1]; K[5] = -v[2];
+    float d1 = Mat3_Det(K);
+    K[3] = k[0]; K[4] = k[1]; K[5] = k[2];
+    K[6] = -v[0]; K[7] = -v[1]; K[8] = -v[2];
+    long double d2 = Mat3_Det(K);
+    j[0] = d0 / det;
+    j[2] = d2 / det;
+    j[1] = d1 / det;
+    long double dl = Vec_Dot(j, up);
+    float dot = dl;
+    if (!(dl > zero)) return;
+    n[0] = j[0] - (long double)up[0] * dot;
+    n[1] = j[1] - (long double)up[1] * dot;
+    n[2] = j[2] - (long double)up[2] * dot;
+    float len = Math_Sqrtf((float)(((long double)n[1] * n[1] + (long double)n[2] * n[2]) + (long double)n[0] * n[0]));
+    float e = (long double)b->p70 + one;
+    long double m = ((long double)len / dot) * (one / (long double)e);
+    float mu = m;
+    if (m > b->p6c) mu = b->p6c;
+    if ((int32_t)r3d_fbits(len) > 0) mu = (long double)mu / len;
+    else mu = 0.0f;
+    fv[0] = (long double)n[0] * mu + up[0];
+    fv[1] = (long double)n[1] * mu + up[1];
+    long double f2 = (long double)n[2] * mu + up[2];
+    long double de = (long double)dot * e;
+    long double F0 = fv[0] * de, F1 = fv[1] * de;
+    fv[2] = f2;
+    F[0] = F0; F[1] = F1;
+    F[2] = de * fv[2];
+    Body_AddForce(b, F, r);
+}

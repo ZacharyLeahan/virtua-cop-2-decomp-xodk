@@ -1,6 +1,7 @@
 /* Lane R3D: 3D pipeline, math, camera. Same HOOK() format as hooks.inc; keep sorted by address. */
 HOOK(0x00403730, Hud_SyncFocal, 0)                  /* camera.c */
 HOOK(0x004041b0, Body_AddForce, 0)                  /* math_body.c */
+HOOK(0x00404220, Body_Collide, 0)                   /* math_body.c */
 HOOK(0x00404500, Mat3_Det, 0)                       /* math.c */
 HOOK(0x00404560, Body_Init, 0)                      /* math_body.c */
 HOOK(0x00404640, Body_Update, 0)                    /* math_body.c */
@@ -23,6 +24,7 @@ HOOK(0x004087e0, Camera_LookAtTarget, 0)            /* camera.c */
 HOOK(0x00408820, Camera_TrackTarget, 0)             /* camera.c */
 HOOK(0x00408950, Camera_CheckTargets, 0)            /* camera.c */
 HOOK(0x004089c0, Camera_StartTracking, 0)           /* camera.c */
+HOOK(0x00408a50, Body_ContactK, 0)                  /* math_body.c */
 HOOK(0x00429180, Camera_Reset, 0)                   /* camera.c */
 HOOK(0x00429220, Camera_ResetAll, 0)                /* camera.c */
 HOOK(0x00429230, Camera_RestartRail, 0)             /* camera.c */
@@ -69,6 +71,10 @@ HOOK(0x00445bb0, R3d_ProjectVertex, 0)              /* r3d_proj.c */
 /* UNVERIFIED: built and reviewed, but no recording executes them (docs/decomp-r3d.md section 1).
  * Enable only after a recording that reaches them passes. */
 #if 0
+HOOK(0x00404090, Hud_DrawTableSprite, 0)            /* r3d_sprite.c */
+HOOK(0x004040c0, Hud_DrawPortIcon, 0)               /* r3d_sprite.c */
+HOOK(0x00404100, Hud_DrawSpritePair, 0)             /* r3d_sprite.c */
+HOOK(0x00404140, Hud_DrawSpriteAt, 0)               /* r3d_sprite.c */
 HOOK(0x00429020, Actor_FaceCamera, 0)               /* camera.c */
 HOOK(0x00429790, Camera_UpdateNoRail, 0)            /* camera.c */
 HOOK(0x004297e0, Camera_Refresh, 0)                 /* camera.c */

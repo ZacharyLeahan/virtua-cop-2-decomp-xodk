@@ -10,7 +10,7 @@ Sources: `src/game/r3d.h` (structs and FP helpers), `r3d_matrix.c`, `r3d_proj.c`
 
 ## 1. What is replaced (handoff status, 2026-11-01)
 
-**79 replacements** are written. 77 are in `src/game/hooks_r3d.inc`: 67 enabled, and the 10 unexercised
+**85 replacements** are written. 83 are in `src/game/hooks_r3d.inc`: 69 enabled, and the 14 unexercised
 ones in an `#if 0` `UNVERIFIED` block at its end. `Math_SinLut` and `Math_CosLut` are the other 2. They are still in `hooks.inc`. Every entry has been replayed against original code on `arcade-stage1`, `arcade-stage2` and
 `arcade-stage3`, with `RESULT identical` for both the state hash and the draw stream.
 
@@ -18,6 +18,8 @@ ones in an `#if 0` `UNVERIFIED` block at its end. `Math_SinLut` and `Math_CosLut
 were run together on all three recordings: `RESULT identical`, state and draw.
 - The `HOOKS` string is 1053 characters, safely below the length problem in §5, item 7.
 - The droplet copy of that list is `/work/lane-r3d/hkfinal.txt`.
+- r3d-b1 added `Body_Collide` and `Body_ContactK`. They were verified with `VC2RE_HOOKS=all` (both lanes, with the SYS files
+  at HEAD) on all three recordings: `RESULT identical`, state and draw.
 
 | Area | Functions |
 |---|---|
@@ -26,7 +28,7 @@ were run together on all three recordings: `RESULT identical`, state and draw.
 | Polygon pass (`r3d_model.c`) | `R3d_DrawModel` `R3d_DrawModelAlt` `R3d_DrawModelNearClip` (0x443c90) `R3d_PolyFacing` `R3d_VecFacing` `R3d_PolyShade` |
 | 2D submit (`r3d_sprite.c`) | `Gfx_DrawSprite` `Gfx_DrawRectPoly` `Gfx_DrawSaturnQuad` `Gfx_DrawSaturnRect` `R3d_ProjectToSaturn` |
 | Camera (`camera.c`) | `Camera_Update` `Camera_UpdateNoRail` `Camera_Refresh` `Camera_Drift` `Camera_StoreWorld` `Camera_ApplyView` `Camera_CalcHalfFovY` `Camera_RailStep` `Camera_AimAngles` `Camera_LookAtTarget` `Camera_TrackTarget` `Camera_CheckTargets` `Camera_StartTracking` `Hud_SyncFocal` `Camera_Reset` `Camera_ResetAll` `Camera_RestartRail` `Camera_LoadRail` `Camera_HoldFov` `Camera_ScriptWait` `Camera_ReturnToRail` `Camera_SelectTargets` `Camera_ZoomToTarget` `Camera_CalcReturnSteps` `Camera_AimFromPoint` `Actor_FaceCamera` |
-| Maths (`math.c`, `math_body.c`) | `Math_Atan2` `Math_Sqrtf` `Mat3_Det` `Mat_TransformPoint` `Mat_FromRotVec` `Vec_Dot` `Vec_ZeroSmall` `Rng_Next` `Rng_Next16` `Num_ToBcd` `Body_AddForce` `Body_Init` `Body_Step` `Body_Update` (rigid bodies) |
+| Maths (`math.c`, `math_body.c`) | `Math_Atan2` `Math_Sqrtf` `Mat3_Det` `Mat_TransformPoint` `Mat_FromRotVec` `Vec_Dot` `Vec_ZeroSmall` `Rng_Next` `Rng_Next16` `Num_ToBcd` `Body_AddForce` `Body_Init` `Body_Step` `Body_Update` `Body_Collide` `Body_ContactK` (rigid bodies) |
 
 **Not exercised by any recording.** These are unverified and disabled in the `UNVERIFIED` block. Coverage comes from an instrumented build (`-finstrument-functions`, first call of
 each `re_*` logged; see §5):
@@ -35,6 +37,8 @@ each `re_*` logged; see §5):
 - `Gfx_DrawRectPoly`, `Gfx_DrawSaturnQuad`, `R3d_ProjectToSaturn`
 - `Camera_UpdateNoRail`, `Camera_Refresh`, `Camera_Drift`
 - `Actor_FaceCamera`
+- the HUD wrappers `Hud_DrawSpriteAt` (0x404140), `Hud_DrawTableSprite` (0x404090), `Hud_DrawPortIcon` (0x4040c0)
+  and `Hud_DrawSpritePair` (0x404100), in `r3d_sprite.c` (r3d-b1: hooked but never called in arcade-stage1/2/3)
 
 Some functions run in only part of the recordings:
 
@@ -42,6 +46,7 @@ Some functions run in only part of the recordings:
 |---|---|
 | `R3d_IsOriginVisible` | stage 1 and stage 2 |
 | `Vec_ZeroSmall`, `Mat_FromRotVec`, `Body_AddForce`, `Body_Step` | stage 1 only |
+| `Body_Collide`, `Body_ContactK` | all three. They first run at ticks 1023, 4713 and 5573. The friction tail first runs at stage 1 tick 2042. |
 
 Nothing is in progress: every file in `src/game` that this lane owns builds, and nothing is half-written.
 
@@ -50,22 +55,23 @@ Nothing is in progress: every file in `src/game` that this lane owns builds, and
   reproduce its exact frame layout, including the locals at the top of its frame.
 - `0x444360`: a rotated 2D sprite with 16 anchor modes in Saturn units. It is 4.9 KB, has 10 callers, and runs
   in all recordings.
-- `0x404220` `Body_Collide` and `0x408a50` (inverse-inertia K matrix). `0x408a50` is already traced; its trace
-  is the next item below.
-- the HUD wrappers `0x404090` `0x4040c0` `0x404100` `0x404140`, which call `0x444360`.
 - `0x441000–0x4416a0`: actor callbacks and HUD result screen. They are in the address range but are not 3D.
 
 **Next candidates, in small batches:**
-1. `0x408a50`. The trace, with `out` 3x3, `r` the contact point, and `i = 1/I` with `I` the inertia diagonal
-   of the body (`body+0x78`):
-   - The off-diagonals are `out1=out3=-((ry·rx)·iz)`, `out2=out6=-((rz·rx)·iy)` and `out5=out7=-((ry·rz)·ix)`.
-   - The diagonal is `out0=(ry²·iz + rz²·iy)+1`, `out4=(rz²·ix + rx²·iz)+1` and `out8=(ry²·ix + rx²·iy)+1`.
-   - The `1/I` values use `fdivr 1.0` (`.rdata 0x44d164`).
-   - Check the tail after 0x408af9 for the remaining stores.
-2. `0x404220` `Body_Collide`: Cramer's rule with 4 `Mat3_Det` calls, then `Body_AddForce`. It runs in stage 1 only.
-3. `0x444360`. Do it case by case, in Saturn units: `x = (v*viewW)*0.0028409 + cx`. Use the exact .rdata bits.
-   - The slot 12 call at 0x444a3e must return through that address (use the `hgl_draw_sprite_as_*` shim pattern).
-   - Its sprite block leaves dwords uninitialised; drawhash masks them.
+1. `0x444360` `Gfx_DrawSpriteRot(const float *pos, const void *spr, int16_t angle)`, cdecl, `pos = {x, y, z, scale}`.
+   Not started (r3d-b1 ran out of time after the HUD wrappers). Map of the 1220-line disassembly:
+   - Prologue: `sub esp,0x144`. `Math_SinLut`/`Math_CosLut(angle)` go to `[esp+0x18]`/`[esp+0x14]`. Texture
+     record = `*(0x52b8a4) + spr->u16[1]*16`: w = u16[0]+1, h = u16[1]+1 (via `fild`).
+   - Scale: if `pos[3]` bits > 0x80000000 (negative), the size is `-pos[3] / depth * g_4cf82c`, with depth
+     g_4cf820 if `pos[2] < g_4cf820`, else g_4cf254 if `pos[2] > g_4cf254`, else `pos[2]`. Otherwise
+     w*scale and h*scale. Both are then multiplied by `.rdata 0x44de54`.
+   - `angle == 0`: axis-aligned path, 0x444485..0x444a47, ending in the slot 12 call at 0x444a38 (return
+     0x444a3e; needs a `hgl_draw_sprite_as_444a3e` shim). It also calls 0x448808 once at 0x444987.
+   - Otherwise: rotated quad path from 0x444a48 to 0x44567a, slot 11 (DrawPoly) at 0x44566b, 0x448808 at 0x4455b7/0x4455c5.
+   - The 16 anchor modes are a binary compare tree on `spr->u16[0] & 0xf00` (0x444485), not a jump table.
+   - 0x448808 is the CRT `__ftol` (`fstcw`, truncate): use `r3d_ftol`.
+   - Its 10 callers include `Hud_DrawSpriteAt`, which runs in no recording. Find which callers do run before
+     choosing the cases to check first.
 4. The camera's scripted callers in the 0x426d00+ range, and the actor draw sites that build object matrices.
    These are needed for the M7 draw-list capture.
 
@@ -216,6 +222,10 @@ then draws `alpha` of the way between the last two lists.
 
 ## 4. Findings and traps
 
+- `Body_Collide` (0x404220) reloads `ebx` with `up` after the Cramer solve, so the friction tail adds `up`, not `v`. Track register reuse across calls.
+- To A/B check a C function against the original inside one run, copy the original bytes into an RWX buffer, restore the 5 patched bytes, fix the outward `E8` rel32 calls and call both on copies of the state. r3d-b1 used this for Body_Collide.
+- The SYS lane's uncommitted edits in the pro working tree make `VC2RE_HOOKS=all` draw-diverge (tick ~730, slot 12). Push the SYS files to the droplet at `git HEAD` when verifying R3D. Don't `rsync src` as it is.
+- A rare harness flake: `RESULT divergent first_tick=1` with the static `.data` page 0x456000 and the draw stream identical. A rerun was identical.
 - **x87 exactness.**
   - Every lane file includes `r3d.h`, which sets `#pragma GCC optimize("excess-precision=standard")`.
     With GCC's default (`fast` in GNU C), a value stored to a float in memory may be reused unrounded from a
