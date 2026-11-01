@@ -128,3 +128,18 @@ stage clear, boss, results, ranking or name entry. Sub-states seen: 7, 8, 9, 12,
 plus 14/15 game over). So the new recording adds no new mode or sub-state; it adds about 18 minutes of continuous mode-7 play
 across several scenes. Next steps: find why that scene never advances (glass probably needs hits on a specific actor or the
 `0x4ce` state, or the aim offset is wrong there; the cursor was reading (4,4) = its reset value), then run Medium and Expert.
+
+### freeplay-beginner stall diagnosis (`rec-b2`)
+
+Not a glass pane. Replaying freeplay-beginner to tick 17000-19600 and reading the pool: slots 0, 1, 2 sit in state 0x15 with
+`shootable` (+0xb) = 0, `onScreen` = 1 and screen y about +110 (bottom edge, outside the pointer's reach), while the real enemy
+(slot 4, state 3, hp 40, behind a crate) never lost hp for 2000 ticks. The old bot picked the actor nearest to the cursor among
+visible ones, chose the unshootable slots at y=110, could never get within 9 units, so it fired no shots (the 40-shot blacklist
+counted shots only) and the cursor stayed at (-39,96) while the player died every ~800 ticks. Fix in `drive2.py`: only
+`shootable == 1` actors with |y| < 100 are targets, plus a 240-tick give-up timer per target. With that the first stall point
+(17000) is passed (scene advances), but a second stall appeared around tick 20000-21000: the pointer sat in the bottom-left
+corner (4,476) while the game cursor read (4,4) with an enemy (state 3, hp 35, slot 1) alive; the cursor responded again once
+the pointer was moved by hand, so the bot's relative closed loop winds the pointer into the clamp when the cursor does not follow
+(suspect: pointer warped out of the game window / dinput relative-motion reset after a continue). Not yet fixed: re-centre the
+pointer (xdotool mousemove to the window centre) whenever the cursor has not moved for ~60 ticks. Boss, clear, results,
+ranking and name entry are still unrecorded; Medium not attempted.

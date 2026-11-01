@@ -44,7 +44,7 @@ def actors(m):
         b = blob[i * 0x5d0:(i + 1) * 0x5d0]
         if b[0] != 1: continue
         x, y = struct.unpack_from("<ff", b, 0x98)
-        out.append(dict(i=i, x=x, y=y, tgt=b[0x550], st=b[0x4ce], vis=b[0xa0], ty=b[1]))
+        out.append(dict(i=i, x=x, y=y, tgt=b[0x550], st=b[0x4ce], vis=b[0xa0], ty=b[1], sh=b[0xb], hp=b[0x4d7]))
     return out
 
 # The actor's reported screen position is not always where its model is drawn (sliding or falling soldiers,
@@ -58,7 +58,7 @@ def play(secs, pid):
     m = Mem(pid)
     t_end = time.time() + secs
     last = None; shots = 0; tgt = None; bl = {}; lastss = None; tshots = 0; lastkey = 0; st = dict(volleys=0, shots=0, reloads=0)
-    t0 = time.time(); seen7 = False; left = None
+    ttick = 0; t0 = time.time(); seen7 = False; left = None
     while time.time() < t_end:
         mode, sub, tick = m.i16(0x4cf1b4), m.i16(0x4cf120), m.i32(0x4cf168)
         if (mode, sub) != last:
@@ -80,12 +80,15 @@ def play(secs, pid):
             time.sleep(0.05); continue
         cx, cy = struct.unpack("<hh", m.rd(0x52b904, 4))
         bl = {k: v for k, v in bl.items() if v > tick}
-        cand = [a for a in actors(m) if a["vis"] and not a["st"] & 0xc0 and a["i"] not in bl
-                and abs(a["x"]) < 168 and abs(a["y"]) < 112]
-        if tgt is not None and (tshots > 40 or not any(a["i"] == tgt for a in cand)):
-            if tshots > 40: bl[tgt] = tick + 90
+        # only shootable ones (Enemy.shootable +0xb == 1): enemies waiting off the bottom edge (state 0x15) are visible
+        # but unshootable and their y (~110) is outside the pointer's reach, which used to stall the bot for ever
+        cand = [a for a in actors(m) if a["vis"] and a["sh"] == 1 and not a["st"] & 0xc0 and a["i"] not in bl
+                and abs(a["x"]) < 168 and abs(a["y"]) < 100]
+        if tgt is not None and (tshots > 40 or tick - ttick > 240 or not any(a["i"] == tgt for a in cand)):
+            if tshots > 40 or tick - ttick > 240: bl[tgt] = tick + 90
             tgt = None
         if tgt is None and cand:
+            ttick = tick
             # an attacking enemy (state bits 7) first, else the one nearest to the cursor
             a = min(cand, key=lambda a: ((a["st"] & 7) != 7, (a["x"] - cx) ** 2 + (a["y"] - cy) ** 2))
             tgt = a["i"]; tshots = 0
