@@ -1,1 +1,18 @@
 # Batch claims: "0xADDR agent-label", one per line. Remove when the function is done or abandoned.
+0x42f0e0 act-b2
+0x42f2f0 act-b2
+0x42f390 act-b2
+0x42f460 act-b2
+0x42f4c0 act-b2
+0x42f520 act-b2
+0x42f570 act-b2
+0x41c070 act-b2
+0x422d90 act-b2
+0x41e840 act-b2
+0x41f0c0 act-b2
+0x4215d0 act-b2
+0x42f350 act-b2
+0x42f3e0 act-b2
+0x42f420 act-b2
+0x42f480 act-b2
+0x42f4e0 act-b2

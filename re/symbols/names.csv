@@ -517,3 +517,18 @@ address,kind,name,comment,module
 0x00446290,func,Game_FrameCallback,"V: callback registered by Game_Init via 0x418ac0: 0x40bce0, 0x40edf0, 0x403660, tail jump 0x446330",ppj2dd
 0x004462b0,func,Game_CopyBlock4929f0,"V: Mode_Arcade path: 0x418b10 copies 0xf00 bytes 0x4929f0 -> 0x4d1250",ppj2dd
 0x004462d0,func,Game_ClearTable4cf170,"V: Game_Init: word 0x4cf1b6 = 0, 16 dwords at 0x4cf170 = 0",ppj2dd
+0x00405110,func,Math_Table4096,"V: float from 4096-entry table 0x4a6a18 indexed by angle/16; returns ST0",ppj2dd
+0x004059f0,func,Opt_InitRadios3,"V: CheckRadioButton x3 (0x434-0x439) from working copy",ppj2dd
+0x00405a50,func,Opt_LoadPage3,"V: option dialog page 3: config records 0x786aa0/7869f0/786aa8/786aac -> working copy",ppj2dd
+0x00405b20,func,Opt_StorePage3,"V: option dialog page 3: working copy -> config records",ppj2dd
+0x00405ca0,func,Dlg_FillCombo,"V: CB_RESETCONTENT + CB_ADDSTRING over a NULL-terminated string array; returns count",ppj2dd
+0x00405da0,func,Opt_LoadPage2,"V: option dialog page 2: config record -> working copy",ppj2dd
+0x00405df0,func,Opt_StorePage2,"V: option dialog page 2: working copy -> config record",ppj2dd
+0x00405e30,func,Opt_InitRadios2,"V: CheckRadioButton x4 (0x43a-0x43f, 0x42f-0x430)",ppj2dd
+0x00405ea0,func,Opt_LoadPage1,"V: option dialog page 1: 0x45574c.. -> working copy 0x4ceb74..",ppj2dd
+0x00405ed0,func,Opt_StorePage1,"V: option dialog page 1: working copy -> 0x45574c.. and config record",ppj2dd
+0x00405f50,func,Opt_InitRadios1,"V: CheckRadioButton x4 (0x429-0x432)",ppj2dd
+0x00407a60,func,Num_ToDecStr,"V: n as 1-3 digit decimal string in static buf 0x4ceac0",ppj2dd
+0x00407b00,func,Game_ModeAllowsInput,"V: 0 if mode 7/0xb/0xc or netplay, else 1",ppj2dd
+0x00408b10,func,Opt_ResetPads,"V: sets 4 pad codes via 0x429900 from table 0x456a30, resets screen state",ppj2dd
+0x00408b80,func,Opt_Refresh,"V: calls 0x408ba0(0), and (1) when word 0x4cf120 nonzero",ppj2dd

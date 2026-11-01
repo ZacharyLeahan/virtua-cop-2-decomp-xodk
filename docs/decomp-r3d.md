@@ -298,3 +298,4 @@ then draws `alpha` of the way between the last two lists.
     - `cov.sh PREFIX` produces the coverage table from a `build-cov` run.
     - `build-cov` contains the droplet-only file `src/game/zz_r3dcov.c`. It is inert without `-DR3D_COV`.
 
+- r3d-b4: `0x4080d0` and `0x406090` are Ghidra mis-splits (13/15-byte "functions" that are the head of the 282-byte rank dialog filler and of the 3.5 KB `Config_LoadIni` at 0x40609f); not done. `0x404080` is a dead jump through a data table (no callers). `math_misc.c` holds 15 option-dialog/format helpers; only `Math_Table4096` runs in the recordings; the pure ones passed in-run A/B vs relocated originals (0 diffs, 20k-200k inputs). Radio/combo/Refresh wrappers are unverified.

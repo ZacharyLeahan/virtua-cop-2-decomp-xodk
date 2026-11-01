@@ -15,6 +15,15 @@ HOOK(0x00404f50, Num_ToBcd, 0)                      /* math.c */
 HOOK(0x00405090, Vec_Dot, 0)                        /* math.c */
 HOOK(0x004050b0, Rng_Next16, 0)                     /* math.c */
 HOOK(0x004050f0, Math_Sqrtf, 0)                     /* math.c */
+HOOK(0x00405110, Math_Table4096, 0)                 /* math_misc.c */
+HOOK(0x00405a50, Opt_LoadPage3, 0)                  /* math_misc.c */
+HOOK(0x00405b20, Opt_StorePage3, 0)                 /* math_misc.c */
+HOOK(0x00405da0, Opt_LoadPage2, 0)                  /* math_misc.c */
+HOOK(0x00405df0, Opt_StorePage2, 0)                 /* math_misc.c */
+HOOK(0x00405ea0, Opt_LoadPage1, 0)                  /* math_misc.c */
+HOOK(0x00405ed0, Opt_StorePage1, 0)                 /* math_misc.c */
+HOOK(0x00407a60, Num_ToDecStr, 0)                   /* math_misc.c */
+HOOK(0x00407b00, Game_ModeAllowsInput, 0)           /* math_misc.c */
 HOOK(0x00408430, Camera_StoreWorld, 0)              /* camera.c */
 HOOK(0x004084b0, Camera_ApplyView, 0)               /* camera.c */
 HOOK(0x00408520, Camera_CalcHalfFovY, 0)            /* camera.c */
@@ -25,6 +34,7 @@ HOOK(0x00408820, Camera_TrackTarget, 0)             /* camera.c */
 HOOK(0x00408950, Camera_CheckTargets, 0)            /* camera.c */
 HOOK(0x004089c0, Camera_StartTracking, 0)           /* camera.c */
 HOOK(0x00408a50, Body_ContactK, 0)                  /* math_body.c */
+HOOK(0x00408b10, Opt_ResetPads, 0)                  /* math_misc.c */
 HOOK(0x00429180, Camera_Reset, 0)                   /* camera.c */
 HOOK(0x00429220, Camera_ResetAll, 0)                /* camera.c */
 HOOK(0x00429230, Camera_RestartRail, 0)             /* camera.c */
@@ -75,8 +85,6 @@ HOOK(0x00446270, Game_ResetStageCtx, 0)             /* frame.c */
 HOOK(0x00446290, Game_FrameCallback, 0)             /* frame.c */
 HOOK(0x004462b0, Game_CopyBlock4929f0, 0)           /* frame.c */
 HOOK(0x004462d0, Game_ClearTable4cf170, 0)          /* frame.c */
-/* UNVERIFIED: built and reviewed, but no recording executes them (docs/decomp-r3d.md section 1).
- * Enable only after a recording that reaches them passes. */
 #if 0
 HOOK(0x00404090, Hud_DrawTableSprite, 0)            /* r3d_sprite.c */
 HOOK(0x004040c0, Hud_DrawPortIcon, 0)               /* r3d_sprite.c */
@@ -92,4 +100,9 @@ HOOK(0x00445680, Gfx_DrawSaturnQuad, 0)             /* r3d_sprite.c */
 HOOK(0x00445ab0, Gfx_DrawRectPoly, 0)               /* r3d_sprite.c */
 HOOK(0x00445d00, R3d_ProjectToSaturn, 0)            /* r3d_sprite.c */
 HOOK(0x00445dd0, R3d_DrawModelAlt, 0)               /* r3d_model.c */
+HOOK(0x004059f0, Opt_InitRadios3, 0)                /* math_misc.c */
+HOOK(0x00405ca0, Dlg_FillCombo, 0)                  /* math_misc.c */
+HOOK(0x00405e30, Opt_InitRadios2, 0)                /* math_misc.c */
+HOOK(0x00405f50, Opt_InitRadios1, 0)                /* math_misc.c */
+HOOK(0x00408b80, Opt_Refresh, 0)                    /* math_misc.c */
 #endif
