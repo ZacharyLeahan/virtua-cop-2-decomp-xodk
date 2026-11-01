@@ -20,7 +20,7 @@ were run together on all three recordings: `RESULT identical`, state and draw.
 - The droplet copy of that list is `/work/lane-r3d/hkfinal.txt`.
 - r3d-b1 added `Body_Collide` and `Body_ContactK`. They were verified with `VC2RE_HOOKS=all` (both lanes, with the SYS files
   at HEAD) on all three recordings: `RESULT identical`, state and draw.
-- r3d-b2 added `Gfx_DrawSpriteRot` (0x444360). `VC2RE_HOOKS=all` (SYS files at HEAD) on all three recordings: `RESULT identical`,
+- r3d-b2 added `Gfx_DrawSpriteRot` (0x444360). `VC2RE_HOOKS=all` (181 hooks, tree at f4267c6 plus this batch) on all three recordings: `RESULT identical`,
   state and draw. The recordings only reach angle 0, anchor mode 0, positive scale, depth inside the far plane. Every other
   case (16 anchors x axis/rotated, negative/zero/-0 scale, near/far clamps, the x87 leak) passed an in-run A/B against a
   relocated copy of the original: 200000 random inputs, 0 differences (droplet `/work/lane-r3d/rotab.c`, see §4).
