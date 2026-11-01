@@ -94,3 +94,37 @@ same time (`launch.sh` kills every wineserver).
 | original vs all replacements | state identical, draw identical |
 | `Math_SinLut_BROKEN` (state bug) | state divergent at tick 1 (g_gameMode 2); the byte diff at tick 1 names `DAT_004cf258`, `DAT_004cf820`, `DAT_004cf82c`; the draw stream diverges from tick 242 (first DrawPoly) as well |
 | `Gfx_SetBackColor_DRAWONLY` (draw-only bug) | **state hash identical for all 6191 ticks**; draw stream divergent from tick 1, call index 3 = slot 13 `SetBackColor`; the field-level diff says `data dword 1 (+0x04) A=00000000 B=00000008` (the green channel +8); 5257 of 6191 draw ticks differ in all (the back colour is sent most ticks); `RESULT draw-divergent first_draw_tick=1 call=3 slot=13 ... (state identical)` |
+
+
+## Whole-course recordings (`rec-b1`, memory-reading bot + the game's own free-play settings)
+
+**Assist: the game's own ini options, no memory pokes.** `vcop2.ini [GameSetting]` is read by `Config_LoadIni` (0x40609f):
+`Continue=10` is stored as -1 = unlimited continues (the HUD shows `FREE PLAY`, CONTINUE? still appears on death but never
+runs out, so no Game Over) and `1PLife=9` (range 0..9; the HUD heart counter shows `9`). `Difficulty` is 1..2 and was left at 1.
+`tools/m1/record2.sh` copies `$M1_ROOT/vcop2.ini.rec` (the pinned ini with those two keys) to `<recording>/vcop2.ini`;
+`launch.sh` now uses a `vcop2.ini` found beside the replayed `input.vc2i` (or `M1_INI=`), so record and replay run with
+the identical config and nothing is written into game memory. The old recordings have no such file and keep the pinned ini.
+Recordings made this way **must be replayed with that ini**; it is part of the recording directory.
+
+**Bot: `tools/m1/drive2.py`.** Reads game memory via `/proc/PID/mem` (Windows addresses are file offsets):
+mode 0x4cf1b4, arcade sub-state 0x4cf120, tick 0x4cf168, player-1 cursor i16 x,y at 0x52b904/6, enemy pool 0x52bbe0
+(+0 active, +0x4ce state bits, +0xa0 visible, +0x98/+0x9c f32 screen x,y in cursor units: screen px = (x+176)*1.818,
+(y+120)*1.92 in the 640x461 client). Pointer motion maps 1:1 to cursor units. Findings: the old bot's yellow/red "attack ring"
+is centred on the actor's anchor, **not** on the model (sliding or falling soldiers are 25-30 units away), so aiming at
+the ring mostly missed; `0x550` is only the camera-target flag, not "shootable". The new bot targets visible, not-dying
+actors (attacking ones, state&7==7, first), sweeps a 12-point pattern (+-34 units) around the anchor, reloads every 5 shots,
+presses Start + click outside gameplay (CONTINUE?, results, ranking, name entry), logs every (mode, sub-state) change and exits
+when the game falls back to the title. Accuracy reached about 38% (SCENE results screen: 222 shots, 86 hits).
+Debug: `DRIVE_DEBUG=1` prints the actor table each second. `record2.sh OUT COURSE [max-seconds]` (BOT= overrides the bot).
+
+| Recording | Ticks | What it is | Determinism (orig vs orig, HOOKS=none, DRAWHASH=1) |
+|---|---|---|---|
+| `freeplay-beginner` (`/work/m1/recordings/freeplay-beginner/`, with its own `vcop2.ini`) | 32522 (mode 7 for 31805, about 18 min of play) | Course 1 with free play + 9 lives, the new bot, 1700 s cap, stopped by hand | state identical, draw identical (13,665,328 calls) |
+
+**Result: no course was cleared.** The bot survives for ever (continues are free) and advances through scenes (a
+"SCENE 1" results overlay with 38% accuracy appeared), but in this run it sat in sub-state 9 or 13 for the last ~15 minutes at
+a scene where an enemy stands behind a cracked glass pane (bullet holes shown, ticks 17000-32500) and never reached
+stage clear, boss, results, ranking or name entry. Sub-states seen: 7, 8, 9, 12, 13 only (the old recordings: the same
+plus 14/15 game over). So the new recording adds no new mode or sub-state; it adds about 18 minutes of continuous mode-7 play
+across several scenes. Next steps: find why that scene never advances (glass probably needs hits on a specific actor or the
+`0x4ce` state, or the aim offset is wrong there; the cursor was reading (4,4) = its reset value), then run Medium and Expert.
