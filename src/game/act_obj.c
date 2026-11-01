@@ -252,3 +252,51 @@ __attribute__((naked)) void __cdecl re_Obj_Init41ed70(StageObj *o)
                      "addl $8, %esp\n\t"
                      "ret");
 }
+
+/* 0x41a9d0: copy a spawn record into a slot; fn = tbl_StageObjInit[stage][rec->behaviour].  Leaf: no stale locals.
+ * Under ACT_COVERAGE it logs each (stage, behaviour) pair once ("COV spawn s<stage> b<behaviour> fn <addr>"). */
+void __cdecl re_StageObj_Spawn(StageObj *o, const StageObjRec *rec)
+{
+    int stage = STAGE_NUM;
+    o->flags = 0x80;
+    o->type = rec->type;
+    o->b08 = 0;
+    o->b09 = 0;
+    o->b0a = rec->group;
+    o->b0f = 0;
+    o->b13 = 0xff; o->b12 = 0xff; o->b11 = 0xff;
+    o->typeInfo = ((void **)(uintptr_t)(*(uint32_t *)(uintptr_t)(0x473f68 + stage * 4)))[rec->type];
+    o->recArg = rec->arg;
+    o->variant = rec->variant;
+    stage = STAGE_NUM;
+    o->fn = (StageObjFn)(uintptr_t)((uint32_t *)(uintptr_t)(*(uint32_t *)(uintptr_t)(0x473fc8 + stage * 4)))[rec->behaviour];
+    o->recArg2 = rec->arg2;
+    {
+        const uint32_t *p = (const uint32_t *)rec; uint32_t *d = (uint32_t *)o->pos;
+        d[0] = p[1]; d[1] = p[2]; d[2] = p[3];
+    }
+    *(uint32_t *)((uint8_t *)o + 0x274) = 0;
+    *(uint32_t *)((uint8_t *)o + 0x270) = 0;
+    *(uint32_t *)((uint8_t *)o + 0x26c) = 0;
+    *(uint16_t *)((uint8_t *)o + 0x27c) = 0;
+    *(uint32_t *)((uint8_t *)o + 0x184) = 0;
+    o->rot[0] = 0;
+    *(uint32_t *)((uint8_t *)o + 0x180) = 0;
+    *(uint32_t *)((uint8_t *)o + 0x17c) = 0;
+    o->rot[1] = rec->rotY;
+    *(uint16_t *)((uint8_t *)o + 0x36c) = 0;
+    *(uint16_t *)((uint8_t *)o + 0x36a) = 0;
+    *(uint16_t *)((uint8_t *)o + 0x368) = 0;
+    *(uint16_t *)((uint8_t *)o + 0x2f4) = 0;
+    *(uint16_t *)((uint8_t *)o + 0x2f2) = 0;
+    *(uint16_t *)((uint8_t *)o + 0x2f0) = 0;
+#ifdef ACT_COVERAGE
+    {
+        static uint32_t seen[8][8];
+        if (!(seen[stage & 7][(rec->behaviour >> 5) & 7] & (1u << (rec->behaviour & 31)))) {
+            seen[stage & 7][(rec->behaviour >> 5) & 7] |= 1u << (rec->behaviour & 31);
+            re_log("COV spawn s%d b%d fn %p type %d", stage, rec->behaviour, (void *)o->fn, rec->type);
+        }
+    }
+#endif
+}

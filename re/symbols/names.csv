@@ -532,3 +532,18 @@ address,kind,name,comment,module
 0x00407b00,func,Game_ModeAllowsInput,"V: 0 if mode 7/0xb/0xc or netplay, else 1",ppj2dd
 0x00408b10,func,Opt_ResetPads,"V: sets 4 pad codes via 0x429900 from table 0x456a30, resets screen state",ppj2dd
 0x00408b80,func,Opt_Refresh,"V: calls 0x408ba0(0), and (1) when word 0x4cf120 nonzero",ppj2dd
+0x0041a9d0,func,StageObj_Spawn,"V: copies a spawn record into a slot, fn = tbl 0x473fc8[stage][behaviour]",ppj2dd
+0x0041e840,func,Obj_Init41e840,"V: stage 1 b5: variant!=0 model/typeinfo, mode 1 -> 0x41e870",ppj2dd
+0x0041f0c0,func,Obj_Init41f0c0,"V: stage 1 b7: body 0x46a220 -> 0x41f0f0",ppj2dd
+0x0042f0e0,func,Obj_Init42f0e0,"V: stage 0 b8: spring, bytes 3..6 -> 0x42edf0",ppj2dd
+0x0042f2f0,func,Obj_Init42f2f0,"V: stage 0 b10: spring k=60,70,80 -> 0x42f160",ppj2dd
+0x0042f350,func,Obj_State42f350,"V: per-tick: model 0x676d40 when 41b770 ready, 41b2b0, draw",ppj2dd
+0x0042f390,func,Obj_Init42f390,"V: stage 0 b12: draw flags 0xfffff -> 0x42f350",ppj2dd
+0x0042f3e0,func,Obj_State42f3e0,"V: per-tick: model 0x676a90 when 41b7a0 ready",ppj2dd
+0x0042f420,func,Obj_Setup42f420,"V: shared draw-flag setup mask 0x3ffff",ppj2dd
+0x0042f460,func,Obj_Init42f460,"V: stage 0 b9 -> 0x42f3e0",ppj2dd
+0x0042f480,func,Obj_State42f480,"V: per-tick: model 0x676a90 when word 0x4db8d8==0xc3",ppj2dd
+0x0042f4c0,func,Obj_Init42f4c0,"V: stage 0 b7 -> 0x42f480",ppj2dd
+0x0042f4e0,func,Obj_State42f4e0,"V: per-tick: model 0x676bc0 when 41b7a0 ready",ppj2dd
+0x0042f520,func,Obj_Init42f520,"V: stage 0 b11: mask 0x1ffff -> 0x42f4e0",ppj2dd
+0x0042f570,func,Obj_Init42f570,"V: stage 0 b13: b0f=5 -> 0x42f580",ppj2dd

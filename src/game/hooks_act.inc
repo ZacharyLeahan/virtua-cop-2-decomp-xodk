@@ -1,11 +1,27 @@
 /* Lane ACT: actor/task callbacks (enemy, object and effect behaviour). Same HOOK() format; keep sorted by address. */
 /* tbl_ActorCallbacks_46d858 (stage-object init callbacks), act_obj.c */
+HOOK(0x0041a9d0, StageObj_Spawn, 0)                  /* act_obj.c */
 HOOK(0x0041b450, Obj_DrawOnly, 0)                   /* act_obj.c */
 HOOK(0x0041e950, Obj_Init41e950, 0)                 /* act_obj.c (naked entry: stale local) */
 HOOK(0x0041ed70, Obj_Init41ed70, 0)                 /* act_obj.c (naked entry: stale local) */
 HOOK(0x00430770, Obj_Init430770, 0)                 /* act_obj.c */
 HOOK(0x00430c30, Obj_Init430c30, 0)                 /* act_obj.c */
 HOOK(0x004310e0, Obj_InitBodyByVariant, 0)          /* act_obj.c */
+/* act-b2 (act_stage0.c): tables 48ae80 (stage 0), 475d70 (stage 1) */
+HOOK(0x0041e840, Obj_Init41e840, 0)     /* act_stage0.c */
+HOOK(0x0041f0c0, Obj_Init41f0c0, 0)     /* act_stage0.c */
+HOOK(0x0042f0e0, Obj_Init42f0e0, 0)     /* act_stage0.c */
+HOOK(0x0042f2f0, Obj_Init42f2f0, 0)     /* act_stage0.c */
+HOOK(0x0042f350, Obj_State42f350, 0)    /* act_stage0.c */
+HOOK(0x0042f390, Obj_Init42f390, 0)     /* act_stage0.c */
+HOOK(0x0042f3e0, Obj_State42f3e0, 0)    /* act_stage0.c */
+HOOK(0x0042f420, Obj_Setup42f420, 0)    /* act_stage0.c */
+HOOK(0x0042f460, Obj_Init42f460, 0)     /* act_stage0.c */
+HOOK(0x0042f480, Obj_State42f480, 0)    /* act_stage0.c */
+HOOK(0x0042f4c0, Obj_Init42f4c0, 0)     /* act_stage0.c */
+HOOK(0x0042f4e0, Obj_State42f4e0, 0)    /* act_stage0.c */
+HOOK(0x0042f520, Obj_Init42f520, 0)     /* act_stage0.c */
+HOOK(0x0042f570, Obj_Init42f570, 0)     /* act_stage0.c */
 // ---- UNVERIFIED (act-b1): written and compiled, but no arcade-stage1/2/3 replay executes them (ACT_COVERAGE build).
 // Enable one only after a recording reaches it (stage 1 / stage 7 objects of table 46d858 / 475d70).
 // HOOK(0x00411520, Obj_Init411520, 0)                 /* act_obj.c */

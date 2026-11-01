@@ -592,7 +592,7 @@ address,size,name,callees,status,file
 0x0041bfd0,11,FUN_0041bfd0,0,todo,
 0x0041bfe0,45,Task_RunPhase10,0,done,hooks.inc
 0x0041c010,81,Task_RunPhase20,1,done,hooks.inc
-0x0041c070,487,FUN_0041c070,2,claimed,act-b2
+0x0041c070,487,FUN_0041c070,2,todo,
 0x0041c2a0,65,FUN_0041c2a0,4,todo,
 0x0041c2f0,288,FUN_0041c2f0,2,todo,
 0x0041c410,511,FUN_0041c410,6,todo,
@@ -703,7 +703,7 @@ address,size,name,callees,status,file
 0x004211e0,303,FUN_004211e0,2,todo,
 0x00421330,319,FUN_00421330,2,todo,
 0x00421490,281,FUN_00421490,1,todo,
-0x004215d0,285,FUN_004215d0,3,claimed,act-b2
+0x004215d0,285,FUN_004215d0,3,todo,
 0x00421710,165,FUN_00421710,3,todo,
 0x004217e0,222,FUN_004217e0,3,todo,
 0x004218c0,310,FUN_004218c0,3,todo,
@@ -730,7 +730,7 @@ address,size,name,callees,status,file
 0x00422a45,65,FUN_00422a45,2,todo,
 0x00422aa0,273,FUN_00422aa0,2,todo,
 0x00422bc0,462,FUN_00422bc0,12,todo,
-0x00422d90,249,FUN_00422d90,1,claimed,act-b2
+0x00422d90,249,FUN_00422d90,1,todo,
 0x00422e90,84,FUN_00422e90,5,todo,
 0x00422ef0,715,FUN_00422ef0,7,todo,
 0x004231c0,50,FUN_004231c0,0,todo,

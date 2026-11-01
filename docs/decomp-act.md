@@ -59,6 +59,11 @@ bit 2 and 0x780 cleared by 0x430770), +0x1c savedMode, +0x24 rec+0x10, +0x34 lin
 +0x3c model, +0x8c pos[3], +0x98 pos2[3], +0x278 rot[3] (int16; Body_Init reads them, so inits set them first),
 +0x36e rec+0x16, +0x370 matrix, +0x730 work area.
 
+**Recordings -> stage number (act-b2, `StageObj_Spawn` coverage, settled).** arcade-stage1 plays **stage 0** (table 0x48ae80; entries 0,1,4,5?,7-13,27,28),
+arcade-stage2 plays **stage 1** (table 0x475d70; behaviours 3,5,6,7,8,10), arcade-stage3 plays **stage 2** (table 0x461640; behaviours 5,7,8,19,20).
+The stage-0 spawns (0x4310e0, 0x430770, 0x430c30, 0x42f4c0, ...) also appear in the stage2 and stage3 runs: that is the attract demo before
+the course, not the course itself. So "stage N of the game" = stage number N-1; stages 3..7 are not reached by any recording.
+
 ## 2. What is replaced
 
 act-b1 (table 46d858, `act_obj.c`): 16 written.
@@ -69,6 +74,14 @@ act-b1 (table 46d858, `act_obj.c`): 16 written.
   and 41ed70 (tick 3547, the stale k.y read, identical); stage3 runs 430770, 430c30, 4310e0.
 - **UNVERIFIED (10, `//` block of hooks_act.inc):** 0x411520, 0x41f090, 0x41f1e0, 0x41f760, 0x41f9c0, 0x421f70, 0x422030,
   0x4220d0, 0x422980, 0x42fa30. No recording spawns those behaviours.
+
+act-b2 (`act_obj.c` + new `act_stage0.c`): 15 written, **all verified** (all 208 enabled hooks of all lanes, `RESULT identical`, state and draw,
+on arcade-stage1/2/3; tree = lane files at the working copy, r3d-b3 in-progress files included and building fine).
+- `StageObj_Spawn` 0x41a9d0 (leaf; the coverage probe lives in it: `ACT_COVERAGE` logs `COV spawn s<stage> b<behaviour> fn <addr> type <t>` per pair).
+- Stage 0 (table 48ae80), stage1 recording: inits 0x42f0e0, 0x42f2f0, 0x42f390, 0x42f460, 0x42f4c0, 0x42f520, 0x42f570; setup 0x42f420;
+  states 0x42f350, 0x42f3e0, 0x42f480, 0x42f4e0. Stage 1 (475d70), stage2 recording: inits 0x41e840, 0x41f0c0.
+- Not written (in the recordings, left for later): 0x41c070 (stage 0 entry 4, large), 0x422d90 (stage 1 entry 3, large), 0x4215d0 (stage 1 entry 10, 7-state
+  machine), 0x41e870, 0x41f0f0, 0x42f160, 0x42f580, 0x42edf0 (states with jump tables), stage 2 entries 0x411430, 0x411f00, 0x43f0d0, 0x440750, 0x440970.
 
 ## 3. Gotchas
 
@@ -96,8 +109,7 @@ act-b1 (table 46d858, `act_obj.c`): 16 written.
 
 ### How to pick the next table
 - `tbl_StageObjInit` (0x473fc8) gives each stage's table: stage 0/5 0x48ae80, 1 0x475d70, 2 0x461640, 3 0x4ccd18, 4/6 0x4866f0,
-  7 0x46d858. The arcade recordings play stages 1..3 of the game. Which stage numbers that is, is not settled yet: the
-  hooked inits ran in all three recordings, and they are all in 0x461640 and 0x48ae7c too. Do a coverage run first.
+  7 0x46d858. The arcade recordings play stages 1..3 of the game. Settled in act-b2 (section 1): stage1 = stage number 0 (0x48ae80), stage2 = 1 (0x475d70), stage3 = 2 (0x461640).
 - Best next: **0x475d70** (52 entries; 12 already written here, so most of what is left is new) and the per-tick
   **state functions** the inits install (0x431110, 0x430340, 0x430820, 0x41e9c0, 0x41edc0, 0x4229b0, ...). They are not table
   entries, and Ghidra put most of them inside larger functions: take the bounds from the disassembly, and hook each at
