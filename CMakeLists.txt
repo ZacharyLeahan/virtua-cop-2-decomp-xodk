@@ -16,6 +16,9 @@ endif()
 set(VC2_CFLAGS -march=i686 -mfpmath=387 -mno-sse -mincoming-stack-boundary=2
     -fno-strict-aliasing -fwrapv -Wall -Wno-unused-function)
 
+# every src/game/*.c is part of the replacement DLL (bulk-decomp lanes add files freely)
+file(GLOB VC2_GAME_SOURCES CONFIGURE_DEPENDS ${CMAKE_SOURCE_DIR}/src/game/*.c)
+
 add_library(vc2re SHARED
   src/harness/main.c
   src/harness/patch.c
@@ -25,11 +28,7 @@ add_library(vc2re SHARED
   src/harness/statehash.c
   src/harness/drawhash.c
   src/harness/hooks.c
-  src/game/math.c
-  src/game/loaders.c
-  src/game/frame.c
-  src/game/task.c
-  src/game/broken.c)
+  ${VC2_GAME_SOURCES})
 target_compile_options(vc2re PRIVATE ${VC2_CFLAGS})
 set_target_properties(vc2re PROPERTIES PREFIX "" OUTPUT_NAME vc2re)
 # fixed image base well away from the EXE (0x400000-0x83f000) and the 0x10000000 plug-ins
