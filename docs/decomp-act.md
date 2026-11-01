@@ -159,6 +159,11 @@ enm-b2 (`act_enemy_states.c`): 18 written (17 state functions + helper 0x4150d0 
 - (enm-b2) Coverage of state fns that ran (ACT_COVERAGE logs `COV enmfn <addr>` from Enemy_RunState): stage1 0x414c00 0x414cd0 0x415070 0x415150 0x415370 0x415460 0x42af40 0x42af70 0x42b010 0x42b030/50/70/90 0x42b0d0; stage2 adds 0x4151d0 0x415300 0x415390 0x415560 0x4159a0 0x415aa0; stage3 0x415300 0x42b0b0.
 - 0x437c10 only reads the low word of its 2nd arg, so the stale upper bits in `and eax,0xffff00ff` don't matter: pass `hp`.
 
+enm-b3 (`act_enemy_states.c`): 5 verified + 13 unverified written. Verified (all 267 enabled hooks, `RESULT identical`, state and draw, arcade-stage1/2/3; tools/m1 + src/harness at the working copy): State 9 0x414cd0, 0x415560, 0x4159a0, 0x415aa0 (stage2), 0x415840 (knock-back picker called from state 9).
+- UNVERIFIED (compiled, hooks commented in hooks_act.inc, no recording runs them): 0x415230, 0x4152d0, 0x415400, 0x4154d0, 0x415520, 0x415540, 0x415620, 0x4156b0, 0x4157a0 (= 0x415230), 0x415bc0, 0x415cd0, 0x42b1b0, 0x42b290.
+- (enm-b3) **x87 excess precision:** the original does `fstp [w1]` then `fld [w1]` (rounded to float). GCC forwards the extended value from the register, which was a 1-ulp divergence (0x415560, tick 2033 stage2). Re-read through `VF(x)` (volatile float load) whenever the original reloads a just-stored float.
+- (enm-b3) 0x414fd0 (dead-kind check) and 0x415020 are left as original calls; 0x414cd0's jump table maps only kinds exactly 8/0x10/0x18/0x20 to 0x43dab0/0x43efe0/0x426530/0x437690.
+
 ## 3. Gotchas
 
 - **Stale locals.** 0x41ed70 never writes k.y of the vector it passes to `Spring_Init` (the local at entry esp - 8) and

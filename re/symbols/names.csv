@@ -596,3 +596,21 @@ address,kind,name,comment,module
 0x0042b090,func,Enemy_State42b090,"V: state 0x15 (enm-b2)",ppj2dd
 0x0042b0b0,func,Enemy_State42b0b0,"V: state 0x16 (enm-b2)",ppj2dd
 0x0042b0d0,func,Enemy_State42b0d0,"V: state 0x21 knocked down / landing (enm-b2)",ppj2dd
+0x00414cd0,func,Enemy_State414cd0,"V: state 9 hit reaction (enm-b3)",ppj2dd
+0x00415560,func,Enemy_State415560,"V: thrown-back fall (enm-b3)",ppj2dd
+0x004159a0,func,Enemy_State4159a0,"V: thrown landing (enm-b3)",ppj2dd
+0x00415aa0,func,Enemy_State415aa0,"V: launch 0x33/0x34 (enm-b3)",ppj2dd
+0x00415840,func,Enemy_Hit415840,"V: knock-back by b4cf -> states 0x1d..0x23 (enm-b3)",ppj2dd
+0x00415230,func,Enemy_State415230,"U: tumble (enm-b3, unexecuted)",ppj2dd
+0x004152d0,func,Enemy_State4152d0,"U: state 5 motion 0x65 (enm-b3, unexecuted)",ppj2dd
+0x004157a0,func,Enemy_State4157a0,"U: tumble (enm-b3, unexecuted)",ppj2dd
+0x00415400,func,Enemy_State415400,"U: target hold (enm-b3, unexecuted)",ppj2dd
+0x004154d0,func,Enemy_State4154d0,"U: fire at frame 10 (enm-b3, unexecuted)",ppj2dd
+0x00415520,func,Enemy_State415520,"U: motSpeed 1 (enm-b3, unexecuted)",ppj2dd
+0x00415540,func,Enemy_State415540,"U: motSpeed 1 + 415150 (enm-b3, unexecuted)",ppj2dd
+0x00415620,func,Enemy_State415620,"U: gravity fall (enm-b3, unexecuted)",ppj2dd
+0x004156b0,func,Enemy_State4156b0,"U: hop (enm-b3, unexecuted)",ppj2dd
+0x00415bc0,func,Enemy_State415bc0,"U: launch from world vel (enm-b3, unexecuted)",ppj2dd
+0x00415cd0,func,Enemy_State415cd0,"U: countdown (enm-b3, unexecuted)",ppj2dd
+0x0042b1b0,func,Enemy_State42b1b0,"U: rise/throw (enm-b3, unexecuted)",ppj2dd
+0x0042b290,func,Enemy_State42b290,"U: throw 0x28 (enm-b3, unexecuted)",ppj2dd
