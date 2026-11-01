@@ -28,6 +28,9 @@ file(GLOB VC2_GAME_SOURCES CONFIGURE_DEPENDS ${CMAKE_SOURCE_DIR}/src/game/*.c)
 file(GLOB VC2_SYS_SOURCES ${CMAKE_SOURCE_DIR}/src/game/mode_*.c ${CMAKE_SOURCE_DIR}/src/game/input_decode.c
      ${CMAKE_SOURCE_DIR}/src/game/task_alloc.c)
 set_source_files_properties(${VC2_SYS_SOURCES} PROPERTIES COMPILE_OPTIONS "-mpreferred-stack-boundary=2")
+# Lane ACT (actor callbacks): same reason; no sibling-call jumps either, so callees run at the original call depth.
+file(GLOB VC2_ACT_SOURCES ${CMAKE_SOURCE_DIR}/src/game/act_*.c)
+set_source_files_properties(${VC2_ACT_SOURCES} PROPERTIES COMPILE_OPTIONS "-mpreferred-stack-boundary=2;-fno-optimize-sibling-calls")
 
 add_library(vc2re SHARED
   src/harness/main.c
