@@ -59,3 +59,265 @@
 0x004cedf8 uint8_t g_mouseState[16];
 0x00459620 int32_t g_menuReq9c51;  // set by WndProc on menu command 0x9c51 (in-game), consumed by Input_ReadPort
 0x00459624 int32_t g_menuReq9c42;  // set by WndProc on menu command 0x9c42, consumed by Input_ReadPort
+0x00426b90 void * __cdecl File_OpenBin(const char *name);  // open ..\BIN\name else <cd>BIN\name; MessageBox if missing (returns 0)
+0x00426c40 int __cdecl File_ReadRequests(void *hFile, void *req);  // read whole file into each buffer of a GfsReq list, close the handle
+0x0041a400 void __cdecl Asset_Init(void);  // clears the Saturn GFS-style request state, then CdAudio_Open
+0x0041a490 void __cdecl Asset_LoadFile(const char *name, void *dest);  // File_OpenBin + File_ReadRequests into the fixed buffer dest
+0x0041a5a0 void __cdecl Asset_RememberHandle(void);  // keeps the open file handle if the 'remember' flag is set
+0x0041a5e0 void __cdecl Asset_LoadMot(uint8_t index);  // MOTxxx.BIN from g_motFileTable then Mot_SelectTable
+0x0041a610 void __cdecl Asset_LoadModelPack(uint8_t index);  // P_xxx.BIN from g_modelFileTable then Model_RelocatePack
+0x0041a650 void __cdecl Asset_LoadTexPack(int index);  // wrapper for Tex_LoadPack
+0x0041a660 void __cdecl Asset_LoadCamMov(uint8_t index);  // CAMMOVn.BIN from g_camMovFileTable (index/3)
+0x0041a690 void __cdecl Asset_LoadSoundSet(int set);  // wrapper for Snd_LoadSet (FUN_00437de0)
+0x0041a6d0 void __cdecl Asset_LoadScene(uint8_t index);  // SCENExx.BIN from g_sceneFileTable then Scene_Relocate
+0x0041a750 void __cdecl Asset_LoadCommon(void);  // MOTCMN, MOT 3, T_/L_COMMON, P_COMMON
+0x0041a790 void __cdecl Asset_LoadWithRemember(void (__cdecl *loader)(int), int8_t arg);  // runs loader(arg) with g_assetFlags=2 (keep handle)
+0x0041a7c0 void __cdecl Asset_QueuePush(void (__cdecl *loader)(int), int8_t arg);  // ring queue of 10 loader calls
+0x0041a830 int __cdecl Asset_QueuePump(void);  // runs the queued loader at the tail; returns queue count
+0x004eb0e4 int32_t g_assetFile;  // HANDLE of the file being loaded (0 = none)
+0x004ea240 int32_t g_assetFileKept;  // handle kept by Asset_RememberHandle
+0x004ea220 uint32_t g_gfsReq[5];  // GfsReq: head dword, then one {dest, 0x800, count 0x200, endflag 2} entry
+0x004ea250 uint16_t g_gfsOpenParam[4];  // Saturn GFS open params (ignored by File_OpenBin)
+0x004ea25c int32_t g_gfsStatus;  // last GFS status (0x100 = done)
+0x004ea260 int32_t g_gfsInitResult;  // result of the GFS init stub
+0x004eb0e0 uint16_t g_assetLoaded;  // 1 after Asset_LoadFile until the handle is remembered / queue advances
+0x004eb144 uint8_t g_assetFlags;  // bit0 queued run, bit1 keep handle, bit2 reuse kept handle
+0x004eb140 int32_t g_assetQueueCount;  // entries in the loader ring queue
+0x004cebdc int32_t g_assetQueueHead;  // ring queue write index
+0x004cebe0 int32_t g_assetQueueTail;  // ring queue read index
+0x004eb0f0 uint32_t g_assetQueue[20];  // 10 x {fn ptr, int8 arg}
+0x004265f0 void __cdecl Task_InitPools(void);  // resets event RAM + the 64-node header pool
+0x00426680 uint8_t * __cdecl EvNode_Pop(void);  // take a 16-byte header from the free pool (hangs if empty)
+0x004266c0 int __cdecl EvNode_Push(uint8_t *node);  // return a header to the free pool
+0x00426700 void __cdecl EvList_Append(uint8_t *node);  // append a header to the task list
+0x00426730 void __cdecl EvNode_SplitAfter(uint8_t *node, uint32_t leftover);  // insert a free header of 'leftover' bytes after node
+0x00426770 uint8_t * __cdecl Event_Alloc(uint32_t size);  // allocate a task header + size bytes of event RAM
+0x00426960 void __cdecl EvList_Compact(void);  // slide live blocks down, freeing dead headers
+0x004dcda0 uint8_t * g_taskTail;  // last header in the task list
+0x004dcdac uint16_t g_eventRamUsed;  // bytes of event RAM allocated (limit 0x1000)
+0x004db988 uint16_t g_taskUnk4db988;  // cleared by Task_InitPools, otherwise unused
+0x004dbd90 uint8_t * g_nodeFreeHead;  // free header pool: head
+0x004dcda4 uint8_t * g_nodeFreeTail;  // free header pool: tail
+0x004db990 uint8_t g_nodePool[0x400];  // 64 x 16-byte task headers
+0x004dbda0 uint8_t g_eventRam[0x1000];  // event RAM (task bodies)
+0x00437de0 void __cdecl Snd_LoadSet(int set);  // per-stage sound bank loader: Snd_LoadWvp for a set of WVP ids
+0x0040a630 void __cdecl Tex_LoadPack(int8_t index);  // T_xxx.BIN + L_xxx.BIN into the bulk arena, hand-off to HGL slot 10
+# ---- lane R3D: matrix stack (SGL-style), projection ----
+0x00441730 int __cdecl R3d_IsOriginVisible(void);
+0x004417c0 void __cdecl Mat_GetCurrent(float *dst);
+0x00441820 void __cdecl Mat_ResetStack(void);
+0x004418a0 void __cdecl Mat_Multiply(const float *m);
+0x00441a70 int __cdecl Mat_Pop(void);
+0x00441a90 int __cdecl Mat_Push(void);
+0x00441ac0 int __cdecl Mat_PushUnit(void);
+0x00441af0 void __cdecl Mat_RotX(short angle);
+0x00441c00 void __cdecl Mat_RotY(short angle);
+0x00441d00 void __cdecl Mat_RotZ(short angle);
+0x00441e00 void __cdecl Mat_Scale(float sx, float sy, float sz);
+0x00441e70 void __cdecl Mat_Translate(float x, float y, float z);
+0x00441f00 void __cdecl Mat_InvertRotation(void);
+0x00441f70 void __cdecl Mat_SetUnit(float *dst);
+0x00441f90 void __cdecl Mat_RotateVector(const void *obj, float *out);
+0x00442000 void __cdecl Mat_Copy(float *dst, const float *src);
+0x00442060 void __cdecl Gfx_SetPerspective(short fov);
+0x00442100 void __cdecl Gfx_UpdateProjection(void);
+0x00442310 void __cdecl Gfx_SetWindow(short left, short top, short right, short bottom, short zlimit, short cx, short cy);
+0x00442360 void __cdecl Gfx_SetZDisplayLevel(short level);
+0x00442400 void __cdecl R3d_TransformVerts(const void *model, float *view, void *screen, int depthBias);
+0x004424d0 int __cdecl R3d_QuadCentreOnScreen(const void *quad);
+0x00445bb0 void __cdecl R3d_ProjectVertex(const float *v, void *out, int depthBias);
+0x004cf24c float *g_matTop;
+0x004cf280 float g_matStack[360];  // 30 entries of 12
+0x004cef98 float g_matScratch[12];
+0x0044dd90 float g_matUnit[12];
+0x004cf264 int16_t g_fov;
+0x004cf266 uint16_t g_winHalfW;
+0x004cf268 uint16_t g_winHalfH;
+0x004cf82c float g_focalHalfW;
+0x004cf260 float g_focal;
+0x004cf25c float g_projScaleX;
+0x004cf258 float g_projScaleY;
+0x004cf820 float g_nearZ;
+0x004cf824 float g_nearZx;
+0x004cf254 float g_farZ;
+0x004cf248 int32_t g_priorityBase;
+0x004c8918 int16_t g_zDisplayLevel;
+0x004cf82a int16_t g_scrCenterX;
+0x004cf828 int16_t g_scrCenterY;
+0x0052b8b8 float g_viewHalfW;
+0x0052b8bc float g_viewHalfH;
+0x004c8938 float g_depthScale;
+0x004cf250 uint16_t g_scrWidth;
+0x004cf252 uint16_t g_scrHeight;
+0x004421c0 void __cdecl R3d_DrawObject(const void *obj);
+0x004422b0 void __cdecl R3d_DrawObjectAlt(const void *obj);
+0x00442530 void __cdecl R3d_DrawModel(const void *obj, const float *view, void *screen);
+0x00443c90 void __cdecl R3d_DrawSpriteObj(const void *obj, int priority);
+0x00445dd0 void __cdecl R3d_DrawModelAlt(const void *obj, const float *view, void *screen);
+0x0040bdf0 void __cdecl Input_PollHw(void);  // Saturn SMPC peripheral poll shell (all stubs); ends in Input_PollDevices
+0x0040bfe0 void __cdecl Input_DecodePort(InputPort *port);  // dispatch on peripheral id of the raw block
+0x0040c1a0 void __cdecl Input_DecPad(InputPort *port, PadRaw *raw);  // id 0x02 digital pad
+0x0040c1d0 void __cdecl Input_DecMouse(InputPort *port, PadRaw *raw);  // id 0xe3 mouse
+0x0040c210 void __cdecl Input_DecAnalog(InputPort *port, PadRaw *raw);  // id 0x16 analog pad
+0x0040c270 void __cdecl Input_DecGun(InputPort *port, PadRaw *raw);  // id 0x25 light gun
+0x0040cac0 void __cdecl Input_PortLazyInit(InputPort *port);  // one-shot port refresh after the device changed
+0x0040c310 void __cdecl Cursor_UpdatePad(InputPort *port);  // per-tick cursor movement from d-pad
+0x0040c480 void __cdecl Cursor_UpdateMouse(InputPort *port);  // per-tick cursor movement from mouse/analog deltas
+0x0040c5e0 void __cdecl Cursor_UpdateGun(InputPort *port);  // per-tick cursor position from light gun
+0x0040c6e0 void __cdecl Cursor_UpdateNone(InputPort *port);  // no device
+0x0040c700 void __cdecl Input_ResetPorts(void);  // reset both ports
+0x0040c730 void __cdecl Input_ResetPort(InputPort *port);  // reset one port's cursor state
+0x0040d3c0 void __cdecl Input_ClearTable(void);  // zero byte 0 of 20 0x1c-byte records at 0x52b9b8
+0x00432840 void __cdecl Input_ReadPort(PadRaw *raw, int player);  // PC device state -> Saturn-style peripheral block
+0x00426b60 int __cdecl Smpc_Busy(void);  // stub, returns 0
+0x0042cc90 void __cdecl Net_SyncInput(PadRaw *raw1, PadRaw *raw2);  // netplay lockstep exchange of the raw port blocks
+0x004ceda0 int32_t g_joyIndex;  // joystick id used by Input_ReadPort (scratch)
+0x004ceda8 int32_t g_ssPortSel;  // Saturn VxD port number, 0 or 1 (scratch)
+0x0048f8b8 int32_t g_padDevice[2];  // device assigned to each player: 0 mouse, 1/2 keyboard sets, 3/4 analog joy 0/1, 5/6 pad joy 0/1, 7/8 Saturn pad port 0/1
+0x004cee78 uint16_t g_padPrevHeld[2];  // previous raw button word per player
+0x004cee04 uint8_t g_mouseButtons[4];  // DIMOUSESTATE.rgbButtons
+0x004cee20 uint32_t g_joyInfo[13];  // JOYINFOEX (dwSize 0x34, dwFlags 0xff)
+0x004cee68 uint32_t g_joyCenterY[2];  // joystick centre, per joystick
+0x004cee70 uint32_t g_joyCenterX[2];
+0x004cee88 int32_t g_segaJoyHandle;  // handle of segajoy.vxd (0 = none)
+0x004cedac int32_t g_ssPadType;  // Saturn pad driver: peripheral type
+0x004cedb0 int32_t g_ssPadSub;  // Saturn pad driver: sub type
+0x004cedb4 uint32_t g_ssPadX;  // Saturn pad driver: axes
+0x004cedb8 uint32_t g_ssPadY;
+0x004cedcc uint32_t g_ssPadButtons;
+0x004d4260 uint8_t g_cfgSsPad[8];  // [ini SSDeviceConfig] button indices per player: 3 buttons + analog sensitivity at [3]
+0x004d4268 uint8_t g_cfgMouse[3];  // mouse fire / reload button index, sensitivity-1
+0x004d4270 uint8_t g_cfgSsMouse[6];  // Saturn mouse: 2 buttons + sensitivity-1
+0x004d4278 uint8_t g_cfgJoyPad[8];  // joystick as pad: 4 button indices
+0x004d4280 uint8_t g_cfgJoyStick[8];  // joystick as stick: 3 button indices + sensitivity selector [3]
+0x004d4290 uint8_t g_cfgKeys[16];  // keyboard scan codes per player: A,B,C(0x4d4292..) / up,down,left,right,... in port bit order
+0x00489d8c int32_t g_netMode;  // nonzero in netplay
+0x00489d88 int32_t g_netIsClient;  // netplay: 0 = host
+0x004dcdb9 uint8_t g_gunLockMask;  // if nonzero, only players whose id bit is in the mask may use the in-game menu button
+0x0052b990 uint8_t g_p2MergeFlag;  // toggled by Input_Update for the 2P pad button mask
+
+0x0040d200 void __cdecl Input_InitCursorStyle(InputPort *port);  // choose cursor style handler (port->cursorFn) from the device type
+0x00444240 int __cdecl R3d_PolyFacing(const void *poly, const float *view);
+0x004442b0 int __cdecl R3d_VecFacing(const void *obj, const float *v);
+0x00444310 short __cdecl R3d_PolyShade(const void *poly);
+0x0052b8b4 int32_t g_polyCount;
+0x0052b8cc float g_viewW;
+0x0052b8d0 float g_viewH;
+0x004cf270 float g_lightDir[3];
+0x004632a8 int32_t g_gouraudTable[0x2000];
+0x00459614 int32_t g_cfgShading;
+0x00409cb0 int __cdecl PgStg_LoadAll(void);  // load every PG_STG*.DLL; returns 1 if none
+0x00409d50 void __cdecl PgStg_FreeAll(void);  // FreeLibrary all PG_STG DLLs
+0x00409d80 int __cdecl PgStg_LoadDll(const char *dllName);  // LoadLibrary + GetPGDLLInfo(&g_pgStgInfo[n])
+0x0041e120 void __cdecl PgStg_BuildList(void);  // fill g_pgStgList (netplay: only ids both peers have)
+0x00535740 uint32_t g_pgStgCount;  // number of loaded PG_STG DLLs
+0x00535750 uint8_t g_pgStgInfo[0x88];  // PgStgInfo records, 0x88 bytes each (array of more than 1)
+0x00535fd0 uint32_t g_pgStgModules[16];  // HMODULE per PG_STG DLL
+0x00446e70 int __cdecl File_MapWhole(void **out, const char *path, uint32_t size, uint32_t flags);  // open a RIFF MIDS song (file or memory image) into a MidsSong
+0x00446fd0 int __cdecl Mids_Parse(void *song, const void *riff, uint32_t size);  // parse RIFF MIDS image into blocks of MIDIEVENT data
+0x004471d0 int __cdecl Mids_ConvertBlock(const uint32_t *src3, void *block);  // expand a compact block into MIDIEVENT records
+0x004472d0 int __cdecl Mids_Free(void *song);  // free a MIDS song (closes the MIDI stream first)
+0x004459d0 void __cdecl Gfx_DrawSprite(const float *rect, const uint16_t *attr, int32_t w);
+0x00445ab0 void __cdecl Gfx_DrawRectPoly(const float *rect, const uint16_t *attr, int32_t w);
+0x00445d00 void __cdecl R3d_ProjectToSaturn(const float *p, float *out);
+0x00436e50 int __cdecl Port_SoftResetCombo(const uint8_t *port);  // A+B+C held with Start pressed (Saturn soft reset)
+0x00436e70 int __cdecl Mode_CheckSoftReset(void);  // on the combo, run the per-mode reset action; 1 = skip the mode handler
+0x00436ec0 void __cdecl Mode_SoftReset(void);  // reset action: back to the title (mode 3)
+0x00446390 void __cdecl Mode_Boot(void);  // mode 0: load the common assets
+0x0042e7e0 void __cdecl Mode_LogoInit(void);  // mode 1
+0x0042e8b0 void __cdecl Mode_Logo(void);  // mode 2: logo screens
+0x004109e0 void __cdecl Mode_TitleInit(void);  // mode 3
+0x00410a90 void __cdecl Mode_Title(void);  // mode 4: title menu
+0x004326d0 void __cdecl Mode_DemoInit(void);  // mode 5
+0x00432740 void __cdecl Mode_Demo(void);  // mode 6: attract demo
+0x00425240 void __cdecl Mode_Arcade(void);  // mode 7: arcade game sub-state dispatch
+0x0043ae50 void __cdecl Mode_MenuInit(void);  // mode 8
+0x0043b000 void __cdecl Mode_Menu(void);  // mode 9
+0x004318d0 void __cdecl Mode_Nothing(void);  // mode 10
+0x0042bd80 void __cdecl Mode_StageLoad(void);  // mode 11
+0x0042bdf0 void __cdecl Mode_StagePlay(void);  // mode 12
+0x00404e40 uint32_t __cdecl Rng_Next(void);
+0x004050b0 uint32_t __cdecl Rng_Next16(void);
+0x00404e60 short __cdecl Math_Atan2(float a, float b);
+0x00404ea0 void __cdecl Mat_TransformPoint(float x, float y, float z, float *out);
+0x00404f50 uint32_t __cdecl Num_ToBcd(uint32_t v);
+0x00405090 long double __cdecl Vec_Dot(const float *a, const float *b);
+0x004050f0 long double __cdecl Math_Sqrtf(float x);
+0x00404500 long double __cdecl Mat3_Det(const float *m);
+0x004049d0 void __cdecl Vec_ZeroSmall(float *v, float eps);
+0x00786ab4 uint32_t g_rngSeed;
+0x00424ea0 void __cdecl Arc_CommonTick(void);  // shared per-tick update for arcade sub-states (camera, tasks, timed events, HUD)
+0x00424980 void __cdecl Arc_Init(void);  // mode 7 sub-state 0
+0x00423870 void __cdecl Arc_MenuInit(void);  // mode 7 sub-state 1
+0x004238e0 void __cdecl Arc_Menu(void);  // mode 7 sub-state 2
+0x00426cd0 void __cdecl Arc_CourseIntro(void);  // mode 7 sub-state 3
+0x00426e10 void __cdecl Arc_CourseIntroWait(void);  // mode 7 sub-state 4
+0x00424a20 void __cdecl Arc_StageSetup(void);  // mode 7 sub-state 5
+0x0043a920 void __cdecl Arc_PlayersStart(void);  // mode 7 sub-state 6
+0x0043aaa0 void __cdecl Arc_PreRoll(void);  // mode 7 sub-state 7
+0x00424ab0 void __cdecl Arc_PlayInit(void);  // mode 7 sub-state 8
+0x00424b10 void __cdecl Arc_Play(void);  // mode 7 sub-state 9: the gameplay tick
+0x00424bc0 void __cdecl Arc_PlayerTick(void);  // per-player refresh for players not in state 2
+0x0041df10 void __cdecl Arc_EndInit(void);  // mode 7 sub-state 10
+0x0041dfe0 void __cdecl Arc_End(void);  // mode 7 sub-state 11
+0x00424cb0 void __cdecl Arc_ContinueInit(void);  // mode 7 sub-state 12
+0x00424d00 void __cdecl Arc_Continue(void);  // mode 7 sub-state 13
+0x00424d80 void __cdecl Arc_GameOverInit(void);  // mode 7 sub-state 14
+0x00424df0 void __cdecl Arc_GameOver(void);  // mode 7 sub-state 15
+0x0040e7e0 void __cdecl Arc_NameEntryInit(void);  // mode 7 sub-state 16
+0x0040e860 void __cdecl Arc_NameEntry(void);  // mode 7 sub-state 17
+0x00424e60 void __cdecl Arc_State20(void);  // mode 7 sub-state 20
+0x00424e20 void __cdecl Arc_Exit(void);  // mode 7 sub-state 21: back to mode 1
+0x00424f70 void __cdecl Arc_BgLoadInit(void);  // mode 7 sub-state 22
+0x00424fb0 void __cdecl Arc_BgLoad(void);  // mode 7 sub-state 23
+0x00425000 void __cdecl Arc_ResultsInit(void);  // mode 7 sub-state 24
+0x00425100 void __cdecl Arc_Results(void);  // mode 7 sub-state 25
+0x00424c40 void __cdecl Arc_EndCard(void);  // mode 7 sub-state 26
+0x00408430 void __cdecl Camera_StoreWorld(const void *cam);
+0x004084b0 void __cdecl Camera_ApplyView(const void *cam);
+0x00408520 void __cdecl Camera_CalcHalfFovY(void *cam);
+0x00408560 void __cdecl Camera_RailStep(void *cam);
+0x004086a0 void __cdecl Camera_AimAngles(const void *cam, int16_t *outPitch, int16_t *outYaw);
+0x004087e0 void __cdecl Camera_LookAtTarget(void *cam);
+0x00408820 void __cdecl Camera_TrackTarget(void *cam);
+0x00408950 void __cdecl Camera_CheckTargets(void *cam);
+0x004089c0 void __cdecl Camera_StartTracking(const uint8_t *t1, const uint8_t *t2);
+0x00403730 void __cdecl Hud_SyncFocal(void);
+0x004296d0 void __cdecl Camera_Update(void);
+0x00429790 void __cdecl Camera_UpdateNoRail(void);
+0x004297e0 void __cdecl Camera_Refresh(void);
+0x00429810 void __cdecl Camera_Drift(void);
+0x004db940 float g_cameraWorld[12];
+0x00437ff0 int __cdecl Snd_LoadWvp(int bank);  // load SE\*.WVP bank into DirectSound static buffers (needs g_dsound)
+0x004383c0 void __cdecl Snd_FreeWvp(int bank);  // release a loaded WVP bank
+0x00445680 void __cdecl Gfx_DrawSaturnQuad(const float *q, const uint16_t *attr);
+0x00445820 void __cdecl Gfx_DrawSaturnRect(const float *r, const uint16_t *attr, uint32_t w);
+0x00410e50 void __cdecl Title_State0(void);  // title sub-state 0 (press start)
+0x00410f10 void __cdecl Title_State1(void);  // title sub-state 1
+0x00416c30 void __cdecl Demo_State0(void);  // attract demo sub-state 0: start
+0x00416d20 void __cdecl Demo_State1(void);  // attract demo sub-state 1: per tick
+0x00409650 void __cdecl Demo_State2(void);  // attract demo sub-state 2: next demo stage
+0x004096b0 void __cdecl Demo_State3(void);  // attract demo sub-state 3
+0x00432800 void __cdecl Demo_State4(void);  // attract demo sub-state 4: leave to the title
+0x00404c90 void __cdecl Mat_FromRotVec(const float *v, float *out);
+0x004041b0 void __cdecl Body_AddForce(void *b, const float *f, const float *r);
+0x00404560 void __cdecl Body_Init(const uint8_t *actor, void *b, const uint32_t *params);
+0x00404a20 void __cdecl Body_Step(uint8_t *actor, void *b);
+0x00404640 void __cdecl Body_Update(uint8_t *actor, void *b);
+0x00404220 void __cdecl Body_Collide(uint8_t *actor, float *centroid, float *velB, float *up, void *b);
+0x00443c90 void __cdecl R3d_DrawModelNearClip(const void *obj, int depthBias);
+0x00429020 void __cdecl Actor_FaceCamera(uint8_t *actor);
+0x00429180 void __cdecl Camera_Reset(void);
+0x00429220 void __cdecl Camera_ResetAll(void);
+0x00429230 void __cdecl Camera_RestartRail(void);
+0x00429240 void __cdecl Camera_LoadRail(void);
+0x004292e0 void __cdecl Camera_HoldFov(void *cam);
+0x004292f0 void __cdecl Camera_ScriptWait(void *cam);
+0x00429330 void __cdecl Camera_ReturnToRail(void *cam);
+0x004293d0 void __cdecl Camera_SelectTargets(void);
+0x00429520 void __cdecl Camera_ZoomToTarget(void);
+0x004295c0 void __cdecl Camera_CalcReturnSteps(void);
+0x00429620 void __cdecl Camera_AimFromPoint(uint8_t *obj);
+0x0040c830 void __cdecl Input_PortStep(InputPort *port);  // one player's cursor update for this tick
+0x0040c7d0 void __cdecl Input_PlayersUpdate(void);  // per tick: step both players' ports
+0x0040c8c0 void __cdecl Input_PortAttract(const uint8_t *player);  // cursor visibility + style cycling for a player's port

@@ -233,3 +233,237 @@ address,kind,name,comment,module
 0x004b7388,label,tbl_StateFns_43ce20,"G: 5-entry state/handler pointer table, used by FUN_0043ce20",ppj2dd
 0x004b8690,label,tbl_StateFns_43f410,"G: 15-entry state/handler pointer table, used by FUN_0043f410",ppj2dd
 0x004ccd18,label,tbl_ActorCallbacks_4ccd18,"G: 6 callbacks, begins with the common actor/task set 41b450,4310e0,422980,422d90,41c070",ppj2dd
+0x0041a400,func,Asset_Init,"V: clears the Saturn GFS-style request state, then CdAudio_Open",ppj2dd
+0x0041a5a0,func,Asset_RememberHandle,"V: keeps the open file handle if the 'remember' flag is set",ppj2dd
+0x0041a690,func,Asset_LoadSoundSet,"V: wrapper for Snd_LoadSet (FUN_00437de0)",ppj2dd
+0x0041a790,func,Asset_LoadWithRemember,"V: runs loader(arg) with g_assetFlags=2 (keep handle)",ppj2dd
+0x0041a7c0,func,Asset_QueuePush,"V: ring queue of 10 loader calls",ppj2dd
+0x0041a830,func,Asset_QueuePump,"V: runs the queued loader at the tail; returns queue count",ppj2dd
+0x004eb0e4,label,g_assetFile,"V: HANDLE of the file being loaded (0 = none)",ppj2dd
+0x004ea240,label,g_assetFileKept,"V: handle kept by Asset_RememberHandle",ppj2dd
+0x004ea220,label,g_gfsReq,"V: GfsReq: head dword, then one {dest, 0x800, count 0x200, endflag 2} entry",ppj2dd
+0x004ea250,label,g_gfsOpenParam,"V: Saturn GFS open params (ignored by File_OpenBin)",ppj2dd
+0x004ea25c,label,g_gfsStatus,"V: last GFS status (0x100 = done)",ppj2dd
+0x004ea260,label,g_gfsInitResult,"V: result of the GFS init stub",ppj2dd
+0x004eb0e0,label,g_assetLoaded,"V: 1 after Asset_LoadFile until the handle is remembered / queue advances",ppj2dd
+0x004eb144,label,g_assetFlags,"V: bit0 queued run, bit1 keep handle, bit2 reuse kept handle",ppj2dd
+0x004eb140,label,g_assetQueueCount,"V: entries in the loader ring queue",ppj2dd
+0x004cebdc,label,g_assetQueueHead,"V: ring queue write index",ppj2dd
+0x004cebe0,label,g_assetQueueTail,"V: ring queue read index",ppj2dd
+0x004eb0f0,label,g_assetQueue,"V: 10 x {fn ptr, int8 arg}",ppj2dd
+0x004265f0,func,Task_InitPools,"V: resets event RAM + the 64-node header pool",ppj2dd
+0x00426680,func,EvNode_Pop,"V: take a 16-byte header from the free pool (hangs if empty)",ppj2dd
+0x004266c0,func,EvNode_Push,"V: return a header to the free pool",ppj2dd
+0x00426700,func,EvList_Append,"V: append a header to the task list",ppj2dd
+0x00426730,func,EvNode_SplitAfter,"V: insert a free header of 'leftover' bytes after node",ppj2dd
+0x00426960,func,EvList_Compact,"V: slide live blocks down, freeing dead headers",ppj2dd
+0x004dcda0,label,g_taskTail,"V: last header in the task list",ppj2dd
+0x004dcdac,label,g_eventRamUsed,"V: bytes of event RAM allocated (limit 0x1000)",ppj2dd
+0x004db988,label,g_taskUnk4db988,"V: cleared by Task_InitPools, otherwise unused",ppj2dd
+0x004dbd90,label,g_nodeFreeHead,"V: free header pool: head",ppj2dd
+0x004dcda4,label,g_nodeFreeTail,"V: free header pool: tail",ppj2dd
+0x004db990,label,g_nodePool,"V: 64 x 16-byte task headers",ppj2dd
+0x004dbda0,label,g_eventRam,"V: event RAM (task bodies)",ppj2dd
+0x00437de0,func,Snd_LoadSet,"V: per-stage sound bank loader: Snd_LoadWvp for a set of WVP ids",ppj2dd
+# ---------------- lane R3D: matrix stack / projection / 3D pipeline (Saturn SGL-style API) ----------------
+0x00441730,func,R3d_IsOriginVisible,"V: projects the current matrix's origin; 1 if inside the +-window half extents (z > 0)",ppj2dd
+0x004417c0,func,Mat_GetCurrent,"V: copy the current matrix (stack top) out (SGL slGetMatrix)",ppj2dd
+0x00441820,func,Mat_ResetStack,"V: stack pointer = base, base = identity (SGL slInitMatrix)",ppj2dd
+0x004418a0,func,Mat_Multiply,"V: current = m x current (SGL slMultiMatrix); scratch copy in g_matScratch",ppj2dd
+0x00441a70,func,Mat_Pop,"V: SGL slPopMatrix; returns 0 at the stack base",ppj2dd
+0x00441a90,func,Mat_Push,"V: SGL slPushMatrix (duplicate top); returns 0 when full",ppj2dd
+0x00441ac0,func,Mat_PushUnit,"V: SGL slPushUnitMatrix",ppj2dd
+0x00441af0,func,Mat_RotX,"V: SGL slRotX(angle), binary angle, inline sin/cos LUT",ppj2dd
+0x00441c00,func,Mat_RotY,"V: SGL slRotY(angle)",ppj2dd
+0x00441d00,func,Mat_RotZ,"V: SGL slRotZ(angle)",ppj2dd
+0x00441e00,func,Mat_Scale,"V: SGL slScale(sx,sy,sz)",ppj2dd
+0x00441e70,func,Mat_Translate,"V: SGL slTranslate(x,y,z)",ppj2dd
+0x00441f00,func,Mat_InvertRotation,"V: current rotation = its transpose, translation = 0",ppj2dd
+0x00441f70,func,Mat_SetUnit,"V: dst = identity (SGL slUnitMatrix)",ppj2dd
+0x00441f90,func,Mat_RotateVector,"V: out = rotation part of current x (obj+8) vector",ppj2dd
+0x00442000,func,Mat_Copy,"V: 12-float copy",ppj2dd
+0x00442060,func,Gfx_SetPerspective,"V: SGL slPerspective(fov): stores fov, recomputes focal lengths",ppj2dd
+0x00442310,func,Gfx_SetWindow,"V: SGL slWindow(l,t,r,b,zlimit,cx,cy): only zlimit used; next layer of the priority word",ppj2dd
+0x00442360,func,Gfx_SetZDisplayLevel,"V: SGL slZdspLevel(1..3): near plane = focal * 1/2, 1/4, 1/8",ppj2dd
+0x00442400,func,R3d_TransformVerts,"V: model points x current matrix -> view space, then R3d_ProjectVertex each",ppj2dd
+0x004424d0,func,R3d_QuadCentreOnScreen,"V: integer test of the packed quad centre against g_scrLimit",ppj2dd
+0x00445bb0,func,R3d_ProjectVertex,"V: view-space point -> screen x,y + depth float + HGL w word",ppj2dd
+0x004cf24c,label,g_matTop,"V: SGL matrix stack pointer (12 floats per entry); old name g_renderCamera",ppj2dd
+0x004cf280,label,g_matStack,"V: matrix stack, 0x30-byte entries up to 0x4cf820",ppj2dd
+0x004cef98,label,g_matScratch,"V: 12-float scratch the asm matrix ops write through",ppj2dd
+0x0044dd90,label,g_matUnit,"V: identity 3x4 matrix constant",ppj2dd
+0x004cf264,label,g_fov,"V: perspective angle (binary angle), set by Gfx_SetPerspective",ppj2dd
+0x004cf266,label,g_winHalfW,"V: u16 window half width (projection), set by the slWindow callers",ppj2dd
+0x004cf268,label,g_winHalfH,"V: u16 window half height",ppj2dd
+0x004cf82c,label,g_focalHalfW,"V: halfW / tan(fov/2)",ppj2dd
+0x004cf260,label,g_focal,"V: = g_focalHalfW (used by R3d_IsOriginVisible)",ppj2dd
+0x004cf25c,label,g_projScaleX,"V: viewportHalfW / tan(fov/2)",ppj2dd
+0x004cf258,label,g_projScaleY,"V: 1.5 * viewportHalfH / tan(fov/2)",ppj2dd
+0x004cf820,label,g_nearZ,"V: near plane = g_focalHalfW * zdsp level factor",ppj2dd
+0x004cf824,label,g_nearZx,"V: g_projScaleX * zdsp level factor",ppj2dd
+0x004cf254,label,g_farZ,"V: zlimit + near (Gfx_SetWindow)",ppj2dd
+0x004cf248,label,g_priorityBase,"V: HGL w-word priority layer base; slWindow subtracts 0x40000",ppj2dd
+0x004c8918,label,g_zDisplayLevel,"V: slZdspLevel argument",ppj2dd
+0x004cf82a,label,g_scrCenterX,"V: short, = (int)g_viewHalfW",ppj2dd
+0x004cf828,label,g_scrCenterY,"V: short, = (int)g_viewHalfH",ppj2dd
+0x0052b8b8,label,g_viewHalfW,"V: float, viewport half width (from HGL GetInfo)",ppj2dd
+0x0052b8bc,label,g_viewHalfH,"V: float, viewport half height",ppj2dd
+0x004c8938,label,g_depthScale,"V: float, view z -> HGL w-word scale",ppj2dd
+0x004cf250,label,g_scrWidth,"V: u16 screen width (set with slWindow by 0x418a00 / 0x440dd0)",ppj2dd
+0x004cf252,label,g_scrHeight,"V: u16 screen height",ppj2dd
+0x00443c90,func,R3d_DrawSpriteObj,"G: draws sprite-type objects (kinds 1..3) at a priority sub-layer",ppj2dd
+0x00445dd0,func,R3d_DrawModelAlt,"G: polygon pass for R3d_DrawObjectAlt",ppj2dd
+0x0040bdf0,func,Input_PollHw,"V: Saturn SMPC peripheral poll shell (all stubs); ends in Input_PollDevices",ppj2dd
+0x0040c1a0,func,Input_DecPad,"V: id 0x02 digital pad",ppj2dd
+0x0040c1d0,func,Input_DecMouse,"V: id 0xe3 mouse",ppj2dd
+0x0040c210,func,Input_DecAnalog,"V: id 0x16 analog pad",ppj2dd
+0x0040c270,func,Input_DecGun,"V: id 0x25 light gun",ppj2dd
+0x0040cac0,func,Input_PortLazyInit,"V: one-shot port refresh after the device changed",ppj2dd
+0x0040c310,func,Cursor_UpdatePad,"V: per-tick cursor movement from d-pad",ppj2dd
+0x0040c480,func,Cursor_UpdateMouse,"V: per-tick cursor movement from mouse/analog deltas",ppj2dd
+0x0040c5e0,func,Cursor_UpdateGun,"V: per-tick cursor position from light gun",ppj2dd
+0x0040c6e0,func,Cursor_UpdateNone,"V: no device",ppj2dd
+0x0040c700,func,Input_ResetPorts,"V: reset both ports",ppj2dd
+0x0040c730,func,Input_ResetPort,"V: reset one port's cursor state",ppj2dd
+0x0040d3c0,func,Input_ClearTable,"V: zero byte 0 of 20 0x1c-byte records at 0x52b9b8",ppj2dd
+0x00426b60,func,Smpc_Busy,"V: stub, returns 0",ppj2dd
+0x004ceda0,label,g_joyIndex,"V: joystick id used by Input_ReadPort (scratch)",ppj2dd
+0x004ceda8,label,g_ssPortSel,"V: Saturn VxD port number, 0 or 1 (scratch)",ppj2dd
+0x0048f8b8,label,g_padDevice,"V: device assigned to each player: 0 mouse, 1/2 keyboard sets, 3/4 analog joy 0/1, 5/6 pad joy 0/1, 7/8 Saturn pad port 0/1",ppj2dd
+0x004cee78,label,g_padPrevHeld,"V: previous raw button word per player",ppj2dd
+0x004cee04,label,g_mouseButtons,"V: DIMOUSESTATE.rgbButtons",ppj2dd
+0x004cee20,label,g_joyInfo,"V: JOYINFOEX (dwSize 0x34, dwFlags 0xff)",ppj2dd
+0x004cee68,label,g_joyCenterY,"V: joystick centre, per joystick",ppj2dd
+0x004cee70,label,g_joyCenterX,"",ppj2dd
+0x004cee88,label,g_segaJoyHandle,"V: handle of segajoy.vxd (0 = none)",ppj2dd
+0x004cedac,label,g_ssPadType,"V: Saturn pad driver: peripheral type",ppj2dd
+0x004cedb0,label,g_ssPadSub,"V: Saturn pad driver: sub type",ppj2dd
+0x004cedb4,label,g_ssPadX,"V: Saturn pad driver: axes",ppj2dd
+0x004cedb8,label,g_ssPadY,"",ppj2dd
+0x004cedcc,label,g_ssPadButtons,"",ppj2dd
+0x004d4260,label,g_cfgSsPad,"V: [ini SSDeviceConfig] button indices per player: 3 buttons + analog sensitivity at [3]",ppj2dd
+0x004d4268,label,g_cfgMouse,"V: mouse fire / reload button index, sensitivity-1",ppj2dd
+0x004d4270,label,g_cfgSsMouse,"V: Saturn mouse: 2 buttons + sensitivity-1",ppj2dd
+0x004d4278,label,g_cfgJoyPad,"V: joystick as pad: 4 button indices",ppj2dd
+0x004d4280,label,g_cfgJoyStick,"V: joystick as stick: 3 button indices + sensitivity selector [3]",ppj2dd
+0x004d4290,label,g_cfgKeys,"V: keyboard scan codes per player: A,B,C(0x4d4292..) / up,down,left,right,... in port bit order",ppj2dd
+0x00489d8c,label,g_netMode,"V: nonzero in netplay",ppj2dd
+0x00489d88,label,g_netIsClient,"V: netplay: 0 = host",ppj2dd
+0x004dcdb9,label,g_gunLockMask,"V: if nonzero, only players whose id bit is in the mask may use the in-game menu button",ppj2dd
+0x0052b990,label,g_p2MergeFlag,"V: toggled by Input_Update for the 2P pad button mask",ppj2dd
+0x0040d200,func,Input_InitCursorStyle,"V: choose cursor style handler (port->cursorFn) from the device type",ppj2dd
+0x00442530,func,R3d_DrawModel,"V: polygon pass: w>0, backface (R3d_PolyFacing), centre/outcode visibility, flat shade, HGL slot 11",ppj2dd
+0x00444240,func,R3d_PolyFacing,"V: rotated normal . view position of point 0, *256, rounded; 1 if <= 0 (facing)",ppj2dd
+0x004442b0,func,R3d_VecFacing,"V: like R3d_PolyFacing for an object's vector against a given view point",ppj2dd
+0x00444310,func,R3d_PolyShade,"V: rotated normal . g_lightDir * 0.3, truncated: flat shade offset",ppj2dd
+0x0052b8b4,label,g_polyCount,"V: polygons considered by R3d_DrawModel* (statistics)",ppj2dd
+0x0052b8cc,label,g_viewW,"V: float viewport width (outcode right edge)",ppj2dd
+0x0052b8d0,label,g_viewH,"V: float viewport height",ppj2dd
+0x004cf270,label,g_lightDir,"V: float[3] light direction (view space) for R3d_PolyShade",ppj2dd
+0x004632a8,label,g_gouraudTable,"V: int32[4] per entry, per-vertex gouraud offsets for HGL_PF_GOURAUD polys",ppj2dd
+0x00446fd0,func,Mids_Parse,"V: parse RIFF MIDS image into blocks of MIDIEVENT data",ppj2dd
+0x004471d0,func,Mids_ConvertBlock,"V: expand a compact block into MIDIEVENT records",ppj2dd
+0x004472d0,func,Mids_Free,"V: free a MIDS song (closes the MIDI stream first)",ppj2dd
+0x00445ab0,func,Gfx_DrawRectPoly,"V: like Gfx_DrawSprite but submitted as a 4-vertex poly through HGL slot 11",ppj2dd
+0x00445d00,func,R3d_ProjectToSaturn,"V: model point x current matrix -> projected -> 352x240 Saturn screen coordinates",ppj2dd
+0x00436e50,func,Port_SoftResetCombo,"V: A+B+C held with Start pressed (Saturn soft reset)",ppj2dd
+0x00436e70,func,Mode_CheckSoftReset,"V: on the combo, run the per-mode reset action; 1 = skip the mode handler",ppj2dd
+0x00436ec0,func,Mode_SoftReset,"V: reset action: back to the title (mode 3)",ppj2dd
+0x00446390,func,Mode_Boot,"V: mode 0: load the common assets",ppj2dd
+0x0042e7e0,func,Mode_LogoInit,"V: mode 1",ppj2dd
+0x0042e8b0,func,Mode_Logo,"V: mode 2: logo screens",ppj2dd
+0x004109e0,func,Mode_TitleInit,"V: mode 3",ppj2dd
+0x00410a90,func,Mode_Title,"V: mode 4: title menu",ppj2dd
+0x004326d0,func,Mode_DemoInit,"V: mode 5",ppj2dd
+0x00432740,func,Mode_Demo,"V: mode 6: attract demo",ppj2dd
+0x00425240,func,Mode_Arcade,"V: mode 7: arcade game sub-state dispatch",ppj2dd
+0x0043ae50,func,Mode_MenuInit,"V: mode 8",ppj2dd
+0x0043b000,func,Mode_Menu,"V: mode 9",ppj2dd
+0x004318d0,func,Mode_Nothing,"V: mode 10",ppj2dd
+0x0042bd80,func,Mode_StageLoad,"V: mode 11",ppj2dd
+0x0042bdf0,func,Mode_StagePlay,"V: mode 12",ppj2dd
+0x00404e40,func,Rng_Next,"V: LCG seed*0x41c64e6d+0x3039 in g_rngSeed, returns the new seed",ppj2dd
+0x004050b0,func,Rng_Next16,"V: (Rng_Next() >> 16) & 0xffff",ppj2dd
+0x00404e60,func,Math_Atan2,"V: (short)round(atan2(b,a) * 32767/3.1415925) via fpatan",ppj2dd
+0x00404ea0,func,Mat_TransformPoint,"V: out = (x,y,z) x current matrix",ppj2dd
+0x00404f50,func,Num_ToBcd,"V: decimal digits -> packed BCD nibbles (8 digits)",ppj2dd
+0x00405090,func,Vec_Dot,"V: 3-float dot product in ST0",ppj2dd
+0x004050f0,func,Math_Sqrtf,"V: fsqrt rounded to float",ppj2dd
+0x00404500,func,Mat3_Det,"V: 3x3 determinant",ppj2dd
+0x004049d0,func,Vec_ZeroSmall,"V: zero components with |v| < eps",ppj2dd
+0x00786ab4,label,g_rngSeed,"V: Rng_Next state",ppj2dd
+0x00424ea0,func,Arc_CommonTick,"V: shared per-tick update for arcade sub-states (camera, tasks, timed events, HUD)",ppj2dd
+0x00424980,func,Arc_Init,"V: mode 7 sub-state 0",ppj2dd
+0x00423870,func,Arc_MenuInit,"V: mode 7 sub-state 1",ppj2dd
+0x004238e0,func,Arc_Menu,"V: mode 7 sub-state 2",ppj2dd
+0x00426cd0,func,Arc_CourseIntro,"V: mode 7 sub-state 3",ppj2dd
+0x00426e10,func,Arc_CourseIntroWait,"V: mode 7 sub-state 4",ppj2dd
+0x00424a20,func,Arc_StageSetup,"V: mode 7 sub-state 5",ppj2dd
+0x0043a920,func,Arc_PlayersStart,"V: mode 7 sub-state 6",ppj2dd
+0x0043aaa0,func,Arc_PreRoll,"V: mode 7 sub-state 7",ppj2dd
+0x00424ab0,func,Arc_PlayInit,"V: mode 7 sub-state 8",ppj2dd
+0x00424b10,func,Arc_Play,"V: mode 7 sub-state 9: the gameplay tick",ppj2dd
+0x00424bc0,func,Arc_PlayerTick,"V: per-player refresh for players not in state 2",ppj2dd
+0x0041df10,func,Arc_EndInit,"V: mode 7 sub-state 10",ppj2dd
+0x0041dfe0,func,Arc_End,"V: mode 7 sub-state 11",ppj2dd
+0x00424cb0,func,Arc_ContinueInit,"V: mode 7 sub-state 12",ppj2dd
+0x00424d00,func,Arc_Continue,"V: mode 7 sub-state 13",ppj2dd
+0x00424d80,func,Arc_GameOverInit,"V: mode 7 sub-state 14",ppj2dd
+0x00424df0,func,Arc_GameOver,"V: mode 7 sub-state 15",ppj2dd
+0x0040e7e0,func,Arc_NameEntryInit,"V: mode 7 sub-state 16",ppj2dd
+0x0040e860,func,Arc_NameEntry,"V: mode 7 sub-state 17",ppj2dd
+0x00424e60,func,Arc_State20,"V: mode 7 sub-state 20",ppj2dd
+0x00424e20,func,Arc_Exit,"V: mode 7 sub-state 21: back to mode 1",ppj2dd
+0x00424f70,func,Arc_BgLoadInit,"V: mode 7 sub-state 22",ppj2dd
+0x00424fb0,func,Arc_BgLoad,"V: mode 7 sub-state 23",ppj2dd
+0x00425000,func,Arc_ResultsInit,"V: mode 7 sub-state 24",ppj2dd
+0x00425100,func,Arc_Results,"V: mode 7 sub-state 25",ppj2dd
+0x00424c40,func,Arc_EndCard,"V: mode 7 sub-state 26",ppj2dd
+0x00408430,func,Camera_StoreWorld,"V: camera-to-world matrix (translate, yaw, pitch, roll, inverse screen scale) into g_cameraWorld",ppj2dd
+0x004084b0,func,Camera_ApplyView,"V: current matrix x= RotZ(-rz) RotX(-rx) RotY(-ry) Translate(-pos), then Camera_StoreWorld",ppj2dd
+0x00408520,func,Camera_CalcHalfFovY,"V: cam+0x1a = Math_Atan2(g_focal, halfH)",ppj2dd
+0x00408560,func,Camera_RailStep,"V: CAMMOV playback: one 16-byte key (pos, yaw, pitch) per tick; stops list; end -> 0x429240",ppj2dd
+0x004086a0,func,Camera_AimAngles,"V: pitch/yaw from the camera to the tracked target (or midpoint of two)",ppj2dd
+0x004087e0,func,Camera_LookAtTarget,"V: camera callback: rx/ry = Camera_AimAngles",ppj2dd
+0x00408820,func,Camera_TrackTarget,"V: camera callback: turn towards the target over trackSteps ticks, then LookAtTarget",ppj2dd
+0x00408950,func,Camera_CheckTargets,"V: when the tracked actors stop (+0x550), switch the camera to callback 0x4292f0",ppj2dd
+0x004089c0,func,Camera_StartTracking,"V: initial aim error into 0x4db970/74, nearer target into 0x4db978",ppj2dd
+0x00403730,func,Hud_SyncFocal,"V: focal-dependent sprite scales in the 0x52b770 records",ppj2dd
+0x00429790,func,Camera_UpdateNoRail,"V: Camera_Update without the rail step and the light",ppj2dd
+0x004297e0,func,Camera_Refresh,"V: projection + view from g_camera only",ppj2dd
+0x00429810,func,Camera_Drift,"V: pos += vel (+0x60), angles/fov += steps, then refresh",ppj2dd
+0x004db940,label,g_cameraWorld,"V: camera-to-world 3x4 matrix (Camera_StoreWorld)",ppj2dd
+0x004383c0,func,Snd_FreeWvp,"V: release a loaded WVP bank",ppj2dd
+0x00445680,func,Gfx_DrawSaturnQuad,"V: 4 corners in centred Saturn-screen units -> HGL poly, depth word from z / g_farZ",ppj2dd
+0x00445820,func,Gfx_DrawSaturnRect,"V: rect in Saturn-screen units -> sprite (type 1) or 4-vertex poly",ppj2dd
+0x00410e50,func,Title_State0,"V: title sub-state 0 (press start)",ppj2dd
+0x00410f10,func,Title_State1,"V: title sub-state 1",ppj2dd
+0x00416c30,func,Demo_State0,"V: attract demo sub-state 0: start",ppj2dd
+0x00416d20,func,Demo_State1,"V: attract demo sub-state 1: per tick",ppj2dd
+0x00409650,func,Demo_State2,"V: attract demo sub-state 2: next demo stage",ppj2dd
+0x004096b0,func,Demo_State3,"V: attract demo sub-state 3",ppj2dd
+0x00432800,func,Demo_State4,"V: attract demo sub-state 4: leave to the title",ppj2dd
+0x00404c90,func,Mat_FromRotVec,"V: rotation matrix from axis*angle (Rodrigues), used by the rigid-body integrator 0x404a20",ppj2dd
+0x004041b0,func,Body_AddForce,"V: queue force + application point on a RigidBody (slot = low byte of nForces)",ppj2dd
+0x00404560,func,Body_Init,"V: RigidBody from a parameter block and the actor's angles (+0x278..)",ppj2dd
+0x00404a20,func,Body_Step,"V: integrate queued forces into actor vel/pos (+gravity) and body orientation",ppj2dd
+0x00404640,func,Body_Update,"V: per-tick body update: ground contacts of the 8 points, camera dir in body space, Body_Collide, Body_Step, sleep",ppj2dd
+0x00404220,func,Body_Collide,"G: contact response (centroid, body-space velocity, up vector)",ppj2dd
+0x00443c90,func,R3d_DrawModelNearClip,"V: kinds 1..3 of R3d_DrawObject: transform+project, polys fully in front drawn like R3d_DrawModel, partly behind -> 0x442930 subdivision",ppj2dd
+0x00442930,func,R3d_NearClipSubdivide,"V: recursive quadrant split of a quad crossing the near plane (depth doubles to 0x20); first quadrant uses an unwritten local (original bug)",ppj2dd
+0x00429020,func,Actor_FaceCamera,"V: actor +0x2bc = yaw to the camera - actor yaw - 0x8000 (unless flag 0x800)",ppj2dd
+0x00429180,func,Camera_Reset,"V: g_camera to defaults (fov 0x182d, behaviour Camera_HoldFov)",ppj2dd
+0x00429220,func,Camera_ResetAll,"V: Camera_Reset + Camera_RestartRail",ppj2dd
+0x00429230,func,Camera_RestartRail,"V: keyIndex (= g_stageTimer) = 0, Camera_LoadRail",ppj2dd
+0x00429240,func,Camera_LoadRail,"V: CAMMOV rail g_camRailIndex of the stage/scene from table 0x4affd0: pose from key 0",ppj2dd
+0x004292e0,func,Camera_HoldFov,"V: default camera behaviour: fov = fovTarget",ppj2dd
+0x004292f0,func,Camera_ScriptWait,"V: behaviour: wait cam+0x22 ticks, then Camera_ReturnToRail over 30 ticks",ppj2dd
+0x00429330,func,Camera_ReturnToRail,"V: behaviour: step fov/pitch/yaw back to the rail, then release the targets",ppj2dd
+0x004293d0,func,Camera_SelectTargets,"V: pick the tracked actor(s) among the 10 slots, start Camera_TrackTarget",ppj2dd
+0x00429520,func,Camera_ZoomToTarget,"V: fovSpeed so the target fills the view over the remaining tracking ticks",ppj2dd
+0x004295c0,func,Camera_CalcReturnSteps,"V: per-tick fov/pitch/yaw steps back to fovTarget / rail angles",ppj2dd
+0x00429620,func,Camera_AimFromPoint,"V: actor aim offsets (+0x54c/+0x54e) from a point to the camera",ppj2dd
+0x004db8a6,label,g_camRailIndex,"V: index of the running CAMMOV rail in the scene",ppj2dd
+0x0040c830,func,Input_PortStep,"V: one player's cursor update for this tick",ppj2dd
+0x0040c7d0,func,Input_PlayersUpdate,"V: per tick: step both players' ports",ppj2dd
+0x0040c8c0,func,Input_PortAttract,"V: cursor visibility + style cycling for a player's port",ppj2dd

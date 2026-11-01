@@ -9,7 +9,7 @@
 /* Call whatever lives at addr: CALL(void, __cdecl, 0x441840, (void *))(ptr) */
 #define CALL(R, CC, addr, ARGS) ((R (CC *) ARGS)(uintptr_t)(addr))
 
-/* ---- functions: 1266 ---- */
+/* ---- functions: 1681 ---- */
 #define VA_FUN_00401000 0x00401000u
 #define FUN_00401000 CALL(void, __cdecl, VA_FUN_00401000, (void)) /* [G] */
 #define VA_FUN_004010d0 0x004010d0u
@@ -67,8 +67,8 @@
 #define FUN_00403660 CALL(void, __fastcall, VA_FUN_00403660, (uint32_t, uint32_t)) /* [G] */
 #define VA_FUN_00403720 0x00403720u
 #define FUN_00403720 CALL(void, __cdecl, VA_FUN_00403720, (void)) /* [G] */
-#define VA_FUN_00403730 0x00403730u
-#define FUN_00403730 CALL(void, __cdecl, VA_FUN_00403730, (void)) /* [G] */
+#define VA_Hud_SyncFocal 0x00403730u
+#define Hud_SyncFocal CALL(void, __cdecl, VA_Hud_SyncFocal, (void)) /* [S] */
 #define VA_FUN_004037b0 0x004037b0u
 #define FUN_004037b0 CALL(void, __cdecl, VA_FUN_004037b0, (uint32_t)) /* [G] */
 #define VA_FUN_00403940 0x00403940u
@@ -79,12 +79,28 @@
 #define FUN_00403960 CALL(void, __cdecl, VA_FUN_00403960, (void)) /* [G] */
 #define VA_caseD_0 0x00403980u
 #define caseD_0 CALL(uint32_t, __cdecl, VA_caseD_0, (void)) /* [G] */
+#define VA_caseD_1 0x00403a60u
+#define caseD_1 CALL(uint32_t, __cdecl, VA_caseD_1, (void)) /* [G] */
+#define VA_FUN_00403aa0 0x00403aa0u
+#define FUN_00403aa0 CALL(void, __cdecl, VA_FUN_00403aa0, (uint8_t)) /* [G] */
+#define VA_FUN_00403b40 0x00403b40u
+#define FUN_00403b40 CALL(void, __cdecl, VA_FUN_00403b40, (uint32_t)) /* [G] */
+#define VA_FUN_00403ce0 0x00403ce0u
+#define FUN_00403ce0 CALL(void, __cdecl, VA_FUN_00403ce0, (uint32_t)) /* [G] */
+#define VA_FUN_00403de0 0x00403de0u
+#define FUN_00403de0 CALL(void, __cdecl, VA_FUN_00403de0, (uint8_t)) /* [G] */
+#define VA_FUN_00403e10 0x00403e10u
+#define FUN_00403e10 CALL(void, __cdecl, VA_FUN_00403e10, (uint8_t)) /* [G] */
+#define VA_FUN_00403e50 0x00403e50u
+#define FUN_00403e50 CALL(void, __cdecl, VA_FUN_00403e50, (void)) /* [G] */
 #define VA_FUN_00403eb0 0x00403eb0u
 #define FUN_00403eb0 CALL(void, __cdecl, VA_FUN_00403eb0, (uint8_t)) /* [G] */
 #define VA_FUN_00403f30 0x00403f30u
 #define FUN_00403f30 CALL(void, __cdecl, VA_FUN_00403f30, (void)) /* [G] */
 #define VA_FUN_00403fd0 0x00403fd0u
 #define FUN_00403fd0 CALL(void, __cdecl, VA_FUN_00403fd0, (void)) /* [G] */
+#define VA_FUN_00404080 0x00404080u
+#define FUN_00404080 CALL(void, __cdecl, VA_FUN_00404080, (void)) /* [G] */
 #define VA_FUN_00404090 0x00404090u
 #define FUN_00404090 CALL(void, __cdecl, VA_FUN_00404090, (int)) /* [G] */
 #define VA_FUN_004040c0 0x004040c0u
@@ -93,46 +109,48 @@
 #define FUN_00404100 CALL(void, __cdecl, VA_FUN_00404100, (short)) /* [G] */
 #define VA_FUN_00404140 0x00404140u
 #define FUN_00404140 CALL(void, __cdecl, VA_FUN_00404140, (short, short, uint8_t *)) /* [G] */
-#define VA_FUN_004041b0 0x004041b0u
-#define FUN_004041b0 CALL(void, __cdecl, VA_FUN_004041b0, (int, uint32_t *, uint32_t *)) /* [G] */
-#define VA_FUN_00404220 0x00404220u
-#define FUN_00404220 CALL(void, __cdecl, VA_FUN_00404220, (uint32_t, float *, float *, float *, int)) /* [G] */
-#define VA_FUN_00404500 0x00404500u
-#define FUN_00404500 CALL(long double, __cdecl, VA_FUN_00404500, (float *)) /* [G] */
-#define VA_FUN_00404560 0x00404560u
-#define FUN_00404560 CALL(void, __cdecl, VA_FUN_00404560, (int, int, uint32_t *)) /* [G] */
-#define VA_FUN_00404640 0x00404640u
-#define FUN_00404640 CALL(void, __cdecl, VA_FUN_00404640, (int, int)) /* [G] */
-#define VA_FUN_004049d0 0x004049d0u
-#define FUN_004049d0 CALL(void, __cdecl, VA_FUN_004049d0, (int, float)) /* [G] */
-#define VA_FUN_00404a20 0x00404a20u
-#define FUN_00404a20 CALL(void, __cdecl, VA_FUN_00404a20, (int, int)) /* [G] */
-#define VA_FUN_00404c90 0x00404c90u
-#define FUN_00404c90 CALL(void, __cdecl, VA_FUN_00404c90, (float *, float *)) /* [G] */
-#define VA_FUN_00404e40 0x00404e40u
-#define FUN_00404e40 CALL(void, __cdecl, VA_FUN_00404e40, (void)) /* [G] */
-#define VA_FUN_00404e60 0x00404e60u
-#define FUN_00404e60 CALL(short, __cdecl, VA_FUN_00404e60, (float, float)) /* [G] */
-#define VA_FUN_00404ea0 0x00404ea0u
-#define FUN_00404ea0 CALL(void, __cdecl, VA_FUN_00404ea0, (float, float, float, float *)) /* [G] */
+#define VA_Body_AddForce 0x004041b0u
+#define Body_AddForce CALL(void, __cdecl, VA_Body_AddForce, (void *, const float *, const float *)) /* [S] */
+#define VA_Body_Collide 0x00404220u
+#define Body_Collide CALL(void, __cdecl, VA_Body_Collide, (uint8_t *, float *, float *, float *, void *)) /* [S] */
+#define VA_Mat3_Det 0x00404500u
+#define Mat3_Det CALL(long double, __cdecl, VA_Mat3_Det, (const float *)) /* [S] */
+#define VA_Body_Init 0x00404560u
+#define Body_Init CALL(void, __cdecl, VA_Body_Init, (const uint8_t *, void *, const uint32_t *)) /* [S] */
+#define VA_Body_Update 0x00404640u
+#define Body_Update CALL(void, __cdecl, VA_Body_Update, (uint8_t *, void *)) /* [S] */
+#define VA_Vec_ZeroSmall 0x004049d0u
+#define Vec_ZeroSmall CALL(void, __cdecl, VA_Vec_ZeroSmall, (float *, float)) /* [S] */
+#define VA_Body_Step 0x00404a20u
+#define Body_Step CALL(void, __cdecl, VA_Body_Step, (uint8_t *, void *)) /* [S] */
+#define VA_Mat_FromRotVec 0x00404c90u
+#define Mat_FromRotVec CALL(void, __cdecl, VA_Mat_FromRotVec, (const float *, float *)) /* [S] */
+#define VA_Rng_Next 0x00404e40u
+#define Rng_Next CALL(uint32_t, __cdecl, VA_Rng_Next, (void)) /* [S] */
+#define VA_Math_Atan2 0x00404e60u
+#define Math_Atan2 CALL(short, __cdecl, VA_Math_Atan2, (float, float)) /* [S] */
+#define VA_Mat_TransformPoint 0x00404ea0u
+#define Mat_TransformPoint CALL(void, __cdecl, VA_Mat_TransformPoint, (float, float, float, float *)) /* [S] */
 #define VA_Math_CosLut 0x00404f20u
 #define Math_CosLut CALL(long double, __cdecl, VA_Math_CosLut, (short)) /* [S] */
-#define VA_FUN_00404f50 0x00404f50u
-#define FUN_00404f50 CALL(int, __cdecl, VA_FUN_00404f50, (uint32_t)) /* [G] */
-#define VA_FUN_00405090 0x00405090u
-#define FUN_00405090 CALL(long double, __cdecl, VA_FUN_00405090, (float *, float *)) /* [G] */
-#define VA_FUN_004050b0 0x004050b0u
-#define FUN_004050b0 CALL(uint32_t, __cdecl, VA_FUN_004050b0, (void)) /* [G] */
+#define VA_Num_ToBcd 0x00404f50u
+#define Num_ToBcd CALL(uint32_t, __cdecl, VA_Num_ToBcd, (uint32_t)) /* [S] */
+#define VA_Vec_Dot 0x00405090u
+#define Vec_Dot CALL(long double, __cdecl, VA_Vec_Dot, (const float *, const float *)) /* [S] */
+#define VA_Rng_Next16 0x004050b0u
+#define Rng_Next16 CALL(uint32_t, __cdecl, VA_Rng_Next16, (void)) /* [S] */
 #define VA_Math_SinLut 0x004050c0u
 #define Math_SinLut CALL(long double, __cdecl, VA_Math_SinLut, (short)) /* [S] */
-#define VA_FUN_004050f0 0x004050f0u
-#define FUN_004050f0 CALL(long double, __cdecl, VA_FUN_004050f0, (float)) /* [G] */
+#define VA_Math_Sqrtf 0x004050f0u
+#define Math_Sqrtf CALL(long double, __cdecl, VA_Math_Sqrtf, (float)) /* [S] */
 #define VA_FUN_00405110 0x00405110u
 #define FUN_00405110 CALL(long double, __cdecl, VA_FUN_00405110, (short)) /* [G] */
 #define VA_FUN_00405130 0x00405130u
 #define FUN_00405130 CALL(void, __cdecl, VA_FUN_00405130, (void)) /* [G] */
 #define VA_FUN_00405170 0x00405170u
 #define FUN_00405170 CALL(void, __cdecl, VA_FUN_00405170, (HWND, int)) /* [G] */
+#define VA_FUN_00405250 0x00405250u
+#define FUN_00405250 CALL(uint32_t, __cdecl, VA_FUN_00405250, (HWND, uint32_t, uint32_t, HWND)) /* [G] */
 #define VA_FUN_004059f0 0x004059f0u
 #define FUN_004059f0 CALL(void, __cdecl, VA_FUN_004059f0, (HWND)) /* [G] */
 #define VA_FUN_00405a50 0x00405a50u
@@ -179,6 +197,8 @@
 #define FUN_00407c50 CALL(void, __cdecl, VA_FUN_00407c50, (void)) /* [G] */
 #define VA_FUN_00407c90 0x00407c90u
 #define FUN_00407c90 CALL(void, __cdecl, VA_FUN_00407c90, (uint32_t, LPSTR)) /* [G] */
+#define VA_FUN_00407d50 0x00407d50u
+#define FUN_00407d50 CALL(uint32_t, __cdecl, VA_FUN_00407d50, (HWND, uint32_t, uint32_t)) /* [G] */
 #define VA_FUN_00407ee0 0x00407ee0u
 #define FUN_00407ee0 CALL(void, __cdecl, VA_FUN_00407ee0, (HWND)) /* [G] */
 #define VA_FUN_00408090 0x00408090u
@@ -187,26 +207,32 @@
 #define FUN_004080d0 CALL(void, __cdecl, VA_FUN_004080d0, (HWND, int)) /* [G] */
 #define VA_FUN_004080dd 0x004080ddu
 #define FUN_004080dd CALL(void, __cdecl, VA_FUN_004080dd, (void)) /* [G] */
-#define VA_FUN_00408430 0x00408430u
-#define FUN_00408430 CALL(void, __cdecl, VA_FUN_00408430, (int)) /* [G] */
-#define VA_FUN_004084b0 0x004084b0u
-#define FUN_004084b0 CALL(void, __cdecl, VA_FUN_004084b0, (int)) /* [G] */
-#define VA_FUN_00408520 0x00408520u
-#define FUN_00408520 CALL(void, __cdecl, VA_FUN_00408520, (int)) /* [G] */
-#define VA_FUN_00408560 0x00408560u
-#define FUN_00408560 CALL(void, __cdecl, VA_FUN_00408560, (uint8_t *)) /* [G] */
-#define VA_FUN_004086a0 0x004086a0u
-#define FUN_004086a0 CALL(void, __cdecl, VA_FUN_004086a0, (int, short *, short *)) /* [G] */
-#define VA_FUN_004087e0 0x004087e0u
-#define FUN_004087e0 CALL(void, __cdecl, VA_FUN_004087e0, (int)) /* [G] */
-#define VA_FUN_00408820 0x00408820u
-#define FUN_00408820 CALL(void, __cdecl, VA_FUN_00408820, (uint8_t *)) /* [G] */
-#define VA_FUN_00408950 0x00408950u
-#define FUN_00408950 CALL(void, __cdecl, VA_FUN_00408950, (uint8_t *)) /* [G] */
-#define VA_FUN_004089c0 0x004089c0u
-#define FUN_004089c0 CALL(void, __cdecl, VA_FUN_004089c0, (int, int)) /* [G] */
+#define VA_FUN_004081f0 0x004081f0u
+#define FUN_004081f0 CALL(uint32_t, __cdecl, VA_FUN_004081f0, (HWND, uint32_t, uint32_t, uint32_t *)) /* [G] */
+#define VA_Camera_StoreWorld 0x00408430u
+#define Camera_StoreWorld CALL(void, __cdecl, VA_Camera_StoreWorld, (const void *)) /* [S] */
+#define VA_Camera_ApplyView 0x004084b0u
+#define Camera_ApplyView CALL(void, __cdecl, VA_Camera_ApplyView, (const void *)) /* [S] */
+#define VA_Camera_CalcHalfFovY 0x00408520u
+#define Camera_CalcHalfFovY CALL(void, __cdecl, VA_Camera_CalcHalfFovY, (void *)) /* [S] */
+#define VA_Camera_RailStep 0x00408560u
+#define Camera_RailStep CALL(void, __cdecl, VA_Camera_RailStep, (void *)) /* [S] */
+#define VA_Camera_AimAngles 0x004086a0u
+#define Camera_AimAngles CALL(void, __cdecl, VA_Camera_AimAngles, (const void *, int16_t *, int16_t *)) /* [S] */
+#define VA_Camera_LookAtTarget 0x004087e0u
+#define Camera_LookAtTarget CALL(void, __cdecl, VA_Camera_LookAtTarget, (void *)) /* [S] */
+#define VA_Camera_TrackTarget 0x00408820u
+#define Camera_TrackTarget CALL(void, __cdecl, VA_Camera_TrackTarget, (void *)) /* [S] */
+#define VA_Camera_CheckTargets 0x00408950u
+#define Camera_CheckTargets CALL(void, __cdecl, VA_Camera_CheckTargets, (void *)) /* [S] */
+#define VA_Camera_StartTracking 0x004089c0u
+#define Camera_StartTracking CALL(void, __cdecl, VA_Camera_StartTracking, (const uint8_t *, const uint8_t *)) /* [S] */
 #define VA_FUN_00408a50 0x00408a50u
 #define FUN_00408a50 CALL(void, __cdecl, VA_FUN_00408a50, (int, float *, float *)) /* [G] */
+#define VA_FUN_00408b10 0x00408b10u
+#define FUN_00408b10 CALL(void, __fastcall, VA_FUN_00408b10, (uint32_t)) /* [G] */
+#define VA_FUN_00408b80 0x00408b80u
+#define FUN_00408b80 CALL(void, __cdecl, VA_FUN_00408b80, (void)) /* [G] */
 #define VA_FUN_00408ba0 0x00408ba0u
 #define FUN_00408ba0 CALL(void, __cdecl, VA_FUN_00408ba0, (uint32_t)) /* [G] */
 #define VA_FUN_00409160 0x00409160u
@@ -225,18 +251,42 @@
 #define FUN_004093d0 CALL(void, __cdecl, VA_FUN_004093d0, (uint16_t)) /* [G] */
 #define VA_FUN_00409400 0x00409400u
 #define FUN_00409400 CALL(void, __cdecl, VA_FUN_00409400, (uint8_t, uint32_t, short, short)) /* [G] */
+#define VA_FUN_00409500 0x00409500u
+#define FUN_00409500 CALL(void, __cdecl, VA_FUN_00409500, (void)) /* [G] */
+#define VA_Demo_State2 0x00409650u
+#define Demo_State2 CALL(void, __cdecl, VA_Demo_State2, (void)) /* [S] */
+#define VA_Demo_State3 0x004096b0u
+#define Demo_State3 CALL(void, __cdecl, VA_Demo_State3, (void)) /* [S] */
+#define VA_FUN_004096f0 0x004096f0u
+#define FUN_004096f0 CALL(void, __cdecl, VA_FUN_004096f0, (void)) /* [G] */
+#define VA_FUN_00409720 0x00409720u
+#define FUN_00409720 CALL(void, __cdecl, VA_FUN_00409720, (void)) /* [G] */
+#define VA_FUN_00409750 0x00409750u
+#define FUN_00409750 CALL(void, __cdecl, VA_FUN_00409750, (void)) /* [G] */
+#define VA_FUN_00409770 0x00409770u
+#define FUN_00409770 CALL(void, __cdecl, VA_FUN_00409770, (void)) /* [G] */
+#define VA_FUN_004097a0 0x004097a0u
+#define FUN_004097a0 CALL(void, __cdecl, VA_FUN_004097a0, (void)) /* [G] */
 #define VA_FUN_004097c0 0x004097c0u
 #define FUN_004097c0 CALL(void, __cdecl, VA_FUN_004097c0, (void)) /* [G] */
+#define VA_FUN_00409af0 0x00409af0u
+#define FUN_00409af0 CALL(void, __cdecl, VA_FUN_00409af0, (void)) /* [G] */
+#define VA_FUN_00409b10 0x00409b10u
+#define FUN_00409b10 CALL(void, __cdecl, VA_FUN_00409b10, (void)) /* [G] */
+#define VA_FUN_00409b30 0x00409b30u
+#define FUN_00409b30 CALL(void, __cdecl, VA_FUN_00409b30, (void)) /* [G] */
+#define VA_FUN_00409c00 0x00409c00u
+#define FUN_00409c00 CALL(void, __cdecl, VA_FUN_00409c00, (void)) /* [G] */
 #define VA_PgStg_LoadAll 0x00409cb0u
-#define PgStg_LoadAll CALL(uint8_t, __cdecl, VA_PgStg_LoadAll, (void)) /* [G] */
+#define PgStg_LoadAll CALL(int, __cdecl, VA_PgStg_LoadAll, (void)) /* [S] */
 #define VA_PgStg_FreeAll 0x00409d50u
-#define PgStg_FreeAll CALL(void, __cdecl, VA_PgStg_FreeAll, (void)) /* [G] */
+#define PgStg_FreeAll CALL(void, __cdecl, VA_PgStg_FreeAll, (void)) /* [S] */
 #define VA_PgStg_LoadDll 0x00409d80u
-#define PgStg_LoadDll CALL(uint32_t, __cdecl, VA_PgStg_LoadDll, (LPCSTR)) /* [G] */
+#define PgStg_LoadDll CALL(int, __cdecl, VA_PgStg_LoadDll, (const char *)) /* [S] */
 #define VA_Hgl_EnumPlugins 0x00409de0u
 #define Hgl_EnumPlugins CALL(uint32_t, __cdecl, VA_Hgl_EnumPlugins, (HWND)) /* [G] */
 #define VA_Hgl_QueryPlugin 0x00409fd0u
-#define Hgl_QueryPlugin CALL(int, __cdecl, VA_Hgl_QueryPlugin, (void)) /* [G] */
+#define Hgl_QueryPlugin CALL(int, __cdecl, VA_Hgl_QueryPlugin, (LPCSTR)) /* [G] */
 #define VA_Hgl_SelectPlugin 0x0040a0e0u
 #define Hgl_SelectPlugin CALL(void *, __cdecl, VA_Hgl_SelectPlugin, (uint32_t, int)) /* [G] */
 #define VA_Hgl_SelectByName 0x0040a400u
@@ -250,7 +300,7 @@
 #define VA_Gfx_UpdateViewport 0x0040a5d0u
 #define Gfx_UpdateViewport CALL(void, __cdecl, VA_Gfx_UpdateViewport, (void)) /* [G] */
 #define VA_Tex_LoadPack 0x0040a630u
-#define Tex_LoadPack CALL(void, __cdecl, VA_Tex_LoadPack, (char)) /* [G] */
+#define Tex_LoadPack CALL(void, __cdecl, VA_Tex_LoadPack, (int8_t)) /* [S] */
 #define VA_Tex_UploadFromMemory 0x0040a8c0u
 #define Tex_UploadFromMemory CALL(void, __cdecl, VA_Tex_UploadFromMemory, (uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, int)) /* [G] */
 #define VA_FUN_0040a960 0x0040a960u
@@ -299,52 +349,70 @@
 #define FUN_0040bca0 CALL(uint32_t, __cdecl, VA_FUN_0040bca0, (uint8_t, uint8_t)) /* [G] */
 #define VA_FUN_0040bce0 0x0040bce0u
 #define FUN_0040bce0 CALL(void, __cdecl, VA_FUN_0040bce0, (void)) /* [G] */
-#define VA_FUN_0040bdf0 0x0040bdf0u
-#define FUN_0040bdf0 CALL(void, __cdecl, VA_FUN_0040bdf0, (void)) /* [G] */
+#define VA_Input_PollHw 0x0040bdf0u
+#define Input_PollHw CALL(void, __cdecl, VA_Input_PollHw, (void)) /* [S] */
 #define VA_Input_Update 0x0040beb0u
 #define Input_Update CALL(void, __cdecl, VA_Input_Update, (void)) /* [S] */
 #define VA_Input_DecodePort 0x0040bfe0u
-#define Input_DecodePort CALL(void, __cdecl, VA_Input_DecodePort, (int)) /* [G] */
-#define VA_FUN_0040c1a0 0x0040c1a0u
-#define FUN_0040c1a0 CALL(void, __cdecl, VA_FUN_0040c1a0, (int, int)) /* [G] */
-#define VA_FUN_0040c1d0 0x0040c1d0u
-#define FUN_0040c1d0 CALL(void, __cdecl, VA_FUN_0040c1d0, (int, int)) /* [G] */
-#define VA_FUN_0040c210 0x0040c210u
-#define FUN_0040c210 CALL(void, __cdecl, VA_FUN_0040c210, (int, int)) /* [G] */
-#define VA_FUN_0040c270 0x0040c270u
-#define FUN_0040c270 CALL(void, __cdecl, VA_FUN_0040c270, (int, int)) /* [G] */
-#define VA_FUN_0040c480 0x0040c480u
-#define FUN_0040c480 CALL(void, __cdecl, VA_FUN_0040c480, (char *)) /* [G] */
-#define VA_FUN_0040c6e0 0x0040c6e0u
-#define FUN_0040c6e0 CALL(void, __cdecl, VA_FUN_0040c6e0, (int)) /* [G] */
-#define VA_FUN_0040c700 0x0040c700u
-#define FUN_0040c700 CALL(void, __cdecl, VA_FUN_0040c700, (void)) /* [G] */
-#define VA_FUN_0040c730 0x0040c730u
-#define FUN_0040c730 CALL(void, __cdecl, VA_FUN_0040c730, (int)) /* [G] */
+#define Input_DecodePort CALL(void, __cdecl, VA_Input_DecodePort, (InputPort *)) /* [S] */
+#define VA_Input_DecPad 0x0040c1a0u
+#define Input_DecPad CALL(void, __cdecl, VA_Input_DecPad, (InputPort *, PadRaw *)) /* [S] */
+#define VA_Input_DecMouse 0x0040c1d0u
+#define Input_DecMouse CALL(void, __cdecl, VA_Input_DecMouse, (InputPort *, PadRaw *)) /* [S] */
+#define VA_Input_DecAnalog 0x0040c210u
+#define Input_DecAnalog CALL(void, __cdecl, VA_Input_DecAnalog, (InputPort *, PadRaw *)) /* [S] */
+#define VA_Input_DecGun 0x0040c270u
+#define Input_DecGun CALL(void, __cdecl, VA_Input_DecGun, (InputPort *, PadRaw *)) /* [S] */
+#define VA_Cursor_UpdatePad 0x0040c310u
+#define Cursor_UpdatePad CALL(void, __cdecl, VA_Cursor_UpdatePad, (InputPort *)) /* [S] */
+#define VA_Cursor_UpdateMouse 0x0040c480u
+#define Cursor_UpdateMouse CALL(void, __cdecl, VA_Cursor_UpdateMouse, (InputPort *)) /* [S] */
+#define VA_Cursor_UpdateGun 0x0040c5e0u
+#define Cursor_UpdateGun CALL(void, __cdecl, VA_Cursor_UpdateGun, (InputPort *)) /* [S] */
+#define VA_Cursor_UpdateNone 0x0040c6e0u
+#define Cursor_UpdateNone CALL(void, __cdecl, VA_Cursor_UpdateNone, (InputPort *)) /* [S] */
+#define VA_Input_ResetPorts 0x0040c700u
+#define Input_ResetPorts CALL(void, __cdecl, VA_Input_ResetPorts, (void)) /* [S] */
+#define VA_Input_ResetPort 0x0040c730u
+#define Input_ResetPort CALL(void, __cdecl, VA_Input_ResetPort, (InputPort *)) /* [S] */
 #define VA_FUN_0040c790 0x0040c790u
 #define FUN_0040c790 CALL(void, __cdecl, VA_FUN_0040c790, (char *)) /* [G] */
-#define VA_FUN_0040c7d0 0x0040c7d0u
-#define FUN_0040c7d0 CALL(void, __cdecl, VA_FUN_0040c7d0, (void)) /* [G] */
-#define VA_FUN_0040c830 0x0040c830u
-#define FUN_0040c830 CALL(void, __cdecl, VA_FUN_0040c830, (int)) /* [G] */
-#define VA_FUN_0040c8c0 0x0040c8c0u
-#define FUN_0040c8c0 CALL(void, __cdecl, VA_FUN_0040c8c0, (int)) /* [G] */
-#define VA_FUN_0040cac0 0x0040cac0u
-#define FUN_0040cac0 CALL(void, __cdecl, VA_FUN_0040cac0, (int)) /* [G] */
+#define VA_Input_PlayersUpdate 0x0040c7d0u
+#define Input_PlayersUpdate CALL(void, __cdecl, VA_Input_PlayersUpdate, (void)) /* [S] */
+#define VA_Input_PortStep 0x0040c830u
+#define Input_PortStep CALL(void, __cdecl, VA_Input_PortStep, (InputPort *)) /* [S] */
+#define VA_Input_PortAttract 0x0040c8c0u
+#define Input_PortAttract CALL(void, __cdecl, VA_Input_PortAttract, (const uint8_t *)) /* [S] */
+#define VA_Input_PortLazyInit 0x0040cac0u
+#define Input_PortLazyInit CALL(void, __cdecl, VA_Input_PortLazyInit, (InputPort *)) /* [S] */
 #define VA_FUN_0040caf0 0x0040caf0u
 #define FUN_0040caf0 CALL(void, __cdecl, VA_FUN_0040caf0, (int)) /* [G] */
 #define VA_FUN_0040cb20 0x0040cb20u
 #define FUN_0040cb20 CALL(void, __cdecl, VA_FUN_0040cb20, (int)) /* [G] */
 #define VA_FUN_0040cbf0 0x0040cbf0u
 #define FUN_0040cbf0 CALL(void, __cdecl, VA_FUN_0040cbf0, (int)) /* [G] */
-#define VA_FUN_0040d200 0x0040d200u
-#define FUN_0040d200 CALL(void, __cdecl, VA_FUN_0040d200, (char *)) /* [G] */
+#define VA_FUN_0040cd10 0x0040cd10u
+#define FUN_0040cd10 CALL(void, __cdecl, VA_FUN_0040cd10, (uint32_t)) /* [G] */
+#define VA_FUN_0040cd50 0x0040cd50u
+#define FUN_0040cd50 CALL(void, __cdecl, VA_FUN_0040cd50, (char *)) /* [G] */
+#define VA_FUN_0040cde0 0x0040cde0u
+#define FUN_0040cde0 CALL(void, __cdecl, VA_FUN_0040cde0, (char *)) /* [G] */
+#define VA_FUN_0040cf10 0x0040cf10u
+#define FUN_0040cf10 CALL(void, __cdecl, VA_FUN_0040cf10, (char *)) /* [G] */
+#define VA_FUN_0040d030 0x0040d030u
+#define FUN_0040d030 CALL(void, __cdecl, VA_FUN_0040d030, (char *)) /* [G] */
+#define VA_FUN_0040d090 0x0040d090u
+#define FUN_0040d090 CALL(void, __cdecl, VA_FUN_0040d090, (char *)) /* [G] */
+#define VA_FUN_0040d0f0 0x0040d0f0u
+#define FUN_0040d0f0 CALL(void, __cdecl, VA_FUN_0040d0f0, (char *)) /* [G] */
+#define VA_Input_InitCursorStyle 0x0040d200u
+#define Input_InitCursorStyle CALL(void, __cdecl, VA_Input_InitCursorStyle, (InputPort *)) /* [S] */
 #define VA_FUN_0040d300 0x0040d300u
 #define FUN_0040d300 CALL(void, __cdecl, VA_FUN_0040d300, (void)) /* [G] */
 #define VA_FUN_0040d330 0x0040d330u
 #define FUN_0040d330 CALL(void, __cdecl, VA_FUN_0040d330, (char *)) /* [G] */
-#define VA_FUN_0040d3c0 0x0040d3c0u
-#define FUN_0040d3c0 CALL(void, __cdecl, VA_FUN_0040d3c0, (void)) /* [G] */
+#define VA_Input_ClearTable 0x0040d3c0u
+#define Input_ClearTable CALL(void, __cdecl, VA_Input_ClearTable, (void)) /* [S] */
 #define VA_FUN_0040d3e0 0x0040d3e0u
 #define FUN_0040d3e0 CALL(uint32_t, __cdecl, VA_FUN_0040d3e0, (char *)) /* [G] */
 #define VA_FUN_0040d4a0 0x0040d4a0u
@@ -352,19 +420,35 @@
 #define VA_FUN_0040d540 0x0040d540u
 #define FUN_0040d540 CALL(void, __cdecl, VA_FUN_0040d540, (void)) /* [G] */
 #define VA_WinMain 0x0040d5a0u
-#define WinMain CALL(void *, __cdecl, VA_WinMain, (HINSTANCE, uint32_t, uint32_t, int)) /* [G] */
+#define WinMain CALL(void *, __cdecl, VA_WinMain, (HINSTANCE, HINSTANCE, LPSTR, int)) /* [G] */
 #define VA_MainWndProc 0x0040d950u
 #define MainWndProc CALL(void *, __cdecl, VA_MainWndProc, (HWND, uint32_t, uint32_t, int)) /* [G] */
 #define VA_Cd_FindDrive 0x0040e420u
 #define Cd_FindDrive CALL(int, __cdecl, VA_Cd_FindDrive, (void)) /* [G] */
 #define VA_Cd_CheckDisc 0x0040e4b0u
 #define Cd_CheckDisc CALL(uint32_t, __cdecl, VA_Cd_CheckDisc, (void)) /* [G] */
+#define VA_FUN_0040e520 0x0040e520u
+#define FUN_0040e520 CALL(uint32_t, __cdecl, VA_FUN_0040e520, (HWND, uint32_t, uint32_t)) /* [G] */
 #define VA_Ime_Disable 0x0040e770u
 #define Ime_Disable CALL(void, __cdecl, VA_Ime_Disable, (void)) /* [G] */
 #define VA_Gfx_SetSuspend 0x0040e7b0u
 #define Gfx_SetSuspend CALL(void, __cdecl, VA_Gfx_SetSuspend, (uint32_t)) /* [G] */
 #define VA_Locale_InitDefault 0x0040e7d0u
 #define Locale_InitDefault CALL(void, __cdecl, VA_Locale_InitDefault, (void)) /* [G] */
+#define VA_Arc_NameEntryInit 0x0040e7e0u
+#define Arc_NameEntryInit CALL(void, __cdecl, VA_Arc_NameEntryInit, (void)) /* [S] */
+#define VA_Arc_NameEntry 0x0040e860u
+#define Arc_NameEntry CALL(void, __cdecl, VA_Arc_NameEntry, (void)) /* [S] */
+#define VA_FUN_0040e870 0x0040e870u
+#define FUN_0040e870 CALL(void, __cdecl, VA_FUN_0040e870, (void)) /* [G] */
+#define VA_FUN_0040e890 0x0040e890u
+#define FUN_0040e890 CALL(void, __cdecl, VA_FUN_0040e890, (void)) /* [G] */
+#define VA_FUN_0040e8b0 0x0040e8b0u
+#define FUN_0040e8b0 CALL(void, __cdecl, VA_FUN_0040e8b0, (void)) /* [G] */
+#define VA_FUN_0040e8d0 0x0040e8d0u
+#define FUN_0040e8d0 CALL(void, __cdecl, VA_FUN_0040e8d0, (void)) /* [G] */
+#define VA_FUN_0040e920 0x0040e920u
+#define FUN_0040e920 CALL(void, __cdecl, VA_FUN_0040e920, (void)) /* [G] */
 #define VA_FUN_0040e990 0x0040e990u
 #define FUN_0040e990 CALL(void, __cdecl, VA_FUN_0040e990, (void)) /* [G] */
 #define VA_FUN_0040e9a0 0x0040e9a0u
@@ -407,6 +491,10 @@
 #define FUN_0040eef0 CALL(void, __cdecl, VA_FUN_0040eef0, (void)) /* [G] */
 #define VA_FUN_0040ef60 0x0040ef60u
 #define FUN_0040ef60 CALL(uint32_t, __cdecl, VA_FUN_0040ef60, (int)) /* [G] */
+#define VA_FUN_0040efa0 0x0040efa0u
+#define FUN_0040efa0 CALL(void, __cdecl, VA_FUN_0040efa0, (void)) /* [G] */
+#define VA_FUN_0040efb0 0x0040efb0u
+#define FUN_0040efb0 CALL(void, __cdecl, VA_FUN_0040efb0, (void)) /* [G] */
 #define VA_FUN_0040efc0 0x0040efc0u
 #define FUN_0040efc0 CALL(void, __cdecl, VA_FUN_0040efc0, (char)) /* [G] */
 #define VA_FUN_0040f030 0x0040f030u
@@ -443,6 +531,8 @@
 #define FUN_00410230 CALL(void, __cdecl, VA_FUN_00410230, (char)) /* [G] */
 #define VA_FUN_00410280 0x00410280u
 #define FUN_00410280 CALL(void, __cdecl, VA_FUN_00410280, (char *, char)) /* [G] */
+#define VA_FUN_004103c0 0x004103c0u
+#define FUN_004103c0 CALL(void, __cdecl, VA_FUN_004103c0, (void)) /* [G] */
 #define VA_FUN_004103d0 0x004103d0u
 #define FUN_004103d0 CALL(void, __cdecl, VA_FUN_004103d0, (char *)) /* [G] */
 #define VA_FUN_004104e0 0x004104e0u
@@ -473,6 +563,10 @@
 #define FUN_00410870 CALL(void, __cdecl, VA_FUN_00410870, (uint32_t *, uint32_t *, uint32_t *)) /* [G] */
 #define VA_FUN_004108b0 0x004108b0u
 #define FUN_004108b0 CALL(void, __cdecl, VA_FUN_004108b0, (float *)) /* [G] */
+#define VA_Mode_TitleInit 0x004109e0u
+#define Mode_TitleInit CALL(void, __cdecl, VA_Mode_TitleInit, (void)) /* [S] */
+#define VA_Mode_Title 0x00410a90u
+#define Mode_Title CALL(void, __cdecl, VA_Mode_Title, (void)) /* [S] */
 #define VA_FUN_00410b00 0x00410b00u
 #define FUN_00410b00 CALL(void, __cdecl, VA_FUN_00410b00, (int, int)) /* [G] */
 #define VA_FUN_00410b60 0x00410b60u
@@ -483,28 +577,54 @@
 #define FUN_00410cb0 CALL(void, __cdecl, VA_FUN_00410cb0, (int, int)) /* [G] */
 #define VA_FUN_00410ce0 0x00410ce0u
 #define FUN_00410ce0 CALL(void, __cdecl, VA_FUN_00410ce0, (char *)) /* [G] */
+#define VA_Title_State0 0x00410e50u
+#define Title_State0 CALL(void, __cdecl, VA_Title_State0, (void)) /* [S] */
+#define VA_Title_State1 0x00410f10u
+#define Title_State1 CALL(void, __cdecl, VA_Title_State1, (void)) /* [S] */
 #define VA_FUN_00410fa0 0x00410fa0u
 #define FUN_00410fa0 CALL(void, __cdecl, VA_FUN_00410fa0, (void)) /* [G] */
 #define VA_FUN_004110b0 0x004110b0u
 #define FUN_004110b0 CALL(void, __cdecl, VA_FUN_004110b0, (void)) /* [G] */
+#define VA_FUN_004111d0 0x004111d0u
+#define FUN_004111d0 CALL(void, __cdecl, VA_FUN_004111d0, (int)) /* [G] */
+#define VA_FUN_00411250 0x00411250u
+#define FUN_00411250 CALL(void, __cdecl, VA_FUN_00411250, (char *)) /* [G] */
+#define VA_FUN_004112b0 0x004112b0u
+#define FUN_004112b0 CALL(void, __cdecl, VA_FUN_004112b0, (char *)) /* [G] */
+#define VA_FUN_00411310 0x00411310u
+#define FUN_00411310 CALL(void, __cdecl, VA_FUN_00411310, (void)) /* [G] */
 #define VA_FUN_00411340 0x00411340u
 #define FUN_00411340 CALL(void, __cdecl, VA_FUN_00411340, (uint32_t *)) /* [G] */
 #define VA_FUN_00411460 0x00411460u
 #define FUN_00411460 CALL(void, __cdecl, VA_FUN_00411460, (int)) /* [G] */
+#define VA_FUN_00411520 0x00411520u
+#define FUN_00411520 CALL(void, __cdecl, VA_FUN_00411520, (int)) /* [G] */
 #define VA_FUN_00411570 0x00411570u
 #define FUN_00411570 CALL(void, __cdecl, VA_FUN_00411570, (uint32_t *)) /* [G] */
+#define VA_FUN_00411710 0x00411710u
+#define FUN_00411710 CALL(void, __cdecl, VA_FUN_00411710, (int)) /* [G] */
 #define VA_FUN_00411750 0x00411750u
 #define FUN_00411750 CALL(void, __cdecl, VA_FUN_00411750, (uint32_t *)) /* [G] */
 #define VA_FUN_004118c0 0x004118c0u
 #define FUN_004118c0 CALL(void, __cdecl, VA_FUN_004118c0, (int)) /* [G] */
+#define VA_FUN_00411930 0x00411930u
+#define FUN_00411930 CALL(void, __cdecl, VA_FUN_00411930, (int)) /* [G] */
 #define VA_FUN_00411960 0x00411960u
 #define FUN_00411960 CALL(void, __cdecl, VA_FUN_00411960, (uint32_t *)) /* [G] */
 #define VA_FUN_00411b40 0x00411b40u
 #define FUN_00411b40 CALL(void, __cdecl, VA_FUN_00411b40, (int)) /* [G] */
 #define VA_FUN_00411c00 0x00411c00u
 #define FUN_00411c00 CALL(void, __cdecl, VA_FUN_00411c00, (uint32_t *)) /* [G] */
+#define VA_FUN_00411cc0 0x00411cc0u
+#define FUN_00411cc0 CALL(void, __cdecl, VA_FUN_00411cc0, (int)) /* [G] */
+#define VA_FUN_00411d00 0x00411d00u
+#define FUN_00411d00 CALL(void, __cdecl, VA_FUN_00411d00, (uint32_t *)) /* [G] */
 #define VA_FUN_00411e60 0x00411e60u
 #define FUN_00411e60 CALL(void, __cdecl, VA_FUN_00411e60, (uint32_t *)) /* [G] */
+#define VA_FUN_00411f00 0x00411f00u
+#define FUN_00411f00 CALL(void, __cdecl, VA_FUN_00411f00, (int)) /* [G] */
+#define VA_FUN_00411f30 0x00411f30u
+#define FUN_00411f30 CALL(void, __cdecl, VA_FUN_00411f30, (uint32_t *)) /* [G] */
 #define VA_FUN_00412060 0x00412060u
 #define FUN_00412060 CALL(void, __cdecl, VA_FUN_00412060, (uint8_t, uint32_t, uint32_t, uint32_t)) /* [G] */
 #define VA_FUN_004120c0 0x004120c0u
@@ -602,22 +722,36 @@
 #define FUN_00412d70 CALL(void, __cdecl, VA_FUN_00412d70, (void)) /* [G] */
 #define VA_FUN_00412de0 0x00412de0u
 #define FUN_00412de0 CALL(void, __cdecl, VA_FUN_00412de0, (uint32_t, uint32_t, uint32_t, int)) /* [G] */
+#define VA_FUN_00412e50 0x00412e50u
+#define FUN_00412e50 CALL(void, __cdecl, VA_FUN_00412e50, (uint8_t *)) /* [G] */
 #define VA_FUN_00412f30 0x00412f30u
 #define FUN_00412f30 CALL(void, __cdecl, VA_FUN_00412f30, (uint32_t, uint32_t, uint32_t)) /* [G] */
+#define VA_FUN_00412f80 0x00412f80u
+#define FUN_00412f80 CALL(void, __cdecl, VA_FUN_00412f80, (uint8_t *)) /* [G] */
 #define VA_FUN_00413000 0x00413000u
 #define FUN_00413000 CALL(void, __cdecl, VA_FUN_00413000, (uint32_t, uint32_t, uint32_t)) /* [G] */
+#define VA_FUN_00413060 0x00413060u
+#define FUN_00413060 CALL(void, __cdecl, VA_FUN_00413060, (uint8_t *)) /* [G] */
 #define VA_FUN_00413120 0x00413120u
 #define FUN_00413120 CALL(void, __cdecl, VA_FUN_00413120, (uint32_t, uint32_t, uint32_t, int)) /* [G] */
 #define VA_FUN_00413180 0x00413180u
 #define FUN_00413180 CALL(void, __cdecl, VA_FUN_00413180, (uint8_t *)) /* [G] */
 #define VA_FUN_00413260 0x00413260u
 #define FUN_00413260 CALL(void, __cdecl, VA_FUN_00413260, (uint32_t, uint32_t, uint32_t *, uint32_t)) /* [G] */
+#define VA_FUN_004132d0 0x004132d0u
+#define FUN_004132d0 CALL(void, __cdecl, VA_FUN_004132d0, (uint8_t *)) /* [G] */
 #define VA_FUN_00413420 0x00413420u
 #define FUN_00413420 CALL(void, __cdecl, VA_FUN_00413420, (uint32_t, uint32_t, uint32_t *)) /* [G] */
+#define VA_FUN_00413490 0x00413490u
+#define FUN_00413490 CALL(void, __cdecl, VA_FUN_00413490, (uint8_t *)) /* [G] */
 #define VA_FUN_004135b0 0x004135b0u
 #define FUN_004135b0 CALL(void, __cdecl, VA_FUN_004135b0, (uint32_t, uint32_t, uint32_t *, uint32_t)) /* [G] */
+#define VA_FUN_00413620 0x00413620u
+#define FUN_00413620 CALL(void, __cdecl, VA_FUN_00413620, (uint8_t *)) /* [G] */
 #define VA_FUN_00413780 0x00413780u
 #define FUN_00413780 CALL(void, __cdecl, VA_FUN_00413780, (uint32_t, uint32_t, uint32_t *, uint32_t)) /* [G] */
+#define VA_FUN_004137f0 0x004137f0u
+#define FUN_004137f0 CALL(void, __cdecl, VA_FUN_004137f0, (uint8_t *)) /* [G] */
 #define VA_FUN_00413950 0x00413950u
 #define FUN_00413950 CALL(void, __cdecl, VA_FUN_00413950, (void)) /* [G] */
 #define VA_FUN_00413960 0x00413960u
@@ -660,6 +794,8 @@
 #define FUN_00414b90 CALL(void, __cdecl, VA_FUN_00414b90, (int)) /* [G] */
 #define VA_FUN_00414c00 0x00414c00u
 #define FUN_00414c00 CALL(void, __cdecl, VA_FUN_00414c00, (int)) /* [G] */
+#define VA_FUN_00414cd0 0x00414cd0u
+#define FUN_00414cd0 CALL(void, __cdecl, VA_FUN_00414cd0, (int)) /* [G] */
 #define VA_FUN_00414fd0 0x00414fd0u
 #define FUN_00414fd0 CALL(uint32_t, __cdecl, VA_FUN_00414fd0, (int)) /* [G] */
 #define VA_FUN_00415020 0x00415020u
@@ -670,8 +806,16 @@
 #define FUN_004150d0 CALL(void, __cdecl, VA_FUN_004150d0, (uint8_t *)) /* [G] */
 #define VA_FUN_00415150 0x00415150u
 #define FUN_00415150 CALL(void, __cdecl, VA_FUN_00415150, (uint8_t *)) /* [G] */
+#define VA_FUN_004151d0 0x004151d0u
+#define FUN_004151d0 CALL(void, __cdecl, VA_FUN_004151d0, (uint8_t *)) /* [G] */
+#define VA_FUN_00415230 0x00415230u
+#define FUN_00415230 CALL(void, __cdecl, VA_FUN_00415230, (int)) /* [G] */
+#define VA_FUN_004152d0 0x004152d0u
+#define FUN_004152d0 CALL(void, __cdecl, VA_FUN_004152d0, (int)) /* [G] */
 #define VA_FUN_00415300 0x00415300u
 #define FUN_00415300 CALL(void, __cdecl, VA_FUN_00415300, (int)) /* [G] */
+#define VA_FUN_00415350 0x00415350u
+#define FUN_00415350 CALL(void, __cdecl, VA_FUN_00415350, (int)) /* [G] */
 #define VA_FUN_00415370 0x00415370u
 #define FUN_00415370 CALL(void, __cdecl, VA_FUN_00415370, (uint32_t)) /* [G] */
 #define VA_FUN_00415390 0x00415390u
@@ -682,14 +826,28 @@
 #define FUN_00415460 CALL(void, __cdecl, VA_FUN_00415460, (int)) /* [G] */
 #define VA_FUN_004154d0 0x004154d0u
 #define FUN_004154d0 CALL(void, __cdecl, VA_FUN_004154d0, (int)) /* [G] */
+#define VA_FUN_00415520 0x00415520u
+#define FUN_00415520 CALL(void, __cdecl, VA_FUN_00415520, (int)) /* [G] */
+#define VA_FUN_00415540 0x00415540u
+#define FUN_00415540 CALL(void, __cdecl, VA_FUN_00415540, (int)) /* [G] */
 #define VA_FUN_00415560 0x00415560u
 #define FUN_00415560 CALL(void, __cdecl, VA_FUN_00415560, (int)) /* [G] */
+#define VA_FUN_00415620 0x00415620u
+#define FUN_00415620 CALL(void, __cdecl, VA_FUN_00415620, (int)) /* [G] */
 #define VA_FUN_004156b0 0x004156b0u
 #define FUN_004156b0 CALL(void, __cdecl, VA_FUN_004156b0, (int)) /* [G] */
+#define VA_FUN_004157a0 0x004157a0u
+#define FUN_004157a0 CALL(void, __cdecl, VA_FUN_004157a0, (int)) /* [G] */
 #define VA_FUN_00415840 0x00415840u
 #define FUN_00415840 CALL(void, __cdecl, VA_FUN_00415840, (int)) /* [G] */
 #define VA_FUN_004159a0 0x004159a0u
 #define FUN_004159a0 CALL(void, __cdecl, VA_FUN_004159a0, (int)) /* [G] */
+#define VA_FUN_00415aa0 0x00415aa0u
+#define FUN_00415aa0 CALL(void, __cdecl, VA_FUN_00415aa0, (int)) /* [G] */
+#define VA_FUN_00415bc0 0x00415bc0u
+#define FUN_00415bc0 CALL(void, __cdecl, VA_FUN_00415bc0, (int)) /* [G] */
+#define VA_FUN_00415cd0 0x00415cd0u
+#define FUN_00415cd0 CALL(void, __cdecl, VA_FUN_00415cd0, (int)) /* [G] */
 #define VA_FUN_00415d70 0x00415d70u
 #define FUN_00415d70 CALL(void, __cdecl, VA_FUN_00415d70, (int)) /* [G] */
 #define VA_FUN_00415da0 0x00415da0u
@@ -730,8 +888,14 @@
 #define FUN_00416950 CALL(void, __cdecl, VA_FUN_00416950, (char *)) /* [G] */
 #define VA_FUN_004169e0 0x004169e0u
 #define FUN_004169e0 CALL(void, __cdecl, VA_FUN_004169e0, (uint8_t *)) /* [G] */
+#define VA_FUN_00416a40 0x00416a40u
+#define FUN_00416a40 CALL(void, __cdecl, VA_FUN_00416a40, (void)) /* [G] */
 #define VA_FUN_00416bb0 0x00416bb0u
 #define FUN_00416bb0 CALL(void, __cdecl, VA_FUN_00416bb0, (void)) /* [G] */
+#define VA_Demo_State0 0x00416c30u
+#define Demo_State0 CALL(void, __cdecl, VA_Demo_State0, (void)) /* [S] */
+#define VA_Demo_State1 0x00416d20u
+#define Demo_State1 CALL(void, __cdecl, VA_Demo_State1, (void)) /* [S] */
 #define VA_FUN_00416dc0 0x00416dc0u
 #define FUN_00416dc0 CALL(void, __cdecl, VA_FUN_00416dc0, (void)) /* [G] */
 #define VA_FUN_00416e10 0x00416e10u
@@ -748,6 +912,10 @@
 #define FUN_004171d0 CALL(void, __cdecl, VA_FUN_004171d0, (void)) /* [G] */
 #define VA_FUN_004172b0 0x004172b0u
 #define FUN_004172b0 CALL(void, __cdecl, VA_FUN_004172b0, (void)) /* [G] */
+#define VA_FUN_00417380 0x00417380u
+#define FUN_00417380 CALL(void, __cdecl, VA_FUN_00417380, (int)) /* [G] */
+#define VA_FUN_004173a0 0x004173a0u
+#define FUN_004173a0 CALL(void, __cdecl, VA_FUN_004173a0, (int)) /* [G] */
 #define VA_FUN_00417420 0x00417420u
 #define FUN_00417420 CALL(void, __cdecl, VA_FUN_00417420, (void)) /* [G] */
 #define VA_FUN_00417440 0x00417440u
@@ -762,6 +930,7 @@
 #define FUN_004175f0 CALL(void, __cdecl, VA_FUN_004175f0, (void)) /* [G] */
 #define VA_FUN_00417820 0x00417820u
 #define FUN_00417820 CALL(void, __cdecl, VA_FUN_00417820, (int)) /* [G] */
+#define VA___break 0x0041786fu
 #define VA_FUN_00417870 0x00417870u
 #define FUN_00417870 CALL(int *, __cdecl, VA_FUN_00417870, (int, int *)) /* [G] */
 #define VA_FUN_004178c0 0x004178c0u
@@ -810,6 +979,14 @@
 #define FUN_00418b40 CALL(void, __cdecl, VA_FUN_00418b40, (void)) /* [G] */
 #define VA_FUN_00418b50 0x00418b50u
 #define FUN_00418b50 CALL(void, __cdecl, VA_FUN_00418b50, (void)) /* [G] */
+#define VA_FUN_00418b60 0x00418b60u
+#define FUN_00418b60 CALL(void, __cdecl, VA_FUN_00418b60, (float *, uint32_t)) /* [G] */
+#define VA_FUN_00418c30 0x00418c30u
+#define FUN_00418c30 CALL(void, __cdecl, VA_FUN_00418c30, (void)) /* [G] */
+#define VA_FUN_00418cb0 0x00418cb0u
+#define FUN_00418cb0 CALL(void, __cdecl, VA_FUN_00418cb0, (short, uint32_t, int)) /* [G] */
+#define VA_FUN_00418d40 0x00418d40u
+#define FUN_00418d40 CALL(void, __cdecl, VA_FUN_00418d40, (void)) /* [G] */
 #define VA_FUN_00418dc0 0x00418dc0u
 #define FUN_00418dc0 CALL(void, __cdecl, VA_FUN_00418dc0, (uint32_t)) /* [G] */
 #define VA_FUN_00418dd0 0x00418dd0u
@@ -818,18 +995,28 @@
 #define FUN_00418e00 CALL(void, __cdecl, VA_FUN_00418e00, (int)) /* [G] */
 #define VA_FUN_00418e30 0x00418e30u
 #define FUN_00418e30 CALL(void, __cdecl, VA_FUN_00418e30, (uint32_t)) /* [G] */
+#define VA_FUN_00418e40 0x00418e40u
+#define FUN_00418e40 CALL(void, __cdecl, VA_FUN_00418e40, (int)) /* [G] */
 #define VA_FUN_00418e60 0x00418e60u
 #define FUN_00418e60 CALL(void, __cdecl, VA_FUN_00418e60, (int)) /* [G] */
+#define VA_FUN_00419070 0x00419070u
+#define FUN_00419070 CALL(void, __cdecl, VA_FUN_00419070, (int)) /* [G] */
 #define VA_FUN_004190a0 0x004190a0u
 #define FUN_004190a0 CALL(void, __cdecl, VA_FUN_004190a0, (int)) /* [G] */
+#define VA_FUN_00419130 0x00419130u
+#define FUN_00419130 CALL(void, __cdecl, VA_FUN_00419130, (int)) /* [G] */
 #define VA_FUN_00419170 0x00419170u
 #define FUN_00419170 CALL(void, __cdecl, VA_FUN_00419170, (int)) /* [G] */
 #define VA_FUN_004191d0 0x004191d0u
 #define FUN_004191d0 CALL(void, __cdecl, VA_FUN_004191d0, (int)) /* [G] */
+#define VA_FUN_00419330 0x00419330u
+#define FUN_00419330 CALL(void, __cdecl, VA_FUN_00419330, (uint8_t *)) /* [G] */
 #define VA_FUN_00419400 0x00419400u
 #define FUN_00419400 CALL(void, __cdecl, VA_FUN_00419400, (int)) /* [G] */
 #define VA_FUN_004194e0 0x004194e0u
 #define FUN_004194e0 CALL(void, __cdecl, VA_FUN_004194e0, (uint8_t *)) /* [G] */
+#define VA_FUN_00419700 0x00419700u
+#define FUN_00419700 CALL(void, __cdecl, VA_FUN_00419700, (uint8_t *)) /* [G] */
 #define VA_FUN_00419800 0x00419800u
 #define FUN_00419800 CALL(void, __cdecl, VA_FUN_00419800, (int)) /* [G] */
 #define VA_FUN_00419930 0x00419930u
@@ -866,6 +1053,8 @@
 #define FUN_0041a020 CALL(void, __cdecl, VA_FUN_0041a020, (int)) /* [G] */
 #define VA_FUN_0041a0b0 0x0041a0b0u
 #define FUN_0041a0b0 CALL(void, __cdecl, VA_FUN_0041a0b0, (int)) /* [G] */
+#define VA_FUN_0041a150 0x0041a150u
+#define FUN_0041a150 CALL(void, __cdecl, VA_FUN_0041a150, (uint8_t *)) /* [G] */
 #define VA_FUN_0041a1f0 0x0041a1f0u
 #define FUN_0041a1f0 CALL(void, __cdecl, VA_FUN_0041a1f0, (int)) /* [G] */
 #define VA_FUN_0041a260 0x0041a260u
@@ -874,32 +1063,32 @@
 #define FUN_0041a330 CALL(void, __cdecl, VA_FUN_0041a330, (void)) /* [G] */
 #define VA_FUN_0041a3d0 0x0041a3d0u
 #define FUN_0041a3d0 CALL(void, __cdecl, VA_FUN_0041a3d0, (void)) /* [G] */
-#define VA_FUN_0041a400 0x0041a400u
-#define FUN_0041a400 CALL(void, __cdecl, VA_FUN_0041a400, (void)) /* [G] */
+#define VA_Asset_Init 0x0041a400u
+#define Asset_Init CALL(void, __cdecl, VA_Asset_Init, (void)) /* [S] */
 #define VA_Asset_LoadFile 0x0041a490u
-#define Asset_LoadFile CALL(void, __cdecl, VA_Asset_LoadFile, (uint32_t, uint32_t)) /* [G] */
+#define Asset_LoadFile CALL(void, __cdecl, VA_Asset_LoadFile, (const char *, void *)) /* [S] */
 #define VA_Gfs_PollStatus 0x0041a540u
 #define Gfs_PollStatus CALL(int, __cdecl, VA_Gfs_PollStatus, (void)) /* [S] */
-#define VA_FUN_0041a5a0 0x0041a5a0u
-#define FUN_0041a5a0 CALL(void, __cdecl, VA_FUN_0041a5a0, (void)) /* [G] */
+#define VA_Asset_RememberHandle 0x0041a5a0u
+#define Asset_RememberHandle CALL(void, __cdecl, VA_Asset_RememberHandle, (void)) /* [S] */
 #define VA_FUN_0041a5d0 0x0041a5d0u
 #define FUN_0041a5d0 CALL(void, __cdecl, VA_FUN_0041a5d0, (void)) /* [G] */
 #define VA_Asset_LoadMot 0x0041a5e0u
-#define Asset_LoadMot CALL(void, __cdecl, VA_Asset_LoadMot, (uint8_t)) /* [G] */
+#define Asset_LoadMot CALL(void, __cdecl, VA_Asset_LoadMot, (uint8_t)) /* [S] */
 #define VA_Asset_LoadModelPack 0x0041a610u
-#define Asset_LoadModelPack CALL(void, __cdecl, VA_Asset_LoadModelPack, (uint8_t)) /* [G] */
+#define Asset_LoadModelPack CALL(void, __cdecl, VA_Asset_LoadModelPack, (uint8_t)) /* [S] */
 #define VA_Asset_LoadTexPack 0x0041a650u
-#define Asset_LoadTexPack CALL(void, __cdecl, VA_Asset_LoadTexPack, (uint32_t)) /* [G] */
+#define Asset_LoadTexPack CALL(void, __cdecl, VA_Asset_LoadTexPack, (int)) /* [S] */
 #define VA_Asset_LoadCamMov 0x0041a660u
-#define Asset_LoadCamMov CALL(void, __cdecl, VA_Asset_LoadCamMov, (uint8_t)) /* [G] */
-#define VA_FUN_0041a690 0x0041a690u
-#define FUN_0041a690 CALL(void, __cdecl, VA_FUN_0041a690, (uint32_t)) /* [G] */
+#define Asset_LoadCamMov CALL(void, __cdecl, VA_Asset_LoadCamMov, (uint8_t)) /* [S] */
+#define VA_Asset_LoadSoundSet 0x0041a690u
+#define Asset_LoadSoundSet CALL(void, __cdecl, VA_Asset_LoadSoundSet, (int)) /* [S] */
 #define VA_FUN_0041a6a0 0x0041a6a0u
 #define FUN_0041a6a0 CALL(void, __cdecl, VA_FUN_0041a6a0, (void)) /* [G] */
 #define VA_FUN_0041a6c0 0x0041a6c0u
 #define FUN_0041a6c0 CALL(void, __cdecl, VA_FUN_0041a6c0, (void)) /* [G] */
 #define VA_Asset_LoadScene 0x0041a6d0u
-#define Asset_LoadScene CALL(void, __cdecl, VA_Asset_LoadScene, (uint8_t)) /* [G] */
+#define Asset_LoadScene CALL(void, __cdecl, VA_Asset_LoadScene, (uint8_t)) /* [S] */
 #define VA_FUN_0041a700 0x0041a700u
 #define FUN_0041a700 CALL(void, __cdecl, VA_FUN_0041a700, (void)) /* [G] */
 #define VA_FUN_0041a710 0x0041a710u
@@ -911,15 +1100,15 @@
 #define VA_FUN_0041a740 0x0041a740u
 #define FUN_0041a740 CALL(void, __cdecl, VA_FUN_0041a740, (void)) /* [G] */
 #define VA_Asset_LoadCommon 0x0041a750u
-#define Asset_LoadCommon CALL(void, __cdecl, VA_Asset_LoadCommon, (void)) /* [G] */
-#define VA_FUN_0041a790 0x0041a790u
-#define FUN_0041a790 CALL(void, __cdecl, VA_FUN_0041a790, (void *, char)) /* [G] */
+#define Asset_LoadCommon CALL(void, __cdecl, VA_Asset_LoadCommon, (void)) /* [S] */
+#define VA_Asset_LoadWithRemember 0x0041a790u
+#define Asset_LoadWithRemember CALL(void, __cdecl, VA_Asset_LoadWithRemember, (void (__cdecl *loader)(int), int8_t)) /* [S] */
 #define VA_FUN_0041a7b0 0x0041a7b0u
 #define FUN_0041a7b0 CALL(void, __cdecl, VA_FUN_0041a7b0, (void)) /* [G] */
-#define VA_FUN_0041a7c0 0x0041a7c0u
-#define FUN_0041a7c0 CALL(void, __cdecl, VA_FUN_0041a7c0, (uint32_t, uint8_t)) /* [G] */
-#define VA_FUN_0041a830 0x0041a830u
-#define FUN_0041a830 CALL(int, __cdecl, VA_FUN_0041a830, (void)) /* [G] */
+#define VA_Asset_QueuePush 0x0041a7c0u
+#define Asset_QueuePush CALL(void, __cdecl, VA_Asset_QueuePush, (void (__cdecl *loader)(int), int8_t)) /* [S] */
+#define VA_Asset_QueuePump 0x0041a830u
+#define Asset_QueuePump CALL(int, __cdecl, VA_Asset_QueuePump, (void)) /* [S] */
 #define VA_FUN_0041a8d0 0x0041a8d0u
 #define FUN_0041a8d0 CALL(void, __cdecl, VA_FUN_0041a8d0, (void)) /* [G] */
 #define VA_FUN_0041a8f0 0x0041a8f0u
@@ -960,6 +1149,8 @@
 #define FUN_0041b340 CALL(void, __cdecl, VA_FUN_0041b340, (void)) /* [G] */
 #define VA_FUN_0041b3b0 0x0041b3b0u
 #define FUN_0041b3b0 CALL(void, __cdecl, VA_FUN_0041b3b0, (int, int, uint32_t, uint32_t, uint32_t)) /* [G] */
+#define VA_FUN_0041b450 0x0041b450u
+#define FUN_0041b450 CALL(void, __cdecl, VA_FUN_0041b450, (uint32_t)) /* [G] */
 #define VA_FUN_0041b460 0x0041b460u
 #define FUN_0041b460 CALL(char *, __cdecl, VA_FUN_0041b460, (uint32_t *)) /* [G] */
 #define VA_FUN_0041b590 0x0041b590u
@@ -1004,6 +1195,8 @@
 #define Task_RunPhase20 CALL(void, __cdecl, VA_Task_RunPhase20, (void)) /* [S] */
 #define VA_FUN_0041c070 0x0041c070u
 #define FUN_0041c070 CALL(void, __cdecl, VA_FUN_0041c070, (uint32_t *)) /* [G] */
+#define VA_FUN_0041c2a0 0x0041c2a0u
+#define FUN_0041c2a0 CALL(void, __cdecl, VA_FUN_0041c2a0, (uint32_t *)) /* [G] */
 #define VA_FUN_0041c2f0 0x0041c2f0u
 #define FUN_0041c2f0 CALL(void, __cdecl, VA_FUN_0041c2f0, (int, int)) /* [G] */
 #define VA_FUN_0041c410 0x0041c410u
@@ -1020,12 +1213,56 @@
 #define FUN_0041cae0 CALL(void, __cdecl, VA_FUN_0041cae0, (int, int)) /* [G] */
 #define VA_FUN_0041cc30 0x0041cc30u
 #define FUN_0041cc30 CALL(void, __cdecl, VA_FUN_0041cc30, (int)) /* [G] */
+#define VA_FUN_0041cc80 0x0041cc80u
+#define FUN_0041cc80 CALL(void, __cdecl, VA_FUN_0041cc80, (uint32_t, int)) /* [G] */
+#define VA_FUN_0041ccb0 0x0041ccb0u
+#define FUN_0041ccb0 CALL(void, __cdecl, VA_FUN_0041ccb0, (int, int)) /* [G] */
+#define VA_FUN_0041ccf0 0x0041ccf0u
+#define FUN_0041ccf0 CALL(void, __cdecl, VA_FUN_0041ccf0, (int, int)) /* [G] */
+#define VA_FUN_0041cd10 0x0041cd10u
+#define FUN_0041cd10 CALL(void, __cdecl, VA_FUN_0041cd10, (int, int)) /* [G] */
+#define VA_FUN_0041cd30 0x0041cd30u
+#define FUN_0041cd30 CALL(void, __cdecl, VA_FUN_0041cd30, (int, int)) /* [G] */
+#define VA_FUN_0041ce30 0x0041ce30u
+#define FUN_0041ce30 CALL(void, __cdecl, VA_FUN_0041ce30, (uint32_t, int)) /* [G] */
+#define VA_FUN_0041ce60 0x0041ce60u
+#define FUN_0041ce60 CALL(void, __cdecl, VA_FUN_0041ce60, (int, int)) /* [G] */
+#define VA_FUN_0041cf50 0x0041cf50u
+#define FUN_0041cf50 CALL(void, __cdecl, VA_FUN_0041cf50, (int, int)) /* [G] */
 #define VA_FUN_0041d050 0x0041d050u
 #define FUN_0041d050 CALL(void, __cdecl, VA_FUN_0041d050, (int, int)) /* [G] */
+#define VA_FUN_0041d140 0x0041d140u
+#define FUN_0041d140 CALL(void, __cdecl, VA_FUN_0041d140, (uint32_t, int)) /* [G] */
+#define VA_FUN_0041d180 0x0041d180u
+#define FUN_0041d180 CALL(void, __cdecl, VA_FUN_0041d180, (int, int)) /* [G] */
+#define VA_FUN_0041d1a5 0x0041d1a5u
+#define FUN_0041d1a5 CALL(void, __fastcall, VA_FUN_0041d1a5, (uint8_t, int)) /* [G] */
+#define VA_FUN_0041d200 0x0041d200u
+#define FUN_0041d200 CALL(void, __cdecl, VA_FUN_0041d200, (uint32_t, int)) /* [G] */
+#define VA_FUN_0041d250 0x0041d250u
+#define FUN_0041d250 CALL(void, __cdecl, VA_FUN_0041d250, (int, int)) /* [G] */
+#define VA_FUN_0041d280 0x0041d280u
+#define FUN_0041d280 CALL(void, __cdecl, VA_FUN_0041d280, (int, int)) /* [G] */
+#define VA_FUN_0041d2c0 0x0041d2c0u
+#define FUN_0041d2c0 CALL(void, __cdecl, VA_FUN_0041d2c0, (uint32_t, int)) /* [G] */
+#define VA_FUN_0041d310 0x0041d310u
+#define FUN_0041d310 CALL(void, __cdecl, VA_FUN_0041d310, (uint32_t *)) /* [G] */
 #define VA_FUN_0041d320 0x0041d320u
 #define FUN_0041d320 CALL(void, __cdecl, VA_FUN_0041d320, (uint32_t, int)) /* [G] */
+#define VA_FUN_0041d350 0x0041d350u
+#define FUN_0041d350 CALL(void, __cdecl, VA_FUN_0041d350, (int, int)) /* [G] */
 #define VA_FUN_0041d3f0 0x0041d3f0u
 #define FUN_0041d3f0 CALL(void, __cdecl, VA_FUN_0041d3f0, (uint32_t, int)) /* [G] */
+#define VA_FUN_0041d430 0x0041d430u
+#define FUN_0041d430 CALL(void, __cdecl, VA_FUN_0041d430, (int, int)) /* [G] */
+#define VA_FUN_0041d470 0x0041d470u
+#define FUN_0041d470 CALL(void, __cdecl, VA_FUN_0041d470, (int, int)) /* [G] */
+#define VA_FUN_0041d490 0x0041d490u
+#define FUN_0041d490 CALL(void, __cdecl, VA_FUN_0041d490, (int, int)) /* [G] */
+#define VA_FUN_0041d4d0 0x0041d4d0u
+#define FUN_0041d4d0 CALL(void, __cdecl, VA_FUN_0041d4d0, (int, int)) /* [G] */
+#define VA_FUN_0041d510 0x0041d510u
+#define FUN_0041d510 CALL(void, __cdecl, VA_FUN_0041d510, (int, int)) /* [G] */
 #define VA_FUN_0041d560 0x0041d560u
 #define FUN_0041d560 CALL(void, __cdecl, VA_FUN_0041d560, (int)) /* [G] */
 #define VA_FUN_0041d5a0 0x0041d5a0u
@@ -1038,10 +1275,18 @@
 #define FUN_0041d870 CALL(void, __cdecl, VA_FUN_0041d870, (uint32_t *, uint32_t)) /* [G] */
 #define VA_FUN_0041d990 0x0041d990u
 #define FUN_0041d990 CALL(void, __cdecl, VA_FUN_0041d990, (uint32_t *)) /* [G] */
+#define VA_FUN_0041dcf0 0x0041dcf0u
+#define FUN_0041dcf0 CALL(void, __cdecl, VA_FUN_0041dcf0, (uint32_t *)) /* [G] */
+#define VA_Arc_EndInit 0x0041df10u
+#define Arc_EndInit CALL(void, __cdecl, VA_Arc_EndInit, (void)) /* [S] */
+#define VA_Arc_End 0x0041dfe0u
+#define Arc_End CALL(void, __cdecl, VA_Arc_End, (void)) /* [S] */
 #define VA_FUN_0041e090 0x0041e090u
 #define FUN_0041e090 CALL(void, __cdecl, VA_FUN_0041e090, (void)) /* [G] */
+#define VA_FUN_0041e0c0 0x0041e0c0u
+#define FUN_0041e0c0 CALL(void, __cdecl, VA_FUN_0041e0c0, (char, uint32_t *)) /* [G] */
 #define VA_PgStg_BuildList 0x0041e120u
-#define PgStg_BuildList CALL(void *, __cdecl, VA_PgStg_BuildList, (void)) /* [G] */
+#define PgStg_BuildList CALL(void, __cdecl, VA_PgStg_BuildList, (void)) /* [S] */
 #define VA_FUN_0041e230 0x0041e230u
 #define FUN_0041e230 CALL(uint32_t, __cdecl, VA_FUN_0041e230, (uint32_t)) /* [G] */
 #define VA_FUN_0041e2f0 0x0041e2f0u
@@ -1052,18 +1297,42 @@
 #define FUN_0041e6f0 CALL(uint32_t, __cdecl, VA_FUN_0041e6f0, (void)) /* [G] */
 #define VA_FUN_0041e750 0x0041e750u
 #define FUN_0041e750 CALL(uint32_t, __cdecl, VA_FUN_0041e750, (void)) /* [G] */
+#define VA_FUN_0041e840 0x0041e840u
+#define FUN_0041e840 CALL(void, __cdecl, VA_FUN_0041e840, (int)) /* [G] */
+#define VA_FUN_0041e870 0x0041e870u
+#define FUN_0041e870 CALL(void, __cdecl, VA_FUN_0041e870, (uint32_t *)) /* [G] */
+#define VA_FUN_0041e89b 0x0041e89bu
+#define FUN_0041e89b CALL(void, __cdecl, VA_FUN_0041e89b, (void)) /* [G] */
+#define VA_FUN_0041e8f4 0x0041e8f4u
+#define FUN_0041e8f4 CALL(void, __cdecl, VA_FUN_0041e8f4, (void)) /* [G] */
 #define VA_FUN_0041e950 0x0041e950u
 #define FUN_0041e950 CALL(void, __cdecl, VA_FUN_0041e950, (int)) /* [G] */
 #define VA_FUN_0041e9c0 0x0041e9c0u
 #define FUN_0041e9c0 CALL(void, __cdecl, VA_FUN_0041e9c0, (uint32_t *)) /* [G] */
+#define VA_FUN_0041ebf0 0x0041ebf0u
+#define FUN_0041ebf0 CALL(void, __cdecl, VA_FUN_0041ebf0, (int)) /* [G] */
+#define VA_FUN_0041ece0 0x0041ece0u
+#define FUN_0041ece0 CALL(void, __cdecl, VA_FUN_0041ece0, (uint32_t *)) /* [G] */
 #define VA_FUN_0041ed70 0x0041ed70u
 #define FUN_0041ed70 CALL(void, __cdecl, VA_FUN_0041ed70, (int)) /* [G] */
 #define VA_FUN_0041edc0 0x0041edc0u
 #define FUN_0041edc0 CALL(void, __cdecl, VA_FUN_0041edc0, (int)) /* [G] */
 #define VA_FUN_0041ef80 0x0041ef80u
 #define FUN_0041ef80 CALL(void, __cdecl, VA_FUN_0041ef80, (uint32_t *)) /* [G] */
+#define VA_FUN_0041f090 0x0041f090u
+#define FUN_0041f090 CALL(void, __cdecl, VA_FUN_0041f090, (int)) /* [G] */
+#define VA_FUN_0041f0c0 0x0041f0c0u
+#define FUN_0041f0c0 CALL(void, __cdecl, VA_FUN_0041f0c0, (int)) /* [G] */
+#define VA_FUN_0041f0f0 0x0041f0f0u
+#define FUN_0041f0f0 CALL(void, __cdecl, VA_FUN_0041f0f0, (uint32_t *)) /* [G] */
+#define VA_FUN_0041f1e0 0x0041f1e0u
+#define FUN_0041f1e0 CALL(void, __cdecl, VA_FUN_0041f1e0, (int)) /* [G] */
+#define VA_FUN_0041f210 0x0041f210u
+#define FUN_0041f210 CALL(void, __cdecl, VA_FUN_0041f210, (int)) /* [G] */
 #define VA_FUN_0041f2d0 0x0041f2d0u
 #define FUN_0041f2d0 CALL(void, __cdecl, VA_FUN_0041f2d0, (int)) /* [G] */
+#define VA_FUN_0041f320 0x0041f320u
+#define FUN_0041f320 CALL(void, __cdecl, VA_FUN_0041f320, (int)) /* [G] */
 #define VA_FUN_0041f370 0x0041f370u
 #define FUN_0041f370 CALL(void, __cdecl, VA_FUN_0041f370, (uint32_t *)) /* [G] */
 #define VA_FUN_0041f440 0x0041f440u
@@ -1076,6 +1345,10 @@
 #define FUN_0041f5a0 CALL(void, __cdecl, VA_FUN_0041f5a0, (int)) /* [G] */
 #define VA_FUN_0041f640 0x0041f640u
 #define FUN_0041f640 CALL(void, __cdecl, VA_FUN_0041f640, (int)) /* [G] */
+#define VA_FUN_0041f690 0x0041f690u
+#define FUN_0041f690 CALL(void, __cdecl, VA_FUN_0041f690, (uint32_t *)) /* [G] */
+#define VA_FUN_0041f730 0x0041f730u
+#define FUN_0041f730 CALL(void, __cdecl, VA_FUN_0041f730, (int)) /* [G] */
 #define VA_FUN_0041f760 0x0041f760u
 #define FUN_0041f760 CALL(void, __cdecl, VA_FUN_0041f760, (int)) /* [G] */
 #define VA_FUN_0041f7d0 0x0041f7d0u
@@ -1086,24 +1359,66 @@
 #define FUN_0041fa20 CALL(void, __cdecl, VA_FUN_0041fa20, (uint32_t *)) /* [G] */
 #define VA_FUN_0041fba0 0x0041fba0u
 #define FUN_0041fba0 CALL(void, __cdecl, VA_FUN_0041fba0, (uint32_t *)) /* [G] */
+#define VA_FUN_0041fc90 0x0041fc90u
+#define FUN_0041fc90 CALL(void, __cdecl, VA_FUN_0041fc90, (int)) /* [G] */
+#define VA_FUN_0041fd60 0x0041fd60u
+#define FUN_0041fd60 CALL(void, __cdecl, VA_FUN_0041fd60, (uint32_t *)) /* [G] */
+#define VA_FUN_0041fe60 0x0041fe60u
+#define FUN_0041fe60 CALL(void, __cdecl, VA_FUN_0041fe60, (int)) /* [G] */
+#define VA_FUN_0041ff80 0x0041ff80u
+#define FUN_0041ff80 CALL(void, __cdecl, VA_FUN_0041ff80, (int)) /* [G] */
+#define VA_FUN_00420050 0x00420050u
+#define FUN_00420050 CALL(void, __cdecl, VA_FUN_00420050, (uint32_t *)) /* [G] */
 #define VA_FUN_00420170 0x00420170u
 #define FUN_00420170 CALL(void, __cdecl, VA_FUN_00420170, (int)) /* [G] */
 #define VA_FUN_00420260 0x00420260u
 #define FUN_00420260 CALL(void, __cdecl, VA_FUN_00420260, (uint32_t *)) /* [G] */
 #define VA_FUN_004203b0 0x004203b0u
 #define FUN_004203b0 CALL(void, __cdecl, VA_FUN_004203b0, (uint32_t *)) /* [G] */
+#define VA_FUN_004204b0 0x004204b0u
+#define FUN_004204b0 CALL(void, __cdecl, VA_FUN_004204b0, (uint32_t *)) /* [G] */
+#define VA_FUN_00420600 0x00420600u
+#define FUN_00420600 CALL(void, __cdecl, VA_FUN_00420600, (int)) /* [G] */
+#define VA_FUN_004206d0 0x004206d0u
+#define FUN_004206d0 CALL(void, __cdecl, VA_FUN_004206d0, (uint32_t *)) /* [G] */
+#define VA_FUN_004207f0 0x004207f0u
+#define FUN_004207f0 CALL(void, __cdecl, VA_FUN_004207f0, (uint32_t *)) /* [G] */
 #define VA_FUN_00420910 0x00420910u
 #define FUN_00420910 CALL(void, __cdecl, VA_FUN_00420910, (uint32_t *)) /* [G] */
 #define VA_FUN_00420a30 0x00420a30u
 #define FUN_00420a30 CALL(void, __cdecl, VA_FUN_00420a30, (uint32_t *)) /* [G] */
+#define VA_FUN_00420b20 0x00420b20u
+#define FUN_00420b20 CALL(void, __cdecl, VA_FUN_00420b20, (uint32_t *)) /* [G] */
+#define VA_FUN_00420bf0 0x00420bf0u
+#define FUN_00420bf0 CALL(void, __cdecl, VA_FUN_00420bf0, (uint32_t *)) /* [G] */
+#define VA_FUN_00420c90 0x00420c90u
+#define FUN_00420c90 CALL(void, __cdecl, VA_FUN_00420c90, (uint32_t *)) /* [G] */
 #define VA_FUN_00420d60 0x00420d60u
 #define FUN_00420d60 CALL(void, __cdecl, VA_FUN_00420d60, (uint32_t *)) /* [G] */
+#define VA_FUN_00420df0 0x00420df0u
+#define FUN_00420df0 CALL(void, __cdecl, VA_FUN_00420df0, (int)) /* [G] */
+#define VA_FUN_00420e00 0x00420e00u
+#define FUN_00420e00 CALL(void, __cdecl, VA_FUN_00420e00, (uint32_t)) /* [G] */
+#define VA_FUN_00420e10 0x00420e10u
+#define FUN_00420e10 CALL(void, __cdecl, VA_FUN_00420e10, (uint32_t *)) /* [G] */
+#define VA_FUN_00420eb0 0x00420eb0u
+#define FUN_00420eb0 CALL(void, __cdecl, VA_FUN_00420eb0, (int)) /* [G] */
 #define VA_FUN_00420ee0 0x00420ee0u
 #define FUN_00420ee0 CALL(void, __cdecl, VA_FUN_00420ee0, (int)) /* [G] */
+#define VA_FUN_00421040 0x00421040u
+#define FUN_00421040 CALL(void, __cdecl, VA_FUN_00421040, (int)) /* [G] */
 #define VA_FUN_00421070 0x00421070u
 #define FUN_00421070 CALL(void, __cdecl, VA_FUN_00421070, (uint32_t *)) /* [G] */
+#define VA_FUN_004211e0 0x004211e0u
+#define FUN_004211e0 CALL(void, __cdecl, VA_FUN_004211e0, (uint32_t *)) /* [G] */
 #define VA_FUN_00421330 0x00421330u
 #define FUN_00421330 CALL(void, __cdecl, VA_FUN_00421330, (uint32_t *)) /* [G] */
+#define VA_FUN_00421490 0x00421490u
+#define FUN_00421490 CALL(void, __cdecl, VA_FUN_00421490, (uint32_t *)) /* [G] */
+#define VA_FUN_004215d0 0x004215d0u
+#define FUN_004215d0 CALL(void, __cdecl, VA_FUN_004215d0, (int)) /* [G] */
+#define VA_FUN_00421710 0x00421710u
+#define FUN_00421710 CALL(void, __cdecl, VA_FUN_00421710, (uint32_t *)) /* [G] */
 #define VA_FUN_004217e0 0x004217e0u
 #define FUN_004217e0 CALL(void, __cdecl, VA_FUN_004217e0, (int)) /* [G] */
 #define VA_FUN_004218c0 0x004218c0u
@@ -1118,22 +1433,46 @@
 #define FUN_00421f70 CALL(void, __cdecl, VA_FUN_00421f70, (int)) /* [G] */
 #define VA_FUN_00422030 0x00422030u
 #define FUN_00422030 CALL(void, __cdecl, VA_FUN_00422030, (int)) /* [G] */
+#define VA_FUN_004220d0 0x004220d0u
+#define FUN_004220d0 CALL(void, __cdecl, VA_FUN_004220d0, (int)) /* [G] */
 #define VA_FUN_00422130 0x00422130u
 #define FUN_00422130 CALL(void, __cdecl, VA_FUN_00422130, (uint32_t *)) /* [G] */
+#define VA_FUN_004221f0 0x004221f0u
+#define FUN_004221f0 CALL(void, __cdecl, VA_FUN_004221f0, (int)) /* [G] */
 #define VA_FUN_00422250 0x00422250u
 #define FUN_00422250 CALL(void, __cdecl, VA_FUN_00422250, (int)) /* [G] */
 #define VA_FUN_004222b0 0x004222b0u
 #define FUN_004222b0 CALL(void, __cdecl, VA_FUN_004222b0, (uint32_t *)) /* [G] */
+#define VA_FUN_00422430 0x00422430u
+#define FUN_00422430 CALL(void, __cdecl, VA_FUN_00422430, (int)) /* [G] */
 #define VA_FUN_00422590 0x00422590u
 #define FUN_00422590 CALL(void, __cdecl, VA_FUN_00422590, (uint32_t *)) /* [G] */
 #define VA_FUN_00422660 0x00422660u
 #define FUN_00422660 CALL(void, __cdecl, VA_FUN_00422660, (int, int)) /* [G] */
+#define VA_FUN_00422740 0x00422740u
+#define FUN_00422740 CALL(void, __cdecl, VA_FUN_00422740, (int)) /* [G] */
+#define VA_FUN_00422770 0x00422770u
+#define FUN_00422770 CALL(void, __cdecl, VA_FUN_00422770, (uint32_t *)) /* [G] */
+#define VA_FUN_004227f8 0x004227f8u
+#define FUN_004227f8 CALL(void, __fastcall, VA_FUN_004227f8, (uint32_t, int)) /* [G] */
+#define VA_FUN_0042285d 0x0042285du
+#define FUN_0042285d CALL(void, __cdecl, VA_FUN_0042285d, (void)) /* [G] */
+#define VA_FUN_004228e0 0x004228e0u
+#define FUN_004228e0 CALL(void, __cdecl, VA_FUN_004228e0, (int)) /* [G] */
+#define VA_FUN_00422980 0x00422980u
+#define FUN_00422980 CALL(void, __cdecl, VA_FUN_00422980, (int)) /* [G] */
+#define VA_FUN_004229b0 0x004229b0u
+#define FUN_004229b0 CALL(void, __cdecl, VA_FUN_004229b0, (uint32_t *)) /* [G] */
+#define VA_FUN_00422a45 0x00422a45u
+#define FUN_00422a45 CALL(void, __cdecl, VA_FUN_00422a45, (void)) /* [G] */
 #define VA_FUN_00422aa0 0x00422aa0u
 #define FUN_00422aa0 CALL(void, __cdecl, VA_FUN_00422aa0, (int)) /* [G] */
 #define VA_FUN_00422bc0 0x00422bc0u
 #define FUN_00422bc0 CALL(void, __cdecl, VA_FUN_00422bc0, (uint32_t *)) /* [G] */
 #define VA_FUN_00422d90 0x00422d90u
 #define FUN_00422d90 CALL(void, __cdecl, VA_FUN_00422d90, (uint32_t *)) /* [G] */
+#define VA_FUN_00422e90 0x00422e90u
+#define FUN_00422e90 CALL(void, __cdecl, VA_FUN_00422e90, (uint32_t *)) /* [G] */
 #define VA_FUN_00422ef0 0x00422ef0u
 #define FUN_00422ef0 CALL(void, __cdecl, VA_FUN_00422ef0, (int, uint8_t *)) /* [G] */
 #define VA_FUN_004231c0 0x004231c0u
@@ -1144,8 +1483,60 @@
 #define FUN_00423260 CALL(void, __cdecl, VA_FUN_00423260, (int, uint8_t *)) /* [G] */
 #define VA_FUN_00423340 0x00423340u
 #define FUN_00423340 CALL(void, __cdecl, VA_FUN_00423340, (uint32_t *, uint8_t *)) /* [G] */
+#define VA_FUN_00423410 0x00423410u
+#define FUN_00423410 CALL(void, __cdecl, VA_FUN_00423410, (int, int)) /* [G] */
+#define VA_FUN_00423450 0x00423450u
+#define FUN_00423450 CALL(void, __cdecl, VA_FUN_00423450, (int, int)) /* [G] */
+#define VA_FUN_00423490 0x00423490u
+#define FUN_00423490 CALL(void, __cdecl, VA_FUN_00423490, (int, int)) /* [G] */
+#define VA_FUN_004234d0 0x004234d0u
+#define FUN_004234d0 CALL(void, __cdecl, VA_FUN_004234d0, (int, int)) /* [G] */
+#define VA_FUN_00423510 0x00423510u
+#define FUN_00423510 CALL(void, __cdecl, VA_FUN_00423510, (int, int)) /* [G] */
+#define VA_FUN_00423530 0x00423530u
+#define FUN_00423530 CALL(void, __cdecl, VA_FUN_00423530, (int, int)) /* [G] */
+#define VA_FUN_00423550 0x00423550u
+#define FUN_00423550 CALL(void, __cdecl, VA_FUN_00423550, (int, int)) /* [G] */
+#define VA_FUN_00423570 0x00423570u
+#define FUN_00423570 CALL(void, __cdecl, VA_FUN_00423570, (int, int)) /* [G] */
+#define VA_FUN_00423590 0x00423590u
+#define FUN_00423590 CALL(void, __cdecl, VA_FUN_00423590, (int, int)) /* [G] */
+#define VA_FUN_004235b0 0x004235b0u
+#define FUN_004235b0 CALL(void, __cdecl, VA_FUN_004235b0, (int, int)) /* [G] */
+#define VA_FUN_004235d0 0x004235d0u
+#define FUN_004235d0 CALL(void, __cdecl, VA_FUN_004235d0, (int, int)) /* [G] */
+#define VA_FUN_004235f0 0x004235f0u
+#define FUN_004235f0 CALL(void, __cdecl, VA_FUN_004235f0, (int, int)) /* [G] */
+#define VA_FUN_00423610 0x00423610u
+#define FUN_00423610 CALL(void, __cdecl, VA_FUN_00423610, (int, int)) /* [G] */
+#define VA_FUN_00423630 0x00423630u
+#define FUN_00423630 CALL(void, __cdecl, VA_FUN_00423630, (uint32_t, int)) /* [G] */
+#define VA_FUN_00423650 0x00423650u
+#define FUN_00423650 CALL(void, __cdecl, VA_FUN_00423650, (int, int)) /* [G] */
+#define VA_FUN_00423670 0x00423670u
+#define FUN_00423670 CALL(void, __cdecl, VA_FUN_00423670, (uint32_t, uint8_t *)) /* [G] */
+#define VA_FUN_004236b0 0x004236b0u
+#define FUN_004236b0 CALL(void, __cdecl, VA_FUN_004236b0, (uint32_t, uint8_t *)) /* [G] */
+#define VA_FUN_004236f0 0x004236f0u
+#define FUN_004236f0 CALL(void, __cdecl, VA_FUN_004236f0, (int, int)) /* [G] */
+#define VA_FUN_00423710 0x00423710u
+#define FUN_00423710 CALL(void, __cdecl, VA_FUN_00423710, (int, int)) /* [G] */
+#define VA_FUN_00423780 0x00423780u
+#define FUN_00423780 CALL(void, __cdecl, VA_FUN_00423780, (uint32_t, uint8_t *)) /* [G] */
+#define VA_FUN_004237c0 0x004237c0u
+#define FUN_004237c0 CALL(void, __cdecl, VA_FUN_004237c0, (uint32_t *)) /* [G] */
 #define VA_FUN_004237d0 0x004237d0u
 #define FUN_004237d0 CALL(void, __cdecl, VA_FUN_004237d0, (uint32_t, int)) /* [G] */
+#define VA_FUN_004237f0 0x004237f0u
+#define FUN_004237f0 CALL(void, __cdecl, VA_FUN_004237f0, (int, int)) /* [G] */
+#define VA_Arc_MenuInit 0x00423870u
+#define Arc_MenuInit CALL(void, __cdecl, VA_Arc_MenuInit, (void)) /* [S] */
+#define VA_Arc_Menu 0x004238e0u
+#define Arc_Menu CALL(void, __cdecl, VA_Arc_Menu, (void)) /* [S] */
+#define VA_FUN_004239e0 0x004239e0u
+#define FUN_004239e0 CALL(void, __cdecl, VA_FUN_004239e0, (int)) /* [G] */
+#define VA_FUN_00423a90 0x00423a90u
+#define FUN_00423a90 CALL(void, __cdecl, VA_FUN_00423a90, (uint8_t *)) /* [G] */
 #define VA_FUN_00423b20 0x00423b20u
 #define FUN_00423b20 CALL(void, __cdecl, VA_FUN_00423b20, (uint32_t)) /* [G] */
 #define VA_FUN_00423b60 0x00423b60u
@@ -1176,6 +1567,8 @@
 #define FUN_004243c0 CALL(void, __cdecl, VA_FUN_004243c0, (void)) /* [G] */
 #define VA_FUN_00424450 0x00424450u
 #define FUN_00424450 CALL(void, __cdecl, VA_FUN_00424450, (void)) /* [G] */
+#define VA_FUN_00424470 0x00424470u
+#define FUN_00424470 CALL(void, __cdecl, VA_FUN_00424470, (uint32_t *)) /* [G] */
 #define VA_FUN_004244c0 0x004244c0u
 #define FUN_004244c0 CALL(void, __cdecl, VA_FUN_004244c0, (int)) /* [G] */
 #define VA_FUN_004244e0 0x004244e0u
@@ -1188,16 +1581,44 @@
 #define FUN_004247b0 CALL(void, __cdecl, VA_FUN_004247b0, (void)) /* [G] */
 #define VA_FUN_004248b0 0x004248b0u
 #define FUN_004248b0 CALL(void, __cdecl, VA_FUN_004248b0, (uint32_t, uint32_t, short, short)) /* [G] */
-#define VA_FUN_00424bc0 0x00424bc0u
-#define FUN_00424bc0 CALL(void, __cdecl, VA_FUN_00424bc0, (void)) /* [G] */
-#define VA_caseD_1a 0x00424c40u
-#define caseD_1a CALL(uint32_t, __cdecl, VA_caseD_1a, (void)) /* [G] */
-#define VA_caseD_15 0x00424e20u
-#define caseD_15 CALL(uint32_t, __cdecl, VA_caseD_15, (void)) /* [G] */
-#define VA_FUN_00424ea0 0x00424ea0u
-#define FUN_00424ea0 CALL(void, __cdecl, VA_FUN_00424ea0, (void)) /* [G] */
+#define VA_Arc_Init 0x00424980u
+#define Arc_Init CALL(void, __cdecl, VA_Arc_Init, (void)) /* [S] */
+#define VA_Arc_StageSetup 0x00424a20u
+#define Arc_StageSetup CALL(void, __cdecl, VA_Arc_StageSetup, (void)) /* [S] */
+#define VA_Arc_PlayInit 0x00424ab0u
+#define Arc_PlayInit CALL(void, __cdecl, VA_Arc_PlayInit, (void)) /* [S] */
+#define VA_Arc_Play 0x00424b10u
+#define Arc_Play CALL(void, __cdecl, VA_Arc_Play, (void)) /* [S] */
+#define VA_Arc_PlayerTick 0x00424bc0u
+#define Arc_PlayerTick CALL(void, __cdecl, VA_Arc_PlayerTick, (void)) /* [S] */
+#define VA_Arc_EndCard 0x00424c40u
+#define Arc_EndCard CALL(void, __cdecl, VA_Arc_EndCard, (void)) /* [S] */
+#define VA_Arc_ContinueInit 0x00424cb0u
+#define Arc_ContinueInit CALL(void, __cdecl, VA_Arc_ContinueInit, (void)) /* [S] */
+#define VA_Arc_Continue 0x00424d00u
+#define Arc_Continue CALL(void, __cdecl, VA_Arc_Continue, (void)) /* [S] */
+#define VA_Arc_GameOverInit 0x00424d80u
+#define Arc_GameOverInit CALL(void, __cdecl, VA_Arc_GameOverInit, (void)) /* [S] */
+#define VA_Arc_GameOver 0x00424df0u
+#define Arc_GameOver CALL(void, __cdecl, VA_Arc_GameOver, (void)) /* [S] */
+#define VA_Arc_Exit 0x00424e20u
+#define Arc_Exit CALL(void, __cdecl, VA_Arc_Exit, (void)) /* [S] */
+#define VA_Arc_State20 0x00424e60u
+#define Arc_State20 CALL(void, __cdecl, VA_Arc_State20, (void)) /* [S] */
+#define VA_Arc_CommonTick 0x00424ea0u
+#define Arc_CommonTick CALL(void, __cdecl, VA_Arc_CommonTick, (void)) /* [S] */
+#define VA_Arc_BgLoadInit 0x00424f70u
+#define Arc_BgLoadInit CALL(void, __cdecl, VA_Arc_BgLoadInit, (void)) /* [S] */
+#define VA_Arc_BgLoad 0x00424fb0u
+#define Arc_BgLoad CALL(void, __cdecl, VA_Arc_BgLoad, (void)) /* [S] */
+#define VA_Arc_ResultsInit 0x00425000u
+#define Arc_ResultsInit CALL(void, __cdecl, VA_Arc_ResultsInit, (void)) /* [S] */
 #define VA_FUN_004250c0 0x004250c0u
 #define FUN_004250c0 CALL(void, __cdecl, VA_FUN_004250c0, (uint8_t)) /* [G] */
+#define VA_Arc_Results 0x00425100u
+#define Arc_Results CALL(void, __cdecl, VA_Arc_Results, (void)) /* [S] */
+#define VA_Mode_Arcade 0x00425240u
+#define Mode_Arcade CALL(void, __cdecl, VA_Mode_Arcade, (void)) /* [S] */
 #define VA_FUN_00425270 0x00425270u
 #define FUN_00425270 CALL(void, __cdecl, VA_FUN_00425270, (void)) /* [G] */
 #define VA_FUN_004252e0 0x004252e0u
@@ -1246,6 +1667,18 @@
 #define FUN_00425b10 CALL(void, __cdecl, VA_FUN_00425b10, (void)) /* [G] */
 #define VA_FUN_00425c50 0x00425c50u
 #define FUN_00425c50 CALL(void, __cdecl, VA_FUN_00425c50, (int)) /* [G] */
+#define VA_FUN_00425cc0 0x00425cc0u
+#define FUN_00425cc0 CALL(void, __cdecl, VA_FUN_00425cc0, (void)) /* [G] */
+#define VA_FUN_00425d10 0x00425d10u
+#define FUN_00425d10 CALL(void, __cdecl, VA_FUN_00425d10, (void)) /* [G] */
+#define VA_FUN_00425d60 0x00425d60u
+#define FUN_00425d60 CALL(void, __cdecl, VA_FUN_00425d60, (void)) /* [G] */
+#define VA_FUN_00425db0 0x00425db0u
+#define FUN_00425db0 CALL(void, __cdecl, VA_FUN_00425db0, (void)) /* [G] */
+#define VA_FUN_00425e00 0x00425e00u
+#define FUN_00425e00 CALL(void, __cdecl, VA_FUN_00425e00, (void)) /* [G] */
+#define VA_FUN_00425e50 0x00425e50u
+#define FUN_00425e50 CALL(void, __cdecl, VA_FUN_00425e50, (void)) /* [G] */
 #define VA_FUN_00425ea0 0x00425ea0u
 #define FUN_00425ea0 CALL(void, __cdecl, VA_FUN_00425ea0, (void)) /* [G] */
 #define VA_FUN_00425f00 0x00425f00u
@@ -1264,28 +1697,34 @@
 #define FUN_00426100 CALL(void, __cdecl, VA_FUN_00426100, (int)) /* [G] */
 #define VA_FUN_00426180 0x00426180u
 #define FUN_00426180 CALL(void, __cdecl, VA_FUN_00426180, (int)) /* [G] */
+#define VA_FUN_004262a0 0x004262a0u
+#define FUN_004262a0 CALL(void, __cdecl, VA_FUN_004262a0, (int)) /* [G] */
 #define VA_FUN_00426370 0x00426370u
 #define FUN_00426370 CALL(void, __cdecl, VA_FUN_00426370, (int)) /* [G] */
+#define VA_FUN_004263e0 0x004263e0u
+#define FUN_004263e0 CALL(void, __cdecl, VA_FUN_004263e0, (int)) /* [G] */
 #define VA_FUN_00426480 0x00426480u
 #define FUN_00426480 CALL(void, __cdecl, VA_FUN_00426480, (int)) /* [G] */
+#define VA_FUN_00426500 0x00426500u
+#define FUN_00426500 CALL(void, __cdecl, VA_FUN_00426500, (int)) /* [G] */
 #define VA_FUN_00426530 0x00426530u
 #define FUN_00426530 CALL(void, __cdecl, VA_FUN_00426530, (int)) /* [G] */
-#define VA_FUN_004265f0 0x004265f0u
-#define FUN_004265f0 CALL(void, __cdecl, VA_FUN_004265f0, (void)) /* [G] */
-#define VA_FUN_00426680 0x00426680u
-#define FUN_00426680 CALL(void, __cdecl, VA_FUN_00426680, (void)) /* [G] */
-#define VA_FUN_004266c0 0x004266c0u
-#define FUN_004266c0 CALL(uint32_t, __cdecl, VA_FUN_004266c0, (uint8_t *)) /* [G] */
-#define VA_FUN_00426700 0x00426700u
-#define FUN_00426700 CALL(void, __cdecl, VA_FUN_00426700, (uint32_t)) /* [G] */
-#define VA_FUN_00426730 0x00426730u
-#define FUN_00426730 CALL(void, __cdecl, VA_FUN_00426730, (int, uint16_t)) /* [G] */
+#define VA_Task_InitPools 0x004265f0u
+#define Task_InitPools CALL(void, __cdecl, VA_Task_InitPools, (void)) /* [S] */
+#define VA_EvNode_Pop 0x00426680u
+#define EvNode_Pop CALL(uint8_t *, __cdecl, VA_EvNode_Pop, (void)) /* [S] */
+#define VA_EvNode_Push 0x004266c0u
+#define EvNode_Push CALL(int, __cdecl, VA_EvNode_Push, (uint8_t *)) /* [S] */
+#define VA_EvList_Append 0x00426700u
+#define EvList_Append CALL(void, __cdecl, VA_EvList_Append, (uint8_t *)) /* [S] */
+#define VA_EvNode_SplitAfter 0x00426730u
+#define EvNode_SplitAfter CALL(void, __cdecl, VA_EvNode_SplitAfter, (uint8_t *, uint32_t)) /* [S] */
 #define VA_Event_Alloc 0x00426770u
-#define Event_Alloc CALL(char *, __cdecl, VA_Event_Alloc, (uint32_t)) /* [G] */
+#define Event_Alloc CALL(uint8_t *, __cdecl, VA_Event_Alloc, (uint32_t)) /* [S] */
 #define VA_Task_Free 0x00426890u
 #define Task_Free CALL(void, __cdecl, VA_Task_Free, (uint8_t *)) /* [S] */
-#define VA_FUN_00426960 0x00426960u
-#define FUN_00426960 CALL(void, __cdecl, VA_FUN_00426960, (void)) /* [G] */
+#define VA_EvList_Compact 0x00426960u
+#define EvList_Compact CALL(void, __cdecl, VA_EvList_Compact, (void)) /* [S] */
 #define VA_Input_PollDevices 0x00426a50u
 #define Input_PollDevices CALL(int, __cdecl, VA_Input_PollDevices, (void)) /* [S] */
 #define VA_FUN_00426a90 0x00426a90u
@@ -1314,34 +1753,78 @@
 #define FUN_00426b40 CALL(uint32_t, __cdecl, VA_FUN_00426b40, (void)) /* [G] */
 #define VA_FUN_00426b50 0x00426b50u
 #define FUN_00426b50 CALL(uint32_t, __cdecl, VA_FUN_00426b50, (void)) /* [G] */
-#define VA_FUN_00426b60 0x00426b60u
-#define FUN_00426b60 CALL(uint32_t, __cdecl, VA_FUN_00426b60, (void)) /* [G] */
+#define VA_Smpc_Busy 0x00426b60u
+#define Smpc_Busy CALL(int, __cdecl, VA_Smpc_Busy, (void)) /* [S] */
 #define VA_FUN_00426b70 0x00426b70u
 #define FUN_00426b70 CALL(uint32_t, __cdecl, VA_FUN_00426b70, (void)) /* [G] */
 #define VA_FUN_00426b80 0x00426b80u
 #define FUN_00426b80 CALL(uint32_t, __cdecl, VA_FUN_00426b80, (void)) /* [G] */
 #define VA_File_OpenBin 0x00426b90u
-#define File_OpenBin CALL(HANDLE, __cdecl, VA_File_OpenBin, (uint32_t)) /* [G] */
+#define File_OpenBin CALL(void *, __cdecl, VA_File_OpenBin, (const char *)) /* [S] */
 #define VA_File_ReadRequests 0x00426c40u
-#define File_ReadRequests CALL(uint32_t, __cdecl, VA_File_ReadRequests, (HANDLE, int *)) /* [G] */
+#define File_ReadRequests CALL(int, __cdecl, VA_File_ReadRequests, (void *, void *)) /* [S] */
 #define VA_Saturn_GfsStatusStub 0x00426cc0u
 #define Saturn_GfsStatusStub CALL(uint32_t, __cdecl, VA_Saturn_GfsStatusStub, (void)) /* [G] */
+#define VA_Arc_CourseIntro 0x00426cd0u
+#define Arc_CourseIntro CALL(void, __cdecl, VA_Arc_CourseIntro, (void)) /* [S] */
+#define VA_Arc_CourseIntroWait 0x00426e10u
+#define Arc_CourseIntroWait CALL(void, __cdecl, VA_Arc_CourseIntroWait, (void)) /* [S] */
 #define VA_FUN_00426e50 0x00426e50u
 #define FUN_00426e50 CALL(void, __cdecl, VA_FUN_00426e50, (int)) /* [G] */
 #define VA_FUN_00426f40 0x00426f40u
 #define FUN_00426f40 CALL(void, __cdecl, VA_FUN_00426f40, (int)) /* [G] */
 #define VA_FUN_00427040 0x00427040u
 #define FUN_00427040 CALL(void, __cdecl, VA_FUN_00427040, (int)) /* [G] */
+#define VA_FUN_004270e0 0x004270e0u
+#define FUN_004270e0 CALL(void, __cdecl, VA_FUN_004270e0, (void)) /* [G] */
 #define VA_FUN_00427180 0x00427180u
 #define FUN_00427180 CALL(void, __cdecl, VA_FUN_00427180, (void)) /* [G] */
+#define VA_FUN_004271f0 0x004271f0u
+#define FUN_004271f0 CALL(void, __cdecl, VA_FUN_004271f0, (void)) /* [G] */
 #define VA_FUN_004272d0 0x004272d0u
 #define FUN_004272d0 CALL(void, __cdecl, VA_FUN_004272d0, (float, float, float, short, short, short)) /* [G] */
 #define VA_FUN_00427370 0x00427370u
 #define FUN_00427370 CALL(void, __cdecl, VA_FUN_00427370, (void)) /* [G] */
 #define VA_FUN_004273e0 0x004273e0u
 #define FUN_004273e0 CALL(void, __cdecl, VA_FUN_004273e0, (int)) /* [G] */
+#define VA_FUN_004274e0 0x004274e0u
+#define FUN_004274e0 CALL(void, __cdecl, VA_FUN_004274e0, (int)) /* [G] */
+#define VA_FUN_00427500 0x00427500u
+#define FUN_00427500 CALL(void, __cdecl, VA_FUN_00427500, (int)) /* [G] */
+#define VA_FUN_00427590 0x00427590u
+#define FUN_00427590 CALL(void, __cdecl, VA_FUN_00427590, (int)) /* [G] */
+#define VA_FUN_004275b0 0x004275b0u
+#define FUN_004275b0 CALL(void, __cdecl, VA_FUN_004275b0, (int)) /* [G] */
+#define VA_FUN_004275d0 0x004275d0u
+#define FUN_004275d0 CALL(void, __cdecl, VA_FUN_004275d0, (int)) /* [G] */
+#define VA_FUN_004275f0 0x004275f0u
+#define FUN_004275f0 CALL(void, __cdecl, VA_FUN_004275f0, (int)) /* [G] */
+#define VA_FUN_00427610 0x00427610u
+#define FUN_00427610 CALL(void, __cdecl, VA_FUN_00427610, (int)) /* [G] */
+#define VA_FUN_00427630 0x00427630u
+#define FUN_00427630 CALL(void, __cdecl, VA_FUN_00427630, (int)) /* [G] */
+#define VA_FUN_00427670 0x00427670u
+#define FUN_00427670 CALL(void, __cdecl, VA_FUN_00427670, (int)) /* [G] */
+#define VA_FUN_004276b0 0x004276b0u
+#define FUN_004276b0 CALL(void, __cdecl, VA_FUN_004276b0, (int)) /* [G] */
+#define VA_FUN_00427770 0x00427770u
+#define FUN_00427770 CALL(void, __cdecl, VA_FUN_00427770, (int)) /* [G] */
+#define VA_FUN_00427790 0x00427790u
+#define FUN_00427790 CALL(void, __cdecl, VA_FUN_00427790, (int)) /* [G] */
+#define VA_FUN_00427810 0x00427810u
+#define FUN_00427810 CALL(void, __cdecl, VA_FUN_00427810, (int)) /* [G] */
+#define VA_FUN_00427841 0x00427841u
+#define FUN_00427841 CALL(void, __cdecl, VA_FUN_00427841, (void)) /* [G] */
+#define VA_FUN_00427960 0x00427960u
+#define FUN_00427960 CALL(void, __cdecl, VA_FUN_00427960, (int)) /* [G] */
+#define VA_FUN_004279a0 0x004279a0u
+#define FUN_004279a0 CALL(void, __cdecl, VA_FUN_004279a0, (int)) /* [G] */
 #define VA_FUN_00427c10 0x00427c10u
 #define FUN_00427c10 CALL(void, __cdecl, VA_FUN_00427c10, (uint32_t *)) /* [G] */
+#define VA_FUN_00427ca0 0x00427ca0u
+#define FUN_00427ca0 CALL(void, __cdecl, VA_FUN_00427ca0, (uint32_t *)) /* [G] */
+#define VA_FUN_00427d40 0x00427d40u
+#define FUN_00427d40 CALL(void, __cdecl, VA_FUN_00427d40, (uint32_t)) /* [G] */
 #define VA_FUN_00427d90 0x00427d90u
 #define FUN_00427d90 CALL(void, __cdecl, VA_FUN_00427d90, (uint32_t *, char)) /* [G] */
 #define VA_FUN_00428130 0x00428130u
@@ -1358,10 +1841,22 @@
 #define FUN_00428650 CALL(void, __cdecl, VA_FUN_00428650, (int)) /* [G] */
 #define VA_FUN_004286a0 0x004286a0u
 #define FUN_004286a0 CALL(void, __cdecl, VA_FUN_004286a0, (int)) /* [G] */
+#define VA_FUN_00428710 0x00428710u
+#define FUN_00428710 CALL(void, __cdecl, VA_FUN_00428710, (int)) /* [G] */
 #define VA_FUN_00428760 0x00428760u
 #define FUN_00428760 CALL(void, __cdecl, VA_FUN_00428760, (int)) /* [G] */
+#define VA_FUN_00428870 0x00428870u
+#define FUN_00428870 CALL(void, __cdecl, VA_FUN_00428870, (int)) /* [G] */
+#define VA_FUN_004288b0 0x004288b0u
+#define FUN_004288b0 CALL(void, __cdecl, VA_FUN_004288b0, (int)) /* [G] */
+#define VA_FUN_00428970 0x00428970u
+#define FUN_00428970 CALL(void, __cdecl, VA_FUN_00428970, (int)) /* [G] */
 #define VA_FUN_00428a00 0x00428a00u
 #define FUN_00428a00 CALL(void, __cdecl, VA_FUN_00428a00, (int)) /* [G] */
+#define VA_FUN_00428a40 0x00428a40u
+#define FUN_00428a40 CALL(void, __cdecl, VA_FUN_00428a40, (int)) /* [G] */
+#define VA_FUN_00428a70 0x00428a70u
+#define FUN_00428a70 CALL(void, __cdecl, VA_FUN_00428a70, (int)) /* [G] */
 #define VA_FUN_00428ba0 0x00428ba0u
 #define FUN_00428ba0 CALL(void, __cdecl, VA_FUN_00428ba0, (int)) /* [G] */
 #define VA_FUN_00428bf0 0x00428bf0u
@@ -1374,34 +1869,42 @@
 #define FUN_00428f60 CALL(void, __cdecl, VA_FUN_00428f60, (int, uint8_t)) /* [G] */
 #define VA_FUN_00428fd0 0x00428fd0u
 #define FUN_00428fd0 CALL(void, __cdecl, VA_FUN_00428fd0, (int)) /* [G] */
-#define VA_FUN_00429020 0x00429020u
-#define FUN_00429020 CALL(void, __cdecl, VA_FUN_00429020, (int)) /* [G] */
+#define VA_Actor_FaceCamera 0x00429020u
+#define Actor_FaceCamera CALL(void, __cdecl, VA_Actor_FaceCamera, (uint8_t *)) /* [S] */
 #define VA_FUN_00429080 0x00429080u
 #define FUN_00429080 CALL(void, __cdecl, VA_FUN_00429080, (int)) /* [G] */
 #define VA_FUN_004290f0 0x004290f0u
 #define FUN_004290f0 CALL(void, __cdecl, VA_FUN_004290f0, (int)) /* [G] */
-#define VA_FUN_00429180 0x00429180u
-#define FUN_00429180 CALL(void, __cdecl, VA_FUN_00429180, (void)) /* [G] */
-#define VA_FUN_00429220 0x00429220u
-#define FUN_00429220 CALL(void, __cdecl, VA_FUN_00429220, (void)) /* [G] */
-#define VA_FUN_00429230 0x00429230u
-#define FUN_00429230 CALL(void, __cdecl, VA_FUN_00429230, (void)) /* [G] */
-#define VA_FUN_00429240 0x00429240u
-#define FUN_00429240 CALL(void, __cdecl, VA_FUN_00429240, (void)) /* [G] */
-#define VA_FUN_004293d0 0x004293d0u
-#define FUN_004293d0 CALL(void, __cdecl, VA_FUN_004293d0, (void)) /* [G] */
-#define VA_FUN_00429520 0x00429520u
-#define FUN_00429520 CALL(void, __cdecl, VA_FUN_00429520, (void)) /* [G] */
-#define VA_FUN_004295c0 0x004295c0u
-#define FUN_004295c0 CALL(void, __cdecl, VA_FUN_004295c0, (void)) /* [G] */
-#define VA_FUN_00429620 0x00429620u
-#define FUN_00429620 CALL(void, __cdecl, VA_FUN_00429620, (int)) /* [G] */
+#define VA_Camera_Reset 0x00429180u
+#define Camera_Reset CALL(void, __cdecl, VA_Camera_Reset, (void)) /* [S] */
+#define VA_Camera_ResetAll 0x00429220u
+#define Camera_ResetAll CALL(void, __cdecl, VA_Camera_ResetAll, (void)) /* [S] */
+#define VA_Camera_RestartRail 0x00429230u
+#define Camera_RestartRail CALL(void, __cdecl, VA_Camera_RestartRail, (void)) /* [S] */
+#define VA_Camera_LoadRail 0x00429240u
+#define Camera_LoadRail CALL(void, __cdecl, VA_Camera_LoadRail, (void)) /* [S] */
+#define VA_Camera_HoldFov 0x004292e0u
+#define Camera_HoldFov CALL(void, __cdecl, VA_Camera_HoldFov, (void *)) /* [S] */
+#define VA_Camera_ScriptWait 0x004292f0u
+#define Camera_ScriptWait CALL(void, __cdecl, VA_Camera_ScriptWait, (void *)) /* [S] */
+#define VA_Camera_ReturnToRail 0x00429330u
+#define Camera_ReturnToRail CALL(void, __cdecl, VA_Camera_ReturnToRail, (void *)) /* [S] */
+#define VA_Camera_SelectTargets 0x004293d0u
+#define Camera_SelectTargets CALL(void, __cdecl, VA_Camera_SelectTargets, (void)) /* [S] */
+#define VA_Camera_ZoomToTarget 0x00429520u
+#define Camera_ZoomToTarget CALL(void, __cdecl, VA_Camera_ZoomToTarget, (void)) /* [S] */
+#define VA_Camera_CalcReturnSteps 0x004295c0u
+#define Camera_CalcReturnSteps CALL(void, __cdecl, VA_Camera_CalcReturnSteps, (void)) /* [S] */
+#define VA_Camera_AimFromPoint 0x00429620u
+#define Camera_AimFromPoint CALL(void, __cdecl, VA_Camera_AimFromPoint, (uint8_t *)) /* [S] */
 #define VA_Camera_Update 0x004296d0u
-#define Camera_Update CALL(void, __cdecl, VA_Camera_Update, (void)) /* [G] */
-#define VA_FUN_00429790 0x00429790u
-#define FUN_00429790 CALL(void, __cdecl, VA_FUN_00429790, (void)) /* [G] */
-#define VA_FUN_00429810 0x00429810u
-#define FUN_00429810 CALL(void, __cdecl, VA_FUN_00429810, (void)) /* [G] */
+#define Camera_Update CALL(void, __cdecl, VA_Camera_Update, (void)) /* [S] */
+#define VA_Camera_UpdateNoRail 0x00429790u
+#define Camera_UpdateNoRail CALL(void, __cdecl, VA_Camera_UpdateNoRail, (void)) /* [S] */
+#define VA_Camera_Refresh 0x004297e0u
+#define Camera_Refresh CALL(void, __cdecl, VA_Camera_Refresh, (void)) /* [S] */
+#define VA_Camera_Drift 0x00429810u
+#define Camera_Drift CALL(void, __cdecl, VA_Camera_Drift, (void)) /* [S] */
 #define VA_FUN_004298b0 0x004298b0u
 #define FUN_004298b0 CALL(void, __cdecl, VA_FUN_004298b0, (void)) /* [G] */
 #define VA_FUN_00429900 0x00429900u
@@ -1461,8 +1964,18 @@
 #define FUN_0042a940 CALL(void, __cdecl, VA_FUN_0042a940, (void)) /* [G] */
 #define VA_FUN_0042a9b0 0x0042a9b0u
 #define FUN_0042a9b0 CALL(void, __cdecl, VA_FUN_0042a9b0, (uint32_t)) /* [G] */
+#define VA_FUN_0042a9e0 0x0042a9e0u
+#define FUN_0042a9e0 CALL(void, __cdecl, VA_FUN_0042a9e0, (void)) /* [G] */
 #define VA_FUN_0042ab20 0x0042ab20u
 #define FUN_0042ab20 CALL(void, __cdecl, VA_FUN_0042ab20, (uint32_t)) /* [G] */
+#define VA_FUN_0042ab70 0x0042ab70u
+#define FUN_0042ab70 CALL(void, __cdecl, VA_FUN_0042ab70, (uint32_t)) /* [G] */
+#define VA_FUN_0042abc0 0x0042abc0u
+#define FUN_0042abc0 CALL(void, __cdecl, VA_FUN_0042abc0, (uint32_t)) /* [G] */
+#define VA_FUN_0042ac20 0x0042ac20u
+#define FUN_0042ac20 CALL(void, __cdecl, VA_FUN_0042ac20, (uint32_t)) /* [G] */
+#define VA_FUN_0042ac80 0x0042ac80u
+#define FUN_0042ac80 CALL(void, __cdecl, VA_FUN_0042ac80, (uint32_t)) /* [G] */
 #define VA_FUN_0042acf0 0x0042acf0u
 #define FUN_0042acf0 CALL(void, __cdecl, VA_FUN_0042acf0, (void)) /* [G] */
 #define VA_FUN_0042ad30 0x0042ad30u
@@ -1477,10 +1990,16 @@
 #define FUN_0042af40 CALL(void, __cdecl, VA_FUN_0042af40, (uint32_t)) /* [G] */
 #define VA_FUN_0042af70 0x0042af70u
 #define FUN_0042af70 CALL(void, __cdecl, VA_FUN_0042af70, (int)) /* [G] */
+#define VA_FUN_0042b010 0x0042b010u
+#define FUN_0042b010 CALL(void, __cdecl, VA_FUN_0042b010, (int)) /* [G] */
 #define VA_FUN_0042b030 0x0042b030u
 #define FUN_0042b030 CALL(void, __cdecl, VA_FUN_0042b030, (int)) /* [G] */
 #define VA_FUN_0042b050 0x0042b050u
 #define FUN_0042b050 CALL(void, __cdecl, VA_FUN_0042b050, (int)) /* [G] */
+#define VA_FUN_0042b070 0x0042b070u
+#define FUN_0042b070 CALL(void, __cdecl, VA_FUN_0042b070, (int)) /* [G] */
+#define VA_FUN_0042b090 0x0042b090u
+#define FUN_0042b090 CALL(void, __cdecl, VA_FUN_0042b090, (int)) /* [G] */
 #define VA_FUN_0042b0b0 0x0042b0b0u
 #define FUN_0042b0b0 CALL(void, __cdecl, VA_FUN_0042b0b0, (uint32_t)) /* [G] */
 #define VA_FUN_0042b0d0 0x0042b0d0u
@@ -1489,20 +2008,42 @@
 #define FUN_0042b1b0 CALL(void, __cdecl, VA_FUN_0042b1b0, (int)) /* [G] */
 #define VA_FUN_0042b290 0x0042b290u
 #define FUN_0042b290 CALL(void, __cdecl, VA_FUN_0042b290, (int)) /* [G] */
+#define VA_FUN_0042b350 0x0042b350u
+#define FUN_0042b350 CALL(void, __cdecl, VA_FUN_0042b350, (void)) /* [G] */
 #define VA_FUN_0042b4d0 0x0042b4d0u
 #define FUN_0042b4d0 CALL(void, __cdecl, VA_FUN_0042b4d0, (void)) /* [G] */
+#define VA_FUN_0042b510 0x0042b510u
+#define FUN_0042b510 CALL(void, __cdecl, VA_FUN_0042b510, (uint32_t)) /* [G] */
+#define VA_FUN_0042b6f0 0x0042b6f0u
+#define FUN_0042b6f0 CALL(void, __cdecl, VA_FUN_0042b6f0, (uint32_t)) /* [G] */
 #define VA_FUN_0042b730 0x0042b730u
 #define FUN_0042b730 CALL(void, __cdecl, VA_FUN_0042b730, (void)) /* [G] */
+#define VA_FUN_0042b880 0x0042b880u
+#define FUN_0042b880 CALL(void, __cdecl, VA_FUN_0042b880, (uint32_t)) /* [G] */
 #define VA_FUN_0042b8c0 0x0042b8c0u
 #define FUN_0042b8c0 CALL(void, __cdecl, VA_FUN_0042b8c0, (void)) /* [G] */
+#define VA_FUN_0042ba10 0x0042ba10u
+#define FUN_0042ba10 CALL(void, __cdecl, VA_FUN_0042ba10, (uint32_t)) /* [G] */
 #define VA_FUN_0042ba40 0x0042ba40u
 #define FUN_0042ba40 CALL(void, __cdecl, VA_FUN_0042ba40, (void)) /* [G] */
 #define VA_FUN_0042bc90 0x0042bc90u
 #define FUN_0042bc90 CALL(void, __cdecl, VA_FUN_0042bc90, (void)) /* [G] */
 #define VA_FUN_0042bcd0 0x0042bcd0u
 #define FUN_0042bcd0 CALL(void, __cdecl, VA_FUN_0042bcd0, (LPCSTR)) /* [G] */
+#define VA_Mode_StageLoad 0x0042bd80u
+#define Mode_StageLoad CALL(void, __cdecl, VA_Mode_StageLoad, (void)) /* [S] */
+#define VA_Mode_StagePlay 0x0042bdf0u
+#define Mode_StagePlay CALL(void, __cdecl, VA_Mode_StagePlay, (void)) /* [S] */
+#define VA_FUN_0042be00 0x0042be00u
+#define FUN_0042be00 CALL(void, __cdecl, VA_FUN_0042be00, (void)) /* [G] */
 #define VA_FUN_0042bee0 0x0042bee0u
 #define FUN_0042bee0 CALL(void, __cdecl, VA_FUN_0042bee0, (void)) /* [G] */
+#define VA_FUN_0042bfd0 0x0042bfd0u
+#define FUN_0042bfd0 CALL(void, __cdecl, VA_FUN_0042bfd0, (void)) /* [G] */
+#define VA_FUN_0042c0e0 0x0042c0e0u
+#define FUN_0042c0e0 CALL(void, __cdecl, VA_FUN_0042c0e0, (void)) /* [G] */
+#define VA_FUN_0042c100 0x0042c100u
+#define FUN_0042c100 CALL(void, __cdecl, VA_FUN_0042c100, (void)) /* [G] */
 #define VA_FUN_0042c110 0x0042c110u
 #define FUN_0042c110 CALL(void, __cdecl, VA_FUN_0042c110, (void)) /* [G] */
 #define VA_FUN_0042c190 0x0042c190u
@@ -1521,6 +2062,8 @@
 #define FUN_0042c4d0 CALL(void, __cdecl, VA_FUN_0042c4d0, (void)) /* [G] */
 #define VA_FUN_0042c520 0x0042c520u
 #define FUN_0042c520 CALL(void, __cdecl, VA_FUN_0042c520, (void)) /* [G] */
+#define VA_FUN_0042c5d0 0x0042c5d0u
+#define FUN_0042c5d0 CALL(void, __cdecl, VA_FUN_0042c5d0, (void)) /* [G] */
 #define VA_Net_LoadDpCtrl 0x0042c600u
 #define Net_LoadDpCtrl CALL(DWORD, __cdecl, VA_Net_LoadDpCtrl, (void)) /* [G] */
 #define VA_Net_Unload 0x0042c730u
@@ -1530,7 +2073,7 @@
 #define VA_FUN_0042c86c 0x0042c86cu
 #define FUN_0042c86c CALL(void, __cdecl, VA_FUN_0042c86c, (uint32_t, uint8_t, uint8_t, uint8_t, uint8_t, uint8_t, uint8_t, uint8_t, uint8_t, uint8_t, uint8_t)) /* [G] */
 #define VA_Net_SyncInput 0x0042cc90u
-#define Net_SyncInput CALL(void, __cdecl, VA_Net_SyncInput, (int, int)) /* [G] */
+#define Net_SyncInput CALL(void, __cdecl, VA_Net_SyncInput, (PadRaw *, PadRaw *)) /* [S] */
 #define VA_FUN_0042cdb0 0x0042cdb0u
 #define FUN_0042cdb0 CALL(void, __cdecl, VA_FUN_0042cdb0, (uint32_t)) /* [G] */
 #define VA_FUN_0042cdd0 0x0042cdd0u
@@ -1551,16 +2094,30 @@
 #define FUN_0042d020 CALL(int, __cdecl, VA_FUN_0042d020, (void)) /* [G] */
 #define VA_FUN_0042d0b0 0x0042d0b0u
 #define FUN_0042d0b0 CALL(void, __cdecl, VA_FUN_0042d0b0, (void)) /* [G] */
+#define VA_FUN_0042d0c0 0x0042d0c0u
+#define FUN_0042d0c0 CALL(LRESULT, __cdecl, VA_FUN_0042d0c0, (HWND, UINT, WPARAM, LPARAM)) /* [G] */
 #define VA_FUN_0042d240 0x0042d240u
 #define FUN_0042d240 CALL(void, __cdecl, VA_FUN_0042d240, (void)) /* [G] */
 #define VA_FUN_0042d2c0 0x0042d2c0u
 #define FUN_0042d2c0 CALL(void, __cdecl, VA_FUN_0042d2c0, (void)) /* [G] */
 #define VA_FUN_0042d340 0x0042d340u
 #define FUN_0042d340 CALL(uint32_t, __cdecl, VA_FUN_0042d340, (void)) /* [G] */
+#define VA_FUN_0042d370 0x0042d370u
+#define FUN_0042d370 CALL(void, __cdecl, VA_FUN_0042d370, (void)) /* [G] */
 #define VA_FUN_0042d500 0x0042d500u
 #define FUN_0042d500 CALL(void, __cdecl, VA_FUN_0042d500, (void)) /* [G] */
+#define VA_FUN_0042d550 0x0042d550u
+#define FUN_0042d550 CALL(void, __cdecl, VA_FUN_0042d550, (void)) /* [G] */
 #define VA_FUN_0042d710 0x0042d710u
 #define FUN_0042d710 CALL(void, __cdecl, VA_FUN_0042d710, (void)) /* [G] */
+#define VA_FUN_0042d870 0x0042d870u
+#define FUN_0042d870 CALL(void, __cdecl, VA_FUN_0042d870, (int)) /* [G] */
+#define VA_FUN_0042d910 0x0042d910u
+#define FUN_0042d910 CALL(int, __cdecl, VA_FUN_0042d910, (void)) /* [G] */
+#define VA_FUN_0042d990 0x0042d990u
+#define FUN_0042d990 CALL(void, __cdecl, VA_FUN_0042d990, (void)) /* [G] */
+#define VA_FUN_0042d9e0 0x0042d9e0u
+#define FUN_0042d9e0 CALL(void, __cdecl, VA_FUN_0042d9e0, (void)) /* [G] */
 #define VA_FUN_0042da10 0x0042da10u
 #define FUN_0042da10 CALL(void, __cdecl, VA_FUN_0042da10, (void)) /* [G] */
 #define VA_FUN_0042dab0 0x0042dab0u
@@ -1597,18 +2154,28 @@
 #define FUN_0042e6d0 CALL(void, __cdecl, VA_FUN_0042e6d0, (int)) /* [G] */
 #define VA_FUN_0042e7a0 0x0042e7a0u
 #define FUN_0042e7a0 CALL(void, __cdecl, VA_FUN_0042e7a0, (int, short)) /* [G] */
+#define VA_Mode_LogoInit 0x0042e7e0u
+#define Mode_LogoInit CALL(void, __cdecl, VA_Mode_LogoInit, (void)) /* [S] */
+#define VA_Mode_Logo 0x0042e8b0u
+#define Mode_Logo CALL(void, __cdecl, VA_Mode_Logo, (void)) /* [S] */
 #define VA_FUN_0042ea10 0x0042ea10u
 #define FUN_0042ea10 CALL(void, __cdecl, VA_FUN_0042ea10, (uint32_t *)) /* [G] */
 #define VA_FUN_0042eab0 0x0042eab0u
 #define FUN_0042eab0 CALL(void, __cdecl, VA_FUN_0042eab0, (int)) /* [G] */
 #define VA_FUN_0042eaf0 0x0042eaf0u
 #define FUN_0042eaf0 CALL(void, __cdecl, VA_FUN_0042eaf0, (int)) /* [G] */
+#define VA_FUN_0042eb10 0x0042eb10u
+#define FUN_0042eb10 CALL(void, __cdecl, VA_FUN_0042eb10, (uint32_t *)) /* [G] */
 #define VA_FUN_0042eb60 0x0042eb60u
 #define FUN_0042eb60 CALL(void, __cdecl, VA_FUN_0042eb60, (int)) /* [G] */
 #define VA_FUN_0042eba0 0x0042eba0u
 #define FUN_0042eba0 CALL(void, __cdecl, VA_FUN_0042eba0, (int)) /* [G] */
+#define VA_FUN_0042ebc0 0x0042ebc0u
+#define FUN_0042ebc0 CALL(void, __cdecl, VA_FUN_0042ebc0, (uint32_t *)) /* [G] */
 #define VA_FUN_0042ec40 0x0042ec40u
 #define FUN_0042ec40 CALL(void, __cdecl, VA_FUN_0042ec40, (int)) /* [G] */
+#define VA_FUN_0042ec60 0x0042ec60u
+#define FUN_0042ec60 CALL(void, __cdecl, VA_FUN_0042ec60, (uint32_t *)) /* [G] */
 #define VA_FUN_0042ed40 0x0042ed40u
 #define FUN_0042ed40 CALL(void, __cdecl, VA_FUN_0042ed40, (int)) /* [G] */
 #define VA_FUN_0042ed60 0x0042ed60u
@@ -1619,6 +2186,12 @@
 #define FUN_0042f0e0 CALL(void, __cdecl, VA_FUN_0042f0e0, (int)) /* [G] */
 #define VA_FUN_0042f160 0x0042f160u
 #define FUN_0042f160 CALL(void, __cdecl, VA_FUN_0042f160, (uint32_t *)) /* [G] */
+#define VA_FUN_0042f2f0 0x0042f2f0u
+#define FUN_0042f2f0 CALL(void, __cdecl, VA_FUN_0042f2f0, (int)) /* [G] */
+#define VA_FUN_0042f350 0x0042f350u
+#define FUN_0042f350 CALL(void, __cdecl, VA_FUN_0042f350, (int)) /* [G] */
+#define VA_FUN_0042f390 0x0042f390u
+#define FUN_0042f390 CALL(void, __cdecl, VA_FUN_0042f390, (int)) /* [G] */
 #define VA_FUN_0042f3e0 0x0042f3e0u
 #define FUN_0042f3e0 CALL(void, __cdecl, VA_FUN_0042f3e0, (int)) /* [G] */
 #define VA_FUN_0042f420 0x0042f420u
@@ -1631,12 +2204,54 @@
 #define FUN_0042f4c0 CALL(void, __cdecl, VA_FUN_0042f4c0, (int)) /* [G] */
 #define VA_FUN_0042f4e0 0x0042f4e0u
 #define FUN_0042f4e0 CALL(void, __cdecl, VA_FUN_0042f4e0, (int)) /* [G] */
+#define VA_FUN_0042f520 0x0042f520u
+#define FUN_0042f520 CALL(void, __cdecl, VA_FUN_0042f520, (int)) /* [G] */
+#define VA_FUN_0042f570 0x0042f570u
+#define FUN_0042f570 CALL(void, __cdecl, VA_FUN_0042f570, (int)) /* [G] */
+#define VA_FUN_0042f580 0x0042f580u
+#define FUN_0042f580 CALL(void, __cdecl, VA_FUN_0042f580, (uint32_t *)) /* [G] */
+#define VA_FUN_0042f637 0x0042f637u
+#define FUN_0042f637 CALL(void, __fastcall, VA_FUN_0042f637, (uint32_t, uint32_t)) /* [G] */
+#define VA_caseD_2 0x0042f657u
+#define caseD_2 CALL(uint32_t, __fastcall, VA_caseD_2, (char)) /* [G] */
+#define VA_FUN_0042f67e 0x0042f67eu
+#define FUN_0042f67e CALL(void, __fastcall, VA_FUN_0042f67e, (char)) /* [G] */
+#define VA_caseD_3 0x0042f6a6u
+#define caseD_3 CALL(uint32_t, __cdecl, VA_caseD_3, (void)) /* [G] */
+#define VA_FUN_0042f6e0 0x0042f6e0u
+#define FUN_0042f6e0 CALL(void, __cdecl, VA_FUN_0042f6e0, (int)) /* [G] */
 #define VA_FUN_0042f710 0x0042f710u
 #define FUN_0042f710 CALL(void, __cdecl, VA_FUN_0042f710, (uint32_t *)) /* [G] */
+#define VA_FUN_0042fa30 0x0042fa30u
+#define FUN_0042fa30 CALL(void, __cdecl, VA_FUN_0042fa30, (int)) /* [G] */
+#define VA_FUN_0042fa40 0x0042fa40u
+#define FUN_0042fa40 CALL(void, __cdecl, VA_FUN_0042fa40, (int)) /* [G] */
+#define VA_FUN_0042fc10 0x0042fc10u
+#define FUN_0042fc10 CALL(void, __cdecl, VA_FUN_0042fc10, (uint32_t)) /* [G] */
+#define VA_FUN_0042fc30 0x0042fc30u
+#define FUN_0042fc30 CALL(void, __cdecl, VA_FUN_0042fc30, (uint32_t)) /* [G] */
+#define VA_FUN_0042fc50 0x0042fc50u
+#define FUN_0042fc50 CALL(void, __cdecl, VA_FUN_0042fc50, (uint32_t)) /* [G] */
 #define VA_FUN_0042fc70 0x0042fc70u
 #define FUN_0042fc70 CALL(void, __cdecl, VA_FUN_0042fc70, (int, uint16_t)) /* [G] */
+#define VA_FUN_0042fca0 0x0042fca0u
+#define FUN_0042fca0 CALL(void, __cdecl, VA_FUN_0042fca0, (uint32_t *)) /* [G] */
+#define VA_FUN_0042fd71 0x0042fd71u
+#define FUN_0042fd71 CALL(void, __cdecl, VA_FUN_0042fd71, (void)) /* [G] */
+#define VA_FUN_0042fe10 0x0042fe10u
+#define FUN_0042fe10 CALL(void, __cdecl, VA_FUN_0042fe10, (int)) /* [G] */
+#define VA_FUN_0042fe60 0x0042fe60u
+#define FUN_0042fe60 CALL(void, __cdecl, VA_FUN_0042fe60, (uint32_t *)) /* [G] */
+#define VA_FUN_0042ff0e 0x0042ff0eu
+#define FUN_0042ff0e CALL(void, __fastcall, VA_FUN_0042ff0e, (char)) /* [G] */
+#define VA_FUN_0042ff70 0x0042ff70u
+#define FUN_0042ff70 CALL(void, __cdecl, VA_FUN_0042ff70, (int)) /* [G] */
 #define VA_FUN_0042ffb0 0x0042ffb0u
 #define FUN_0042ffb0 CALL(void, __cdecl, VA_FUN_0042ffb0, (uint32_t *)) /* [G] */
+#define VA_FUN_00430070 0x00430070u
+#define FUN_00430070 CALL(void, __cdecl, VA_FUN_00430070, (int)) /* [G] */
+#define VA_FUN_00430090 0x00430090u
+#define FUN_00430090 CALL(void, __cdecl, VA_FUN_00430090, (int)) /* [G] */
 #define VA_FUN_00430130 0x00430130u
 #define FUN_00430130 CALL(void, __cdecl, VA_FUN_00430130, (uint32_t *)) /* [G] */
 #define VA_FUN_004302a0 0x004302a0u
@@ -1649,14 +2264,20 @@
 #define FUN_00430770 CALL(void, __cdecl, VA_FUN_00430770, (int)) /* [G] */
 #define VA_FUN_00430820 0x00430820u
 #define FUN_00430820 CALL(void, __cdecl, VA_FUN_00430820, (uint32_t *)) /* [G] */
+#define VA_FUN_00430c30 0x00430c30u
+#define FUN_00430c30 CALL(void, __cdecl, VA_FUN_00430c30, (int)) /* [G] */
 #define VA_FUN_00430d30 0x00430d30u
 #define FUN_00430d30 CALL(void, __cdecl, VA_FUN_00430d30, (uint32_t *)) /* [G] */
 #define VA_FUN_00431030 0x00431030u
 #define FUN_00431030 CALL(void, __cdecl, VA_FUN_00431030, (int)) /* [G] */
 #define VA_FUN_004310e0 0x004310e0u
 #define FUN_004310e0 CALL(void, __cdecl, VA_FUN_004310e0, (int)) /* [G] */
+#define VA_FUN_00431110 0x00431110u
+#define FUN_00431110 CALL(void, __cdecl, VA_FUN_00431110, (uint32_t *)) /* [G] */
 #define VA_FUN_00431160 0x00431160u
 #define FUN_00431160 CALL(void, __cdecl, VA_FUN_00431160, (int)) /* [G] */
+#define VA_FUN_004311e0 0x004311e0u
+#define FUN_004311e0 CALL(void, __cdecl, VA_FUN_004311e0, (int)) /* [G] */
 #define VA_FUN_00431250 0x00431250u
 #define FUN_00431250 CALL(void, __cdecl, VA_FUN_00431250, (int)) /* [G] */
 #define VA_FUN_004312c0 0x004312c0u
@@ -1665,8 +2286,14 @@
 #define FUN_00431330 CALL(void, __cdecl, VA_FUN_00431330, (int)) /* [G] */
 #define VA_FUN_004313a0 0x004313a0u
 #define FUN_004313a0 CALL(void, __cdecl, VA_FUN_004313a0, (int)) /* [G] */
+#define VA_FUN_00431410 0x00431410u
+#define FUN_00431410 CALL(void, __cdecl, VA_FUN_00431410, (int)) /* [G] */
+#define VA_FUN_00431460 0x00431460u
+#define FUN_00431460 CALL(void, __cdecl, VA_FUN_00431460, (int)) /* [G] */
 #define VA_FUN_00431510 0x00431510u
 #define FUN_00431510 CALL(void, __cdecl, VA_FUN_00431510, (int)) /* [G] */
+#define VA_FUN_004315b0 0x004315b0u
+#define FUN_004315b0 CALL(void, __cdecl, VA_FUN_004315b0, (int)) /* [G] */
 #define VA_FUN_00431650 0x00431650u
 #define FUN_00431650 CALL(void, __cdecl, VA_FUN_00431650, (uint32_t *)) /* [G] */
 #define VA_FUN_004316f0 0x004316f0u
@@ -1675,6 +2302,8 @@
 #define FUN_004317c0 CALL(void, __cdecl, VA_FUN_004317c0, (uint32_t *, int)) /* [G] */
 #define VA_FUN_004318c0 0x004318c0u
 #define FUN_004318c0 CALL(void, __cdecl, VA_FUN_004318c0, (void)) /* [G] */
+#define VA_Mode_Nothing 0x004318d0u
+#define Mode_Nothing CALL(void, __cdecl, VA_Mode_Nothing, (void)) /* [S] */
 #define VA_FUN_004318e0 0x004318e0u
 #define FUN_004318e0 CALL(void, __cdecl, VA_FUN_004318e0, (int)) /* [G] */
 #define VA_FUN_00431920 0x00431920u
@@ -1709,8 +2338,16 @@
 #define FUN_00432030 CALL(void, __cdecl, VA_FUN_00432030, (int, uint8_t *)) /* [G] */
 #define VA_FUN_00432060 0x00432060u
 #define FUN_00432060 CALL(void, __cdecl, VA_FUN_00432060, (char, uint8_t, int, uint16_t *)) /* [G] */
+#define VA_FUN_00432110 0x00432110u
+#define FUN_00432110 CALL(void, __cdecl, VA_FUN_00432110, (char, int)) /* [G] */
 #define VA_FUN_00432160 0x00432160u
 #define FUN_00432160 CALL(void, __cdecl, VA_FUN_00432160, (void)) /* [G] */
+#define VA_FUN_00432200 0x00432200u
+#define FUN_00432200 CALL(void, __cdecl, VA_FUN_00432200, (void)) /* [G] */
+#define VA_FUN_004322f0 0x004322f0u
+#define FUN_004322f0 CALL(void, __cdecl, VA_FUN_004322f0, (void)) /* [G] */
+#define VA_FUN_00432420 0x00432420u
+#define FUN_00432420 CALL(void, __cdecl, VA_FUN_00432420, (void)) /* [G] */
 #define VA_FUN_00432530 0x00432530u
 #define FUN_00432530 CALL(void, __cdecl, VA_FUN_00432530, (void)) /* [G] */
 #define VA_FUN_00432550 0x00432550u
@@ -1719,10 +2356,14 @@
 #define FUN_004325d0 CALL(void, __cdecl, VA_FUN_004325d0, (int)) /* [G] */
 #define VA_FUN_00432620 0x00432620u
 #define FUN_00432620 CALL(void, __cdecl, VA_FUN_00432620, (void)) /* [G] */
-#define VA_FUN_00432800 0x00432800u
-#define FUN_00432800 CALL(void, __cdecl, VA_FUN_00432800, (void)) /* [G] */
+#define VA_Mode_DemoInit 0x004326d0u
+#define Mode_DemoInit CALL(void, __cdecl, VA_Mode_DemoInit, (void)) /* [S] */
+#define VA_Mode_Demo 0x00432740u
+#define Mode_Demo CALL(void, __cdecl, VA_Mode_Demo, (void)) /* [S] */
+#define VA_Demo_State4 0x00432800u
+#define Demo_State4 CALL(void, __cdecl, VA_Demo_State4, (void)) /* [S] */
 #define VA_Input_ReadPort 0x00432840u
-#define Input_ReadPort CALL(void, __cdecl, VA_Input_ReadPort, (uint8_t *, int)) /* [G] */
+#define Input_ReadPort CALL(void, __cdecl, VA_Input_ReadPort, (PadRaw *, int)) /* [S] */
 #define VA_DInput_PollKeyboard 0x00433270u
 #define DInput_PollKeyboard CALL(void, __cdecl, VA_DInput_PollKeyboard, (void)) /* [S] */
 #define VA_DInput_PollMouse 0x004332c0u
@@ -1737,6 +2378,8 @@
 #define DInput_Shutdown CALL(void, __cdecl, VA_DInput_Shutdown, (void)) /* [G] */
 #define VA_FUN_004336e0 0x004336e0u
 #define FUN_004336e0 CALL(void, __cdecl, VA_FUN_004336e0, (void)) /* [G] */
+#define VA_FUN_00433a70 0x00433a70u
+#define FUN_00433a70 CALL(uint32_t, __cdecl, VA_FUN_00433a70, (HWND, uint32_t, uint32_t)) /* [G] */
 #define VA_FUN_00433fa0 0x00433fa0u
 #define FUN_00433fa0 CALL(void, __cdecl, VA_FUN_00433fa0, (HWND)) /* [G] */
 #define VA_FUN_004340b0 0x004340b0u
@@ -1747,6 +2390,8 @@
 #define FUN_004341f0 CALL(void, __cdecl, VA_FUN_004341f0, (void)) /* [G] */
 #define VA_FUN_00434310 0x00434310u
 #define FUN_00434310 CALL(void, __cdecl, VA_FUN_00434310, (HWND, int)) /* [G] */
+#define VA_FUN_00434350 0x00434350u
+#define FUN_00434350 CALL(uint32_t, __cdecl, VA_FUN_00434350, (HWND, uint32_t, uint32_t, HWND)) /* [G] */
 #define VA_FUN_00434640 0x00434640u
 #define FUN_00434640 CALL(int, __cdecl, VA_FUN_00434640, (uint8_t)) /* [G] */
 #define VA_FUN_00434670 0x00434670u
@@ -1761,12 +2406,16 @@
 #define FUN_00434710 CALL(void, __cdecl, VA_FUN_00434710, (HWND)) /* [G] */
 #define VA_FUN_00434760 0x00434760u
 #define FUN_00434760 CALL(uint32_t, __cdecl, VA_FUN_00434760, (char)) /* [G] */
+#define VA_FUN_00434780 0x00434780u
+#define FUN_00434780 CALL(uint32_t, __cdecl, VA_FUN_00434780, (HWND, uint32_t, uint32_t, HWND)) /* [G] */
 #define VA_FUN_00434a90 0x00434a90u
 #define FUN_00434a90 CALL(void, __cdecl, VA_FUN_00434a90, (void)) /* [G] */
 #define VA_FUN_00434ab0 0x00434ab0u
 #define FUN_00434ab0 CALL(void, __cdecl, VA_FUN_00434ab0, (HWND)) /* [G] */
 #define VA_FUN_00434b40 0x00434b40u
 #define FUN_00434b40 CALL(void, __cdecl, VA_FUN_00434b40, (HWND, int *)) /* [G] */
+#define VA_FUN_00434b80 0x00434b80u
+#define FUN_00434b80 CALL(uint32_t, __cdecl, VA_FUN_00434b80, (HWND, uint32_t, uint32_t, HWND)) /* [G] */
 #define VA_FUN_00435160 0x00435160u
 #define FUN_00435160 CALL(void, __cdecl, VA_FUN_00435160, (void)) /* [G] */
 #define VA_FUN_004351a0 0x004351a0u
@@ -1775,24 +2424,32 @@
 #define FUN_004354a0 CALL(void, __cdecl, VA_FUN_004354a0, (HWND, LPARAM *, int)) /* [G] */
 #define VA_FUN_004354e0 0x004354e0u
 #define FUN_004354e0 CALL(uint32_t, __cdecl, VA_FUN_004354e0, (char, int)) /* [G] */
+#define VA_FUN_00435510 0x00435510u
+#define FUN_00435510 CALL(uint32_t, __cdecl, VA_FUN_00435510, (HWND, uint32_t, uint32_t, HWND)) /* [G] */
 #define VA_FUN_00435a10 0x00435a10u
 #define FUN_00435a10 CALL(void, __cdecl, VA_FUN_00435a10, (void)) /* [G] */
 #define VA_FUN_00435a40 0x00435a40u
 #define FUN_00435a40 CALL(void, __cdecl, VA_FUN_00435a40, (HWND)) /* [G] */
 #define VA_FUN_00435bd0 0x00435bd0u
 #define FUN_00435bd0 CALL(uint32_t, __cdecl, VA_FUN_00435bd0, (char, int)) /* [G] */
+#define VA_FUN_00435c00 0x00435c00u
+#define FUN_00435c00 CALL(uint32_t, __cdecl, VA_FUN_00435c00, (HWND, uint32_t, uint32_t, HWND)) /* [G] */
 #define VA_FUN_00435f90 0x00435f90u
 #define FUN_00435f90 CALL(void, __cdecl, VA_FUN_00435f90, (void)) /* [G] */
 #define VA_FUN_00435fc0 0x00435fc0u
 #define FUN_00435fc0 CALL(void, __cdecl, VA_FUN_00435fc0, (HWND)) /* [G] */
 #define VA_FUN_00436040 0x00436040u
 #define FUN_00436040 CALL(uint32_t, __cdecl, VA_FUN_00436040, (char)) /* [G] */
+#define VA_FUN_00436060 0x00436060u
+#define FUN_00436060 CALL(uint32_t, __cdecl, VA_FUN_00436060, (HWND, uint32_t, uint32_t, HWND)) /* [G] */
 #define VA_FUN_00436420 0x00436420u
 #define FUN_00436420 CALL(void, __cdecl, VA_FUN_00436420, (void)) /* [G] */
 #define VA_FUN_00436450 0x00436450u
 #define FUN_00436450 CALL(void, __cdecl, VA_FUN_00436450, (HWND)) /* [G] */
 #define VA_FUN_004364f0 0x004364f0u
 #define FUN_004364f0 CALL(uint32_t, __cdecl, VA_FUN_004364f0, (char)) /* [G] */
+#define VA_FUN_00436510 0x00436510u
+#define FUN_00436510 CALL(void, __cdecl, VA_FUN_00436510, (void)) /* [G] */
 #define VA_FUN_00436680 0x00436680u
 #define FUN_00436680 CALL(void, __cdecl, VA_FUN_00436680, (void)) /* [G] */
 #define VA_FUN_004366a0 0x004366a0u
@@ -1807,18 +2464,32 @@
 #define FUN_00436790 CALL(void, __cdecl, VA_FUN_00436790, (uint32_t *)) /* [G] */
 #define VA_FUN_00436800 0x00436800u
 #define FUN_00436800 CALL(void, __cdecl, VA_FUN_00436800, (uint32_t *)) /* [G] */
+#define VA_FUN_00436af0 0x00436af0u
+#define FUN_00436af0 CALL(void, __cdecl, VA_FUN_00436af0, (uint32_t, int)) /* [G] */
+#define VA_FUN_00436b20 0x00436b20u
+#define FUN_00436b20 CALL(void, __cdecl, VA_FUN_00436b20, (int, int)) /* [G] */
 #define VA_FUN_00436b40 0x00436b40u
 #define FUN_00436b40 CALL(void, __cdecl, VA_FUN_00436b40, (int, int)) /* [G] */
 #define VA_FUN_00436bd0 0x00436bd0u
 #define FUN_00436bd0 CALL(void, __cdecl, VA_FUN_00436bd0, (int, int)) /* [G] */
+#define VA_FUN_00436ce0 0x00436ce0u
+#define FUN_00436ce0 CALL(void, __cdecl, VA_FUN_00436ce0, (uint32_t, short *)) /* [G] */
+#define VA_FUN_00436d20 0x00436d20u
+#define FUN_00436d20 CALL(void, __cdecl, VA_FUN_00436d20, (int, int)) /* [G] */
+#define VA_FUN_00436da0 0x00436da0u
+#define FUN_00436da0 CALL(void, __cdecl, VA_FUN_00436da0, (uint32_t, short *)) /* [G] */
+#define VA_FUN_00436de0 0x00436de0u
+#define FUN_00436de0 CALL(void, __cdecl, VA_FUN_00436de0, (uint32_t, short *)) /* [G] */
+#define VA_FUN_00436e20 0x00436e20u
+#define FUN_00436e20 CALL(void, __cdecl, VA_FUN_00436e20, (uint32_t *)) /* [G] */
 #define VA_Game_ModeDispatch 0x00436e30u
 #define Game_ModeDispatch CALL(void, __cdecl, VA_Game_ModeDispatch, (void)) /* [S] */
-#define VA_FUN_00436e50 0x00436e50u
-#define FUN_00436e50 CALL(uint32_t, __cdecl, VA_FUN_00436e50, (int)) /* [G] */
-#define VA_FUN_00436e70 0x00436e70u
-#define FUN_00436e70 CALL(uint32_t, __cdecl, VA_FUN_00436e70, (void)) /* [G] */
-#define VA_FUN_00436ec0 0x00436ec0u
-#define FUN_00436ec0 CALL(void, __cdecl, VA_FUN_00436ec0, (void)) /* [G] */
+#define VA_Port_SoftResetCombo 0x00436e50u
+#define Port_SoftResetCombo CALL(int, __cdecl, VA_Port_SoftResetCombo, (const uint8_t *)) /* [S] */
+#define VA_Mode_CheckSoftReset 0x00436e70u
+#define Mode_CheckSoftReset CALL(int, __cdecl, VA_Mode_CheckSoftReset, (void)) /* [S] */
+#define VA_Mode_SoftReset 0x00436ec0u
+#define Mode_SoftReset CALL(void, __cdecl, VA_Mode_SoftReset, (void)) /* [S] */
 #define VA_FUN_00436f10 0x00436f10u
 #define FUN_00436f10 CALL(void, __cdecl, VA_FUN_00436f10, (int)) /* [G] */
 #define VA_FUN_00436fa0 0x00436fa0u
@@ -1901,6 +2572,10 @@
 #define FUN_00437ae0 CALL(void, __cdecl, VA_FUN_00437ae0, (uint32_t, uint32_t)) /* [G] */
 #define VA_FUN_00437b00 0x00437b00u
 #define FUN_00437b00 CALL(void, __cdecl, VA_FUN_00437b00, (uint16_t, uint16_t)) /* [G] */
+#define VA_FUN_00437b20 0x00437b20u
+#define FUN_00437b20 CALL(void, __cdecl, VA_FUN_00437b20, (uint32_t, uint16_t)) /* [G] */
+#define VA_caseD_0_00437b2c 0x00437b2cu
+#define caseD_0_00437b2c CALL(uint32_t, __cdecl, VA_caseD_0_00437b2c, (uint32_t, uint16_t)) /* [G] */
 #define VA_FUN_00437ba0 0x00437ba0u
 #define FUN_00437ba0 CALL(void, __cdecl, VA_FUN_00437ba0, (uint16_t)) /* [G] */
 #define VA_FUN_00437bb0 0x00437bb0u
@@ -1915,12 +2590,12 @@
 #define Snd_Init CALL(uint32_t, __cdecl, VA_Snd_Init, (void)) /* [G] */
 #define VA_Snd_Shutdown 0x00437d70u
 #define Snd_Shutdown CALL(void, __cdecl, VA_Snd_Shutdown, (void)) /* [G] */
-#define VA_FUN_00437de0 0x00437de0u
-#define FUN_00437de0 CALL(void, __cdecl, VA_FUN_00437de0, (uint8_t)) /* [G] */
+#define VA_Snd_LoadSet 0x00437de0u
+#define Snd_LoadSet CALL(void, __cdecl, VA_Snd_LoadSet, (int)) /* [S] */
 #define VA_Snd_LoadWvp 0x00437ff0u
-#define Snd_LoadWvp CALL(uint32_t, __cdecl, VA_Snd_LoadWvp, (int)) /* [G] */
-#define VA_FUN_004383c0 0x004383c0u
-#define FUN_004383c0 CALL(void, __cdecl, VA_FUN_004383c0, (int)) /* [G] */
+#define Snd_LoadWvp CALL(int, __cdecl, VA_Snd_LoadWvp, (int)) /* [S] */
+#define VA_Snd_FreeWvp 0x004383c0u
+#define Snd_FreeWvp CALL(void, __cdecl, VA_Snd_FreeWvp, (int)) /* [S] */
 #define VA_FUN_00438450 0x00438450u
 #define FUN_00438450 CALL(void, __cdecl, VA_FUN_00438450, (int)) /* [G] */
 #define VA_FUN_00438480 0x00438480u
@@ -1943,28 +2618,50 @@
 #define FUN_00438db0 CALL(void, __cdecl, VA_FUN_00438db0, (int)) /* [G] */
 #define VA_FUN_00438e40 0x00438e40u
 #define FUN_00438e40 CALL(void, __cdecl, VA_FUN_00438e40, (uint32_t *)) /* [G] */
+#define VA_FUN_00438e70 0x00438e70u
+#define FUN_00438e70 CALL(void, __cdecl, VA_FUN_00438e70, (int)) /* [G] */
 #define VA_FUN_00438e90 0x00438e90u
 #define FUN_00438e90 CALL(void, __cdecl, VA_FUN_00438e90, (uint32_t)) /* [G] */
+#define VA_FUN_00438ea0 0x00438ea0u
+#define FUN_00438ea0 CALL(void, __cdecl, VA_FUN_00438ea0, (int)) /* [G] */
 #define VA_FUN_00438ec0 0x00438ec0u
 #define FUN_00438ec0 CALL(void, __cdecl, VA_FUN_00438ec0, (int)) /* [G] */
 #define VA_FUN_00438f10 0x00438f10u
 #define FUN_00438f10 CALL(void, __cdecl, VA_FUN_00438f10, (uint32_t)) /* [G] */
+#define VA_FUN_00438f20 0x00438f20u
+#define FUN_00438f20 CALL(void, __cdecl, VA_FUN_00438f20, (int)) /* [G] */
 #define VA_FUN_00438f60 0x00438f60u
 #define FUN_00438f60 CALL(void, __cdecl, VA_FUN_00438f60, (uint32_t *)) /* [G] */
+#define VA_FUN_00439250 0x00439250u
+#define FUN_00439250 CALL(void, __cdecl, VA_FUN_00439250, (int)) /* [G] */
 #define VA_FUN_00439320 0x00439320u
 #define FUN_00439320 CALL(void, __cdecl, VA_FUN_00439320, (int)) /* [G] */
 #define VA_FUN_00439420 0x00439420u
 #define FUN_00439420 CALL(void, __cdecl, VA_FUN_00439420, (uint32_t *)) /* [G] */
+#define VA_FUN_004394e0 0x004394e0u
+#define FUN_004394e0 CALL(void, __cdecl, VA_FUN_004394e0, (int)) /* [G] */
 #define VA_FUN_00439520 0x00439520u
 #define FUN_00439520 CALL(void, __cdecl, VA_FUN_00439520, (uint32_t *)) /* [G] */
+#define VA_FUN_00439d60 0x00439d60u
+#define FUN_00439d60 CALL(void, __cdecl, VA_FUN_00439d60, (uint32_t *)) /* [G] */
 #define VA_FUN_00439e50 0x00439e50u
 #define FUN_00439e50 CALL(void, __cdecl, VA_FUN_00439e50, (uint32_t *)) /* [G] */
+#define VA_FUN_0043a0b0 0x0043a0b0u
+#define FUN_0043a0b0 CALL(void, __cdecl, VA_FUN_0043a0b0, (int)) /* [G] */
 #define VA_FUN_0043a140 0x0043a140u
 #define FUN_0043a140 CALL(void, __cdecl, VA_FUN_0043a140, (uint32_t *)) /* [G] */
+#define VA_FUN_0043a3c0 0x0043a3c0u
+#define FUN_0043a3c0 CALL(void, __cdecl, VA_FUN_0043a3c0, (void)) /* [G] */
 #define VA_FUN_0043a420 0x0043a420u
 #define FUN_0043a420 CALL(void, __cdecl, VA_FUN_0043a420, (void)) /* [G] */
+#define VA_FUN_0043a460 0x0043a460u
+#define FUN_0043a460 CALL(void, __cdecl, VA_FUN_0043a460, (uint32_t)) /* [G] */
+#define VA_FUN_0043a570 0x0043a570u
+#define FUN_0043a570 CALL(void, __cdecl, VA_FUN_0043a570, (uint32_t)) /* [G] */
 #define VA_FUN_0043a5a0 0x0043a5a0u
 #define FUN_0043a5a0 CALL(void, __cdecl, VA_FUN_0043a5a0, (void)) /* [G] */
+#define VA_FUN_0043a670 0x0043a670u
+#define FUN_0043a670 CALL(void, __cdecl, VA_FUN_0043a670, (uint32_t)) /* [G] */
 #define VA_FUN_0043a6a0 0x0043a6a0u
 #define FUN_0043a6a0 CALL(void, __cdecl, VA_FUN_0043a6a0, (void)) /* [G] */
 #define VA_FUN_0043a780 0x0043a780u
@@ -1975,6 +2672,10 @@
 #define FUN_0043a810 CALL(uint32_t, __cdecl, VA_FUN_0043a810, (int)) /* [G] */
 #define VA_FUN_0043a870 0x0043a870u
 #define FUN_0043a870 CALL(void, __cdecl, VA_FUN_0043a870, (void)) /* [G] */
+#define VA_Arc_PlayersStart 0x0043a920u
+#define Arc_PlayersStart CALL(void, __cdecl, VA_Arc_PlayersStart, (void)) /* [S] */
+#define VA_Arc_PreRoll 0x0043aaa0u
+#define Arc_PreRoll CALL(void, __cdecl, VA_Arc_PreRoll, (void)) /* [S] */
 #define VA_FUN_0043ab00 0x0043ab00u
 #define FUN_0043ab00 CALL(void, __cdecl, VA_FUN_0043ab00, (void)) /* [G] */
 #define VA_FUN_0043ac90 0x0043ac90u
@@ -1989,26 +2690,42 @@
 #define FUN_0043ae10 CALL(void, __cdecl, VA_FUN_0043ae10, (uint32_t, uint32_t)) /* [G] */
 #define VA_FUN_0043ae30 0x0043ae30u
 #define FUN_0043ae30 CALL(void, __cdecl, VA_FUN_0043ae30, (uint32_t, uint32_t)) /* [G] */
+#define VA_Mode_MenuInit 0x0043ae50u
+#define Mode_MenuInit CALL(void, __cdecl, VA_Mode_MenuInit, (void)) /* [S] */
 #define VA_FUN_0043afa0 0x0043afa0u
 #define FUN_0043afa0 CALL(void, __cdecl, VA_FUN_0043afa0, (void)) /* [G] */
 #define VA_FUN_0043afc0 0x0043afc0u
 #define FUN_0043afc0 CALL(void, __cdecl, VA_FUN_0043afc0, (void)) /* [G] */
 #define VA_FUN_0043afe0 0x0043afe0u
 #define FUN_0043afe0 CALL(void, __cdecl, VA_FUN_0043afe0, (void)) /* [G] */
+#define VA_Mode_Menu 0x0043b000u
+#define Mode_Menu CALL(void, __cdecl, VA_Mode_Menu, (void)) /* [S] */
 #define VA_FUN_0043b080 0x0043b080u
 #define FUN_0043b080 CALL(void, __cdecl, VA_FUN_0043b080, (void)) /* [G] */
 #define VA_FUN_0043b0b0 0x0043b0b0u
 #define FUN_0043b0b0 CALL(void, __cdecl, VA_FUN_0043b0b0, (uint16_t, uint16_t, uint32_t, uint32_t)) /* [G] */
 #define VA_FUN_0043b100 0x0043b100u
 #define FUN_0043b100 CALL(void, __cdecl, VA_FUN_0043b100, (void)) /* [G] */
+#define VA_FUN_0043b3e0 0x0043b3e0u
+#define FUN_0043b3e0 CALL(void, __cdecl, VA_FUN_0043b3e0, (uint32_t)) /* [G] */
 #define VA_FUN_0043b5d0 0x0043b5d0u
 #define FUN_0043b5d0 CALL(void, __cdecl, VA_FUN_0043b5d0, (void)) /* [G] */
+#define VA_FUN_0043b7e0 0x0043b7e0u
+#define FUN_0043b7e0 CALL(void, __cdecl, VA_FUN_0043b7e0, (void)) /* [G] */
 #define VA_FUN_0043b920 0x0043b920u
 #define FUN_0043b920 CALL(void, __cdecl, VA_FUN_0043b920, (void)) /* [G] */
+#define VA_FUN_0043ba90 0x0043ba90u
+#define FUN_0043ba90 CALL(void, __cdecl, VA_FUN_0043ba90, (void)) /* [G] */
 #define VA_FUN_0043bb50 0x0043bb50u
 #define FUN_0043bb50 CALL(void, __cdecl, VA_FUN_0043bb50, (uint8_t, uint8_t, uint32_t)) /* [G] */
 #define VA_FUN_0043bb5b 0x0043bb5bu
 #define FUN_0043bb5b CALL(void, __fastcall, VA_FUN_0043bb5b, (uint32_t, uint32_t, uint32_t, uint32_t, uint8_t, uint8_t, uint32_t)) /* [G] */
+#define VA_FUN_0043bc70 0x0043bc70u
+#define FUN_0043bc70 CALL(void, __cdecl, VA_FUN_0043bc70, (void)) /* [G] */
+#define VA_FUN_0043be20 0x0043be20u
+#define FUN_0043be20 CALL(void, __cdecl, VA_FUN_0043be20, (void)) /* [G] */
+#define VA_FUN_0043be30 0x0043be30u
+#define FUN_0043be30 CALL(void, __cdecl, VA_FUN_0043be30, (void)) /* [G] */
 #define VA_FUN_0043bef0 0x0043bef0u
 #define FUN_0043bef0 CALL(void, __cdecl, VA_FUN_0043bef0, (void)) /* [G] */
 #define VA_FUN_0043bfa0 0x0043bfa0u
@@ -2025,28 +2742,62 @@
 #define FUN_0043c2a0 CALL(void, __cdecl, VA_FUN_0043c2a0, (uint8_t)) /* [G] */
 #define VA_FUN_0043c380 0x0043c380u
 #define FUN_0043c380 CALL(void, __cdecl, VA_FUN_0043c380, (uint32_t)) /* [G] */
+#define VA_FUN_0043c470 0x0043c470u
+#define FUN_0043c470 CALL(void, __cdecl, VA_FUN_0043c470, (void)) /* [G] */
 #define VA_FUN_0043c4d0 0x0043c4d0u
 #define FUN_0043c4d0 CALL(void, __cdecl, VA_FUN_0043c4d0, (void)) /* [G] */
 #define VA_FUN_0043c4f0 0x0043c4f0u
 #define FUN_0043c4f0 CALL(void, __cdecl, VA_FUN_0043c4f0, (void)) /* [G] */
 #define VA_FUN_0043c530 0x0043c530u
 #define FUN_0043c530 CALL(void, __cdecl, VA_FUN_0043c530, (uint32_t, uint32_t, uint8_t)) /* [G] */
+#define VA_FUN_0043c5e0 0x0043c5e0u
+#define FUN_0043c5e0 CALL(void, __cdecl, VA_FUN_0043c5e0, (void)) /* [G] */
 #define VA_FUN_0043c6b0 0x0043c6b0u
 #define FUN_0043c6b0 CALL(void, __cdecl, VA_FUN_0043c6b0, (void)) /* [G] */
 #define VA_FUN_0043c6d0 0x0043c6d0u
 #define FUN_0043c6d0 CALL(void, __cdecl, VA_FUN_0043c6d0, (void)) /* [G] */
+#define VA_FUN_0043c6f0 0x0043c6f0u
+#define FUN_0043c6f0 CALL(void, __cdecl, VA_FUN_0043c6f0, (void)) /* [G] */
+#define VA_FUN_0043c730 0x0043c730u
+#define FUN_0043c730 CALL(void, __cdecl, VA_FUN_0043c730, (void)) /* [G] */
+#define VA_FUN_0043c840 0x0043c840u
+#define FUN_0043c840 CALL(void, __cdecl, VA_FUN_0043c840, (void)) /* [G] */
+#define VA_FUN_0043c890 0x0043c890u
+#define FUN_0043c890 CALL(void, __cdecl, VA_FUN_0043c890, (void)) /* [G] */
+#define VA_FUN_0043c8d0 0x0043c8d0u
+#define FUN_0043c8d0 CALL(void, __cdecl, VA_FUN_0043c8d0, (void)) /* [G] */
+#define VA_FUN_0043c920 0x0043c920u
+#define FUN_0043c920 CALL(void, __cdecl, VA_FUN_0043c920, (void)) /* [G] */
+#define VA_FUN_0043c9d0 0x0043c9d0u
+#define FUN_0043c9d0 CALL(void, __cdecl, VA_FUN_0043c9d0, (void)) /* [G] */
+#define VA_FUN_0043ca10 0x0043ca10u
+#define FUN_0043ca10 CALL(void, __fastcall, VA_FUN_0043ca10, (uint32_t)) /* [G] */
+#define VA_FUN_0043ca80 0x0043ca80u
+#define FUN_0043ca80 CALL(void, __cdecl, VA_FUN_0043ca80, (void)) /* [G] */
 #define VA_FUN_0043cb40 0x0043cb40u
 #define FUN_0043cb40 CALL(void, __cdecl, VA_FUN_0043cb40, (void)) /* [G] */
 #define VA_FUN_0043cb60 0x0043cb60u
 #define FUN_0043cb60 CALL(void, __cdecl, VA_FUN_0043cb60, (void)) /* [G] */
+#define VA_FUN_0043cbe0 0x0043cbe0u
+#define FUN_0043cbe0 CALL(void, __cdecl, VA_FUN_0043cbe0, (void)) /* [G] */
 #define VA_FUN_0043cd10 0x0043cd10u
 #define FUN_0043cd10 CALL(void, __cdecl, VA_FUN_0043cd10, (char *)) /* [G] */
 #define VA_FUN_0043cd40 0x0043cd40u
 #define FUN_0043cd40 CALL(void, __cdecl, VA_FUN_0043cd40, (void)) /* [G] */
 #define VA_FUN_0043cdb0 0x0043cdb0u
 #define FUN_0043cdb0 CALL(void, __cdecl, VA_FUN_0043cdb0, (char *)) /* [G] */
+#define VA_FUN_0043ce20 0x0043ce20u
+#define FUN_0043ce20 CALL(void, __cdecl, VA_FUN_0043ce20, (void)) /* [G] */
 #define VA_FUN_0043cf30 0x0043cf30u
 #define FUN_0043cf30 CALL(void, __cdecl, VA_FUN_0043cf30, (uint32_t)) /* [G] */
+#define VA_FUN_0043cf80 0x0043cf80u
+#define FUN_0043cf80 CALL(void, __cdecl, VA_FUN_0043cf80, (uint32_t)) /* [G] */
+#define VA_FUN_0043cfe0 0x0043cfe0u
+#define FUN_0043cfe0 CALL(void, __cdecl, VA_FUN_0043cfe0, (uint32_t)) /* [G] */
+#define VA_FUN_0043d040 0x0043d040u
+#define FUN_0043d040 CALL(void, __cdecl, VA_FUN_0043d040, (uint32_t)) /* [G] */
+#define VA_FUN_0043d0a0 0x0043d0a0u
+#define FUN_0043d0a0 CALL(void, __cdecl, VA_FUN_0043d0a0, (uint32_t)) /* [G] */
 #define VA_FUN_0043d0f0 0x0043d0f0u
 #define FUN_0043d0f0 CALL(void, __cdecl, VA_FUN_0043d0f0, (void)) /* [G] */
 #define VA_FUN_0043d140 0x0043d140u
@@ -2065,6 +2816,10 @@
 #define FUN_0043d5e0 CALL(void, __cdecl, VA_FUN_0043d5e0, (int)) /* [G] */
 #define VA_FUN_0043d630 0x0043d630u
 #define FUN_0043d630 CALL(void, __cdecl, VA_FUN_0043d630, (int)) /* [G] */
+#define VA_FUN_0043d6c0 0x0043d6c0u
+#define FUN_0043d6c0 CALL(void, __cdecl, VA_FUN_0043d6c0, (int)) /* [G] */
+#define VA_FUN_0043d7b0 0x0043d7b0u
+#define FUN_0043d7b0 CALL(void, __cdecl, VA_FUN_0043d7b0, (int)) /* [G] */
 #define VA_FUN_0043d7d0 0x0043d7d0u
 #define FUN_0043d7d0 CALL(void, __cdecl, VA_FUN_0043d7d0, (int)) /* [G] */
 #define VA_FUN_0043d820 0x0043d820u
@@ -2075,8 +2830,16 @@
 #define FUN_0043d960 CALL(void, __cdecl, VA_FUN_0043d960, (int)) /* [G] */
 #define VA_FUN_0043dab0 0x0043dab0u
 #define FUN_0043dab0 CALL(void, __cdecl, VA_FUN_0043dab0, (int)) /* [G] */
+#define VA_FUN_0043dbd0 0x0043dbd0u
+#define FUN_0043dbd0 CALL(void, __cdecl, VA_FUN_0043dbd0, (int)) /* [G] */
 #define VA_FUN_0043dc10 0x0043dc10u
 #define FUN_0043dc10 CALL(void, __cdecl, VA_FUN_0043dc10, (int)) /* [G] */
+#define VA_FUN_0043dc70 0x0043dc70u
+#define FUN_0043dc70 CALL(void, __cdecl, VA_FUN_0043dc70, (int)) /* [G] */
+#define VA_FUN_0043dca0 0x0043dca0u
+#define FUN_0043dca0 CALL(void, __cdecl, VA_FUN_0043dca0, (int)) /* [G] */
+#define VA_FUN_0043dcd0 0x0043dcd0u
+#define FUN_0043dcd0 CALL(void, __cdecl, VA_FUN_0043dcd0, (int)) /* [G] */
 #define VA_FUN_0043dd20 0x0043dd20u
 #define FUN_0043dd20 CALL(void, __cdecl, VA_FUN_0043dd20, (int)) /* [G] */
 #define VA_FUN_0043ddc0 0x0043ddc0u
@@ -2101,6 +2864,8 @@
 #define FUN_0043e3b0 CALL(uint8_t, __cdecl, VA_FUN_0043e3b0, (char *)) /* [G] */
 #define VA_FUN_0043e430 0x0043e430u
 #define FUN_0043e430 CALL(void, __cdecl, VA_FUN_0043e430, (int)) /* [G] */
+#define VA_FUN_0043e620 0x0043e620u
+#define FUN_0043e620 CALL(void, __cdecl, VA_FUN_0043e620, (uint8_t *)) /* [G] */
 #define VA_FUN_0043e6d0 0x0043e6d0u
 #define FUN_0043e6d0 CALL(void, __cdecl, VA_FUN_0043e6d0, (int)) /* [G] */
 #define VA_FUN_0043e7e0 0x0043e7e0u
@@ -2117,16 +2882,28 @@
 #define FUN_0043ec60 CALL(void, __cdecl, VA_FUN_0043ec60, (int)) /* [G] */
 #define VA_FUN_0043ed40 0x0043ed40u
 #define FUN_0043ed40 CALL(void, __cdecl, VA_FUN_0043ed40, (int)) /* [G] */
+#define VA_FUN_0043edb0 0x0043edb0u
+#define FUN_0043edb0 CALL(void, __cdecl, VA_FUN_0043edb0, (int)) /* [G] */
 #define VA_FUN_0043ee80 0x0043ee80u
 #define FUN_0043ee80 CALL(void, __cdecl, VA_FUN_0043ee80, (int)) /* [G] */
 #define VA_FUN_0043eee0 0x0043eee0u
 #define FUN_0043eee0 CALL(void, __cdecl, VA_FUN_0043eee0, (int)) /* [G] */
+#define VA_FUN_0043ef90 0x0043ef90u
+#define FUN_0043ef90 CALL(void, __cdecl, VA_FUN_0043ef90, (void)) /* [G] */
 #define VA_FUN_0043efa0 0x0043efa0u
 #define FUN_0043efa0 CALL(void, __cdecl, VA_FUN_0043efa0, (int)) /* [G] */
 #define VA_FUN_0043efe0 0x0043efe0u
 #define FUN_0043efe0 CALL(void, __cdecl, VA_FUN_0043efe0, (int)) /* [G] */
+#define VA_FUN_0043f0d0 0x0043f0d0u
+#define FUN_0043f0d0 CALL(void, __cdecl, VA_FUN_0043f0d0, (int)) /* [G] */
+#define VA_FUN_0043f110 0x0043f110u
+#define FUN_0043f110 CALL(void, __cdecl, VA_FUN_0043f110, (int)) /* [G] */
+#define VA_FUN_0043f160 0x0043f160u
+#define FUN_0043f160 CALL(void, __cdecl, VA_FUN_0043f160, (int)) /* [G] */
 #define VA_FUN_0043f1a0 0x0043f1a0u
 #define FUN_0043f1a0 CALL(void, __cdecl, VA_FUN_0043f1a0, (uint32_t *, int)) /* [G] */
+#define VA_FUN_0043f390 0x0043f390u
+#define FUN_0043f390 CALL(void, __cdecl, VA_FUN_0043f390, (uint32_t *)) /* [G] */
 #define VA_FUN_0043f410 0x0043f410u
 #define FUN_0043f410 CALL(void, __cdecl, VA_FUN_0043f410, (int, uint32_t *)) /* [G] */
 #define VA_FUN_0043f4c0 0x0043f4c0u
@@ -2135,16 +2912,36 @@
 #define FUN_0043f4e0 CALL(void, __cdecl, VA_FUN_0043f4e0, (uint32_t *, int)) /* [G] */
 #define VA_FUN_0043f6a0 0x0043f6a0u
 #define FUN_0043f6a0 CALL(void, __cdecl, VA_FUN_0043f6a0, (uint32_t *, int)) /* [G] */
+#define VA_FUN_0043fc70 0x0043fc70u
+#define FUN_0043fc70 CALL(void, __cdecl, VA_FUN_0043fc70, (int, int *)) /* [G] */
 #define VA_FUN_0043fd50 0x0043fd50u
 #define FUN_0043fd50 CALL(void, __cdecl, VA_FUN_0043fd50, (uint32_t, int *)) /* [G] */
+#define VA_FUN_0043fe60 0x0043fe60u
+#define FUN_0043fe60 CALL(void, __cdecl, VA_FUN_0043fe60, (int, int *)) /* [G] */
+#define VA_FUN_00440010 0x00440010u
+#define FUN_00440010 CALL(void, __cdecl, VA_FUN_00440010, (uint32_t, int *)) /* [G] */
+#define VA_FUN_00440060 0x00440060u
+#define FUN_00440060 CALL(void, __cdecl, VA_FUN_00440060, (uint32_t, int *)) /* [G] */
+#define VA_FUN_00440080 0x00440080u
+#define FUN_00440080 CALL(void, __cdecl, VA_FUN_00440080, (uint32_t *)) /* [G] */
 #define VA_FUN_00440090 0x00440090u
 #define FUN_00440090 CALL(void, __cdecl, VA_FUN_00440090, (uint32_t, int *)) /* [G] */
+#define VA_FUN_00440100 0x00440100u
+#define FUN_00440100 CALL(void, __cdecl, VA_FUN_00440100, (int, int *)) /* [G] */
+#define VA_FUN_004401d0 0x004401d0u
+#define FUN_004401d0 CALL(void, __cdecl, VA_FUN_004401d0, (uint32_t, int *)) /* [G] */
 #define VA_FUN_004401f0 0x004401f0u
 #define FUN_004401f0 CALL(void, __cdecl, VA_FUN_004401f0, (int, int *)) /* [G] */
+#define VA_FUN_00440240 0x00440240u
+#define FUN_00440240 CALL(void, __cdecl, VA_FUN_00440240, (int, int *)) /* [G] */
 #define VA_FUN_00440320 0x00440320u
 #define FUN_00440320 CALL(void, __cdecl, VA_FUN_00440320, (int, int *)) /* [G] */
+#define VA_FUN_00440420 0x00440420u
+#define FUN_00440420 CALL(void, __cdecl, VA_FUN_00440420, (uint32_t, int *)) /* [G] */
 #define VA_FUN_00440430 0x00440430u
 #define FUN_00440430 CALL(void, __cdecl, VA_FUN_00440430, (uint32_t, int *)) /* [G] */
+#define VA_FUN_00440450 0x00440450u
+#define FUN_00440450 CALL(void, __cdecl, VA_FUN_00440450, (int, int *)) /* [G] */
 #define VA_FUN_00440480 0x00440480u
 #define FUN_00440480 CALL(void, __cdecl, VA_FUN_00440480, (int)) /* [G] */
 #define VA_FUN_00440750 0x00440750u
@@ -2153,6 +2950,8 @@
 #define FUN_004407d0 CALL(void, __cdecl, VA_FUN_004407d0, (int, uint32_t *, uint32_t, uint32_t, uint32_t)) /* [G] */
 #define VA_FUN_004408d0 0x004408d0u
 #define FUN_004408d0 CALL(void, __cdecl, VA_FUN_004408d0, (uint32_t *)) /* [G] */
+#define VA_FUN_00440970 0x00440970u
+#define FUN_00440970 CALL(void, __cdecl, VA_FUN_00440970, (int)) /* [G] */
 #define VA_FUN_004409c0 0x004409c0u
 #define FUN_004409c0 CALL(void, __cdecl, VA_FUN_004409c0, (void)) /* [G] */
 #define VA_FUN_004409e0 0x004409e0u
@@ -2185,6 +2984,20 @@
 #define FUN_00440f70 CALL(void, __cdecl, VA_FUN_00440f70, (void)) /* [G] */
 #define VA_FUN_00440fa0 0x00440fa0u
 #define FUN_00440fa0 CALL(void, __cdecl, VA_FUN_00440fa0, (int)) /* [G] */
+#define VA_FUN_00440fc0 0x00440fc0u
+#define FUN_00440fc0 CALL(void, __cdecl, VA_FUN_00440fc0, (int)) /* [G] */
+#define VA_FUN_00441000 0x00441000u
+#define FUN_00441000 CALL(void, __cdecl, VA_FUN_00441000, (int)) /* [G] */
+#define VA_FUN_00441050 0x00441050u
+#define FUN_00441050 CALL(void, __cdecl, VA_FUN_00441050, (int)) /* [G] */
+#define VA_FUN_004410c0 0x004410c0u
+#define FUN_004410c0 CALL(void, __cdecl, VA_FUN_004410c0, (int)) /* [G] */
+#define VA_FUN_004410e0 0x004410e0u
+#define FUN_004410e0 CALL(void, __cdecl, VA_FUN_004410e0, (int)) /* [G] */
+#define VA_FUN_00441110 0x00441110u
+#define FUN_00441110 CALL(void, __cdecl, VA_FUN_00441110, (int)) /* [G] */
+#define VA_FUN_00441140 0x00441140u
+#define FUN_00441140 CALL(void, __cdecl, VA_FUN_00441140, (int)) /* [G] */
 #define VA_Model_RelocatePack 0x00441150u
 #define Model_RelocatePack CALL(void, __cdecl, VA_Model_RelocatePack, (int32_t *)) /* [S] */
 #define VA_Scene_Relocate 0x00441180u
@@ -2205,112 +3018,116 @@
 #define FUN_00441560 CALL(void, __cdecl, VA_FUN_00441560, (char *, uint8_t)) /* [G] */
 #define VA_FUN_004416a0 0x004416a0u
 #define FUN_004416a0 CALL(uint32_t, __cdecl, VA_FUN_004416a0, (int)) /* [G] */
-#define VA_FUN_00441730 0x00441730u
-#define FUN_00441730 CALL(uint8_t, __cdecl, VA_FUN_00441730, (void)) /* [G] */
-#define VA_FUN_004417c0 0x004417c0u
-#define FUN_004417c0 CALL(void, __cdecl, VA_FUN_004417c0, (uint32_t *)) /* [G] */
-#define VA_FUN_00441820 0x00441820u
-#define FUN_00441820 CALL(void, __cdecl, VA_FUN_00441820, (void)) /* [G] */
+#define VA_R3d_IsOriginVisible 0x00441730u
+#define R3d_IsOriginVisible CALL(int, __cdecl, VA_R3d_IsOriginVisible, (void)) /* [S] */
+#define VA_Mat_GetCurrent 0x004417c0u
+#define Mat_GetCurrent CALL(void, __cdecl, VA_Mat_GetCurrent, (float *)) /* [S] */
+#define VA_Mat_ResetStack 0x00441820u
+#define Mat_ResetStack CALL(void, __cdecl, VA_Mat_ResetStack, (void)) /* [S] */
 #define VA_Camera_CopyToRender 0x00441840u
 #define Camera_CopyToRender CALL(void, __cdecl, VA_Camera_CopyToRender, (const uint32_t *)) /* [S] */
-#define VA_FUN_004418a0 0x004418a0u
-#define FUN_004418a0 CALL(void, __cdecl, VA_FUN_004418a0, (float *)) /* [G] */
-#define VA_FUN_00441a70 0x00441a70u
-#define FUN_00441a70 CALL(uint32_t, __cdecl, VA_FUN_00441a70, (void)) /* [G] */
-#define VA_FUN_00441a90 0x00441a90u
-#define FUN_00441a90 CALL(uint32_t, __cdecl, VA_FUN_00441a90, (void)) /* [G] */
-#define VA_FUN_00441ac0 0x00441ac0u
-#define FUN_00441ac0 CALL(uint32_t, __cdecl, VA_FUN_00441ac0, (void)) /* [G] */
-#define VA_FUN_00441af0 0x00441af0u
-#define FUN_00441af0 CALL(void, __cdecl, VA_FUN_00441af0, (void)) /* [G] */
+#define VA_Mat_Multiply 0x004418a0u
+#define Mat_Multiply CALL(void, __cdecl, VA_Mat_Multiply, (const float *)) /* [S] */
+#define VA_Mat_Pop 0x00441a70u
+#define Mat_Pop CALL(int, __cdecl, VA_Mat_Pop, (void)) /* [S] */
+#define VA_Mat_Push 0x00441a90u
+#define Mat_Push CALL(int, __cdecl, VA_Mat_Push, (void)) /* [S] */
+#define VA_Mat_PushUnit 0x00441ac0u
+#define Mat_PushUnit CALL(int, __cdecl, VA_Mat_PushUnit, (void)) /* [S] */
+#define VA_Mat_RotX 0x00441af0u
+#define Mat_RotX CALL(void, __cdecl, VA_Mat_RotX, (short)) /* [S] */
 #define VA_FUN_00441ba7 0x00441ba7u
 #define FUN_00441ba7 CALL(void, __cdecl, VA_FUN_00441ba7, (void)) /* [G] */
 #define VA_FUN_00441bea 0x00441beau
 #define FUN_00441bea CALL(void, __cdecl, VA_FUN_00441bea, (void)) /* [G] */
-#define VA_FUN_00441c00 0x00441c00u
-#define FUN_00441c00 CALL(void, __cdecl, VA_FUN_00441c00, (void)) /* [G] */
+#define VA_Mat_RotY 0x00441c00u
+#define Mat_RotY CALL(void, __cdecl, VA_Mat_RotY, (short)) /* [S] */
 #define VA_FUN_00441cb2 0x00441cb2u
 #define FUN_00441cb2 CALL(void, __cdecl, VA_FUN_00441cb2, (void)) /* [G] */
 #define VA_FUN_00441cf5 0x00441cf5u
 #define FUN_00441cf5 CALL(void, __cdecl, VA_FUN_00441cf5, (void)) /* [G] */
-#define VA_FUN_00441d00 0x00441d00u
-#define FUN_00441d00 CALL(void, __cdecl, VA_FUN_00441d00, (void)) /* [G] */
+#define VA_Mat_RotZ 0x00441d00u
+#define Mat_RotZ CALL(void, __cdecl, VA_Mat_RotZ, (short)) /* [S] */
 #define VA_FUN_00441db2 0x00441db2u
 #define FUN_00441db2 CALL(void, __cdecl, VA_FUN_00441db2, (void)) /* [G] */
 #define VA_FUN_00441df5 0x00441df5u
 #define FUN_00441df5 CALL(void, __cdecl, VA_FUN_00441df5, (void)) /* [G] */
-#define VA_FUN_00441e00 0x00441e00u
-#define FUN_00441e00 CALL(void, __cdecl, VA_FUN_00441e00, (float, float, float)) /* [G] */
-#define VA_FUN_00441e70 0x00441e70u
-#define FUN_00441e70 CALL(void, __cdecl, VA_FUN_00441e70, (float, float, float)) /* [G] */
-#define VA_FUN_00441f00 0x00441f00u
-#define FUN_00441f00 CALL(void, __cdecl, VA_FUN_00441f00, (void)) /* [G] */
-#define VA_FUN_00441f70 0x00441f70u
-#define FUN_00441f70 CALL(void, __cdecl, VA_FUN_00441f70, (uint32_t)) /* [G] */
-#define VA_FUN_00441f90 0x00441f90u
-#define FUN_00441f90 CALL(void, __cdecl, VA_FUN_00441f90, (int, float *)) /* [G] */
-#define VA_FUN_00442000 0x00442000u
-#define FUN_00442000 CALL(void, __cdecl, VA_FUN_00442000, (uint32_t *, uint32_t *)) /* [G] */
-#define VA_FUN_00442060 0x00442060u
-#define FUN_00442060 CALL(void, __cdecl, VA_FUN_00442060, (short)) /* [G] */
+#define VA_Mat_Scale 0x00441e00u
+#define Mat_Scale CALL(void, __cdecl, VA_Mat_Scale, (float, float, float)) /* [S] */
+#define VA_Mat_Translate 0x00441e70u
+#define Mat_Translate CALL(void, __cdecl, VA_Mat_Translate, (float, float, float)) /* [S] */
+#define VA_Mat_InvertRotation 0x00441f00u
+#define Mat_InvertRotation CALL(void, __cdecl, VA_Mat_InvertRotation, (void)) /* [S] */
+#define VA_Mat_SetUnit 0x00441f70u
+#define Mat_SetUnit CALL(void, __cdecl, VA_Mat_SetUnit, (float *)) /* [S] */
+#define VA_Mat_RotateVector 0x00441f90u
+#define Mat_RotateVector CALL(void, __cdecl, VA_Mat_RotateVector, (const void *, float *)) /* [S] */
+#define VA_Mat_Copy 0x00442000u
+#define Mat_Copy CALL(void, __cdecl, VA_Mat_Copy, (float *, const float *)) /* [S] */
+#define VA_Gfx_SetPerspective 0x00442060u
+#define Gfx_SetPerspective CALL(void, __cdecl, VA_Gfx_SetPerspective, (short)) /* [S] */
 #define VA_Gfx_UpdateProjection 0x00442100u
-#define Gfx_UpdateProjection CALL(void, __cdecl, VA_Gfx_UpdateProjection, (void)) /* [G] */
+#define Gfx_UpdateProjection CALL(void, __cdecl, VA_Gfx_UpdateProjection, (void)) /* [S] */
 #define VA_R3d_DrawObject 0x004421c0u
-#define R3d_DrawObject CALL(void, __cdecl, VA_R3d_DrawObject, (void)) /* [G] */
+#define R3d_DrawObject CALL(void, __cdecl, VA_R3d_DrawObject, (const void *)) /* [S] */
 #define VA_R3d_DrawObjectAlt 0x004422b0u
-#define R3d_DrawObjectAlt CALL(void, __cdecl, VA_R3d_DrawObjectAlt, (void)) /* [G] */
-#define VA_FUN_00442310 0x00442310u
-#define FUN_00442310 CALL(void, __cdecl, VA_FUN_00442310, (void)) /* [G] */
-#define VA_FUN_00442360 0x00442360u
-#define FUN_00442360 CALL(void, __cdecl, VA_FUN_00442360, (short)) /* [G] */
-#define VA_FUN_00442400 0x00442400u
-#define FUN_00442400 CALL(void, __cdecl, VA_FUN_00442400, (uint32_t *, float *, int, uint32_t)) /* [G] */
-#define VA_FUN_004424d0 0x004424d0u
-#define FUN_004424d0 CALL(uint32_t, __cdecl, VA_FUN_004424d0, (int *)) /* [G] */
+#define R3d_DrawObjectAlt CALL(void, __cdecl, VA_R3d_DrawObjectAlt, (const void *)) /* [S] */
+#define VA_Gfx_SetWindow 0x00442310u
+#define Gfx_SetWindow CALL(void, __cdecl, VA_Gfx_SetWindow, (short, short, short, short, short, short, short)) /* [S] */
+#define VA_Gfx_SetZDisplayLevel 0x00442360u
+#define Gfx_SetZDisplayLevel CALL(void, __cdecl, VA_Gfx_SetZDisplayLevel, (short)) /* [S] */
+#define VA_R3d_TransformVerts 0x00442400u
+#define R3d_TransformVerts CALL(void, __cdecl, VA_R3d_TransformVerts, (const void *, float *, void *, int)) /* [S] */
+#define VA_R3d_QuadCentreOnScreen 0x004424d0u
+#define R3d_QuadCentreOnScreen CALL(int, __cdecl, VA_R3d_QuadCentreOnScreen, (const void *)) /* [S] */
 #define VA_R3d_DrawModel 0x00442530u
-#define R3d_DrawModel CALL(void, __cdecl, VA_R3d_DrawModel, (int, uint32_t, int)) /* [G] */
-#define VA_FUN_00442930 0x00442930u
-#define FUN_00442930 CALL(void, __cdecl, VA_FUN_00442930, (float *, uint32_t, uint16_t *, int, uint32_t)) /* [G] */
-#define VA_FUN_00443c90 0x00443c90u
-#define FUN_00443c90 CALL(void, __cdecl, VA_FUN_00443c90, (void)) /* [G] */
-#define VA_FUN_00444240 0x00444240u
-#define FUN_00444240 CALL(uint8_t, __cdecl, VA_FUN_00444240, (uint16_t *, int)) /* [G] */
-#define VA_FUN_004442b0 0x004442b0u
-#define FUN_004442b0 CALL(uint8_t, __cdecl, VA_FUN_004442b0, (uint32_t, float *)) /* [G] */
-#define VA_FUN_00444310 0x00444310u
-#define FUN_00444310 CALL(void, __cdecl, VA_FUN_00444310, (uint32_t)) /* [G] */
+#define R3d_DrawModel CALL(void, __cdecl, VA_R3d_DrawModel, (const void *, const float *, void *)) /* [S] */
+#define VA_R3d_NearClipSubdivide 0x00442930u
+#define R3d_NearClipSubdivide CALL(void, __cdecl, VA_R3d_NearClipSubdivide, (float *, uint32_t, uint16_t *, int, uint32_t)) /* [G] */
+#define VA_R3d_DrawModelNearClip 0x00443c90u
+#define R3d_DrawModelNearClip CALL(void, __cdecl, VA_R3d_DrawModelNearClip, (const void *, int)) /* [S] */
+#define VA_R3d_PolyFacing 0x00444240u
+#define R3d_PolyFacing CALL(int, __cdecl, VA_R3d_PolyFacing, (const void *, const float *)) /* [S] */
+#define VA_R3d_VecFacing 0x004442b0u
+#define R3d_VecFacing CALL(int, __cdecl, VA_R3d_VecFacing, (const void *, const float *)) /* [S] */
+#define VA_R3d_PolyShade 0x00444310u
+#define R3d_PolyShade CALL(short, __cdecl, VA_R3d_PolyShade, (const void *)) /* [S] */
 #define VA_FUN_00444360 0x00444360u
 #define FUN_00444360 CALL(void, __cdecl, VA_FUN_00444360, (float *, uint16_t *, short)) /* [G] */
-#define VA_FUN_00445680 0x00445680u
-#define FUN_00445680 CALL(void, __cdecl, VA_FUN_00445680, (float *, uint16_t *)) /* [G] */
-#define VA_FUN_00445820 0x00445820u
-#define FUN_00445820 CALL(void, __cdecl, VA_FUN_00445820, (float *, uint16_t *, uint32_t)) /* [G] */
+#define VA_Gfx_DrawSaturnQuad 0x00445680u
+#define Gfx_DrawSaturnQuad CALL(void, __cdecl, VA_Gfx_DrawSaturnQuad, (const float *, const uint16_t *)) /* [S] */
+#define VA_Gfx_DrawSaturnRect 0x00445820u
+#define Gfx_DrawSaturnRect CALL(void, __cdecl, VA_Gfx_DrawSaturnRect, (const float *, const uint16_t *, uint32_t)) /* [S] */
 #define VA_Gfx_DrawSprite 0x004459d0u
-#define Gfx_DrawSprite CALL(void, __cdecl, VA_Gfx_DrawSprite, (float *, uint16_t *, uint32_t)) /* [G] */
-#define VA_FUN_00445ab0 0x00445ab0u
-#define FUN_00445ab0 CALL(void, __cdecl, VA_FUN_00445ab0, (float *, uint16_t *, uint32_t)) /* [G] */
-#define VA_FUN_00445bb0 0x00445bb0u
-#define FUN_00445bb0 CALL(void, __cdecl, VA_FUN_00445bb0, (float *, float *, int)) /* [G] */
+#define Gfx_DrawSprite CALL(void, __cdecl, VA_Gfx_DrawSprite, (const float *, const uint16_t *, int32_t)) /* [S] */
+#define VA_Gfx_DrawRectPoly 0x00445ab0u
+#define Gfx_DrawRectPoly CALL(void, __cdecl, VA_Gfx_DrawRectPoly, (const float *, const uint16_t *, int32_t)) /* [S] */
+#define VA_R3d_ProjectVertex 0x00445bb0u
+#define R3d_ProjectVertex CALL(void, __cdecl, VA_R3d_ProjectVertex, (const float *, void *, int)) /* [S] */
 #define VA_Gfx_SetBackColor 0x00445cd0u
 #define Gfx_SetBackColor CALL(void, __cdecl, VA_Gfx_SetBackColor, (short, short, short)) /* [G] */
-#define VA_FUN_00445d00 0x00445d00u
-#define FUN_00445d00 CALL(void, __cdecl, VA_FUN_00445d00, (float *, float *)) /* [G] */
-#define VA_FUN_00445dd0 0x00445dd0u
-#define FUN_00445dd0 CALL(void, __cdecl, VA_FUN_00445dd0, (int, uint32_t, int)) /* [G] */
+#define VA_R3d_ProjectToSaturn 0x00445d00u
+#define R3d_ProjectToSaturn CALL(void, __cdecl, VA_R3d_ProjectToSaturn, (const float *, float *)) /* [S] */
+#define VA_R3d_DrawModelAlt 0x00445dd0u
+#define R3d_DrawModelAlt CALL(void, __cdecl, VA_R3d_DrawModelAlt, (const void *, const float *, void *)) /* [S] */
 #define VA_Game_Init 0x004461b0u
 #define Game_Init CALL(void, __cdecl, VA_Game_Init, (void)) /* [G] */
 #define VA_Game_Frame 0x00446210u
 #define Game_Frame CALL(void, __cdecl, VA_Game_Frame, (void)) /* [S] */
 #define VA_FUN_00446270 0x00446270u
 #define FUN_00446270 CALL(void, __cdecl, VA_FUN_00446270, (void)) /* [G] */
+#define VA_FUN_00446290 0x00446290u
+#define FUN_00446290 CALL(void, __cdecl, VA_FUN_00446290, (void)) /* [G] */
 #define VA_FUN_004462b0 0x004462b0u
 #define FUN_004462b0 CALL(void, __cdecl, VA_FUN_004462b0, (void)) /* [G] */
 #define VA_FUN_004462d0 0x004462d0u
 #define FUN_004462d0 CALL(void, __cdecl, VA_FUN_004462d0, (void)) /* [G] */
 #define VA_FUN_00446300 0x00446300u
 #define FUN_00446300 CALL(uint32_t, __cdecl, VA_FUN_00446300, (uint32_t)) /* [G] */
-#define VA_caseD_0_00446390 0x00446390u
-#define caseD_0_00446390 CALL(uint32_t, __cdecl, VA_caseD_0_00446390, (void)) /* [G] */
+#define VA_FUN_00446330 0x00446330u
+#define FUN_00446330 CALL(void, __cdecl, VA_FUN_00446330, (void)) /* [G] */
+#define VA_Mode_Boot 0x00446390u
+#define Mode_Boot CALL(void, __cdecl, VA_Mode_Boot, (void)) /* [S] */
 #define VA_FUN_004463d0 0x004463d0u
 #define FUN_004463d0 CALL(void, __cdecl, VA_FUN_004463d0, (uint32_t)) /* [G] */
 #define VA_FUN_00446430 0x00446430u
@@ -2319,34 +3136,46 @@
 #define FUN_004464b0 CALL(void, __cdecl, VA_FUN_004464b0, (int, int)) /* [G] */
 #define VA_FUN_00446600 0x00446600u
 #define FUN_00446600 CALL(void, __cdecl, VA_FUN_00446600, (void)) /* [G] */
+#define VA_FUN_00446620 0x00446620u
+#define FUN_00446620 CALL(void, __cdecl, VA_FUN_00446620, (void)) /* [G] */
 #define VA_FUN_00446640 0x00446640u
 #define FUN_00446640 CALL(void, __cdecl, VA_FUN_00446640, (void)) /* [G] */
 #define VA_FUN_00446650 0x00446650u
 #define FUN_00446650 CALL(void, __cdecl, VA_FUN_00446650, (int, char)) /* [G] */
 #define VA_FUN_004466d0 0x004466d0u
 #define FUN_004466d0 CALL(void, __cdecl, VA_FUN_004466d0, (uint32_t, uint32_t, uint32_t)) /* [G] */
+#define VA_FUN_00446750 0x00446750u
+#define FUN_00446750 CALL(void, __cdecl, VA_FUN_00446750, (uint8_t *)) /* [G] */
 #define VA_FUN_00446890 0x00446890u
 #define FUN_00446890 CALL(void, __cdecl, VA_FUN_00446890, (uint32_t, uint32_t, uint32_t)) /* [G] */
+#define VA_FUN_004468f0 0x004468f0u
+#define FUN_004468f0 CALL(void, __cdecl, VA_FUN_004468f0, (uint8_t *)) /* [G] */
 #define VA_FUN_004469f0 0x004469f0u
 #define FUN_004469f0 CALL(void, __cdecl, VA_FUN_004469f0, (uint32_t, uint32_t, uint32_t, uint32_t, uint32_t)) /* [G] */
+#define VA_FUN_00446a60 0x00446a60u
+#define FUN_00446a60 CALL(void, __cdecl, VA_FUN_00446a60, (uint8_t *)) /* [G] */
 #define VA_FUN_00446b60 0x00446b60u
 #define FUN_00446b60 CALL(void, __cdecl, VA_FUN_00446b60, (uint32_t, uint32_t, uint32_t, int, uint32_t)) /* [G] */
 #define VA_FUN_00446be0 0x00446be0u
 #define FUN_00446be0 CALL(void, __cdecl, VA_FUN_00446be0, (uint32_t *)) /* [G] */
+#define VA_FUN_00446e40 0x00446e40u
+#define FUN_00446e40 CALL(void, __cdecl, VA_FUN_00446e40, (int)) /* [G] */
 #define VA_File_MapWhole 0x00446e70u
-#define File_MapWhole CALL(int, __cdecl, VA_File_MapWhole, (uint32_t *, LPCSTR, DWORD, uint32_t)) /* [G] */
-#define VA_FUN_00446fd0 0x00446fd0u
-#define FUN_00446fd0 CALL(int, __cdecl, VA_FUN_00446fd0, (int, int *, uint32_t)) /* [G] */
-#define VA_FUN_004471d0 0x004471d0u
-#define FUN_004471d0 CALL(uint32_t, __cdecl, VA_FUN_004471d0, (uint32_t *, int *)) /* [G] */
-#define VA_FUN_004472d0 0x004472d0u
-#define FUN_004472d0 CALL(uint32_t, __cdecl, VA_FUN_004472d0, (int *)) /* [G] */
+#define File_MapWhole CALL(int, __cdecl, VA_File_MapWhole, (void **, const char *, uint32_t, uint32_t)) /* [S] */
+#define VA_Mids_Parse 0x00446fd0u
+#define Mids_Parse CALL(int, __cdecl, VA_Mids_Parse, (void *, const void *, uint32_t)) /* [S] */
+#define VA_Mids_ConvertBlock 0x004471d0u
+#define Mids_ConvertBlock CALL(int, __cdecl, VA_Mids_ConvertBlock, (const uint32_t *, void *)) /* [S] */
+#define VA_Mids_Free 0x004472d0u
+#define Mids_Free CALL(int, __cdecl, VA_Mids_Free, (void *)) /* [S] */
 #define VA_Midi_StreamPlay 0x00447330u
 #define Midi_StreamPlay CALL(int, __cdecl, VA_Midi_StreamPlay, (int *, uint32_t)) /* [G] */
 #define VA_Midi_StreamPause 0x00447470u
 #define Midi_StreamPause CALL(uint32_t, __cdecl, VA_Midi_StreamPause, (int *)) /* [G] */
 #define VA_Midi_StreamClose 0x004474c0u
 #define Midi_StreamClose CALL(uint32_t, __cdecl, VA_Midi_StreamClose, (int *)) /* [G] */
+#define VA_FUN_00447560 0x00447560u
+#define FUN_00447560 CALL(void, __cdecl, VA_FUN_00447560, (uint32_t, int, uint32_t, uint32_t)) /* [G] */
 #define VA_Song_Play 0x004475a0u
 #define Song_Play CALL(uint32_t, __cdecl, VA_Song_Play, (uint32_t, int, uint32_t)) /* [G] */
 #define VA_FUN_00447640 0x00447640u
@@ -2396,7 +3225,7 @@
 #define VA____initmbctable 0x00449e60u
 #define VA___ioinit 0x00449e70u
 #define VA___heap_init 0x0044a050u
-#define VA_FUN_0044a151 0x0044a151u
+#define VA___seh_longjmp_unwind_4 0x0044a151u
 #define VA___FF_MSGBANNER 0x0044a170u
 #define VA___NMSG_WRITE 0x0044a1b0u
 #define VA___control87 0x0044a3b0u
@@ -2448,11 +3277,17 @@
 #define VA____multtenpow12 0x0044caf0u
 #define VA_RtlUnwind 0x0044cb6cu
 
-/* ---- globals: 81 ---- */
+/* ---- globals: 190 ---- */
+#define VA_g_matUnit 0x0044dd90u
+#define g_matUnit (*(float (*)[12])(uintptr_t)VA_g_matUnit) /* [S] */
+#define VA_tbl_StateFns_403a60 0x00451930u
+#define VA_tbl_StateFns_404080 0x004519e0u
 #define VA_g_cdRoot 0x00455648u
 #define VA_g_texPackTable 0x00458fe8u
+#define VA_tbl_StateFns_40b350 0x00459478u
 #define VA_g_debugString 0x00459610u
 #define VA_g_cfgShading 0x00459614u
+#define g_cfgShading MEM(int32_t, VA_g_cfgShading) /* [S] */
 #define VA_g_cfgFrameSkip 0x00459618u
 #define g_cfgFrameSkip MEM(int32_t, VA_g_cfgFrameSkip) /* [S] */
 #define VA_g_appActive 0x0045961cu
@@ -2462,20 +3297,64 @@
 #define VA_g_menuReq9c42 0x00459624u
 #define g_menuReq9c42 MEM(int32_t, VA_g_menuReq9c42) /* [S] */
 #define VA_g_showFps 0x0045963cu
+#define VA_tbl_ModeDispatch_45fc08 0x0045fc08u
+#define VA_tbl_ActorCallbacks_461640 0x00461640u
+#define VA_g_gouraudTable 0x004632a8u
+#define g_gouraudTable (*(int32_t (*)[0x2000])(uintptr_t)VA_g_gouraudTable) /* [S] */
 #define VA_g_cdAudioOpen 0x0046c414u
+#define VA_tbl_ActorCallbacks_46d858 0x0046d858u
+#define VA_tbl_ActorCallbacks_46d8a8 0x0046d8a8u
+#define VA_tbl_ActorCallbacks_46d914 0x0046d914u
+#define VA_tbl_ActorCallbacks_46d964 0x0046d964u
 #define VA_g_motFileTable 0x00472e90u
 #define VA_g_modelFileTable 0x00472f20u
 #define VA_g_camMovFileTable 0x004733c0u
 #define VA_g_sceneFileTable 0x00473430u
+#define VA_tbl_ActorCallbacks_475c60 0x00475c60u
+#define VA_tbl_ActorCallbacks_475c90 0x00475c90u
+#define VA_tbl_ActorCallbacks_475d70 0x00475d70u
+#define VA_tbl_ActorCallbacks_476718 0x00476718u
+#define VA_tbl_ActorCallbacks_47ff10 0x0047ff10u
+#define VA_tbl_ActorCallbacks_47ffe0 0x0047ffe0u
+#define VA_tbl_ModeDispatch_480048 0x00480048u
+#define VA_tbl_ActorCallbacks_4866f0 0x004866f0u
+#define VA_tbl_ActorCallbacks_4867c0 0x004867c0u
+#define VA_tbl_StateFns_42a9e0 0x004899a8u
+#define VA_tbl_StateFns_42b4d0 0x00489c30u
+#define VA_tbl_ModeDispatch_Stages 0x00489cc8u
+#define VA_g_netIsClient 0x00489d88u
+#define g_netIsClient MEM(int32_t, VA_g_netIsClient) /* [S] */
+#define VA_g_netMode 0x00489d8cu
+#define g_netMode MEM(int32_t, VA_g_netMode) /* [S] */
+#define VA_tbl_StateFns_42d500 0x0048aa88u
+#define VA_tbl_StateFns_42ffb0 0x0048ae08u
+#define VA_tbl_ActorCallbacks_48ae7c 0x0048ae7cu
+#define VA_tbl_StateFns_432060 0x0048f480u
+#define VA_tbl_StateFns_432530 0x0048f498u
+#define VA_tbl_ModeDispatch_48f4d0 0x0048f4d0u
+#define VA_g_padDevice 0x0048f8b8u
+#define g_padDevice (*(int32_t (*)[2])(uintptr_t)VA_g_padDevice) /* [S] */
 #define VA_g_sinTable 0x00492a10u
 #define g_sinTable (*(float (*)[0x5001])(uintptr_t)VA_g_sinTable) /* [S] */
 #define VA_g_cosTable 0x00496a10u
 #define g_cosTable (*(float (*)[0x4001])(uintptr_t)VA_g_cosTable) /* [S] */
+#define VA_tbl_StateFns_436800 0x004afc88u
+#define VA_tbl_StateFns_4afd04 0x004afd04u
+#define VA_tbl_StateFns_4afd14 0x004afd14u
 #define VA_g_dsound 0x004b40f0u
+#define VA_tbl_StateFns_43a420 0x004b4c98u
+#define VA_tbl_MenuPages_4b6400 0x004b6400u
+#define VA_tbl_ModeDispatch_Menus 0x004b6420u
+#define VA_tbl_StateFns_43ce20 0x004b7388u
+#define VA_tbl_StateFns_43f410 0x004b8690u
 #define VA_g_motTables 0x004c88c0u
 #define g_motTables (*(uint32_t * (*)[6])(uintptr_t)VA_g_motTables) /* [S] */
+#define VA_g_zDisplayLevel 0x004c8918u
+#define g_zDisplayLevel MEM(int16_t, VA_g_zDisplayLevel) /* [S] */
 #define VA_g_lutFrac 0x004c8928u
 #define g_lutFrac (*(float (*)[4])(uintptr_t)VA_g_lutFrac) /* [S] */
+#define VA_g_depthScale 0x004c8938u
+#define g_depthScale MEM(float, VA_g_depthScale) /* [S] */
 #define VA_g_cameraSelect 0x004c8940u
 #define g_cameraSelect MEM(uint8_t, VA_g_cameraSelect) /* [S] */
 #define VA_g_cameraA 0x004c8948u
@@ -2484,36 +3363,154 @@
 #define g_cameraB (*(uint32_t (*)[12])(uintptr_t)VA_g_cameraB) /* [S] */
 #define VA_s_TIME 0x004c8a38u
 #define s_TIME (*(char (*)[8])(uintptr_t)VA_s_TIME) /* [S] */
+#define VA_tbl_ActorCallbacks_4ccd18 0x004ccd18u
 #define VA_g_skippedFrames 0x004cebb4u
 #define VA_g_tickStartTime 0x004cebb8u
 #define g_tickStartTime MEM(uint32_t, VA_g_tickStartTime) /* [S] */
 #define VA_g_nextTickTime 0x004cebbcu
 #define g_nextTickTime MEM(uint32_t, VA_g_nextTickTime) /* [S] */
+#define VA_g_assetQueueHead 0x004cebdcu
+#define g_assetQueueHead MEM(int32_t, VA_g_assetQueueHead) /* [S] */
+#define VA_g_assetQueueTail 0x004cebe0u
+#define g_assetQueueTail MEM(int32_t, VA_g_assetQueueTail) /* [S] */
 #define VA_g_diKeyboardHr 0x004cebe8u
 #define g_diKeyboardHr MEM(int32_t, VA_g_diKeyboardHr) /* [S] */
 #define VA_g_diMouse 0x004ced84u
 #define g_diMouse MEM(void *, VA_g_diMouse) /* [S] */
+#define VA_g_joyIndex 0x004ceda0u
+#define g_joyIndex MEM(int32_t, VA_g_joyIndex) /* [S] */
+#define VA_g_ssPortSel 0x004ceda8u
+#define g_ssPortSel MEM(int32_t, VA_g_ssPortSel) /* [S] */
+#define VA_g_ssPadType 0x004cedacu
+#define g_ssPadType MEM(int32_t, VA_g_ssPadType) /* [S] */
+#define VA_g_ssPadSub 0x004cedb0u
+#define g_ssPadSub MEM(int32_t, VA_g_ssPadSub) /* [S] */
+#define VA_g_ssPadX 0x004cedb4u
+#define g_ssPadX MEM(uint32_t, VA_g_ssPadX) /* [S] */
+#define VA_g_ssPadY 0x004cedb8u
+#define g_ssPadY MEM(uint32_t, VA_g_ssPadY) /* [S] */
+#define VA_g_ssPadButtons 0x004cedccu
+#define g_ssPadButtons MEM(uint32_t, VA_g_ssPadButtons) /* [S] */
 #define VA_g_mouseState 0x004cedf8u
 #define g_mouseState (*(uint8_t (*)[16])(uintptr_t)VA_g_mouseState) /* [S] */
+#define VA_g_mouseButtons 0x004cee04u
+#define g_mouseButtons (*(uint8_t (*)[4])(uintptr_t)VA_g_mouseButtons) /* [S] */
 #define VA_g_diMouseHr 0x004cee18u
 #define g_diMouseHr MEM(int32_t, VA_g_diMouseHr) /* [S] */
+#define VA_g_joyInfo 0x004cee20u
+#define g_joyInfo (*(uint32_t (*)[13])(uintptr_t)VA_g_joyInfo) /* [S] */
 #define VA_g_diKeyboard 0x004cee54u
 #define g_diKeyboard MEM(void *, VA_g_diKeyboard) /* [S] */
 #define VA_g_dinput 0x004cee5cu
+#define VA_g_joyCenterY 0x004cee68u
+#define g_joyCenterY (*(uint32_t (*)[2])(uintptr_t)VA_g_joyCenterY) /* [S] */
+#define VA_g_joyCenterX 0x004cee70u
+#define g_joyCenterX (*(uint32_t (*)[2])(uintptr_t)VA_g_joyCenterX) /* [S] */
+#define VA_g_padPrevHeld 0x004cee78u
+#define g_padPrevHeld (*(uint16_t (*)[2])(uintptr_t)VA_g_padPrevHeld) /* [S] */
+#define VA_g_segaJoyHandle 0x004cee88u
+#define g_segaJoyHandle MEM(int32_t, VA_g_segaJoyHandle) /* [S] */
 #define VA_g_keyState 0x004cee90u
 #define g_keyState (*(uint8_t (*)[256])(uintptr_t)VA_g_keyState) /* [S] */
+#define VA_g_matScratch 0x004cef98u
+#define g_matScratch (*(float (*)[12])(uintptr_t)VA_g_matScratch) /* [S] */
 #define VA_g_tickCounter 0x004cf168u
 #define g_tickCounter MEM(int32_t, VA_g_tickCounter) /* [S] */
 #define VA_g_gameMode 0x004cf1b4u
 #define g_gameMode MEM(int32_t, VA_g_gameMode) /* [S] */
 #define VA_g_player1 0x004cf1c0u
 #define VA_g_player2 0x004cf204u
-#define VA_g_renderCamera 0x004cf24cu
-#define g_renderCamera MEM(uint32_t *, VA_g_renderCamera) /* [S] */
+#define VA_g_priorityBase 0x004cf248u
+#define g_priorityBase MEM(int32_t, VA_g_priorityBase) /* [S] */
+#define VA_g_matTop 0x004cf24cu
+#define g_matTop MEM(float *, VA_g_matTop) /* [S] */
+#define VA_g_scrWidth 0x004cf250u
+#define g_scrWidth MEM(uint16_t, VA_g_scrWidth) /* [S] */
+#define VA_g_scrHeight 0x004cf252u
+#define g_scrHeight MEM(uint16_t, VA_g_scrHeight) /* [S] */
+#define VA_g_farZ 0x004cf254u
+#define g_farZ MEM(float, VA_g_farZ) /* [S] */
+#define VA_g_projScaleY 0x004cf258u
+#define g_projScaleY MEM(float, VA_g_projScaleY) /* [S] */
+#define VA_g_projScaleX 0x004cf25cu
+#define g_projScaleX MEM(float, VA_g_projScaleX) /* [S] */
+#define VA_g_focal 0x004cf260u
+#define g_focal MEM(float, VA_g_focal) /* [S] */
+#define VA_g_fov 0x004cf264u
+#define g_fov MEM(int16_t, VA_g_fov) /* [S] */
+#define VA_g_winHalfW 0x004cf266u
+#define g_winHalfW MEM(uint16_t, VA_g_winHalfW) /* [S] */
+#define VA_g_winHalfH 0x004cf268u
+#define g_winHalfH MEM(uint16_t, VA_g_winHalfH) /* [S] */
+#define VA_g_lightDir 0x004cf270u
+#define g_lightDir (*(float (*)[3])(uintptr_t)VA_g_lightDir) /* [S] */
+#define VA_g_matStack 0x004cf280u
+#define g_matStack (*(float (*)[360])(uintptr_t)VA_g_matStack) /* [S] */
+#define VA_g_nearZ 0x004cf820u
+#define g_nearZ MEM(float, VA_g_nearZ) /* [S] */
+#define VA_g_nearZx 0x004cf824u
+#define g_nearZx MEM(float, VA_g_nearZx) /* [S] */
+#define VA_g_scrCenterY 0x004cf828u
+#define g_scrCenterY MEM(int16_t, VA_g_scrCenterY) /* [S] */
+#define VA_g_scrCenterX 0x004cf82au
+#define g_scrCenterX MEM(int16_t, VA_g_scrCenterX) /* [S] */
+#define VA_g_focalHalfW 0x004cf82cu
+#define g_focalHalfW MEM(float, VA_g_focalHalfW) /* [S] */
+#define VA_g_cfgSsPad 0x004d4260u
+#define g_cfgSsPad (*(uint8_t (*)[8])(uintptr_t)VA_g_cfgSsPad) /* [S] */
+#define VA_g_cfgMouse 0x004d4268u
+#define g_cfgMouse (*(uint8_t (*)[3])(uintptr_t)VA_g_cfgMouse) /* [S] */
+#define VA_g_cfgSsMouse 0x004d4270u
+#define g_cfgSsMouse (*(uint8_t (*)[6])(uintptr_t)VA_g_cfgSsMouse) /* [S] */
+#define VA_g_cfgJoyPad 0x004d4278u
+#define g_cfgJoyPad (*(uint8_t (*)[8])(uintptr_t)VA_g_cfgJoyPad) /* [S] */
+#define VA_g_cfgJoyStick 0x004d4280u
+#define g_cfgJoyStick (*(uint8_t (*)[8])(uintptr_t)VA_g_cfgJoyStick) /* [S] */
+#define VA_g_cfgKeys 0x004d4290u
+#define g_cfgKeys (*(uint8_t (*)[16])(uintptr_t)VA_g_cfgKeys) /* [S] */
+#define VA_g_camRailIndex 0x004db8a6u
 #define VA_g_camera 0x004db8b0u
 #define VA_g_stageTimer 0x004db8d8u
+#define VA_g_cameraWorld 0x004db940u
+#define g_cameraWorld (*(float (*)[12])(uintptr_t)VA_g_cameraWorld) /* [S] */
+#define VA_g_taskUnk4db988 0x004db988u
+#define g_taskUnk4db988 MEM(uint16_t, VA_g_taskUnk4db988) /* [S] */
+#define VA_g_nodePool 0x004db990u
+#define g_nodePool (*(uint8_t (*)[0x400])(uintptr_t)VA_g_nodePool) /* [S] */
+#define VA_g_nodeFreeHead 0x004dbd90u
+#define g_nodeFreeHead MEM(uint8_t *, VA_g_nodeFreeHead) /* [S] */
+#define VA_g_eventRam 0x004dbda0u
+#define g_eventRam (*(uint8_t (*)[0x1000])(uintptr_t)VA_g_eventRam) /* [S] */
+#define VA_g_taskTail 0x004dcda0u
+#define g_taskTail MEM(uint8_t *, VA_g_taskTail) /* [S] */
+#define VA_g_nodeFreeTail 0x004dcda4u
+#define g_nodeFreeTail MEM(uint8_t *, VA_g_nodeFreeTail) /* [S] */
 #define VA_g_taskList 0x004dcda8u
 #define g_taskList MEM(uint8_t *, VA_g_taskList) /* [S] */
+#define VA_g_eventRamUsed 0x004dcdacu
+#define g_eventRamUsed MEM(uint16_t, VA_g_eventRamUsed) /* [S] */
+#define VA_g_gunLockMask 0x004dcdb9u
+#define g_gunLockMask MEM(uint8_t, VA_g_gunLockMask) /* [S] */
+#define VA_g_gfsReq 0x004ea220u
+#define g_gfsReq (*(uint32_t (*)[5])(uintptr_t)VA_g_gfsReq) /* [S] */
+#define VA_g_assetFileKept 0x004ea240u
+#define g_assetFileKept MEM(int32_t, VA_g_assetFileKept) /* [S] */
+#define VA_g_gfsOpenParam 0x004ea250u
+#define g_gfsOpenParam (*(uint16_t (*)[4])(uintptr_t)VA_g_gfsOpenParam) /* [S] */
+#define VA_g_gfsStatus 0x004ea25cu
+#define g_gfsStatus MEM(int32_t, VA_g_gfsStatus) /* [S] */
+#define VA_g_gfsInitResult 0x004ea260u
+#define g_gfsInitResult MEM(int32_t, VA_g_gfsInitResult) /* [S] */
+#define VA_g_assetLoaded 0x004eb0e0u
+#define g_assetLoaded MEM(uint16_t, VA_g_assetLoaded) /* [S] */
+#define VA_g_assetFile 0x004eb0e4u
+#define g_assetFile MEM(int32_t, VA_g_assetFile) /* [S] */
+#define VA_g_assetQueue 0x004eb0f0u
+#define g_assetQueue (*(uint32_t (*)[20])(uintptr_t)VA_g_assetQueue) /* [S] */
+#define VA_g_assetQueueCount 0x004eb140u
+#define g_assetQueueCount MEM(int32_t, VA_g_assetQueueCount) /* [S] */
+#define VA_g_assetFlags 0x004eb144u
+#define g_assetFlags MEM(uint8_t, VA_g_assetFlags) /* [S] */
 #define VA_g_cdDeviceId 0x0052b47cu
 #define VA_g_hgl 0x0052b840u
 #define VA_g_hgl_Shutdown 0x0052b844u
@@ -2533,18 +3530,33 @@
 #define VA_g_hWnd 0x0052b87cu
 #define VA_g_hglInfo 0x0052b880u
 #define VA_g_mainMs 0x0052b8b0u
+#define VA_g_polyCount 0x0052b8b4u
+#define g_polyCount MEM(int32_t, VA_g_polyCount) /* [S] */
+#define VA_g_viewHalfW 0x0052b8b8u
+#define g_viewHalfW MEM(float, VA_g_viewHalfW) /* [S] */
+#define VA_g_viewHalfH 0x0052b8bcu
+#define g_viewHalfH MEM(float, VA_g_viewHalfH) /* [S] */
 #define VA_g_hInstance 0x0052b8c0u
 #define VA_g_hglModule 0x0052b8c4u
 #define VA_g_fpsCount 0x0052b8c8u
+#define VA_g_viewW 0x0052b8ccu
+#define g_viewW MEM(float, VA_g_viewW) /* [S] */
+#define VA_g_viewH 0x0052b8d0u
+#define g_viewH MEM(float, VA_g_viewH) /* [S] */
 #define VA_g_skipDraw 0x0052b8e0u
 #define g_skipDraw MEM(int32_t, VA_g_skipDraw) /* [S] */
 #define VA_g_port1 0x0052b8f0u
 #define VA_g_port2 0x0052b940u
+#define VA_g_p2MergeFlag 0x0052b990u
+#define g_p2MergeFlag MEM(uint8_t, VA_g_p2MergeFlag) /* [S] */
 #define VA_g_actors 0x0052bbe0u
 #define VA_g_pgStgList 0x00535700u
 #define VA_g_pgStgCount 0x00535740u
+#define g_pgStgCount MEM(uint32_t, VA_g_pgStgCount) /* [S] */
 #define VA_g_pgStgInfo 0x00535750u
+#define g_pgStgInfo (*(uint8_t (*)[0x88])(uintptr_t)VA_g_pgStgInfo) /* [S] */
 #define VA_g_pgStgModules 0x00535fd0u
+#define g_pgStgModules (*(uint32_t (*)[16])(uintptr_t)VA_g_pgStgModules) /* [S] */
 #define VA_g_sceneBuf 0x00556020u
 #define g_sceneBuf (*(uint8_t (*)[1])(uintptr_t)VA_g_sceneBuf) /* [S] */
 #define VA_g_motTable 0x005d6020u
@@ -2558,5 +3570,7 @@
 #define VA_g_cfgDllName 0x00786a50u
 #define VA_g_cfgColorBits 0x00786a9cu
 #define VA_g_cfgDisplayMode 0x00786ab0u
+#define VA_g_rngSeed 0x00786ab4u
+#define g_rngSeed MEM(uint32_t, VA_g_rngSeed) /* [S] */
 
 #endif

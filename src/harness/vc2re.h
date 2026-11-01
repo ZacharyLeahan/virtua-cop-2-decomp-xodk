@@ -18,7 +18,7 @@ typedef struct {
     int draw_hash;         /* DRAWHASH: per-tick hash of every HGL slot call (draw.bin) */
     uint32_t draw_dump;    /* DRAWDUMP: write the full call list of this tick as draw_N.bin */
     uint32_t dump_tick;    /* DUMPTICK: write a full state snapshot at the end of this tick (0 = never) */
-    char hooks[1024];      /* HOOKS: none | all | comma list of names, '-name' removes, '+name' adds */
+    char hooks[8192];      /* HOOKS: none | all | comma list of names, '-name' removes, '+name' adds */
     char out_dir[MAX_PATH];/* OUT: directory for hashes.bin / dump / log (Windows path) */
     char input[MAX_PATH];  /* INPUT: input file to write (record) or read (replay) */
     char exclude[MAX_PATH];/* EXCLUDE: exclusion list (addr size reason), default <exe dir>\vc2re_exclude.txt */
@@ -52,6 +52,8 @@ void re_input_close(void);
 void re_arena_init(void);
 void re_arena_regions(uint32_t *state_base, uint32_t *state_top);
 void re_arena_stats(void);
+void *re_bulk_alloc(uint32_t n);   /* bulk-arena allocation for replacement code (see arena.c) */
+void re_bulk_free(void *p);
 
 /* ---- state hash ---- */
 void re_hash_init(void);

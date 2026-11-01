@@ -89,6 +89,20 @@ static void load_config(void)
     g_re.max_ticks = cfg_int("MAXTICKS", 0);
     g_re.dump_tick = cfg_int("DUMPTICK", 0);
     cfg_str("HOOKS", "none", g_re.hooks, sizeof g_re.hooks);
+    if (g_re.hooks[0] == '@') {
+        /* HOOKS=@name: read the list from <exe dir>\name (newlines act as commas). Keeps vc2re.ini identical
+         * between runs with different hook sets: a long HOOKS= line changes Wine's heap layout, which shifts
+         * where LoadLibrary maps the PG_STG DLLs and the CRT heap, and that is visible in the state hash. */
+        char path[MAX_PATH], buf[sizeof g_re.hooks];
+        DWORD got = 0;
+        snprintf(path, sizeof path, "%s%s", exe, g_re.hooks + 1);
+        HANDLE h = CreateFileA(path, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
+        if (h == INVALID_HANDLE_VALUE || !ReadFile(h, buf, sizeof buf - 1, &got, NULL)) got = 0;
+        if (h != INVALID_HANDLE_VALUE) CloseHandle(h);
+        buf[got] = 0;
+        for (char *q = buf; *q; q++) if (*q == '\r' || *q == '\n') *q = ',';
+        memcpy(g_re.hooks, buf, got + 1);
+    }
     cfg_str("OUT", exe, g_re.out_dir, sizeof g_re.out_dir);
     char def[MAX_PATH];
     snprintf(def, sizeof def, "%s\\input.vc2i", g_re.out_dir);

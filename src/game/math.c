@@ -1,5 +1,5 @@
 /* Math helpers, 0x404000-0x405100. */
-#include "game.h"
+#include "r3d.h"   /* FP rules (excess-precision=standard) and helpers */
 
 /* The angle is a 16-bit binary angle (0x10000 = 360 deg). The sine table has one float per 4 angle
  * units (g_sinTable, 0x492a10); cos reads the same table a quarter turn further on (0x496a10).
@@ -15,4 +15,131 @@ long double __cdecl re_Math_CosLut(short angle)
 {
     uint32_t i = ((int)angle & 0xfffc) >> 2;
     return ((long double)g_cosTable[i + 1] - g_cosTable[i]) * g_lutFrac[angle & 3] + g_cosTable[i];
+}
+
+/* Linear congruential generator (the classic 1103515245 / 12345). Returns the new seed in eax. */
+uint32_t __cdecl re_Rng_Next(void)
+{
+    g_rngSeed = g_rngSeed * 0x41c64e6d + 0x3039;
+    return g_rngSeed;
+}
+
+/* 16 random bits: the high half of the next seed. */
+uint32_t __cdecl re_Rng_Next16(void)
+{
+    return (Rng_Next() >> 16) & 0xffff;
+}
+
+/* Binary angle of the vector (a, b): atan2(b, a) * 32767 / 3.1415925, rounded to nearest.
+ * x87 fpatan, so no libm. */
+short __cdecl re_Math_Atan2(float a, float b)
+{
+    const float k32767 = 32767.0f;                      /* 0x46fffe00 */
+    const float kPi = r3d_bitsf(0x40490fdcu);           /* 3.1415930 (two ulps above the float pi) */
+    long double r;
+    __asm__ ("fpatan" : "=t"(r) : "0"((long double)a), "u"((long double)b) : "st(1)");
+    return (short)r3d_fistp(r * k32767 / kPi);
+}
+
+/* out = (x, y, z) transformed by the current matrix (rotation + translation). Same result as the
+ * loop in R3d_TransformVerts, but this asm-era helper groups the sums differently per component. */
+void __cdecl re_Mat_TransformPoint(float x, float y, float z, float *out)
+{
+    const float *m = g_matTop;
+    out[0] = (long double)m[6] * z + (long double)m[3] * y + (long double)m[0] * x + m[9];
+    out[1] = (long double)m[1] * x + (long double)m[7] * z + (long double)m[4] * y + m[10];
+    out[2] = (long double)m[5] * y + (long double)m[2] * x + (long double)m[8] * z + m[11];
+}
+
+/* Packs the decimal digits of v into nibbles (8 digits, BCD), for the HUD number printers.
+ * The top "digit" is v / 10^7 unreduced, as in the original. */
+uint32_t __cdecl re_Num_ToBcd(uint32_t v)
+{
+    static const uint32_t pow10[7] = { 10000000, 1000000, 100000, 10000, 1000, 100, 10 };
+    uint32_t r = 0;
+    for (int i = 0; i < 7; i++) {
+        uint32_t d = v / pow10[i];
+        v -= d * pow10[i];
+        r += d << (28 - 4 * i);
+    }
+    return r + v;
+}
+
+/* Dot product, left in ST0 unrounded: (a.y*b.y + a.z*b.z) + a.x*b.x. */
+long double __cdecl re_Vec_Dot(const float *a, const float *b)
+{
+    return (long double)b[1] * a[1] + (long double)b[2] * a[2] + (long double)b[0] * a[0];
+}
+
+/* Square root rounded to float (returned in ST0). */
+long double __cdecl re_Math_Sqrtf(float x)
+{
+    long double r = x;
+    __asm__ ("fsqrt" : "+t"(r));
+    float f = r;
+    return f;
+}
+
+/* Determinant of a 3x3 (row-major) matrix, in ST0, with the original's product grouping. */
+long double __cdecl re_Mat3_Det(const float *m)
+{
+    long double a = (long double)m[4] * m[0] * m[8];
+    long double b = (long double)m[5] * m[0] * m[7];
+    long double c = (long double)m[2] * m[4] * m[6];
+    long double d = (long double)m[1] * m[3] * m[8];
+    long double e = (long double)m[5] * m[1] * m[6];
+    long double f = (long double)m[2] * m[3] * m[7];
+    return a - b - c - d + e + f;
+}
+
+/* Flush components with |v| < eps to +0. |v| comes from the sign of the bit pattern. */
+void __cdecl re_Vec_ZeroSmall(float *v, float eps)
+{
+    for (int i = 0; i < 3; i++) {
+        float t = ((int32_t)r3d_fbits(v[i]) > 0) ? v[i] : -v[i];
+        if (!(t >= eps))
+            ((uint32_t *)v)[i] = 0;
+    }
+}
+
+/* Rotation matrix from a rotation vector (axis * angle in radians), Rodrigues form:
+ * angle = |v| * 65536/(2 pi) as a binary angle, n = v/|v|, m = n n^T (1 - c) + I c + [n]x s.
+ * Translation = 0. A zero (binary) angle gives the identity through the matrix stack. */
+void __cdecl re_Mat_FromRotVec(const float *v, float *out)
+{
+    const float kRadToAng = r3d_bitsf(0x4622f983u);     /* .rdata 0x44d148: 10430.378 */
+    float xx = (long double)v[0] * v[0];
+    float yy = (long double)v[1] * v[1];
+    float zz = (long double)v[2] * v[2];
+    float sum = (long double)yy + xx + zz;
+    long double len = Math_Sqrtf(sum);
+    int16_t angle = (int16_t)r3d_ftol(kRadToAng * len);
+    float nx = v[0] / len, ny = v[1] / len, nz = v[2] / len;
+    float nx2 = (long double)nx * nx, ny2 = (long double)ny * ny, nz2 = (long double)nz * nz;
+    if (angle == 0) {
+        Mat_PushUnit();
+        Mat_GetCurrent(out);
+        Mat_Pop();
+        return;
+    }
+    float s = Math_SinLut(angle);
+    long double c = Math_CosLut(angle);
+    long double t = 1.0f - c;
+    out[8] = (1.0f - (long double)nz2) * c + nz2;
+    out[0] = (1.0f - (long double)nx2) * c + nx2;
+    out[4] = (1.0f - (long double)ny2) * c + ny2;
+    long double a = (long double)ny * nx * t;          /* xy(1-c) */
+    long double b = (long double)ny * nz * t;          /* yz(1-c) */
+    long double cc = (long double)nz * nx * t;         /* zx(1-c) */
+    long double snz = (long double)s * nz;
+    long double snx = (long double)s * nx;
+    float sny_f = (long double)s * ny;                 /* the original spills these two as floats */
+    float snz_f = snz;
+    out[1] = snz + a;
+    out[3] = a - snz_f;
+    out[2] = cc - sny_f;
+    out[5] = snx + b;
+    out[7] = b - snx;
+    out[6] = cc + sny_f;
+    ((uint32_t *)out)[11] = ((uint32_t *)out)[10] = ((uint32_t *)out)[9] = 0;
 }

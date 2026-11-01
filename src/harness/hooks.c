@@ -31,7 +31,7 @@ static const ReHook g_hooks[] = {
 void re_hooks_install(void)
 {
     int on[NHOOKS] = { 0 };
-    char cfg[1024], *tok;
+    char cfg[8192], *tok;
     strncpy(cfg, g_re.hooks, sizeof cfg - 1);
     cfg[sizeof cfg - 1] = 0;
     for (tok = strtok(cfg, ", ;"); tok; tok = strtok(NULL, ", ;")) {

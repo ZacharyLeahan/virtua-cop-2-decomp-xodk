@@ -1,10 +1,11 @@
 /* Per-tick frame driver. */
 #include "game.h"
 
-/* Copy the 48-byte camera block into the render camera that g_renderCamera points at. */
+/* Load the 48-byte camera matrix into the current matrix-stack entry (SGL slLoadMatrix). Game_Frame
+ * does this first every tick, so the stack base holds the view matrix for the whole tick. */
 void __cdecl re_Camera_CopyToRender(const uint32_t *src)
 {
-    uint32_t *dst = g_renderCamera;
+    uint32_t *dst = (uint32_t *)g_matTop;
     for (int i = 0; i < 12; i++) dst[i] = src[i];
 }
 

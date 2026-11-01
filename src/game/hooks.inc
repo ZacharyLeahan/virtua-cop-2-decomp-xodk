@@ -11,7 +11,6 @@ HOOK(0x0041c010, Task_RunPhase20, 0)                /* task.c */
 HOOK(0x00441150, Model_RelocatePack, 0)             /* loaders.c */
 HOOK(0x00441180, Scene_Relocate, 0)                 /* loaders.c */
 HOOK(0x004411e0, Mot_SelectTable, 0)                /* loaders.c */
-HOOK(0x00441840, Camera_CopyToRender, 0)            /* frame.c */
 HOOK(0x00446210, Game_Frame, 0)                     /* frame.c */
 /* ---- per-lane hook lists (bulk decomp; each lane owns its file) ---- */
 #include "hooks_r3d.inc"

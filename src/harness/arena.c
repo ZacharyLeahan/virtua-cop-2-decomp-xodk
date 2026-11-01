@@ -221,3 +221,19 @@ void re_arena_regions(uint32_t *state_base, uint32_t *state_top)
     *state_base = (uint32_t)(uintptr_t)g_state.base;
     *state_top = g_state.top;
 }
+
+/* ---- for replacement code that stands in for a bulk-asset caller (lane SYS: Tex_LoadPack,
+ * Snd_LoadWvp). The EXE's own GlobalAlloc calls are routed by return address, which for code in
+ * vc2re.dll would select the state arena (and an unhooked GlobalAlloc would return a real-heap
+ * pointer), so such code allocates and frees through these two instead. Same arenas, same
+ * first-fit order as the original call sites; zero-filled. ---- */
+void *re_bulk_alloc(uint32_t n)
+{
+    return g_bulk.base ? arena_alloc(&g_bulk, n) : (void *)GlobalAlloc(0, n);
+}
+
+void re_bulk_free(void *p)
+{
+    Arena *a = arena_of(p);
+    if (a) arena_free(a, p); else GlobalFree(p);
+}

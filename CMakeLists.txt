@@ -19,6 +19,16 @@ set(VC2_CFLAGS -march=i686 -mfpmath=387 -mno-sse -mincoming-stack-boundary=2
 # every src/game/*.c is part of the replacement DLL (bulk-decomp lanes add files freely)
 file(GLOB VC2_GAME_SOURCES CONFIGURE_DEPENDS ${CMAKE_SOURCE_DIR}/src/game/*.c)
 
+# Lane SYS: the game logic below these functions reads stale stack bytes (e.g. 0x442930, see docs/decomp-sys.md s.6), so
+# their frames must not add padding or realignment: MSVC pushes arguments with no alignment. Use a 4-byte preferred stack
+# boundary for the SYS files, no coverage probes in the normal build (-DSYS_COVERAGE adds them), and PUSHCALL1 (sys.h)
+# / naked dispatchers where the exact call depth matters.
+# (not the loaders_*.c files: they call Win32/Wine APIs, which want a 16-byte aligned stack; with the 4-byte boundary
+# FindFirstFileA in PgStg_LoadAll found nothing)
+file(GLOB VC2_SYS_SOURCES ${CMAKE_SOURCE_DIR}/src/game/mode_*.c ${CMAKE_SOURCE_DIR}/src/game/input_decode.c
+     ${CMAKE_SOURCE_DIR}/src/game/task_alloc.c)
+set_source_files_properties(${VC2_SYS_SOURCES} PROPERTIES COMPILE_OPTIONS "-mpreferred-stack-boundary=2")
+
 add_library(vc2re SHARED
   src/harness/main.c
   src/harness/patch.c
