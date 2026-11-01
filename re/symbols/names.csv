@@ -483,3 +483,37 @@ address,kind,name,comment,module
 0x00404090,func,Hud_DrawTableSprite,"V: Hud_DrawSpriteAt with int8 xy table *0x4519b4 and sprite table *0x4519ac",ppj2dd
 0x004040c0,func,Hud_DrawPortIcon,"V: icon at (u16 0x4519a0[port], 60) if input port device byte is 0x25",ppj2dd
 0x00404100,func,Hud_DrawSpritePair,"V: sprites 0x4764d8/0x4764e8 at x-200 / x+200, y 84",ppj2dd
+0x004cf164,label,g_stageCtx,"V: pointer to the stage context; int16 +0x18 = stage number 0..7 indexing 0x473f68/0x473fa8/0x473fc8",ppj2dd
+0x004dd160,label,g_stageObjs,"V: 25 x 0x858-byte StageObj records (act.h); run via obj->fn when flags & 0x80",ppj2dd
+0x004ea1f8,label,g_stageObjScript,"V: current spawn-script entry {timer, records...}; from 0x473fa8[stage]",ppj2dd
+0x004ea1fc,label,g_stageObjCount,"V: number of slots filled by the last StageObj_SpawnBatch",ppj2dd
+0x00473fc8,label,tbl_StageObjInit,"V: 8 per-stage pointers to tbl_ActorCallbacks_* (initial obj->fn by rec->behaviour)",ppj2dd
+0x00473f68,label,tbl_StageObjTypeInfo,"V: 8 per-stage pointers to per-type info (obj->typeInfo)",ppj2dd
+0x00473fa8,label,tbl_StageObjScripts,"V: 8 per-stage spawn-script headers (stage 7 = 0)",ppj2dd
+0x0041aec0,func,StageObj_Draw,"V: push matrix, translate pos, rotate rot[2..0], save mtx +0x370, draw model if mode&1 (not flags&0x40), parts",ppj2dd
+0x00410820,func,Spring_Init,"V: zero 9 floats, store k[3] at +0x30 and damping at +0x3c",ppj2dd
+0x0041b2a0,func,StageObj_SetDrawFlags,"V: obj->mode = *src (byte)",ppj2dd
+0x0041a9d0,func,StageObj_Spawn,"V: copy a 24-byte StageObjRec into a slot; fn = tbl_StageObjInit[stage][rec->behaviour]",ppj2dd
+0x0041a910,func,StageObj_SpawnBatch,"V: spawn records of g_stageObjScript into slots 0.., deactivate the rest",ppj2dd
+0x0041ad60,func,StageObj_RunAll,"V: camera setup, spawn batch when the stage timer matches, call obj->fn for active slots",ppj2dd
+0x004243c0,func,StageObj_RunAllSimple,"V: camera setup, call obj->fn for the 25 active slots",ppj2dd
+0x0041b450,func,Obj_DrawOnly,"V: index 0 of every tbl_ActorCallbacks_*: per-tick fn that only draws",ppj2dd
+0x004310e0,func,Obj_InitBodyByVariant,"V: Body_Init with params 0x48ae18[variant*2] -> fn 0x431110",ppj2dd
+0x00422980,func,Obj_InitDrawFlagsByVariant,"V: mode = byte 0x475d30[variant*12] -> fn 0x4229b0",ppj2dd
+0x0042fa30,func,Obj_Init42fa30,"V: fn = 0x42fa40",ppj2dd
+0x0041f760,func,Obj_Init41f760,"V: body 0x469c90, spring 0x4dd070[variant] -> fn 0x41f7d0",ppj2dd
+0x0041f1e0,func,Obj_Init41f1e0,"V: body 0x46a2e8 -> fn 0x41f210",ppj2dd
+0x0041f090,func,Obj_Init41f090,"V: body 0x46a128 -> fn 0x41ef80 (called now)",ppj2dd
+0x0041e950,func,Obj_Init41e950,"V: own spring, damping by variant (stale local otherwise) -> fn 0x41e9c0",ppj2dd
+0x00421f70,func,Obj_Init421f70,"V: angles, body 0x46b2e8, mode 3, variant 0 -> fn 0x421c70",ppj2dd
+0x00422030,func,Obj_Init422030,"V: angles, body 0x46c028, mode 3, variant 1 -> fn 0x421c70",ppj2dd
+0x004220d0,func,Obj_Init4220d0,"V: body 0x46c278, mode 3, variant 2 -> fn 0x421c70",ppj2dd
+0x0041f9c0,func,Obj_Init41f9c0,"V: spring 0x4dcde0[variant], body 0x46b5e8 -> fn 0x41fa20",ppj2dd
+0x00411520,func,Obj_Init411520,"V: work-area descriptor, mode = byte 0 -> fn 0x411460 (called now)",ppj2dd
+0x00430770,func,Obj_Init430770,"V: own spring, 11 byte params from 0x475c40 -> fn 0x430340 (called now)",ppj2dd
+0x00430c30,func,Obj_Init430c30,"V: model by stage/type, link = slot+variant -> fn 0x430820",ppj2dd
+0x0041ed70,func,Obj_Init41ed70,"V: mode 1, own spring k=(24,stale,40) -> fn 0x41edc0",ppj2dd
+0x00446270,func,Game_ResetStageCtx,"V: Game_Init: FUN_00425270, g_stageCtx = 0x4cf130, byte 0x4929f4 = 0",ppj2dd
+0x00446290,func,Game_FrameCallback,"V: callback registered by Game_Init via 0x418ac0: 0x40bce0, 0x40edf0, 0x403660, tail jump 0x446330",ppj2dd
+0x004462b0,func,Game_CopyBlock4929f0,"V: Mode_Arcade path: 0x418b10 copies 0xf00 bytes 0x4929f0 -> 0x4d1250",ppj2dd
+0x004462d0,func,Game_ClearTable4cf170,"V: Game_Init: word 0x4cf1b6 = 0, 16 dwords at 0x4cf170 = 0",ppj2dd
