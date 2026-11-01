@@ -77,8 +77,10 @@ HOOK(0x00443c90, R3d_DrawModelNearClip, 0)          /* r3d_model.c */
 HOOK(0x00444240, R3d_PolyFacing, 0)                 /* r3d_model.c */
 HOOK(0x004442b0, R3d_VecFacing, 0)                  /* r3d_model.c */
 HOOK(0x00444360, Gfx_DrawSpriteRot, 0)              /* r3d_sprite.c */
+HOOK(0x00445680, Gfx_DrawSaturnQuad, 0)             /* r3d_sprite.c (verified on freeplay-beginner) */
 HOOK(0x00445820, Gfx_DrawSaturnRect, 0)             /* r3d_sprite.c */
 HOOK(0x004459d0, Gfx_DrawSprite, 0)                 /* r3d_sprite.c */
+HOOK(0x00445ab0, Gfx_DrawRectPoly, 0)               /* r3d_sprite.c (verified on freeplay-beginner) */
 HOOK(0x00445bb0, R3d_ProjectVertex, 0)              /* r3d_proj.c */
 HOOK(0x00445cd0, Gfx_SetBackColor, 0)               /* r3d_proj.c */
 HOOK(0x00446270, Game_ResetStageCtx, 0)             /* frame.c */
@@ -96,8 +98,6 @@ HOOK(0x004297e0, Camera_Refresh, 0)                 /* camera.c */
 HOOK(0x00429810, Camera_Drift, 0)                   /* camera.c */
 HOOK(0x004422b0, R3d_DrawObjectAlt, 0)              /* r3d_proj.c */
 HOOK(0x00444310, R3d_PolyShade, 0)                  /* r3d_model.c */
-HOOK(0x00445680, Gfx_DrawSaturnQuad, 0)             /* r3d_sprite.c */
-HOOK(0x00445ab0, Gfx_DrawRectPoly, 0)               /* r3d_sprite.c */
 HOOK(0x00445d00, R3d_ProjectToSaturn, 0)            /* r3d_sprite.c */
 HOOK(0x00445dd0, R3d_DrawModelAlt, 0)               /* r3d_model.c */
 HOOK(0x004059f0, Opt_InitRadios3, 0)                /* math_misc.c */

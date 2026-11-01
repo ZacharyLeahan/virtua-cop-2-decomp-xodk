@@ -22,6 +22,7 @@ HOOK(0x0042f4c0, Obj_Init42f4c0, 0)     /* act_stage0.c */
 HOOK(0x0042f4e0, Obj_State42f4e0, 0)    /* act_stage0.c */
 HOOK(0x0042f520, Obj_Init42f520, 0)     /* act_stage0.c */
 HOOK(0x0042f570, Obj_Init42f570, 0)     /* act_stage0.c */
+HOOK(0x0042fa30, Obj_Init42fa30, 0)     /* act_obj.c (verified on freeplay-beginner) */
 /* act-b3 (act_stage1.c, act_stage2.c): tables 475d70 (stage 1) and 461640 (stage 2) */
 HOOK(0x00411340, Obj_State411340, 0)    /* act_stage2.c */
 HOOK(0x00411430, Obj_Init411430, 0)     /* act_stage2.c */
@@ -46,9 +47,9 @@ HOOK(0x0041bc40, Obj_Draw41bc40, 0)        /* act_obj.c */
 HOOK(0x004407d0, Obj_Follow4407d0, 0)      /* act_obj.c */
 // DIVERGENT (act-b4): needs the original frame residue, see docs/decomp-act.md; stage2 tick 4713, stage3 tick 5573.
 // HOOK(0x0041c070, Obj_Init41c070, 0)        /* act_stage0.c */
-HOOK(0x0041c2a0, Obj_State41c2a0, 0)       /* act_stage0.c */
+// HOOK(0x0041c2a0, Obj_State41c2a0, 0)    /* act_stage0.c  UNVERIFIED: diverges on freeplay-beginner t5741 (g_stageObjs+0x1ea0) together with 0x422e90; each alone identical. Suspect stale stack. */
 HOOK(0x00422d90, Obj_Init422d90, 0)        /* act_stage1.c */
-HOOK(0x00422e90, Obj_State422e90, 0)       /* act_stage1.c */
+// HOOK(0x00422e90, Obj_State422e90, 0)    /* act_stage1.c  UNVERIFIED: see 0x41c2a0 */
 HOOK(0x0041e9c0, Obj_State41e9c0, 0)       /* act_stage1.c */
 HOOK(0x0041edc0, Obj_State41edc0, 0)       /* act_stage1.c */
 HOOK(0x0042edf0, Obj_State42edf0, 0)       /* act_stage0.c */
@@ -80,21 +81,25 @@ HOOK(0x0043dee0, Enemy_RunAi, 0)         /* act_enemy.c */
 // HOOK(0x00422030, Obj_Init422030, 0)                 /* act_obj.c */
 // HOOK(0x004220d0, Obj_Init4220d0, 0)                 /* act_obj.c */
 // HOOK(0x00422980, Obj_InitDrawFlagsByVariant, 0)     /* act_obj.c */
-// HOOK(0x0042fa30, Obj_Init42fa30, 0)                 /* act_obj.c */
 HOOK(0x00414c00, Enemy_State414c00, 0)  /* act_enemy_states.c */
 HOOK(0x00414cd0, Enemy_State414cd0, 0)  /* act_enemy_states.c */
 HOOK(0x00415070, Enemy_State415070, 0)  /* act_enemy_states.c */
 HOOK(0x004150d0, Enemy_DeathFade, 0)  /* act_enemy_states.c */
 HOOK(0x00415150, Enemy_State415150, 0)  /* act_enemy_states.c */
 HOOK(0x004151d0, Enemy_State4151d0, 0)  /* act_enemy_states.c */
+HOOK(0x00415230, Enemy_State415230, 0)  /* act_enemy_states.c (verified on freeplay-beginner) */
 HOOK(0x00415300, Enemy_State415300, 0)  /* act_enemy_states.c */
 HOOK(0x00415370, Enemy_State415370, 0)  /* act_enemy_states.c */
 HOOK(0x00415390, Enemy_State415390, 0)  /* act_enemy_states.c */
 HOOK(0x00415460, Enemy_State415460, 0)  /* act_enemy_states.c */
+HOOK(0x004154d0, Enemy_State4154d0, 0)  /* act_enemy_states.c (verified on freeplay-beginner) */
 HOOK(0x00415560, Enemy_State415560, 0)  /* act_enemy_states.c */
+HOOK(0x00415620, Enemy_State415620, 0)  /* act_enemy_states.c (verified on freeplay-beginner) */
+HOOK(0x004156b0, Enemy_State4156b0, 0)  /* act_enemy_states.c (verified on freeplay-beginner) */
 HOOK(0x004159a0, Enemy_State4159a0, 0)  /* act_enemy_states.c */
 HOOK(0x00415840, Enemy_Hit415840, 0)  /* act_enemy_states.c */
 HOOK(0x00415aa0, Enemy_State415aa0, 0)  /* act_enemy_states.c */
+HOOK(0x00415cd0, Enemy_State415cd0, 0)  /* act_enemy_states.c (verified on freeplay-beginner) */
 HOOK(0x0042af40, Enemy_State42af40, 0)  /* act_enemy_states.c */
 HOOK(0x0042af70, Enemy_State42af70, 0)  /* act_enemy_states.c */
 HOOK(0x0042b010, Enemy_State42b010, 0)  /* act_enemy_states.c */
@@ -104,17 +109,12 @@ HOOK(0x0042b070, Enemy_State42b070, 0)  /* act_enemy_states.c */
 HOOK(0x0042b090, Enemy_State42b090, 0)  /* act_enemy_states.c */
 HOOK(0x0042b0b0, Enemy_State42b0b0, 0)  /* act_enemy_states.c */
 HOOK(0x0042b0d0, Enemy_State42b0d0, 0)  /* act_enemy_states.c */
+HOOK(0x0042b290, Enemy_State42b290, 0)  /* act_enemy_states.c (verified on freeplay-beginner) */
 // UNVERIFIED (enm-b3): no recording executes these.
-// HOOK(0x00415230, Enemy_State415230, 0)  /* act_enemy_states.c */
 // HOOK(0x004152d0, Enemy_State4152d0, 0)  /* act_enemy_states.c */
 // HOOK(0x00415400, Enemy_State415400, 0)  /* act_enemy_states.c */
-// HOOK(0x004154d0, Enemy_State4154d0, 0)  /* act_enemy_states.c */
 // HOOK(0x00415520, Enemy_State415520, 0)  /* act_enemy_states.c */
 // HOOK(0x00415540, Enemy_State415540, 0)  /* act_enemy_states.c */
-// HOOK(0x00415620, Enemy_State415620, 0)  /* act_enemy_states.c */
-// HOOK(0x004156b0, Enemy_State4156b0, 0)  /* act_enemy_states.c */
 // HOOK(0x004157a0, Enemy_State4157a0, 0)  /* act_enemy_states.c */
 // HOOK(0x00415bc0, Enemy_State415bc0, 0)  /* act_enemy_states.c */
-// HOOK(0x00415cd0, Enemy_State415cd0, 0)  /* act_enemy_states.c */
 // HOOK(0x0042b1b0, Enemy_State42b1b0, 0)  /* act_enemy_states.c */
-// HOOK(0x0042b290, Enemy_State42b290, 0)  /* act_enemy_states.c */

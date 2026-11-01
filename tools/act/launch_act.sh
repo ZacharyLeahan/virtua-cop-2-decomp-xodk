@@ -10,7 +10,12 @@
 game_pid() { for p in $(pgrep -x PPJ2DD.EXE); do tr '\0' '\n' < /proc/$p/environ 2>/dev/null | grep -qx "WINEPREFIX=$WINEPREFIX" && { echo $p; return; }; done; }
 OUT=$1; T=${2:-600}
 mkdir -p "$OUT"; rm -f "$OUT"/hashes.bin "$OUT"/vc2re.log "$OUT"/dump_*.bin
-[ -f "$M1_ROOT/vcop2.ini.pinned" ] && cp "$M1_ROOT/vcop2.ini.pinned" "$GAMEDIR/vcop2.ini"
+# ini for this run: $M1_INI, else vcop2.ini beside the replayed input (a recording made with game settings such as
+# Continue/1PLife; see docs/recordings.md), else the pinned one
+INI_SRC=$M1_ROOT/vcop2.ini.pinned
+[ -n "${VC2RE_INPUT_UNIX:-}" ] && [ -f "$(dirname "$VC2RE_INPUT_UNIX")/vcop2.ini" ] && INI_SRC=$(dirname "$VC2RE_INPUT_UNIX")/vcop2.ini
+[ -n "${M1_INI:-}" ] && INI_SRC=$M1_INI
+[ -f "$INI_SRC" ] && cp "$INI_SRC" "$GAMEDIR/vcop2.ini"
 ensure_x
 stop_game
 export VC2RE_OUT=$(winpath "$OUT")

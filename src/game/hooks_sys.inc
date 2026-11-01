@@ -37,6 +37,8 @@ HOOK(0x0040c5e0, Cursor_UpdateGun, 0)               /* input_decode.c */
 HOOK(0x0040c6e0, Cursor_UpdateNone, 0)              /* input_decode.c */
 HOOK(0x0040c700, Input_ResetPorts, 0)               /* input_decode.c */
 HOOK(0x0040c730, Input_ResetPort, 0)                /* input_decode.c */
+HOOK(0x0040c7d0, Input_PlayersUpdate, 0)            /* input_decode.c */
+HOOK(0x0040c830, Input_PortStep, 0)                 /* input_decode.c */
 HOOK(0x0040cac0, Input_PortLazyInit, 0)             /* input_decode.c */
 HOOK(0x0040d200, Input_InitCursorStyle, 0)          /* input_decode.c */
 HOOK(0x0040d3c0, Input_ClearTable, 0)               /* input_decode.c */
@@ -113,6 +115,4 @@ HOOK(0x00424750, Arc_NameEntrySetup, 0)            /* mode_arcade.c */
 // HOOK(0x004471d0, Mids_ConvertBlock, 0)              /* loaders_mids.c */
 // HOOK(0x004472d0, Mids_Free, 0)                      /* loaders_mids.c */
 // HOOK(0x00437ff0, Snd_LoadWvp, 0)                    /* loaders_wvp.c (UNVERIFIED beyond the no-DirectSound early-out) */
-// HOOK(0x0040c830, Input_PortStep, 0)                 /* input_decode.c */
-// HOOK(0x0040c7d0, Input_PlayersUpdate, 0)            /* input_decode.c */
 // HOOK(0x0040c8c0, Input_PortAttract, 0)              /* input_decode.c */
