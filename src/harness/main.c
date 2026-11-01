@@ -44,6 +44,7 @@ void re_exit(int code)
     re_input_close();
     re_hash_close();
     re_draw_close();
+    re_cov_flush();
     if (g_re.det_heap) re_arena_stats();
     re_log("exit(%d) after %u ticks", code, g_reTick);
     if (g_logFile != INVALID_HANDLE_VALUE) CloseHandle(g_logFile);
@@ -88,6 +89,8 @@ static void load_config(void)
     g_re.draw_dump = cfg_int("DRAWDUMP", 0);
     g_re.max_ticks = cfg_int("MAXTICKS", 0);
     g_re.dump_tick = cfg_int("DUMPTICK", 0);
+    cfg_str("COVERAGE", "", g_re.coverage, sizeof g_re.coverage);
+    if (!strcmp(g_re.coverage, "1")) strcpy(g_re.coverage, "covlist.txt");
     cfg_str("HOOKS", "none", g_re.hooks, sizeof g_re.hooks);
     if (g_re.hooks[0] == '@') {
         /* HOOKS=@name: read the list from <exe dir>\name (newlines act as commas). Keeps vc2re.ini identical
@@ -155,6 +158,7 @@ static void init(void)
     }
     re_hooks_install_internal();
     re_hooks_install();
+    if (g_re.coverage[0]) re_cov_init(g_re.coverage);   /* after the hooks; use HOOKS=none */
 }
 
 void re_on_tick_end(void)
@@ -168,6 +172,7 @@ void re_on_tick_end(void)
     }
     if (g_re.hash) re_hash_tick();
     if (g_re.draw_hash) re_draw_tick();
+    re_cov_tick();
     {   /* live mode timeline in vc2re.log (handy while recording) */
         static int lastMode = -1;
         if (g_gameMode != lastMode) { lastMode = g_gameMode; re_log("game mode %#x at tick %u", g_gameMode, g_reTick); }

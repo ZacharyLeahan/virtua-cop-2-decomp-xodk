@@ -157,6 +157,28 @@ hashes every call the EXE makes through the plug-in slot table `g_hgl` (0x52b840
   off: the HGL pointers it rewrites are in the exclusion list, and with it off the harness opens one dummy handle so that Win32
   handle values stored in `.data` (asset file handles, 0x459638) are the same.
 
+### Coverage mode (coverage.c)
+An opt-in mode that answers *which original functions a recording executes*, so a decomp batch can
+pick functions it can actually verify. Run it with `HOOKS=none` so every byte of game code is original.
+
+- **Enable:** `COVERAGE=<listfile>` in `vc2re.ini` (`COVERAGE=1` means `covlist.txt` beside the exe). The
+  file is one hex function entry per line; generate it from `re/progress.csv` with
+  `tools/coverage_csv.py --list` (every status != `done`).
+- **How:** at startup each entry gets an `int3` (0xCC). A vectored exception handler logs
+  `(address, tick, game mode)`, restores the original byte, points EIP back at the entry and continues;
+  each breakpoint is one-shot. The handler switches to a private stack first, so the exception dispatcher
+  cannot overwrite the game's uninitialised stack slots (some functions read the stale dwords at their
+  entry `esp-8` / `esp-0xc`, e.g. `0x41c070`). Nothing writes game state.
+- **Output:** `<out>/coverage.txt`, lines `0xADDR tick mode`, flushed at exit and every 600 ticks.
+- **Harmlessness:** an original-only replay and a COVERAGE replay of the same recording give the same
+  state hash and draw stream. Exception dispatch can still clobber stack residue for a function that reads
+  it *below* its entry `esp`; the fix is to place that function's breakpoint after the prologue that
+  reserves its frame (the one known case, `0x41c070`, is probed at `0x41c073`; `tools/coverage_csv.py`
+  maps the probe address back to the function). `tools/replay_diff.py` proves the two runs identical.
+- **Map:** `tools/coverage_csv.py RUNS_DIR RECORDING[:RUNNAME] ...` joins the per-recording
+  `coverage.txt` into `re/coverage.csv` (address, name, one column per recording with the first tick).
+  `tools/progress.py` reads it: a `covered` column and `next ... --covered-only`.
+
 ### Nondeterminism found, and how it was fixed
 | Source | Symptom | Fix |
 |---|---|---|

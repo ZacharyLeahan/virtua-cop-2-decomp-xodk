@@ -41,6 +41,7 @@ add_library(vc2re SHARED
   src/harness/statehash.c
   src/harness/drawhash.c
   src/harness/hooks.c
+  src/harness/coverage.c
   ${VC2_GAME_SOURCES})
 target_compile_options(vc2re PRIVATE ${VC2_CFLAGS})
 set_target_properties(vc2re PROPERTIES PREFIX "" OUTPUT_NAME vc2re)

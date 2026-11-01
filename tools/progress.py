@@ -2,7 +2,8 @@
 """Decomp progress ledger.
 
 Reads the PPJ2DD.EXE function list plus the hook lists and writes re/progress.csv
-(address, size, name, status, file). It can also print a summary or the next unclaimed batch.
+(address, size, name, status, covered, file). It can also print a summary or the next
+unclaimed batch.
 
 Status meanings:
   done        HOOK enabled in a hooks*.inc file (verified by replay on the arcade recordings)
@@ -10,10 +11,16 @@ Status meanings:
   claimed     reserved by a batch agent (re/claims.txt: "0xADDR agent-label")
   todo        still original code
 
+The covered column is 1 when at least one recording in re/coverage.csv executes the function
+(a COVERAGE replay, see docs/harness.md "Coverage mode"). `next` prefers covered functions:
+they are the ones a recording can actually verify a replacement for.
+
 Usage:
   tools/progress.py                     regenerate re/progress.csv and print a summary
   tools/progress.py next N [LO HI]      list N todo functions (leaf-first: fewest callees),
                                         optionally only within the address range [LO, HI)
+  tools/progress.py next N [LO HI] --covered-only
+                                        list only functions a recording executes
 """
 import csv, re, sys, pathlib
 
@@ -21,6 +28,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 FUNCS = ROOT / "re/symbols/ppj2dd_functions.csv"
 HOOKS = sorted((ROOT / "src/game").glob("hooks*.inc"))
 CLAIMS = ROOT / "re/claims.txt"
+COVERAGE = ROOT / "re/coverage.csv"
 OUT = ROOT / "re/progress.csv"
 HOOK_RE = re.compile(r"HOOK\((0x[0-9a-fA-F]+),\s*(\w+),\s*([^)]*)\)")
 
@@ -56,8 +64,23 @@ def claims():
     return c
 
 
+def covered():
+    """Addresses any recording in re/coverage.csv executes (a non-empty first-tick column)."""
+    cov = set()
+    if COVERAGE.exists():
+        with COVERAGE.open() as f:
+            rd = csv.DictReader(f)
+            recs = [c for c in rd.fieldnames if c not in ("address", "name")]
+            for r in rd:
+                if any(r.get(c) for c in recs):
+                    cov.add(int(r["address"], 16))
+    return cov
+
+
 def main():
-    hs, cl = hook_status(), claims()
+    args = [a for a in sys.argv[1:] if a != "--covered-only"]
+    covered_only = len(args) != len(sys.argv[1:])
+    hs, cl, cov = hook_status(), claims(), covered()
     rows = []
     with FUNCS.open() as f:
         for r in csv.DictReader(f):
@@ -68,24 +91,28 @@ def main():
             if st == "todo" and a in cl:
                 st, where = "claimed", cl[a]
             rows.append(dict(address=r["address"], size=int(r["size"]), name=r["name"],
-                             callees=int(r["callees"] or 0), status=st, file=where))
+                             callees=int(r["callees"] or 0), status=st, covered=1 if a in cov else 0,
+                             file=where))
     known = {int(r["address"], 16) for r in rows}
     for a, (st, where, name) in sorted(hs.items()):
         if a not in known:  # function found by a decomp lane that Ghidra had not defined
-            rows.append(dict(address=f"0x{a:08x}", size=0, name=name, callees=0, status=st, file=where))
+            rows.append(dict(address=f"0x{a:08x}", size=0, name=name, callees=0, status=st,
+                             covered=1 if a in cov else 0, file=where))
     rows.sort(key=lambda r: int(r["address"], 16))
     with OUT.open("w", newline="") as f:
-        w = csv.DictWriter(f, fieldnames=["address", "size", "name", "callees", "status", "file"])
+        w = csv.DictWriter(f, fieldnames=["address", "size", "name", "callees", "status", "covered", "file"])
         w.writeheader(); w.writerows(rows)
 
-    if len(sys.argv) > 1 and sys.argv[1] == "next":
-        n = int(sys.argv[2]) if len(sys.argv) > 2 else 15
-        lo = int(sys.argv[3], 16) if len(sys.argv) > 3 else 0
-        hi = int(sys.argv[4], 16) if len(sys.argv) > 4 else 1 << 32
+    if args and args[0] == "next":
+        n = int(args[1]) if len(args) > 1 else 15
+        lo = int(args[2], 16) if len(args) > 2 else 0
+        hi = int(args[3], 16) if len(args) > 3 else 1 << 32
         todo = [r for r in rows if r["status"] == "todo" and lo <= int(r["address"], 16) < hi]
-        todo.sort(key=lambda r: (r["callees"], r["size"]))
+        if covered_only:
+            todo = [r for r in todo if r["covered"]]
+        todo.sort(key=lambda r: (0 if r["covered"] else 1, r["callees"], r["size"]))
         for r in todo[:n]:
-            print(f'{r["address"]} {r["size"]:6d} {r["callees"]:3d} {r["name"]}')
+            print(f'{r["address"]} {r["size"]:6d} {r["callees"]:3d} {r["covered"]} {r["name"]}')
         return
 
     tot = len(rows); by = {}
@@ -95,6 +122,8 @@ def main():
     for k in ("done", "unverified", "claimed", "todo"):
         n, b = by.get(k, [0, 0])
         print(f"{k:10s} {n:5d} fns ({100*n/tot:5.1f}%)  {b:7d} bytes ({100*b/size:5.1f}%)")
+    nc = sum(1 for r in rows if r["covered"])
+    print(f"covered    {nc:5d} fns ({100*nc/tot:5.1f}%)  by any recording")
 
 
 if __name__ == "__main__":

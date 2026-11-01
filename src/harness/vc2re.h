@@ -18,6 +18,7 @@ typedef struct {
     int draw_hash;         /* DRAWHASH: per-tick hash of every HGL slot call (draw.bin) */
     uint32_t draw_dump;    /* DRAWDUMP: write the full call list of this tick as draw_N.bin */
     uint32_t dump_tick;    /* DUMPTICK: write a full state snapshot at the end of this tick (0 = never) */
+    char coverage[64];     /* COVERAGE: list file (beside the exe) of function entries to int3-trace; empty = off (coverage.c) */
     char hooks[8192];      /* HOOKS: none | all | comma list of names, '-name' removes, '+name' adds */
     char out_dir[MAX_PATH];/* OUT: directory for hashes.bin / dump / log (Windows path) */
     char input[MAX_PATH];  /* INPUT: input file to write (record) or read (replay) */
@@ -64,6 +65,11 @@ void re_hash_close(void);
 void re_draw_init(void);
 void re_draw_tick(void);      /* called at the end of every logic tick, after g_reTick++ */
 void re_draw_close(void);
+
+/* ---- opt-in function coverage of the original code (coverage.c) ---- */
+void re_cov_init(const char *listname);
+void re_cov_tick(void);
+void re_cov_flush(void);
 
 /* ---- tick end (called by the clock at the end-of-tick call site) ---- */
 void re_on_tick_end(void);
