@@ -22,6 +22,21 @@ HOOK(0x0042f4c0, Obj_Init42f4c0, 0)     /* act_stage0.c */
 HOOK(0x0042f4e0, Obj_State42f4e0, 0)    /* act_stage0.c */
 HOOK(0x0042f520, Obj_Init42f520, 0)     /* act_stage0.c */
 HOOK(0x0042f570, Obj_Init42f570, 0)     /* act_stage0.c */
+/* act-b3 (act_stage1.c, act_stage2.c): tables 475d70 (stage 1) and 461640 (stage 2) */
+HOOK(0x00411340, Obj_State411340, 0)    /* act_stage2.c */
+HOOK(0x00411430, Obj_Init411430, 0)     /* act_stage2.c */
+HOOK(0x00411e60, Obj_State411e60, 0)    /* act_stage2.c */
+HOOK(0x00411f00, Obj_Init411f00, 0)     /* act_stage2.c */
+HOOK(0x0041b770, Obj_Test41b770, 0)    /* act_obj.c */
+HOOK(0x0041b7a0, Obj_Test41b7a0, 0)    /* act_obj.c */
+HOOK(0x0041bfa0, Obj_Trigger41bfa0, 0)  /* act_stage1.c */
+HOOK(0x0041e870, Obj_State41e870, 0)    /* act_stage1.c */
+HOOK(0x0041f0f0, Obj_State41f0f0, 0)    /* act_stage1.c */
+HOOK(0x004215d0, Obj_State4215d0, 0)    /* act_stage1.c */
+HOOK(0x0043f0d0, Obj_Init43f0d0, 0)     /* act_stage2.c */
+HOOK(0x00440750, Obj_Init440750, 0)     /* act_stage2.c */
+HOOK(0x004408d0, Obj_State4408d0, 0)    /* act_stage2.c */
+HOOK(0x00440970, Obj_Init440970, 0)     /* act_stage2.c */
 // ---- UNVERIFIED (act-b1): written and compiled, but no arcade-stage1/2/3 replay executes them (ACT_COVERAGE build).
 // Enable one only after a recording reaches it (stage 1 / stage 7 objects of table 46d858 / 475d70).
 // HOOK(0x00411520, Obj_Init411520, 0)                 /* act_obj.c */

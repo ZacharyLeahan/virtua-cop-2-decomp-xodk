@@ -300,3 +300,31 @@ void __cdecl re_StageObj_Spawn(StageObj *o, const StageObjRec *rec)
     }
 #endif
 }
+
+/* 0x41b770 / 0x41b7a0: "asset ready" tests used by the state functions (return al).  Flag 0x20 (set by the loader) is
+ * consumed: cleared and replaced by 0x8, and the test returns 1.  Otherwise 0x41b6c0 polls; 0x41b7a0 also marks 0x14 when
+ * the poll returned anything but 0xff. */
+uint8_t __cdecl re_Obj_Test41b770(StageObj *o)
+{
+    ACT_COV();
+    if (o->flags & 0x20) {
+        o->flags &= ~0x20u;
+        o->flags |= 0x8;
+        return 1;
+    }
+    CALL(void, __cdecl, 0x41b6c0, (StageObj *))(o);
+    return 0;
+}
+
+uint8_t __cdecl re_Obj_Test41b7a0(StageObj *o)
+{
+    ACT_COV();
+    if (o->flags & 0x20) {
+        o->flags &= ~0x20u;
+        o->flags |= 0x8;
+        return 1;
+    }
+    if (CALL(uint8_t, __cdecl, 0x41b6c0, (StageObj *))(o) != 0xff)
+        o->flags |= 0x14;
+    return 0;
+}

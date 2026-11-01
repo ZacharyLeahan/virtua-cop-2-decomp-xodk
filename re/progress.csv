@@ -290,7 +290,8 @@ address,size,name,callees,status,file
 0x00411250,94,FUN_00411250,4,todo,
 0x004112b0,84,FUN_004112b0,2,todo,
 0x00411310,33,FUN_00411310,0,todo,
-0x00411340,225,FUN_00411340,7,todo,
+0x00411340,225,FUN_00411340,7,done,hooks_act.inc
+0x00411430,0,Obj_Init411430,0,done,hooks_act.inc
 0x00411460,182,FUN_00411460,5,todo,
 0x00411520,77,FUN_00411520,2,unverified,hooks_act.inc
 0x00411570,410,FUN_00411570,2,todo,
@@ -303,8 +304,8 @@ address,size,name,callees,status,file
 0x00411c00,187,FUN_00411c00,6,todo,
 0x00411cc0,51,FUN_00411cc0,1,todo,
 0x00411d00,337,FUN_00411d00,5,todo,
-0x00411e60,157,FUN_00411e60,7,todo,
-0x00411f00,40,FUN_00411f00,1,todo,
+0x00411e60,157,FUN_00411e60,7,done,hooks_act.inc
+0x00411f00,40,FUN_00411f00,1,done,hooks_act.inc
 0x00411f30,275,FUN_00411f30,5,todo,
 0x00412060,81,FUN_00412060,1,todo,
 0x004120c0,66,FUN_004120c0,3,todo,
@@ -575,8 +576,8 @@ address,size,name,callees,status,file
 0x0041b590,163,FUN_0041b590,0,todo,
 0x0041b640,125,FUN_0041b640,0,todo,
 0x0041b6c0,173,FUN_0041b6c0,1,todo,
-0x0041b770,36,FUN_0041b770,1,todo,
-0x0041b7a0,45,FUN_0041b7a0,1,todo,
+0x0041b770,36,FUN_0041b770,1,done,hooks_act.inc
+0x0041b7a0,45,FUN_0041b7a0,1,done,hooks_act.inc
 0x0041b7d0,105,FUN_0041b7d0,2,todo,
 0x0041b840,404,FUN_0041b840,6,todo,
 0x0041b9e0,138,FUN_0041b9e0,8,todo,
@@ -588,7 +589,7 @@ address,size,name,callees,status,file
 0x0041bd40,295,FUN_0041bd40,7,todo,
 0x0041be70,265,FUN_0041be70,9,todo,
 0x0041bf80,26,FUN_0041bf80,1,todo,
-0x0041bfa0,44,FUN_0041bfa0,2,todo,
+0x0041bfa0,44,FUN_0041bfa0,2,done,hooks_act.inc
 0x0041bfd0,11,FUN_0041bfd0,0,todo,
 0x0041bfe0,45,Task_RunPhase10,0,done,hooks.inc
 0x0041c010,81,Task_RunPhase20,1,done,hooks.inc
@@ -645,7 +646,7 @@ address,size,name,callees,status,file
 0x0041e6f0,86,FUN_0041e6f0,0,todo,
 0x0041e750,228,FUN_0041e750,0,todo,
 0x0041e840,40,FUN_0041e840,0,done,hooks_act.inc
-0x0041e870,119,FUN_0041e870,4,todo,
+0x0041e870,119,FUN_0041e870,4,done,hooks_act.inc
 0x0041e89b,19,FUN_0041e89b,1,todo,
 0x0041e8f4,60,FUN_0041e8f4,2,todo,
 0x0041e950,109,FUN_0041e950,1,done,hooks_act.inc
@@ -657,7 +658,7 @@ address,size,name,callees,status,file
 0x0041ef80,257,FUN_0041ef80,8,todo,
 0x0041f090,44,FUN_0041f090,2,unverified,hooks_act.inc
 0x0041f0c0,35,FUN_0041f0c0,1,done,hooks_act.inc
-0x0041f0f0,218,FUN_0041f0f0,7,todo,
+0x0041f0f0,218,FUN_0041f0f0,7,done,hooks_act.inc
 0x0041f1e0,35,FUN_0041f1e0,1,unverified,hooks_act.inc
 0x0041f210,191,FUN_0041f210,8,todo,
 0x0041f2d0,80,FUN_0041f2d0,3,todo,
@@ -703,7 +704,7 @@ address,size,name,callees,status,file
 0x004211e0,303,FUN_004211e0,2,todo,
 0x00421330,319,FUN_00421330,2,todo,
 0x00421490,281,FUN_00421490,1,todo,
-0x004215d0,285,FUN_004215d0,3,todo,
+0x004215d0,285,FUN_004215d0,3,done,hooks_act.inc
 0x00421710,165,FUN_00421710,3,todo,
 0x004217e0,222,FUN_004217e0,3,todo,
 0x004218c0,310,FUN_004218c0,3,todo,
@@ -1441,7 +1442,7 @@ address,size,name,callees,status,file
 0x0043ef90,1,FUN_0043ef90,0,todo,
 0x0043efa0,54,FUN_0043efa0,1,todo,
 0x0043efe0,227,FUN_0043efe0,5,todo,
-0x0043f0d0,62,FUN_0043f0d0,1,todo,
+0x0043f0d0,62,FUN_0043f0d0,1,done,hooks_act.inc
 0x0043f110,75,FUN_0043f110,1,todo,
 0x0043f160,62,FUN_0043f160,1,todo,
 0x0043f1a0,446,FUN_0043f1a0,2,todo,
@@ -1466,10 +1467,10 @@ address,size,name,callees,status,file
 0x00440430,28,FUN_00440430,1,todo,
 0x00440450,42,FUN_00440450,0,todo,
 0x00440480,715,FUN_00440480,11,todo,
-0x00440750,115,FUN_00440750,6,todo,
+0x00440750,115,FUN_00440750,6,done,hooks_act.inc
 0x004407d0,245,FUN_004407d0,12,todo,
-0x004408d0,159,FUN_004408d0,2,todo,
-0x00440970,71,FUN_00440970,1,todo,
+0x004408d0,159,FUN_004408d0,2,done,hooks_act.inc
+0x00440970,71,FUN_00440970,1,done,hooks_act.inc
 0x004409c0,30,FUN_004409c0,0,todo,
 0x004409e0,54,FUN_004409e0,1,todo,
 0x00440a20,19,FUN_00440a20,2,todo,

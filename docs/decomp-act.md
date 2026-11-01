@@ -83,6 +83,13 @@ on arcade-stage1/2/3; tree = lane files at the working copy, r3d-b3 in-progress 
 - Not written (in the recordings, left for later): 0x41c070 (stage 0 entry 4, large), 0x422d90 (stage 1 entry 3, large), 0x4215d0 (stage 1 entry 10, 7-state
   machine), 0x41e870, 0x41f0f0, 0x42f160, 0x42f580, 0x42edf0 (states with jump tables), stage 2 entries 0x411430, 0x411f00, 0x43f0d0, 0x440750, 0x440970.
 
+act-b3 (`act_stage1.c`, `act_stage2.c`, helpers in `act_obj.c`): 14 written, **all verified** (all enabled hooks of all lanes, `RESULT identical`, state and draw,
+arcade-stage1/2/3; normal and ACT_COVERAGE builds; harness files at the working copy). Stage 1 (475d70): states 0x41e870, 0x41f0f0, 0x4215d0;
+helpers 0x41b770, 0x41b7a0 (asset-ready tests, run in all three recordings), 0x41bfa0. Stage 2 (461640): inits 0x411430, 0x411f00, 0x43f0d0, 0x440750,
+0x440970 and states 0x411340, 0x411e60, 0x4408d0.
+Left for later (in the recordings): 0x422d90 and 0x41c070 (large), states 0x41e9c0 (~0x3a0 bytes, of 0x41e950), 0x41edc0 (of 0x41ed70), 0x440480 (stage 2 b7 state,
+x87 juggling), 0x43f1a0 (b5 work-area init, ~190 insns), 0x42edf0/0x42f160/0x42f580 (stage 0 states), 0x4407d0, 0x41b0e0, 0x41b160, 0x41bc40, 0x41b2b0.
+
 ## 3. Gotchas
 
 - **Stale locals.** 0x41ed70 never writes k.y of the vector it passes to `Spring_Init` (the local at entry esp - 8) and
@@ -122,3 +129,6 @@ on arcade-stage1/2/3; tree = lane files at the working copy, r3d-b3 in-progress 
 - Body_Init reads `rot[]`: keep the angle stores before it.
 - `variant` (+7) indexes tables with no bounds check, and some inits overwrite it (0x421f70 sets 0, 0x422030 1, 0x4220d0 2).
 - __ftol truncates via a 64-bit fistp: `(uint8_t)(int64_t)f` is the exact match.
+- (act-b3) State functions are often inside a bigger Ghidra function; jump tables sit right after them (read with `objdump -s`). `call 0x448808` is
+  `__ftol`, not rand: `(int32_t)(int64_t)(f * k) & 7` in C. Several states share a shape (asset test, impulse via Body_AddForce at attachment `work+0x84+12*i`,
+  blink, deactivate at b09 > 0x5a): 0x411340, 0x41f0f0.
