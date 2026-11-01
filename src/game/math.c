@@ -5,16 +5,32 @@
  * units (g_sinTable, 0x492a10); cos reads the same table a quarter turn further on (0x496a10).
  * Linear interpolation between neighbours with the fraction table g_lutFrac[angle & 3].
  * Returns in ST0 at full x87 precision (MSVC float return), hence long double. */
-long double __cdecl re_Math_SinLut(short angle)
+/* Written as naked asm on purpose: the x87 sequence must use exactly ONE stack register, like the original
+ * (flds a; fsubs b; fmuls f; fadds b). GCC's C version computed the same value but kept a copy of table[i] on
+ * the stack (fld st0 + faddp), i.e. two registers. Callers deep in x87 expressions can already hold 7 values,
+ * so the extra slot overflowed the FPU stack and returned the indefinite NaN: freeplay-beginner draw t10951. */
+#define LUT_INTERP(table_lo, table_hi)                                                        \
+    "movswl 4(%esp), %ecx\n\t"      /* sign-extended angle */                               \
+    "movl   %ecx, %eax\n\t"                                                                \
+    "andl   $3, %ecx\n\t"           /* fraction index */                                    \
+    "andl   $0xfffc, %eax\n\t"                                                             \
+    "shrl   $2, %eax\n\t"           /* table index */                                       \
+    "flds   " table_hi "(,%eax,4)\n\t"                                                      \
+    "fsubs  " table_lo "(,%eax,4)\n\t"                                                      \
+    "fmuls  0x4c8928(,%ecx,4)\n\t"  /* g_lutFrac */                                         \
+    "fadds  " table_lo "(,%eax,4)\n\t"                                                      \
+    "ret\n\t"
+
+__attribute__((naked)) long double __cdecl re_Math_SinLut(short angle)
 {
-    uint32_t i = ((int)angle & 0xfffc) >> 2;
-    return ((long double)g_sinTable[i + 1] - g_sinTable[i]) * g_lutFrac[angle & 3] + g_sinTable[i];
+    (void)angle;
+    __asm__(LUT_INTERP("0x492a10", "0x492a14"));   /* g_sinTable */
 }
 
-long double __cdecl re_Math_CosLut(short angle)
+__attribute__((naked)) long double __cdecl re_Math_CosLut(short angle)
 {
-    uint32_t i = ((int)angle & 0xfffc) >> 2;
-    return ((long double)g_cosTable[i + 1] - g_cosTable[i]) * g_lutFrac[angle & 3] + g_cosTable[i];
+    (void)angle;
+    __asm__(LUT_INTERP("0x496a10", "0x496a14"));   /* g_cosTable */
 }
 
 /* Linear congruential generator (the classic 1103515245 / 12345). Returns the new seed in eax. */

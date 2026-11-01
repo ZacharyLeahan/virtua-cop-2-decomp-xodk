@@ -645,3 +645,18 @@ address,kind,name,comment,module
 0x004135b0,func,Effect_SpawnC,"V: spawn actor burst effect (0x3c body, handler 0x413620) (misc-b1)",ppj2dd
 0x00413780,func,Effect_SpawnD,"V: spawn actor burst effect (0x3c body, handler 0x4137f0) (misc-b1)",ppj2dd
 0x00413960,func,Enemy_PlayerHit,"V: shot on current actor (0x4dcdd9): set that player's 0x14 hit timer + counter, clear shootable (misc-b1)",ppj2dd
+0x00418af0,func,Mem_CopyStruct,"V: forward byte copy (src,dst,n) used for small struct/table copies (misc-b2)",ppj2dd
+0x00418b10,func,Mem_CopyBlock,"V: forward byte copy (src,dst,n) used for bulk table copies (misc-b2)",ppj2dd
+0x00418b60,func,Camera_ScrollBegin,"V: start a view-origin + screen-centre pan over N ticks; stores per-frame deltas (misc-b2)",ppj2dd
+0x00419a70,func,Scene_AllocHitEvent,"V: Event_Alloc(0) + fn=0x419b20 type 5: shot/hit sphere scan event (misc-b2)",ppj2dd
+0x00419d80,func,Math_Lerp3,"V: out = a + (b-a)*t componentwise (misc-b2)",ppj2dd
+0x00419ec0,func,Shot_CopyOwnerPos,"V: set shot pos from owner world pos or attach point owner+0x160+idx*0x30; idx from owner+0x4f1/0xa3 (misc-b2)",ppj2dd
+0x0041a0b0,func,Shot_InitMotion,"V: zero acc, load vel/scale/rotVel from tbl 0x472e40[tick&3]; stage 2 biases vel by owner motion (misc-b2)",ppj2dd
+0x0041a1f0,func,Shot_IntegrateMotion,"V: vel += acc (y gravity 0x44d4d0), pos += vel, int16 rot += rotVel (misc-b2)",ppj2dd
+0x0041aae0,func,StageObj_InitPartModels,"V: copy typeInfo[0] part-model ptrs to obj+0x3c, count -> +6, presence mask -> +0x18 (misc-b2)",ppj2dd
+0x0041ab40,func,StageObj_InitPartOffsets,"V: copy nParts-1 part offset vec3s from typeInfo[1] to obj+0x98 (or zero) (misc-b2)",ppj2dd
+0x0041ac60,func,StageObj_InitRotTracks,"V: zero rot entries 1..nParts-1, apply typeInfo[2] per-part rotation overrides (misc-b2)",ppj2dd
+0x0041ace0,func,StageObj_CountTrackLists,"V: count typeInfo[3] (0x14) / typeInfo[4] (0x1c) track lists -> obj+0xd/+0xe, flags -> +0xc (misc-b2)",ppj2dd
+0x0041af70,func,StageObj_SelectTarget,"V: nearest active+0x10 stage object by obj+0x20 -> 0x4ea218/0x4ea21c + flag 0x20; secondary flag 4 rule (misc-b2)",ppj2dd
+0x0041b590,func,StageObj_CheckTaskZone,"V: first type-3 task within radius (XZ) of obj sets flag 8 and returns flags (misc-b2)",ppj2dd
+0x0041b640,func,StageObj_DistCheck,"V: 1 if b active and XZ dist(a,b) < (r1+r2)^2 (misc-b2)",ppj2dd

@@ -15,7 +15,7 @@ HOOKS=$1; shift
 hooklist() { awk '/^#if 0/{skip=1} /^#endif/{skip=0} !skip && /^HOOK\(0x[0-9a-fA-F]*, *[A-Za-z0-9_]*, *0\)/{sub(/^HOOK\(0x[0-9a-fA-F]*, */,""); sub(/,.*/,""); print}' "$@" | paste -sd,; }
 G=$REPO/src/game
 [ "$HOOKS" = ACT ] && HOOKS=$(hooklist "$G/hooks_act.inc")
-[ "$HOOKS" = all ] && HOOKS=$(hooklist "$G/hooks.inc" "$G/hooks_r3d.inc" "$G/hooks_sys.inc" "$G/hooks_act.inc")
+[ "$HOOKS" = all ] && HOOKS=$(hooklist "$G/hooks.inc" "$G"/hooks_*.inc)   # every lane file, incl. hooks_misc.inc
 echo "hooks ($(echo "$HOOKS" | tr , '\n' | grep -c .)): $(echo "$HOOKS" | cut -c1-200)"
 RECS=${*:-arcade-stage1 arcade-stage2 arcade-stage3 freeplay-beginner}
 TAG=${TAG:-t}; BASE=$M1_ROOT/base; mkdir -p "$BASE" "$M1_RUNS"

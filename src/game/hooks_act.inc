@@ -48,7 +48,7 @@ HOOK(0x004407d0, Obj_Follow4407d0, 0)      /* act_obj.c */
 // DIVERGENT (act-b4): needs the original frame residue, see docs/decomp-act.md; stage2 tick 4713, stage3 tick 5573.
 // HOOK(0x0041c070, Obj_Init41c070, 0)        /* act_stage0.c */
 // HOOK(0x0041c2a0, Obj_State41c2a0, 0)    /* act_stage0.c  UNVERIFIED: diverges on freeplay-beginner t5741 (g_stageObjs+0x1ea0) together with 0x422e90; each alone identical. Suspect stale stack. */
-HOOK(0x00422d90, Obj_Init422d90, 0)        /* act_stage1.c */
+// HOOK(0x00422d90, Obj_Init422d90, 0)        /* act_stage1.c */  UNVERIFIED: freeplay-beginner t11076 g_stageObjs+0x2ea0 (single-hook culprit, bisected)
 // HOOK(0x00422e90, Obj_State422e90, 0)    /* act_stage1.c  UNVERIFIED: see 0x41c2a0 */
 HOOK(0x0041e9c0, Obj_State41e9c0, 0)       /* act_stage1.c */
 HOOK(0x0041edc0, Obj_State41edc0, 0)       /* act_stage1.c */
@@ -97,7 +97,7 @@ HOOK(0x00415560, Enemy_State415560, 0)  /* act_enemy_states.c */
 HOOK(0x00415620, Enemy_State415620, 0)  /* act_enemy_states.c (verified on freeplay-beginner) */
 HOOK(0x004156b0, Enemy_State4156b0, 0)  /* act_enemy_states.c (verified on freeplay-beginner) */
 HOOK(0x004159a0, Enemy_State4159a0, 0)  /* act_enemy_states.c */
-HOOK(0x00415840, Enemy_Hit415840, 0)  /* act_enemy_states.c */
+// HOOK(0x00415840, Enemy_Hit415840, 0)  /* act_enemy_states.c */  UNVERIFIED: freeplay-beginner draw t10951 / state t11352 (single-hook culprit, bisected)
 HOOK(0x00415aa0, Enemy_State415aa0, 0)  /* act_enemy_states.c */
 HOOK(0x00415cd0, Enemy_State415cd0, 0)  /* act_enemy_states.c (verified on freeplay-beginner) */
 HOOK(0x0042af40, Enemy_State42af40, 0)  /* act_enemy_states.c */

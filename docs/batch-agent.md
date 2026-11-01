@@ -28,3 +28,18 @@ State lives in the repo, not in agent memory.
 ## Rules
 Don't commit (the coordinator commits). Do heavy work only on the droplet. Don't create or destroy droplets.
 Don't edit the other lane's files.
+
+## Hard-won gotcha: x87 stack depth
+A replacement must not use **more x87 stack registers** than the original, even if it computes the same value.
+GCC's `Math_CosLut` kept a copy of `table[i]` (`fld st0` ... `faddp`) and used 2 slots where the original used 1.
+A caller deep in an x87 expression already held 7 values, so the FPU stack overflowed and the result was the
+indefinite NaN. That showed up only on freeplay-beginner (draw t10951). For small float leaf functions, compare the
+emitted asm with the original (`i686-w64-mingw32-objdump -d build/vc2re.dll`). If GCC adds `fld %st(N)` or
+`fxch` chains the original doesn't have, write the function as naked asm with the original's sequence
+(see `src/game/math.c`).
+
+## Bisecting a divergence
+`tools/bisect_hooks.sh RECORDING MAXTICKS` finds a minimal failing hook set.
+- `MATCH='DRAW TICK: 10951'` counts only the divergence you are chasing.
+- `KEEP=file` always enables some hooks. Use it for stack-layout pairs, such as mode handlers whose replaced
+  callees depend on their frame. Disabling one half of a pair causes unrelated earlier divergences.
