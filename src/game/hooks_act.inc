@@ -62,3 +62,21 @@ HOOK(0x0043dee0, Enemy_RunAi, 0)         /* act_enemy.c */
 // HOOK(0x004220d0, Obj_Init4220d0, 0)                 /* act_obj.c */
 // HOOK(0x00422980, Obj_InitDrawFlagsByVariant, 0)     /* act_obj.c */
 // HOOK(0x0042fa30, Obj_Init42fa30, 0)                 /* act_obj.c */
+HOOK(0x00414c00, Enemy_State414c00, 0)  /* act_enemy_states.c */
+HOOK(0x00415070, Enemy_State415070, 0)  /* act_enemy_states.c */
+HOOK(0x004150d0, Enemy_DeathFade, 0)  /* act_enemy_states.c */
+HOOK(0x00415150, Enemy_State415150, 0)  /* act_enemy_states.c */
+HOOK(0x004151d0, Enemy_State4151d0, 0)  /* act_enemy_states.c */
+HOOK(0x00415300, Enemy_State415300, 0)  /* act_enemy_states.c */
+HOOK(0x00415370, Enemy_State415370, 0)  /* act_enemy_states.c */
+HOOK(0x00415390, Enemy_State415390, 0)  /* act_enemy_states.c */
+HOOK(0x00415460, Enemy_State415460, 0)  /* act_enemy_states.c */
+HOOK(0x0042af40, Enemy_State42af40, 0)  /* act_enemy_states.c */
+HOOK(0x0042af70, Enemy_State42af70, 0)  /* act_enemy_states.c */
+HOOK(0x0042b010, Enemy_State42b010, 0)  /* act_enemy_states.c */
+HOOK(0x0042b030, Enemy_State42b030, 0)  /* act_enemy_states.c */
+HOOK(0x0042b050, Enemy_State42b050, 0)  /* act_enemy_states.c */
+HOOK(0x0042b070, Enemy_State42b070, 0)  /* act_enemy_states.c */
+HOOK(0x0042b090, Enemy_State42b090, 0)  /* act_enemy_states.c */
+HOOK(0x0042b0b0, Enemy_State42b0b0, 0)  /* act_enemy_states.c */
+HOOK(0x0042b0d0, Enemy_State42b0d0, 0)  /* act_enemy_states.c */

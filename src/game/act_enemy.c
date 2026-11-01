@@ -23,6 +23,14 @@ static void enm_cov(const char *what, unsigned v)
     if (!seen[k][v & 0xff]) { seen[k][v & 0xff] = 1; re_log("COV enm %s %u tick %u", what, v, (unsigned)g_reTick); }
 }
 #define ENM_COV(what, v) enm_cov(what, v)
+static void enm_fncov(uintptr_t fn)
+{
+    static uintptr_t k[64]; static unsigned n[64];
+    for (int i = 0; i < 64; i++) {
+        if (k[i] == 0) k[i] = fn;
+        if (k[i] == fn) { n[i]++; if (n[i] == 1 || n[i] == 100 || n[i] == 1000 || n[i] == 5000) re_log("COV enmfn %x n %u tick %u", (unsigned)fn, n[i], (unsigned)g_reTick); return; }
+    }
+}
 #else
 #define ENM_COV(what, v) do { } while (0)
 #endif
@@ -392,8 +400,12 @@ void __cdecl re_Enemy_RunState(Enemy *e)
     ACT_COV();
     if (e->aim != 0)
         e->aim &= 0xc;
-    if (e->fn != 0)
+    if (e->fn != 0) {
+#ifdef ACT_COVERAGE
+        enm_fncov((uintptr_t)e->fn);
+#endif
         e->fn(e);
+    }
     ECALL(0x43dee0, e);
 }
 

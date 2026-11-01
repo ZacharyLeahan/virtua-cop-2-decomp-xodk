@@ -153,6 +153,12 @@ enm-b1 (`act_enemy.c`, `enm.h`; section 1b): 12 written, **all verified** (all 2
 - Coverage of states via 0x415e30: 0, 4, 5, 9, 0x1d, 0x1e, 0x21; spawn kinds 1, 3, 5, 0x40. Next: the state functions of tbl_EnemyState (0x46d8a8),
   Enemy_BuildBones 0x40acc0 (long, matrix-only), 0x426e50 / 0x426f40 (root matrix / projection, M7-relevant), 0x415f50, 0x40ac10 (motion), 0x4175f0.
 
+enm-b2 (`act_enemy_states.c`): 18 written (17 state functions + helper 0x4150d0 Enemy_DeathFade), **all verified** (all 262 enabled hooks, `RESULT identical`, state and draw, arcade-stage1/2/3; tools/m1 + src/harness at the working copy).
+- States 0x42af40, 0x42af70, 0x414c00, 0x415070, 0x415150, 0x4151d0, 0x415300, 0x415370, 0x415390, 0x415460, 0x42b010, 0x42b030, 0x42b050, 0x42b070, 0x42b090, 0x42b0b0, 0x42b0d0.
+- Left for later: 0x414cd0 (state 9, jump table by kind), 0x415230 (state 7), 0x4152d0, 0x415400, 0x4154d0, 0x415520, 0x415540, 0x415560, 0x415620, 0x4156b0, 0x4157a0, 0x4159a0, 0x415aa0 (the last two ran in stage2), 0x415bc0, 0x42b1b0, 0x42b290, 0x415cd0.
+- (enm-b2) Coverage of state fns that ran (ACT_COVERAGE logs `COV enmfn <addr>` from Enemy_RunState): stage1 0x414c00 0x414cd0 0x415070 0x415150 0x415370 0x415460 0x42af40 0x42af70 0x42b010 0x42b030/50/70/90 0x42b0d0; stage2 adds 0x4151d0 0x415300 0x415390 0x415560 0x4159a0 0x415aa0; stage3 0x415300 0x42b0b0.
+- 0x437c10 only reads the low word of its 2nd arg, so the stale upper bits in `and eax,0xffff00ff` don't matter: pass `hp`.
+
 ## 3. Gotchas
 
 - **Stale locals.** 0x41ed70 never writes k.y of the vector it passes to `Spring_Init` (the local at entry esp - 8) and

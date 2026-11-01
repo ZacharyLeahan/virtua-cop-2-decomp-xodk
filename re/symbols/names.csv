@@ -578,3 +578,21 @@ address,kind,name,comment,module
 0x00431df0,func,Shot_HitSphere,"V: screen-space shot vs projected sphere",ppj2dd
 0x0043dee0,func,Enemy_RunAi,"V: AI class step by kind & 0x38",ppj2dd
 0x004175f0,func,Enemy_LoadScene,"G: fills the spawn list 0x52b330 from the scene table",ppj2dd
+0x004150d0,func,Enemy_DeathFade,"V: blink noDraw 0x14 ticks then free slot + spawn entry (enm-b2)",ppj2dd
+0x00414c00,func,Enemy_State414c00,"V: idle target (state 1) (enm-b2)",ppj2dd
+0x0042b010,func,Enemy_State42b010,"V: state 5: shootable=0, DeathFade (enm-b2)",ppj2dd
+0x00415070,func,Enemy_State415070,"V: state 4 (enm-b2)",ppj2dd
+0x00415150,func,Enemy_State415150,"V: retire spawn entry at script end (enm-b2)",ppj2dd
+0x004151d0,func,Enemy_State4151d0,"V: on stage object type 1..3 vanish else 414c00 (enm-b2)",ppj2dd
+0x00415300,func,Enemy_State415300,"V: state 0x1b (enm-b2)",ppj2dd
+0x00415370,func,Enemy_State415370,"V: state 0xb (enm-b2)",ppj2dd
+0x00415390,func,Enemy_State415390,"V: state 0xc: free slot, entry dies after 3 (enm-b2)",ppj2dd
+0x00415460,func,Enemy_State415460,"V: state 0xf (enm-b2)",ppj2dd
+0x0042af40,func,Enemy_State42af40,"V: state 0 (enm-b2)",ppj2dd
+0x0042af70,func,Enemy_State42af70,"V: state 3 (enm-b2)",ppj2dd
+0x0042b030,func,Enemy_State42b030,"V: state 0xd (enm-b2)",ppj2dd
+0x0042b050,func,Enemy_State42b050,"V: shared: next motion when done (enm-b2)",ppj2dd
+0x0042b070,func,Enemy_State42b070,"V: state 0x14 (enm-b2)",ppj2dd
+0x0042b090,func,Enemy_State42b090,"V: state 0x15 (enm-b2)",ppj2dd
+0x0042b0b0,func,Enemy_State42b0b0,"V: state 0x16 (enm-b2)",ppj2dd
+0x0042b0d0,func,Enemy_State42b0d0,"V: state 0x21 knocked down / landing (enm-b2)",ppj2dd
