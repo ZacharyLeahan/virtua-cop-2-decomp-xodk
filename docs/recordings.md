@@ -143,3 +143,37 @@ the pointer was moved by hand, so the bot's relative closed loop winds the point
 (suspect: pointer warped out of the game window / dinput relative-motion reset after a continue). Not yet fixed: re-centre the
 pointer (xdotool mousemove to the window centre) whenever the cursor has not moved for ~60 ticks. Boss, clear, results,
 ranking and name entry are still unrecorded; Medium not attempted.
+
+### freeplay-beginner-full (`rec-b4`, max-speed recording)
+
+The second stall is fixed by the pointer re-centring rec-b2 left untested: `drive2.py` keeps the X pointer away from the
+window edges and re-centres it (`xdotool mousemove` to the window centre, then a small relative nudge) whenever the game
+cursor has not moved for ~60 ticks. With it the bot survives past tick 20000.
+
+To fit a whole run into a session the recording is made at **max speed**: `VC2RE_REALTIME=0` runs the game ~5x faster than
+wall time (the input stream is still one record per tick, so replays are unaffected). Two bot changes make that work:
+
+- **Title navigation from memory** (`drive2.py nav`, called by `record2.sh`): fixed-sleep `drive.py click`/`select` do not
+  line up at max speed (the attract/title cycle races past), so `nav` polls `g_gameMode` and clicks until mode 7. It must
+  use **tiny relative** moves: an absolute `mousemove` drags the game's own cursor down onto *Proving Ground* (**mode 0xc**,
+  the PC-only mode the notes above list as unrecorded); nudging up keeps *Arcade Game* highlighted. The course select is then
+  left to time out, which picks FILE 1 (Beginner).
+- `drive2.py` presses Start/click **only** in the sub-states that need it (continue 12/13, ranking 18/19, results 24/25,
+  name entry 16/17), never during the course select (1..8) — otherwise the click fires the highlighted entry and starts
+  Medium. `DRIVE_FAST=1` shrinks the sleeps. Memory reads are wrapped so a dead game process ends the bot cleanly instead
+  of raising `struct.error`.
+
+`freeplay-beginner-full` (`/work/m1/recordings/freeplay-beginner-full/`, its own `vcop2.ini`) is 100726 ticks (mode 7 from
+tick 431). It clears **Beginner** (`cleared=0x1`, tick 22204) and **Medium** (`cleared=0x3`, tick 44742), starts **Expert**
+(course 2, tick 45366) and then **stalls**: for the last ~55000 ticks a single `alwaysOn`, unshootable actor (state `+8` =
+0x39, kind `+0x4ce` = 0x18, `shootable` `+0xb` = 0, hp 50, type 0x4927c0) pans across the screen and the bot can never
+target it, so the scene never advances. Sub-states reached: 1,2,3,4,5,6,7,8,9,11,12,13,22,23 — new versus the old
+recordings (7,8,9,12,13,14,15) are 1,2,3,4,5,6,11 and 22/23 (course-select setup/select, course intro, intro wait, stage
+setup, players-start, stage-end, background load). Results (24/25), ranking (18/19), name entry (16/17) and the end card (26)
+are still unrecorded: they only run after **all four** courses are cleared (`0x4dcdaf & 0xf == 0xf`; `Arc_MenuInit` sets
+course 3 once bits 0-2 are set, so a full clear is four courses, not three).
+
+Determinism (orig vs orig, `HOOKS=none`, `DRAWHASH=1`): **state identical over all 100726 ticks, draw stream
+identical (46,812,831 slot calls)** — `RESULT identical ticks=100726 draw=identical`. (Two replays must run on the
+*same* Wine prefix: two copies of the prefix at different paths give different module placement and hash differently
+from tick 1.)

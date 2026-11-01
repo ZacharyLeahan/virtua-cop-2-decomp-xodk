@@ -8,12 +8,10 @@ OUT=$1; C=${2:-1}; SECS=${3:-900}; H=$(dirname "$0")
 export VC2RE_MODE=record VC2RE_HOOKS=${VC2RE_HOOKS:-none} VC2RE_DRAWHASH=1
 mkdir -p "$OUT"; cp "${REC_INI:-$M1_ROOT/vcop2.ini.rec}" "$OUT/vcop2.ini"
 M1_INI="$OUT/vcop2.ini" LAUNCH_BG=1 "$H/launch.sh" "$OUT"
-DRV="python3 $H/drive.py"
-sleep 15
-$DRV click 320 250; sleep 3
-$DRV click 320 400; sleep 3
-$DRV click 320 398; sleep 1
-$DRV select $C; sleep 6
+sleep 4
+# Navigate the title menu to Arcade Game from game memory (robust for a REALTIME=0 max-speed run, where
+# fixed-sleep drive.py clicks do not line up).  Course select is left to time out -> FILE 1 (Beginner).
+python3 "$H/drive2.py" nav 60 > "$OUT/nav.out" 2>&1
 import -window root "$OUT/stage.png"
 ${BOT:-python3 "$H/drive2.py" play $SECS} > "$OUT/drive.out" 2>&1
 import -window root "$OUT/end.png"
