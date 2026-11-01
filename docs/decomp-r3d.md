@@ -10,7 +10,7 @@ Sources: `src/game/r3d.h` (structs and FP helpers), `r3d_matrix.c`, `r3d_proj.c`
 
 ## 1. What is replaced (handoff status, 2026-11-01)
 
-**85 replacements** are written. 83 are in `src/game/hooks_r3d.inc`: 69 enabled, and the 14 unexercised
+**86 replacements** are written. 84 are in `src/game/hooks_r3d.inc`: 70 enabled, and the 14 unexercised
 ones in an `#if 0` `UNVERIFIED` block at its end. `Math_SinLut` and `Math_CosLut` are the other 2. They are still in `hooks.inc`. Every entry has been replayed against original code on `arcade-stage1`, `arcade-stage2` and
 `arcade-stage3`, with `RESULT identical` for both the state hash and the draw stream.
 
@@ -20,13 +20,17 @@ were run together on all three recordings: `RESULT identical`, state and draw.
 - The droplet copy of that list is `/work/lane-r3d/hkfinal.txt`.
 - r3d-b1 added `Body_Collide` and `Body_ContactK`. They were verified with `VC2RE_HOOKS=all` (both lanes, with the SYS files
   at HEAD) on all three recordings: `RESULT identical`, state and draw.
+- r3d-b2 added `Gfx_DrawSpriteRot` (0x444360). `VC2RE_HOOKS=all` (SYS files at HEAD) on all three recordings: `RESULT identical`,
+  state and draw. The recordings only reach angle 0, anchor mode 0, positive scale, depth inside the far plane. Every other
+  case (16 anchors x axis/rotated, negative/zero/-0 scale, near/far clamps, the x87 leak) passed an in-run A/B against a
+  relocated copy of the original: 200000 random inputs, 0 differences (droplet `/work/lane-r3d/rotab.c`, see §4).
 
 | Area | Functions |
 |---|---|
 | Matrix stack (`r3d_matrix.c`, `frame.c`) | `Mat_GetCurrent` `Mat_ResetStack` `Mat_Multiply` `Mat_Pop` `Mat_Push` `Mat_PushUnit` `Mat_RotX/Y/Z` `Mat_Scale` `Mat_Translate` `Mat_InvertRotation` `Mat_SetUnit` `Mat_RotateVector` `Mat_Copy` `R3d_IsOriginVisible` `Camera_CopyToRender` (= slLoadMatrix) |
 | Projection / T&L (`r3d_proj.c`) | `Gfx_SetPerspective` `Gfx_UpdateProjection` `Gfx_SetWindow` `Gfx_SetZDisplayLevel` `R3d_TransformVerts` `R3d_QuadCentreOnScreen` `R3d_ProjectVertex` `R3d_DrawObject` `R3d_DrawObjectAlt` |
 | Polygon pass (`r3d_model.c`) | `R3d_DrawModel` `R3d_DrawModelAlt` `R3d_DrawModelNearClip` (0x443c90) `R3d_PolyFacing` `R3d_VecFacing` `R3d_PolyShade` |
-| 2D submit (`r3d_sprite.c`) | `Gfx_DrawSprite` `Gfx_DrawRectPoly` `Gfx_DrawSaturnQuad` `Gfx_DrawSaturnRect` `R3d_ProjectToSaturn` |
+| 2D submit (`r3d_sprite.c`) | `Gfx_DrawSpriteRot` `Gfx_DrawSprite` `Gfx_DrawRectPoly` `Gfx_DrawSaturnQuad` `Gfx_DrawSaturnRect` `R3d_ProjectToSaturn` |
 | Camera (`camera.c`) | `Camera_Update` `Camera_UpdateNoRail` `Camera_Refresh` `Camera_Drift` `Camera_StoreWorld` `Camera_ApplyView` `Camera_CalcHalfFovY` `Camera_RailStep` `Camera_AimAngles` `Camera_LookAtTarget` `Camera_TrackTarget` `Camera_CheckTargets` `Camera_StartTracking` `Hud_SyncFocal` `Camera_Reset` `Camera_ResetAll` `Camera_RestartRail` `Camera_LoadRail` `Camera_HoldFov` `Camera_ScriptWait` `Camera_ReturnToRail` `Camera_SelectTargets` `Camera_ZoomToTarget` `Camera_CalcReturnSteps` `Camera_AimFromPoint` `Actor_FaceCamera` |
 | Maths (`math.c`, `math_body.c`) | `Math_Atan2` `Math_Sqrtf` `Mat3_Det` `Mat_TransformPoint` `Mat_FromRotVec` `Vec_Dot` `Vec_ZeroSmall` `Rng_Next` `Rng_Next16` `Num_ToBcd` `Body_AddForce` `Body_Init` `Body_Step` `Body_Update` `Body_Collide` `Body_ContactK` (rigid bodies) |
 
@@ -53,26 +57,11 @@ Nothing is in progress: every file in `src/game` that this lane owns builds, and
 **Left as original code:**
 - `0x442930` `R3d_NearClipSubdivide`. It reads uninitialised stack (§4), so a C version would have to
   reproduce its exact frame layout, including the locals at the top of its frame.
-- `0x444360`: a rotated 2D sprite with 16 anchor modes in Saturn units. It is 4.9 KB, has 10 callers, and runs
-  in all recordings.
 - `0x441000–0x4416a0`: actor callbacks and HUD result screen. They are in the address range but are not 3D.
 
 **Next candidates, in small batches:**
-1. `0x444360` `Gfx_DrawSpriteRot(const float *pos, const void *spr, int16_t angle)`, cdecl, `pos = {x, y, z, scale}`.
-   Not started (r3d-b1 ran out of time after the HUD wrappers). Map of the 1220-line disassembly:
-   - Prologue: `sub esp,0x144`. `Math_SinLut`/`Math_CosLut(angle)` go to `[esp+0x18]`/`[esp+0x14]`. Texture
-     record = `*(0x52b8a4) + spr->u16[1]*16`: w = u16[0]+1, h = u16[1]+1 (via `fild`).
-   - Scale: if `pos[3]` bits > 0x80000000 (negative), the size is `-pos[3] / depth * g_4cf82c`, with depth
-     g_4cf820 if `pos[2] < g_4cf820`, else g_4cf254 if `pos[2] > g_4cf254`, else `pos[2]`. Otherwise
-     w*scale and h*scale. Both are then multiplied by `.rdata 0x44de54`.
-   - `angle == 0`: axis-aligned path, 0x444485..0x444a47, ending in the slot 12 call at 0x444a38 (return
-     0x444a3e; needs a `hgl_draw_sprite_as_444a3e` shim). It also calls 0x448808 once at 0x444987.
-   - Otherwise: rotated quad path from 0x444a48 to 0x44567a, slot 11 (DrawPoly) at 0x44566b, 0x448808 at 0x4455b7/0x4455c5.
-   - The 16 anchor modes are a binary compare tree on `spr->u16[0] & 0xf00` (0x444485), not a jump table.
-   - 0x448808 is the CRT `__ftol` (`fstcw`, truncate): use `r3d_ftol`.
-   - Its 10 callers include `Hud_DrawSpriteAt`, which runs in no recording. Find which callers do run before
-     choosing the cases to check first.
-4. The camera's scripted callers in the 0x426d00+ range, and the actor draw sites that build object matrices.
+1. (`0x444360` `Gfx_DrawSpriteRot`: done in r3d-b2.)
+2. The camera's scripted callers in the 0x426d00+ range, and the actor draw sites that build object matrices.
    These are needed for the M7 draw-list capture.
 
 ## 2. The model: Saturn SGL on a PC
@@ -252,6 +241,10 @@ then draws `alpha` of the way between the last two lists.
   - `drawhash.c` mixes the return address of slot 12 calls into the hash (0x4458f3, 0x445aa3, 0x444a3e).
   - The C sprite builders call the slot so that it returns through the original epilogue at that address
     (`hgl_draw_sprite_as_445aa3/4458f3`). This is a small asm shim; see the harness notes in §5.
+- `Gfx_DrawSpriteRot` (0x444360): with angle 0 and `pos[2] > g_farZ` the original does `fld g_farZ; fist` (rounded, no `g_priorityBase`) and leaves farZ on the x87 stack. The C version re-pushes it after the slot call (`flds`). The rotated far case uses `__ftol` and pops.
+- `Gfx_DrawSpriteRot` anchors are not symmetric: modes 0x600/0x900/0xb00 add the half size on one side and the full size or nothing on the other; mode 0x900 rotated spills `sn*w` to a float. A negative scale gives a square (w = h). Transcribed from an x87 stack simulator (scratch tool), not from Ghidra.
+- In-run A/B of a big function: copy the original bytes to an RWX buffer, restore the 6 prologue bytes, re-target the `E8` calls, swap the HGL slot pointers (0x52b86c/0x52b870) for capture stubs, and compare written dwords plus the x87 TOP. `/work/lane-r3d/rotab.c` is the template.
+- drawhash's slot-12 mask for 0x444a3e (0x663b7) skips dwords 3, 6 and 10 (x0, w0, w1), which 0x444360 does write. Harmless, but weaker than it could be.
 - `Camera_CopyToRender` is really slLoadMatrix of the screen-scale base, not a camera copy.
 - `g_cameraA` and `g_cameraB` are constant `diag(−176/176, −160, 160)` matrices.
 

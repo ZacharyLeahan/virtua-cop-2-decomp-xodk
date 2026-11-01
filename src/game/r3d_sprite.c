@@ -211,3 +211,193 @@ void __cdecl re_Hud_DrawSpritePair(int16_t x)
     Hud_DrawSpriteAt(x - 200, 0x54, (const void *)0x4764d8);
     Hud_DrawSpriteAt(x + 200, 0x54, (const void *)0x4764e8);
 }
+
+/* ---- 0x444360 Gfx_DrawSpriteRot ------------------------------------------------------------ */
+
+/* HGL slot 12 returning through the epilogue of 0x444360 at 0x444a3e
+ * (`pop edi; pop esi; pop ebx; add esp, 0x144; ret`). See hgl_draw_sprite_as_445aa3. */
+static void hgl_draw_sprite_as_444a3e(HglSprite *spr)
+{
+    void *fn = MEM(void *, VA_g_hgl_DrawSprite);
+    __asm__ volatile(
+        "push $1f\n\t"
+        "sub $0x144, %%esp\n\t"
+        "push %%ebx\n\t"
+        "push %%esi\n\t"
+        "push %%edi\n\t"
+        "push %0\n\t"
+        "push $0x444a3e\n\t"
+        "jmp *%1\n"
+        "1:"
+        : : "r"(spr), "r"(fn) : "eax", "ecx", "edx", "memory", "cc");
+}
+
+#define K_HALF r3d_bitsf(0x3f000000u)        /* .rdata 0x44de54 */
+
+/* Saturn units (352x240, centred on g_scrCenterX/Y) -> HGL 640x480: ((e * view) * k) + centre. */
+static inline float sat_x(long double e) { return e * g_viewW * K1_352 + g_scrCenterX; }
+static inline float sat_y(long double e) { return e * g_viewH * K1_240 + g_scrCenterY; }
+
+typedef long double LD;
+
+/* Anchor modes (attr[0] & 0xf00), axis-aligned, as {x0, y0, x1, y1} offsets from pos. The
+ * original's table is not symmetric: 0x600, 0x900 and 0xb00 use the half size on one side only. */
+static void sprite_rect(uint32_t mode, const float *pos, float w, float h, float hw, float hh,
+                        HglPoly *p)
+{
+    float px = pos[0], py = pos[1];
+    switch (mode) {
+    case 0x500: p->v[0].x = sat_x(px);      p->v[0].y = sat_y(py);
+                p->v[1].x = sat_x((LD)px + w);  p->v[1].y = sat_y((LD)py + h);  break;
+    case 0x600: p->v[0].x = sat_x((LD)px - hw); p->v[0].y = sat_y(py);
+                p->v[1].x = sat_x((LD)px + hw); p->v[1].y = sat_y((LD)py + hh); break;
+    case 0x700: p->v[0].x = sat_x((LD)px - w);  p->v[0].y = sat_y(py);
+                p->v[1].x = sat_x(px);      p->v[1].y = sat_y((LD)py + h);  break;
+    case 0x900: p->v[0].x = sat_x(px);      p->v[0].y = sat_y((LD)py - hh);
+                p->v[1].x = sat_x((LD)px + w);  p->v[1].y = sat_y((LD)py + hh); break;
+    case 0xb00: p->v[0].x = sat_x((LD)px - w);  p->v[0].y = sat_y((LD)py - hh);
+                p->v[1].x = sat_x(px);      p->v[1].y = sat_y((LD)py + hh); break;
+    case 0xd00: p->v[0].x = sat_x(px);      p->v[0].y = sat_y((LD)py - h);
+                p->v[1].x = sat_x((LD)px + w);  p->v[1].y = sat_y(py);          break;
+    case 0xe00: p->v[0].x = sat_x((LD)px - hw); p->v[0].y = sat_y((LD)py - h);
+                p->v[1].x = sat_x((LD)px + hw); p->v[1].y = sat_y(py);          break;
+    case 0xf00: p->v[0].x = sat_x((LD)px - w);  p->v[0].y = sat_y((LD)py - h);
+                p->v[1].x = sat_x(px);      p->v[1].y = sat_y(py);          break;
+    default:    p->v[0].x = sat_x((LD)px - hw); p->v[0].y = sat_y((LD)py - hh);
+                p->v[1].x = sat_x((LD)px + hw); p->v[1].y = sat_y((LD)py + hh); break;
+    }
+}
+
+/* The same anchors rotated: v0..v3 in perimeter order. The sums keep the original's grouping
+ * (left to right as written); cs*a and sn*a are extended-precision products except where noted. */
+static void sprite_quad(uint32_t mode, const float *pos, float w, float h, float hw, float hh,
+                        float sn, float cs, HglPoly *p)
+{
+    float px = pos[0], py = pos[1];
+#define CS(a) ((LD)cs * (a))
+#define SN(a) ((LD)sn * (a))
+#define V(i, ex, ey) (p->v[i].x = sat_x(ex), p->v[i].y = sat_y(ey))
+    switch (mode) {
+    case 0x500:
+        V(0, px, py);
+        V(1, px + CS(w), py - SN(w));
+        V(2, px + CS(w) + SN(h), py - SN(w) + CS(h));
+        V(3, px + SN(h), py + CS(h));
+        break;
+    case 0x600:
+        V(0, px - CS(hw), py + SN(hw));
+        V(1, px + CS(hw), py - SN(hw));
+        V(2, px + CS(hw) + SN(h), py - SN(hw) + CS(h));
+        V(3, px - CS(hw) + SN(h), py + CS(h) + SN(hw));
+        break;
+    case 0x700:
+        V(0, px - CS(w), py + SN(w));
+        V(1, px, py);
+        V(2, px + SN(h), py + CS(h));
+        V(3, px - CS(w) + SN(h), py + CS(h) + SN(w));
+        break;
+    case 0x900: {
+        float snw = SN(w);                    /* spilled to a float local at 0x445049 */
+        V(0, px - SN(hh), py - CS(hh));
+        V(1, px - SN(hh) + CS(w), py - CS(hh) - snw);
+        V(2, px + SN(hh) + CS(w), py - snw + CS(hh));
+        V(3, px + SN(hh), py + CS(hh));
+        break;
+    }
+    case 0xb00:
+        V(0, px - SN(hh) - CS(w), py - CS(hh) + SN(w));
+        V(1, px - SN(hh), py - CS(hh));
+        V(2, px + SN(hh), py + CS(hh));
+        V(3, px - CS(w) + SN(hh), py + CS(hh) + SN(w));
+        break;
+    case 0xd00:
+        V(0, px - SN(h), py - CS(h));
+        V(1, px - SN(h) + CS(w), py - CS(h) - SN(w));
+        V(2, px + CS(w), py - SN(w));
+        V(3, px, py);
+        break;
+    case 0xe00:
+        V(0, px - CS(hw) - SN(h), py - CS(h) + SN(hw));
+        V(1, px - SN(h) + CS(hw), py - CS(h) - SN(hw));
+        V(2, px + CS(hw), py - SN(hw));
+        V(3, px - CS(hw), py + SN(hw));
+        break;
+    case 0xf00:
+        V(0, px - CS(w) - SN(h), py - CS(h) + SN(w));
+        V(1, px - SN(h), py - CS(h));
+        V(2, px, py);
+        V(3, px - CS(w), py + SN(w));
+        break;
+    default:
+        V(0, px - CS(hw) - SN(hh), py - CS(hh) + SN(hw));
+        V(1, px - SN(hh) + CS(hw), py - CS(hh) - SN(hw));
+        V(2, px + CS(hw) + SN(hh), py - SN(hw) + CS(hh));
+        V(3, px - CS(hw) + SN(hh), py + CS(hh) + SN(hw));
+        break;
+    }
+#undef V
+#undef SN
+#undef CS
+}
+
+/* Sprite at pos = {x, y, z, scale} in Saturn screen units, attr = {flagsLo, tex, flagsHi, col555}.
+ * The size is the texture's (w+1, h+1) * scale; a negative scale s instead gives a square of
+ * side -s / depth * g_focalHalfW (depth clamped to [g_nearZ, g_farZ]). attr[0] & 0xf00 picks the
+ * anchor. angle 0: an axis-aligned slot 12 sprite; otherwise a rotated slot 11 quad. */
+void __cdecl re_Gfx_DrawSpriteRot(const float *pos, const void *attr_, int16_t angle)
+{
+    const uint16_t *attr = attr_;
+    float sn = Math_SinLut(angle);
+    float cs = Math_CosLut(angle);
+    const uint16_t *texrec = (const uint16_t *)(MEM(uint8_t *, 0x52b8a4) + (uint32_t)attr[1] * 16);
+    float w = (int32_t)(texrec[0] + 1);
+    float h = (int32_t)(texrec[1] + 1);
+    if (r3d_fbits(pos[3]) > 0x80000000u) {
+        float depth = !(pos[2] >= g_nearZ) ? g_nearZ : pos[2] > g_farZ ? g_farZ : pos[2];
+        w = h = -(LD)pos[3] / depth * g_focalHalfW;
+    } else {
+        w = (LD)pos[3] * w;
+        h = (LD)pos[3] * h;
+    }
+    float hw = (LD)w * K_HALF;
+    float hh = (LD)h * K_HALF;
+    uint32_t mode = attr[0] & 0xf00;
+    HglPoly p;
+    int32_t d;
+    int far_leak = 0;
+
+    if (angle == 0) {
+        sprite_rect(mode, pos, w, h, hw, hh, &p);
+        if (pos[2] > g_farZ) {
+            /* `fld g_farZ; fist`: rounded, no priority base, and the value is left on the x87
+             * stack (re-pushed below, after the call). */
+            d = r3d_fistp(g_farZ);
+            far_leak = 1;
+        } else {
+            d = r3d_ftol(pos[2]) + g_priorityBase;
+        }
+        p.v[3].w = p.v[2].w = p.v[1].w = p.v[0].w = d;
+        float fd = (LD)d;
+        memcpy(&p.v[3].extra, &fd, 4); memcpy(&p.v[2].extra, &fd, 4);
+        memcpy(&p.v[1].extra, &fd, 4); memcpy(&p.v[0].extra, &fd, 4);
+        p.flags = (attr_flags(attr) & ~6u) | 1;
+        p.tex = attr[1];
+        p.col555 = attr[3];
+        p.c[0] = p.c[2] = p.c[1] = 0;
+        hgl_draw_sprite_as_444a3e((HglSprite *)&p);   /* v[2], v[3] x/y stay unset, as in the original */
+        if (far_leak) __asm__ volatile("flds %0" : : "m"(g_farZ));
+        return;
+    }
+
+    sprite_quad(mode, pos, w, h, hw, hh, sn, cs, &p);
+    d = pos[2] > g_farZ ? r3d_ftol(g_farZ) : r3d_ftol(pos[2]) + g_priorityBase;
+    p.v[3].w = p.v[2].w = p.v[1].w = p.v[0].w = d;
+    float fd = (LD)d;
+    memcpy(&p.v[3].extra, &fd, 4); memcpy(&p.v[2].extra, &fd, 4);
+    memcpy(&p.v[1].extra, &fd, 4); memcpy(&p.v[0].extra, &fd, 4);
+    p.flags = attr_flags(attr);
+    p.tex = attr[1];
+    p.col555 = attr[3];
+    p.c[0] = p.c[2] = p.c[1] = 0;
+    R3D_HGL_DRAWPOLY(&p);
+}
