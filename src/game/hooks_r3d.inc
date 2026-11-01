@@ -62,6 +62,7 @@ HOOK(0x00442360, Gfx_SetZDisplayLevel, 0)           /* r3d_proj.c */
 HOOK(0x00442400, R3d_TransformVerts, 0)             /* r3d_proj.c */
 HOOK(0x004424d0, R3d_QuadCentreOnScreen, 0)         /* r3d_proj.c */
 HOOK(0x00442530, R3d_DrawModel, 0)                  /* r3d_model.c */
+HOOK(0x00442930, R3d_NearClipSubdivide, 0)          /* r3d_model.c (asm entry + r3d_nc_body) */
 HOOK(0x00443c90, R3d_DrawModelNearClip, 0)          /* r3d_model.c */
 HOOK(0x00444240, R3d_PolyFacing, 0)                 /* r3d_model.c */
 HOOK(0x004442b0, R3d_VecFacing, 0)                  /* r3d_model.c */
@@ -69,6 +70,11 @@ HOOK(0x00444360, Gfx_DrawSpriteRot, 0)              /* r3d_sprite.c */
 HOOK(0x00445820, Gfx_DrawSaturnRect, 0)             /* r3d_sprite.c */
 HOOK(0x004459d0, Gfx_DrawSprite, 0)                 /* r3d_sprite.c */
 HOOK(0x00445bb0, R3d_ProjectVertex, 0)              /* r3d_proj.c */
+HOOK(0x00445cd0, Gfx_SetBackColor, 0)               /* r3d_proj.c */
+HOOK(0x00446270, Game_ResetStageCtx, 0)             /* frame.c */
+HOOK(0x00446290, Game_FrameCallback, 0)             /* frame.c */
+HOOK(0x004462b0, Game_CopyBlock4929f0, 0)           /* frame.c */
+HOOK(0x004462d0, Game_ClearTable4cf170, 0)          /* frame.c */
 /* UNVERIFIED: built and reviewed, but no recording executes them (docs/decomp-r3d.md section 1).
  * Enable only after a recording that reaches them passes. */
 #if 0

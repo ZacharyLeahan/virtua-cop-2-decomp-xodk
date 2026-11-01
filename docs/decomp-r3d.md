@@ -24,6 +24,12 @@ were run together on all three recordings: `RESULT identical`, state and draw.
   state and draw. The recordings only reach angle 0, anchor mode 0, positive scale, depth inside the far plane. Every other
   case (16 anchors x axis/rotated, negative/zero/-0 scale, near/far clamps, the x87 leak) passed an in-run A/B against a
   relocated copy of the original: 200000 random inputs, 0 differences (droplet `/work/lane-r3d/rotab.c`, see §4).
+- r3d-b3 added `R3d_NearClipSubdivide` (0x442930), `Gfx_SetBackColor` (0x445cd0) and the frame helpers `Game_ResetStageCtx`,
+  `Game_FrameCallback`, `Game_CopyBlock4929f0`, `Game_ClearTable4cf170` (0x446270-0x4462d0, in `frame.c`). `VC2RE_HOOKS=all` (the full pro working
+  tree, ACT's in-progress files included) on all three recordings: `RESULT identical`, state and draw. All six run in all three recordings
+  (`Game_CopyBlock4929f0` from ticks ~1500). 0x442930 also passed an in-run A/B against a relocated copy of the original: 20000 random
+  quads (depth 1..0x47, shading on/off, random stack prefill), 0 differences in the slot-11 polys (all 27 dwords) and x87 TOP
+  (droplet `/work/lane-r3d/ncab.c`).
 
 | Area | Functions |
 |---|---|
@@ -55,8 +61,6 @@ Some functions run in only part of the recordings:
 Nothing is in progress: every file in `src/game` that this lane owns builds, and nothing is half-written.
 
 **Left as original code:**
-- `0x442930` `R3d_NearClipSubdivide`. It reads uninitialised stack (§4), so a C version would have to
-  reproduce its exact frame layout, including the locals at the top of its frame.
 - `0x441000–0x4416a0`: actor callbacks and HUD result screen. They are in the address range but are not 3D.
 
 **Next candidates, in small batches:**
@@ -237,6 +241,12 @@ then draws `alpha` of the way between the last two lists.
   - `re_R3d_DrawObject` therefore calls its callees with the original esp (`call_at_sp`), and keeps the
     point buffers at the original frame addresses. Any future replacement of `0x443c90` or of the
     `R3d_DrawObject` callers must keep this. Otherwise the draw stream will differ in rare ticks.
+  - r3d-b3: `0x442930` is now C, and it **emulates the stale read frame-exactly** rather than pinning it (a pinned value would change
+    the draw stream). An asm entry (`r3d_model.c`) does the original `sub esp,0x1e0` and four pushes, then runs `r3d_nc_body` on a
+    private 64 KB stack (4 KB per level). The body writes every local at its original `[F+off]` and calls everything at F. The stack then
+    differs from the original only in return-address and saved-register slots, none inside a `[esp+0x8c]` window. So the callers' original-esp
+    and fixed-buffer workarounds are **still required**, not simplified: the dependence on the absolute stack is reproduced by design.
+  - Never call Win32 or `re_log` from the private-stack body: a log there killed the game silently (Wine stack checks). Log from a caller.
 - **Draw-hash builder identity.**
   - `drawhash.c` mixes the return address of slot 12 calls into the hash (0x4458f3, 0x445aa3, 0x444a3e).
   - The C sprite builders call the slot so that it returns through the original epilogue at that address

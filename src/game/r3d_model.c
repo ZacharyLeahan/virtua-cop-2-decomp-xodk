@@ -196,3 +196,134 @@ void __cdecl re_R3d_DrawModelNearClip(const void *objp, int depthBias)
         }
     }
 }
+
+/* 0x442930 R3d_NearClipSubdivide(corners, poly, attr, depth, depthBias): recursive split of a quad
+ * that crosses the near plane. Depth doubles per level (2 from R3d_DrawModelNearClip); above 0x20 it
+ * returns. It builds 11 view-space points (the corners and edge/diagonal midpoints, 0.5 * (a + b)),
+ * projects each (R3d_ProjectVertex) and handles four sub-quads in turn:
+ *   Q1 = points {0,1,2,3}, Q2 = {1,4,5,6}, Q3 = {3,6,7,8}, Q4 = {2,5,9,10}
+ * (0 = c0, 1 = m01, 2 = m02, 3 = m03, 4 = c1, 5 = m12, 6 = m13, 7 = m23, 8 = c3, 9 = c2, 10 = m23).
+ * A sub-quad with all four points in front goes the R3d_DrawModelAlt way (centre test, else the
+ * outcode edge table; fcomp order as in the Alt variant), then R3d_VecFacing on its first view
+ * point, then slot 11 with the flat shade computed once per call. One with some point in front
+ * recurses with the 12-float corner array at [esp+0x8c].
+ *
+ * ORIGINAL BUG, reproduced: the array at [esp+0x8c] is filled with the sub-quad's view points only
+ * for Q2..Q4 (and Q1's facing test uses point 0 directly), but Q1's recursion passes it too. So Q1's
+ * recursion reads whatever the stack held there: the previous call at the same depth (its Q4 corners),
+ * or junk from deeper calls (HGL, etc.). It cannot be pinned without changing the draw stream (a
+ * frame-size change in R3d_DrawObject moved one kind-1 object's polygons at stage-1 tick 432).
+ * So this replacement is frame-exact instead of emulating: an asm entry builds the original's frame
+ * (sub esp,0x1e0 and the same four register pushes, so even the saved-register slots match), then
+ * runs the C body on a private stack. The body writes every local at its original [F+off] address in
+ * the original order, and makes every call at the original esp F (r3d_call_at_sp). The stack bytes
+ * below the caller then evolve exactly as with the original, apart from return-address slots and the
+ * registers pushed by a nested level (neither is in any [esp+0x8c] window of this call tree).
+ * The quad's c[3] dword (F+0x68) and the HglPoly g[] words are never written, as in the original. */
+void __cdecl r3d_nc_body(uint8_t *F);
+static uint8_t r3d_nc_stack[0x10000] __attribute__((aligned(16)));
+uint8_t *r3d_nc_top = r3d_nc_stack + sizeof r3d_nc_stack;      /* 4 KB of private stack per level */
+__asm__(
+    ".text\n"
+    ".globl _re_R3d_NearClipSubdivide\n"
+    "_re_R3d_NearClipSubdivide:\n\t"
+    "subl $0x1e0, %esp\n\t"                 /* the original prologue: same frame, same pushes */
+    "pushl %ebx\n\tpushl %esi\n\tpushl %edi\n\tpushl %ebp\n\t"
+    "movl %esp, %ecx\n\t"                   /* F */
+    "movl _r3d_nc_top, %esp\n\t"
+    "pushl _r3d_nc_top\n\t"
+    "pushl %ecx\n\t"
+    "leal -0x1000(%esp), %eax\n\t"
+    "movl %eax, _r3d_nc_top\n\t"
+    "pushl %ecx\n\t"
+    "call _r3d_nc_body\n\t"
+    "addl $4, %esp\n\t"
+    "popl %ecx\n\t"
+    "popl _r3d_nc_top\n\t"
+    "movl %ecx, %esp\n\t"
+    "popl %ebp\n\tpopl %edi\n\tpopl %esi\n\tpopl %ebx\n\t"
+    "addl $0x1e0, %esp\n\t"
+    "ret\n");
+
+static inline void nc_copy3(void *dst, const void *src)
+{
+    uint32_t *d = dst; const uint32_t *s = src;
+    d[0] = s[0]; d[1] = s[1]; d[2] = s[2];
+}
+
+void __cdecl r3d_nc_body(uint8_t *F)
+{
+    const float *cn = *(const float **)(F + 0x1f4);
+    const void *poly = *(const void **)(F + 0x1f8);
+    const R3dAttr *attr = *(const R3dAttr **)(F + 0x1fc);
+    int32_t depth = *(int32_t *)(F + 0x200), bias = *(int32_t *)(F + 0x204);
+    if (depth > 0x20)
+        return;
+    HglPoly *hp = (HglPoly *)(F + 0x10);
+    float *sub = (float *)(F + 0x8c);                      /* 4 x 3 floats, the recursion's corners */
+    float *view = (float *)(F + 0xbc);                     /* 11 x 3 floats */
+    R3dScreenVert *scr = (R3dScreenVert *)(F + 0x140);     /* 11 x 16 bytes */
+    const float half = MEM(float, 0x44de54);               /* 0.5f */
+    /* point k: corner index (copy) or the midpoint of two corners */
+    static const int8_t pa[11] = { 0, 0, 0, 0, 1, 2, 3, 3, 3, 2, 3 };
+    static const int8_t pb[11] = { -1, 1, 2, 3, -1, 1, 1, 2, -1, -1, 2 };
+    static const uint8_t quad[4][4] = { { 0, 1, 2, 3 }, { 1, 4, 5, 6 }, { 3, 6, 7, 8 }, { 2, 5, 9, 10 } };
+    R3dFrameCall c;
+
+    for (int k = 0; k < 11; k++) {
+        float *v = view + 3 * k;
+        const float *a = cn + 3 * pa[k];
+        if (pb[k] < 0) {
+            nc_copy3(v, a);
+        } else {
+            const float *b = cn + 3 * pb[k];
+            v[0] = ((long double)a[0] + b[0]) * half;
+            v[1] = ((long double)a[1] + b[1]) * half;
+            v[2] = ((long double)a[2] + b[2]) * half;
+        }
+        c = (R3dFrameCall){ (void *)VA_R3d_ProjectVertex, 3, { (uint32_t)v, (uint32_t)&scr[k], (uint32_t)bias } };
+        r3d_call_at_sp(F, &c);
+    }
+
+    int32_t shade = 0;
+    for (int q = 0; q < 4; q++) {
+        for (int i = 0; i < 4; i++)
+            hp->v[i] = *(const HglVtx *)&scr[quad[q][i]];
+        if (q == 0) {
+            hp->flags = (uint32_t)attr->flagsHi << 16 | attr->flagsLo;
+            hp->tex = attr->tex;
+            hp->col555 = attr->col555;
+            if (g_cfgShading != 0 && !(hp->flags & 0x40000000)) {
+                c = (R3dFrameCall){ (void *)VA_R3d_PolyShade, 1, { (uint32_t)poly } };
+                shade = (int16_t)r3d_call_at_sp(F, &c);
+            }
+        } else {
+            for (int i = 0; i < 4; i++)
+                nc_copy3(sub + 3 * i, view + 3 * quad[q][i]);
+        }
+        int inFront = (hp->v[0].w > 0) + (hp->v[1].w > 0) + (hp->v[2].w > 0) + (hp->v[3].w > 0);
+        if (inFront == 4) {
+            c = (R3dFrameCall){ (void *)VA_R3d_QuadCentreOnScreen, 1, { (uint32_t)hp->v } };
+            int visible = r3d_call_at_sp(F, &c) != 0;
+            if (!visible) {
+                const R3dScreenVert *s = (const R3dScreenVert *)hp->v;
+                uint32_t c0 = outcode(&s[0], 1), c1 = outcode(&s[1], 1);
+                uint32_t c2 = outcode(&s[2], 1), c3 = outcode(&s[3], 1);
+                visible = edge_may_show(c0, c1) || edge_may_show(c1, c2) || edge_may_show(c2, c3)
+                       || edge_may_show(c3, c0) || edge_may_show(c0, c2);
+            }
+            if (!visible)
+                continue;
+            c = (R3dFrameCall){ (void *)VA_R3d_VecFacing, 2, { (uint32_t)poly, (uint32_t)(q == 0 ? view : sub) } };
+            if (r3d_call_at_sp(F, &c) == 0 && !(attr->flagsLo & 0x8000))
+                continue;
+            hp->c[0] = hp->c[2] = hp->c[1] = shade;
+            c = (R3dFrameCall){ MEM(void *, VA_g_hgl_DrawPoly), 1, { (uint32_t)hp } };
+            r3d_call_at_sp(F, &c);                  /* HGL slot 11 (stdcall) */
+        } else if (inFront != 0) {
+            c = (R3dFrameCall){ (void *)VA_R3d_NearClipSubdivide, 5,
+                                { (uint32_t)sub, (uint32_t)poly, (uint32_t)attr, (uint32_t)(depth * 2), (uint32_t)bias } };
+            r3d_call_at_sp(F, &c);                  /* Q1: sub[] not written yet (original bug) */
+        }
+    }
+}

@@ -174,3 +174,16 @@ void __cdecl re_R3d_DrawObjectAlt(const void *obj)
     R3d_TransformVerts(obj, view, screen, g_priorityBase);
     R3d_DrawModelAlt(obj, view, screen);
 }
+
+/* 0x445cd0 Gfx_SetBackColor(r, g, b): HGL slot 13 (stdcall) with a 4-dword block {r, b, g, ?}
+ * (sign-extended shorts, in the HGL R, B, G order). The 4th dword is never written, as in the
+ * original (drawhash hashes only the first 3). */
+void __cdecl re_Gfx_SetBackColor(int16_t r, int16_t g, int16_t b)
+{
+    int32_t c[4];
+    c[1] = b;
+    c[2] = g;
+    c[0] = r;
+    typedef uint32_t (__stdcall *HglFn)(void *);
+    MEM(HglFn, VA_g_hgl_SetBackColor)(c);   /* HGL slot 13 */
+}
