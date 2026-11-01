@@ -16,6 +16,7 @@ HOOK(0x00446210, Game_Frame, 0)                     /* frame.c */
 #include "hooks_r3d.inc"
 #include "hooks_sys.inc"
 #include "hooks_act.inc"
+#include "hooks_misc.inc"
 /* ---- test-only ---- */
 HOOK(0x004411e0, Mot_SelectTable_BROKEN, HOOK_TEST) /* broken.c: off-by-one + ignores index 2 */
 HOOK(0x004411e0, Mot_SelectTable_LATE, HOOK_TEST)   /* broken.c: wrong copy count for table 2 */

@@ -31,6 +31,9 @@ set_source_files_properties(${VC2_SYS_SOURCES} PROPERTIES COMPILE_OPTIONS "-mpre
 # Lane ACT (actor callbacks): same reason; no sibling-call jumps either, so callees run at the original call depth.
 file(GLOB VC2_ACT_SOURCES ${CMAKE_SOURCE_DIR}/src/game/act_*.c)
 set_source_files_properties(${VC2_ACT_SOURCES} PROPERTIES COMPILE_OPTIONS "-mpreferred-stack-boundary=2;-fno-optimize-sibling-calls")
+# Lane MISC (coverage-driven batch): same stale-stack reasons as SYS/ACT.
+file(GLOB VC2_MISC_SOURCES ${CMAKE_SOURCE_DIR}/src/game/misc_*.c)
+set_source_files_properties(${VC2_MISC_SOURCES} PROPERTIES COMPILE_OPTIONS "-mpreferred-stack-boundary=2;-fno-optimize-sibling-calls")
 
 add_library(vc2re SHARED
   src/harness/main.c
@@ -47,7 +50,7 @@ target_compile_options(vc2re PRIVATE ${VC2_CFLAGS})
 set_target_properties(vc2re PROPERTIES PREFIX "" OUTPUT_NAME vc2re)
 # fixed image base well away from the EXE (0x400000-0x83f000) and the 0x10000000 plug-ins
 target_link_options(vc2re PRIVATE -static-libgcc -Wl,--image-base,0x61000000)
-target_link_libraries(vc2re PRIVATE kernel32 user32)
+target_link_libraries(vc2re PRIVATE kernel32 user32 winmm)
 
 add_library(dinput_proxy SHARED src/proxy/dinput_proxy.c src/proxy/dinput.def)
 target_compile_options(dinput_proxy PRIVATE ${VC2_CFLAGS})

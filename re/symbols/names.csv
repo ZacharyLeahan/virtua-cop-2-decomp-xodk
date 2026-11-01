@@ -631,3 +631,17 @@ address,kind,name,comment,module
 0x0041c2a0,func,Obj_State41c2a0,"state of 0x41c070 objects (act-b4)",ppj2dd
 0x00422d90,func,Obj_Init422d90,"stage 1 entry 3 init (act-b4)",ppj2dd
 0x00422e90,func,Obj_State422e90,"state of 0x422d90 objects (act-b4)",ppj2dd
+0x00410660,func,Hud_ClearPlayerText,"V: blank one player's HUD text column (22 spaces on rows 0..0x1d, skipping 4/5/6) (misc-b1)",ppj2dd
+0x00410870,func,Spring_SetState,"V: set spring position (+0x00) and velocity (+0x0c) from two vec3s, scale 1 (+0x40), phase 0 (+0x44) (misc-b1)",ppj2dd
+0x00410b00,func,Input_DecMenuPad,"V: digital-pad port -> menu nav {vert,horiz,confirm/cancel} (dispatch id 0x02) (misc-b1)",ppj2dd
+0x00410b60,func,Input_DecMenuMouse,"V: accumulate dX/dY at 0x45fbfc/0x45fbf8 -> coarse menu nav (dispatch id 0xe3) (misc-b1)",ppj2dd
+0x00412060,func,HitMarker_Spawn,"V: spawn the per-player hit-marker event (0x28 body, handler 0x4120c0) at the impact point (misc-b1)",ppj2dd
+0x004122a0,func,HitMarker_DrawIcon,"V: draw the hit-marker HUD sprite (table 0x4623dc) at data+0x14/+0x18 (misc-b1)",ppj2dd
+0x00412300,func,HitMarker_UpdateAim,"V: on shot hit turn the marker into recoil (type--, velocity toward +-144/77) (misc-b1)",ppj2dd
+0x00412d00,func,Secret_CodeBoot,"V: boot-logo secret button code (table 0x46c458), unlock Extra (*0x786aa0=3) (misc-b1)",ppj2dd
+0x00412d70,func,Secret_CodeTitle,"V: title secret button code (table 0x46c468, P1 gun + P2 pad), unlock Extra (misc-b1)",ppj2dd
+0x00413260,func,Effect_SpawnA,"V: spawn actor burst effect (0x3c body, handler 0x4132d0, chains 0x4135b0) (misc-b1)",ppj2dd
+0x00413420,func,Effect_SpawnB,"V: spawn actor burst effect (0x3c body, handler 0x413490) (misc-b1)",ppj2dd
+0x004135b0,func,Effect_SpawnC,"V: spawn actor burst effect (0x3c body, handler 0x413620) (misc-b1)",ppj2dd
+0x00413780,func,Effect_SpawnD,"V: spawn actor burst effect (0x3c body, handler 0x4137f0) (misc-b1)",ppj2dd
+0x00413960,func,Enemy_PlayerHit,"V: shot on current actor (0x4dcdd9): set that player's 0x14 hit timer + counter, clear shootable (misc-b1)",ppj2dd

@@ -1,0 +1,23 @@
+You are batch agent `misc-b1`, in a new lane MISC for coverage-driven batches.
+
+## Task
+Decompile these 16 functions, all executed by the recordings per re/coverage.csv, into new file(s) src/game/misc_*.c (for example misc_410.c), with hook lines in src/game/hooks_misc.inc (it is already included from hooks.inc):
+0x410870 0x410820 0x410b00 0x410b60 0x413960 0x410660 0x412060 0x412720(CdAudio_Open) 0x412300 0x4122a0 0x412d00 0x413420 0x413260 0x4135b0 0x413780 0x412d70
+
+Before starting, append each one to re/claims.txt as `0xADDR misc-b1`.
+
+Steps:
+1. For each function:
+   - read its decompile and the disassembly (the Ghidra project tarball is on the droplet; see docs/decomp-r3d.md §4, or ask Ghidra headless with re/ghidra_scripts/DecompOne.java and Dis.java);
+   - work out what it does and give it a real name;
+   - write clean C with comments;
+   - add the HOOK line.
+   Functions that turn out to be Win32/MCI wrappers (CdAudio_*) should still be replaced, but keep the same Win32 calls in the same order.
+2. Build and verify with every enabled hook of all lanes on: run `tools/act/verify.sh all` in your workspace /work/lane-act (Xvfb :93) on arcade-stage1 arcade-stage2 arcade-stage3 freeplay-beginner. The 4th recording carries its own vcop2.ini; see docs/recordings.md.
+3. Bisect any divergence. Fix it, or move the function to an UNVERIFIED block (a `//`-commented HOOK line) with a one-line reason.
+4. Remove your claims, append the names to re/symbols/names.csv, run tools/progress.py, and add any new gotchas as one-liners at the end of docs/decomp-act.md §4.
+
+Another batch, `ver-b1`, is concurrently editing hooks_sys.inc, hooks_act.inc, hooks_r3d.inc, tools/act/verify.sh and docs/batch-agent.md, using /work/lane-sys. Don't edit those files. If their in-progress edits break your build, use them at git HEAD (`git show HEAD:path`) in your droplet copy and say so. Time box: 70 minutes.
+
+## Report (at most 150 words)
+Functions verified, re-parked and failed (with reasons), and new gotchas.
