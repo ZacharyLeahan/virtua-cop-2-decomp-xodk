@@ -89,7 +89,7 @@ address,kind,name,comment,module
 0x0042cc90,func,Net_SyncInput,"V: exchanges port data with the remote player each tick",ppj2dd
 # ---------------- gameplay (in-game sub-state 9) ----------------
 0x004296d0,func,Camera_Update,"G: updates camera struct 0x4db8b0 (rail / CAMMOV)",ppj2dd
-0x00414b10,func,Enemy_UpdateAll,"G: loops 0x5d0-byte actor records at 0x52bbe0",ppj2dd
+0x00414b10,func,Enemy_UpdateAll,"V: per tick, 7 steps for each of the 10 active Enemy slots (enm-b1)",ppj2dd
 0x0042a2f0,func,SceneEvent_Update,"G: walks event list keyed on stage timer 0x4db8d8",ppj2dd
 0x0041bfe0,func,Task_RunPhase10,"G: runs task list entries with flag 0x10",ppj2dd
 0x0041c010,func,Task_RunPhase20,"G: runs task list entries with flag 0x20 then compacts",ppj2dd
@@ -142,7 +142,7 @@ address,kind,name,comment,module
 0x004cf168,label,g_tickCounter,"V: incremented once per Game_Frame",ppj2dd
 0x004db8d8,label,g_stageTimer,"G: per-stage frame counter used by scripts",ppj2dd
 0x004db8b0,label,g_camera,"G",ppj2dd
-0x0052bbe0,label,g_actors,"G: 0x5d0-byte enemy/actor records",ppj2dd
+0x0052bbe0,label,g_actors,"V: 10 x 0x5d0-byte Enemy records (enm.h)",ppj2dd
 0x004cf1c0,label,g_player1,"G: 0x44-byte player record",ppj2dd
 0x004cf204,label,g_player2,"G",ppj2dd
 0x0052b8f0,label,g_port1,"G: decoded input port, 0x50 bytes",ppj2dd
@@ -199,11 +199,11 @@ address,kind,name,comment,module
 # ---------------- pointer tables in .data (FindPointerTables.java; see docs/re-notes.md section 7) ----------------
 0x00451930,label,tbl_StateFns_403a60,"G: 6-entry state/handler pointer table, used by caseD_1",ppj2dd
 0x004519e0,label,tbl_StateFns_404080,"G: 2-entry state/handler pointer table, used by FUN_00404080",ppj2dd
-0x00459478,label,tbl_StateFns_40b350,"G: 6-entry state/handler pointer table, used by FUN_0040b350",ppj2dd
+0x00459478,label,tbl_EnemyDraw,"V: 3 pairs {build bones 0x40acc0, draw parts}, by Enemy.drawKind (Enemy_Draw)",ppj2dd
 0x0045fc08,label,tbl_ModeDispatch_45fc08,"G: 2 entries read by Game_ModeDispatch (mode sub-handlers)",ppj2dd
 0x00461640,label,tbl_ActorCallbacks_461640,"G: 28 callbacks, begins with the common actor/task set 41b450,4310e0,422980,422d90,41c070",ppj2dd
 0x0046d858,label,tbl_ActorCallbacks_46d858,"G: 16 callbacks, begins with the common actor/task set 41b450,4310e0,422980,422d90,41c070",ppj2dd
-0x0046d8a8,label,tbl_ActorCallbacks_46d8a8,"G: 26 actor/task callbacks in the .data actor-definition area",ppj2dd
+0x0046d8a8,label,tbl_EnemyState,"V: enemy state functions indexed by Enemy.state (Enemy_SetStateFn 0x415e30)",ppj2dd
 0x0046d914,label,tbl_ActorCallbacks_46d914,"G: 19 actor/task callbacks in the .data actor-definition area",ppj2dd
 0x0046d964,label,tbl_ActorCallbacks_46d964,"G: 29 actor/task callbacks in the .data actor-definition area",ppj2dd
 0x00475c60,label,tbl_ActorCallbacks_475c60,"G: 11 actor/task callbacks in the .data actor-definition area",ppj2dd
@@ -561,3 +561,20 @@ address,kind,name,comment,module
 0x00440750,func,Obj_Init440750,"V: stage 2 b7: link by variant, matrix -> 0x440480",ppj2dd
 0x004408d0,func,Obj_State4408d0,"V: stage 2 b20 state (3 phases), calls 0x4407d0",ppj2dd
 0x00440970,func,Obj_Init440970,"V: stage 2 b20: offsets +-0.7, link=g_stageObjs[variant] -> 0x4408d0",ppj2dd
+0x0040a9b0,func,Enemy_Init,"V: reset an Enemy slot (identity matrices, pos, heading)",ppj2dd
+0x0040acc0,func,Enemy_BuildBones,"V: 16 bone matrices from rootMtx, type skeleton and joint angles",ppj2dd
+0x0040b350,func,Enemy_Draw,"V: tbl_EnemyDraw pair by drawKind",ppj2dd
+0x0040b570,func,Enemy_TickBody,"V: motion, root matrix, projection, draw, hit test",ppj2dd
+0x0040b610,func,Enemy_HitTest,"V: gun hit test for both ports",ppj2dd
+0x0040b6a0,func,Enemy_HitTestCoarse,"V: 2 static spheres at 0x459428",ppj2dd
+0x0040b710,func,Enemy_HitTestParts,"V: nearest of 21 type hit spheres -> hitBone/hitPart",ppj2dd
+0x004146b0,func,Enemy_SpawnWave,"V: wave advance and spawn from the spawn list 0x52b330",ppj2dd
+0x00414830,func,Enemy_Spawn,"V: spawn one EnemySpawnRec into a free slot",ppj2dd
+0x00415d70,func,Enemy_RunState,"V: fn(e) then Enemy_RunAi",ppj2dd
+0x00415e30,func,Enemy_SetStateFn,"V: fn = tbl_EnemyState[state]",ppj2dd
+0x00415f50,func,Enemy_Attach,"V: attachMtx/pos from the stage object the enemy rides",ppj2dd
+0x00426e50,func,Enemy_RootMatrix,"V: rootMtx (+0xa4) = enemy world transform; worldPos/worldVel",ppj2dd
+0x00426f40,func,Enemy_Project,"V: viewPos, screen, onScreen",ppj2dd
+0x00431df0,func,Shot_HitSphere,"V: screen-space shot vs projected sphere",ppj2dd
+0x0043dee0,func,Enemy_RunAi,"V: AI class step by kind & 0x38",ppj2dd
+0x004175f0,func,Enemy_LoadScene,"G: fills the spawn list 0x52b330 from the scene table",ppj2dd

@@ -10,8 +10,7 @@ There are at least two kinds of "actor" record in PPJ2DD; the `tbl_ActorCallback
 
 - **Stage objects** (`g_stageObjs`, 0x4dd160): a static array of **25 x 0x858-byte** `StageObj` records (act.h). Props,
   vehicles, doors, effects; anything a stage script places. This lane's tables drive them.
-- Enemies (`g_actors`, 0x52bbe0, 0x5d0-byte records, used by `Camera_SelectTargets` in camera.c) are a separate pool and
-  are not covered here yet.
+- **Enemies** (`g_actors`, 0x52bbe0, 10 x 0x5d0-byte `Enemy` records, enm.h) are a separate pool: section 1b.
 
 **Per-stage tables.** `g_stageCtx` (0x4cf164) points to the current stage context; `*(int16_t *)(g_stageCtx + 0x18)` is the
 stage number 0..7 that indexes three 8-entry pointer arrays in `.data`:
@@ -64,6 +63,64 @@ arcade-stage2 plays **stage 1** (table 0x475d70; behaviours 3,5,6,7,8,10), arcad
 The stage-0 spawns (0x4310e0, 0x430770, 0x430c30, 0x42f4c0, ...) also appear in the stage2 and stage3 runs: that is the attract demo before
 the course, not the course itself. So "stage N of the game" = stage number N-1; stages 3..7 are not reached by any recording.
 
+## 1b. Enemies [V where code was read; enm-b1]
+
+Sources: `src/game/enm.h` (Enemy, EnemyType, EnemyHitPart, EnemySpawnRec, EnemySpawnEntry), `src/game/act_enemy.c`.
+
+**Pool.** `g_actors` (0x52bbe0) = 10 x 0x5d0-byte `Enemy` records (0x52bbe0..0x52f600; 0x40a990 zeroes all 0xe88 dwords).
+Byte +0 = active. Not a linked list: every loop walks the 10 slots.
+
+**Spawning (scene script -> wave -> slot).**
+- `Enemy_LoadScene` 0x4175f0 [G name]: scene table = `*(g_stageCtx+0x20)[ctx+0x1a]`, entry `[ctx+0x1c]` (8 bytes: record list, +6 shuffle flag,
+  +7 hp-scaling flag -> 0x52b32c). It fills the **spawn list** 0x52b330 (8-byte `EnemySpawnEntry` {live, slot = -1, rec*}, count int16 0x52b43e)
+  from 0x24-byte `EnemySpawnRec` records ended by kind 0xff. So ctx+0x1a / +0x1c are the scene / rush point; this is the SCENE-script level.
+- `Enemy_SpawnWave` 0x4146b0 (per tick, from the gameplay tick 0x416d20, just before Enemy_UpdateAll): `g_stageCtx[0]` is the current wave.
+  If no entry of the wave is pending or alive, the wave advances and the wave delay ctx+0x14 reloads from ctx+0x12. While both delays
+  (ctx+0x14, ctx+0x10) are 0 it spawns pending entries of the wave; each spawn reloads ctx+0x10/+0x12 from rec+2, so one enemy per delay.
+  Entries with `rec->group > (int8)ctx[4]` are dropped. The entry index becomes `Enemy.prio` (+0xa, the camera's priority).
+- `Enemy_Spawn` 0x414830: first free slot; `type = tbl 0x4927f0[rec->type]`; `Enemy_Init` 0x40a9b0 (identity root + 16 bone matrices,
+  pos = attachOfs = rec pos, heading rec+0x18); copies the record fields (enm.h); hp = rec[3], scaled by float tbl 0x46d898[ctx[0xc]]
+  (difficulty) when 0x52b32c; `attach` (rec[6]) is resolved from a stage-object id (StageObj +0xb) to a g_stageObjs slot; state = 0 ->
+  `fn = tbl_EnemyState[0]`; weapon parts (0x40bb50); then the AI-class init by kind (8: 0x43d5e0, 0x10: 0x43e6d0, 0x18: 0x4260c0, 0x20: 0x436f10).
+
+**Per tick** (`Enemy_UpdateAll` 0x414b10, every active slot, in order):
+1. `Enemy_RunState` 0x415d70: `e->fn(e)`, then `Enemy_RunAi` 0x43dee0 (per AI class: 8 0x43d630, 0x10 0x43e7e0, 0x18 0x426100, 0x20 0x436fa0;
+   then 0x414600). **State functions**: `tbl_EnemyState` = 0x46d8a8 (was `tbl_ActorCallbacks_46d8a8`), indexed by `Enemy.state` (+8);
+   `Enemy_SetStateFn` 0x415e30 sets `fn = tbl[state]`. Entries 0 0x42af40, 1 0x414c00, 4 0x415070, 5 0x42b010, 9 0x414cd0, 0x21 0x42b0d0, ...
+   (0x1a is null). Coverage (stage1 recording): states 0, 4, 5, 9, 0x21 go through 0x415e30; kinds 1, 5, 0x40 spawn. State fns also store fn directly.
+2. 0x415f50 `Enemy_Attach` [G]: if attached (`attachObj != 0xff`): `attachMtx` (+0x598) = unit x translate(obj pos) x rot(obj rot; type 0x12
+   objects differ) x translate(attachOfs) x rotY(attachRot); `pos` = its translation; `rot[1] = obj rot.y + attachRot`.
+3. `Enemy_TickBody` 0x40b570: motion step 0x40ac10 (+0x44 frame, +0x4a request, 0x431a30 start, 0x431af0 apply into `joint[]`), **root
+   matrix 0x426e50**, projection 0x426f40 (`viewPos`, `screen`, `onScreen`), clears the hit result; if on screen: head tracking 0x427040,
+   **`Enemy_Draw` 0x40b350**, hit sparks 0x40b830, muzzle flash 0x40bb00, **`Enemy_HitTest` 0x40b610**; then motion events 0x40b970 (sounds,
+   muzzle flash, 0x431ee0 triggers).
+4. 0x414b90: `prevWorldPos = worldPos` while `(flags & 0xe) == 0`; otherwise releases the camera's target.
+5. 0x4165b0: nearest enemy (Manhattan, to 0x4db8b8) that was hit this tick -> 0x52b460 / 0x52b464.
+6. 0x416210: push-away from effect tasks (task type 3 in g_taskList). 7. 0x4163f0: stage-object riding rules (detach, follow).
+
+**World transform (for M7 interpolation).** The enemy's world transform is `rootMtx` (+0xa4), rebuilt every tick by 0x426e50 inside
+Enemy_TickBody: `Mat_PushUnit; translate(pos +0x18); rotY(rot[1]) rotX(rot[0]) rotZ(rot[2])` or, when attached, `load attachMtx (+0x598)`;
+then `translate(rootOfs +0x58)` (motion root offset; only y if +0xd7). `worldPos` (+0x70) = its translation and `worldVel` (+0x64) its delta.
+The 16 bone matrices `bone[]` (+0x13c, 0x30 each) are rebuilt by `Enemy_BuildBones` 0x40acc0 = first half of the draw pair, from rootMtx, the
+type skeleton (`type->skel`) and `joint[]` (+0xdc, int16 x3 per bone, written by the motion player). They are world-space and are
+also what the hit test uses, so they are rebuilt only for on-screen enemies and only during the tick. Inputs to interpolate: `pos`, `rot[3]`,
+`rootOfs`, `joint[16][3]` (or the resulting matrices), plus the stage object's pos/rot for attached enemies. Everything is computed in
+the update tick (draw and update are not separated), so an interpolating renderer must re-run 0x426e50 + 0x40acc0 from blended inputs,
+or blend `rootMtx` / `bone[]` between two ticks.
+
+**Draw.** `Enemy_Draw` 0x40b350: pair (0x459478)[drawKind & 0xf, or 2 if drawKind & 0x10] = {0x40acc0 build bones, 0x40b3a0 / 0x40b410 /
+0x40b470 draw}. 0x40b3a0 draws the 15 `partModel[i]` with `R3d_DrawObject` under (current view matrix x bone[1+i]). Hit sparks
+(0x40b830) and muzzle flash (0x40bb00, `muzzleMtx`) are drawn with R3d_DrawObject too. The current matrix on entry is the camera's.
+
+**Gun hit test.** `Enemy_HitTest` 0x40b610 (only `shootable == 1`, only on screen): for each player port that fired this tick (g_port1 0x52b8f0,
+g_port2 0x52b940; byte +2), `Enemy_HitTestCoarse` 0x40b6a0 tests 2 spheres (static 0x459428) and, if hit, `Enemy_HitTestParts` 0x40b710
+tests the 21 `EnemyHitPart` spheres of `type->hitParts` and keeps the one nearest the eye (|x|+|y|+|z| in view space). Sphere test
+`Shot_HitSphere` 0x431df0: centre through (view x bone) matrix, projected with g_focal / z; hit if the aim point (port +0x14/+0x16)
+is within (projected radius + port+0x30). Results for this tick: `hitBits` (+0x553: 1/2 coarse P1/P2, 0x10/0x20 part P1/P2),
+`hitBone` (+0x4cc), `hitPart` (+0x4c8). Port1 +0xe bit 0x10 forces a hit (debug). The state functions read these (state 9 follows a hit).
+**Scoring hooks** [G]: 0x413960 (via 0x414590) adds to per-player counters g_player1+0x29/+0x38 (or g_player2's, if hitBits & 0x20) for the
+enemy in 0x4dcdd9; entries are retired from the spawn list (`live = 0`) by states 0x415150, 0x4151d0, 0x415390. Not decompiled yet.
+
 ## 2. What is replaced
 
 act-b1 (table 46d858, `act_obj.c`): 16 written.
@@ -89,6 +146,12 @@ helpers 0x41b770, 0x41b7a0 (asset-ready tests, run in all three recordings), 0x4
 0x440970 and states 0x411340, 0x411e60, 0x4408d0.
 Left for later (in the recordings): 0x422d90 and 0x41c070 (large), states 0x41e9c0 (~0x3a0 bytes, of 0x41e950), 0x41edc0 (of 0x41ed70), 0x440480 (stage 2 b7 state,
 x87 juggling), 0x43f1a0 (b5 work-area init, ~190 insns), 0x42edf0/0x42f160/0x42f580 (stage 0 states), 0x4407d0, 0x41b0e0, 0x41b160, 0x41bc40, 0x41b2b0.
+
+enm-b1 (`act_enemy.c`, `enm.h`; section 1b): 12 written, **all verified** (all 244 enabled hooks, `RESULT identical`, state and draw, arcade-stage1/2/3, normal and ACT_COVERAGE builds; tools/m1 + src/harness at git HEAD because rec-b1 was editing them). All 12 run in all three recordings.
+- Enemy_Init 0x40a9b0, Enemy_Draw 0x40b350, Enemy_TickBody 0x40b570, Enemy_HitTest 0x40b610, Enemy_HitTestCoarse 0x40b6a0, Enemy_HitTestParts 0x40b710,
+  Enemy_SpawnWave 0x4146b0, Enemy_Spawn 0x414830, Enemy_UpdateAll 0x414b10, Enemy_RunState 0x415d70, Enemy_SetStateFn 0x415e30, Enemy_RunAi 0x43dee0.
+- Coverage of states via 0x415e30: 0, 4, 5, 9, 0x1d, 0x1e, 0x21; spawn kinds 1, 3, 5, 0x40. Next: the state functions of tbl_EnemyState (0x46d8a8),
+  Enemy_BuildBones 0x40acc0 (long, matrix-only), 0x426e50 / 0x426f40 (root matrix / projection, M7-relevant), 0x415f50, 0x40ac10 (motion), 0x4175f0.
 
 ## 3. Gotchas
 
@@ -132,3 +195,6 @@ x87 juggling), 0x43f1a0 (b5 work-area init, ~190 insns), 0x42edf0/0x42f160/0x42f
 - (act-b3) State functions are often inside a bigger Ghidra function; jump tables sit right after them (read with `objdump -s`). `call 0x448808` is
   `__ftol`, not rand: `(int32_t)(int64_t)(f * k) & 7` in C. Several states share a shape (asset test, impulse via Body_AddForce at attachment `work+0x84+12*i`,
   blink, deactivate at b09 > 0x5a): 0x411340, 0x41f0f0.
+- (enm-b1) Enemy hit test compares the |x|+|y|+|z| sum in x87 precision (`fcom` before `fstp`) and treats unordered as "less": `!(sum >= best)` on a
+  `long double`. 0x43dee0 tail-jumps to 0x414600 (no locals there, so a plain call is exact). Jump tables of 0x414830 / 0x43dee0 only map kinds 8/0x10/0x18/0x20.
+- (enm-b1) verify.sh's COV summary is empty for these runs ("binary file matches"): read COV lines with `grep -a COV runs/<tag>-<rec>/vc2re.log`.

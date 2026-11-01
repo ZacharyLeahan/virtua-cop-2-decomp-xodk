@@ -37,6 +37,19 @@ HOOK(0x0043f0d0, Obj_Init43f0d0, 0)     /* act_stage2.c */
 HOOK(0x00440750, Obj_Init440750, 0)     /* act_stage2.c */
 HOOK(0x004408d0, Obj_State4408d0, 0)    /* act_stage2.c */
 HOOK(0x00440970, Obj_Init440970, 0)     /* act_stage2.c */
+/* enm-b1 (act_enemy.c): the enemy pool g_actors (0x52bbe0) */
+HOOK(0x0040a9b0, Enemy_Init, 0)          /* act_enemy.c */
+HOOK(0x0040b350, Enemy_Draw, 0)          /* act_enemy.c */
+HOOK(0x0040b570, Enemy_TickBody, 0)      /* act_enemy.c */
+HOOK(0x0040b610, Enemy_HitTest, 0)       /* act_enemy.c */
+HOOK(0x0040b6a0, Enemy_HitTestCoarse, 0) /* act_enemy.c */
+HOOK(0x0040b710, Enemy_HitTestParts, 0)  /* act_enemy.c */
+HOOK(0x004146b0, Enemy_SpawnWave, 0)     /* act_enemy.c */
+HOOK(0x00414830, Enemy_Spawn, 0)         /* act_enemy.c */
+HOOK(0x00414b10, Enemy_UpdateAll, 0)     /* act_enemy.c */
+HOOK(0x00415d70, Enemy_RunState, 0)      /* act_enemy.c */
+HOOK(0x00415e30, Enemy_SetStateFn, 0)    /* act_enemy.c */
+HOOK(0x0043dee0, Enemy_RunAi, 0)         /* act_enemy.c */
 // ---- UNVERIFIED (act-b1): written and compiled, but no arcade-stage1/2/3 replay executes them (ACT_COVERAGE build).
 // Enable one only after a recording reaches it (stage 1 / stage 7 objects of table 46d858 / 475d70).
 // HOOK(0x00411520, Obj_Init411520, 0)                 /* act_obj.c */
