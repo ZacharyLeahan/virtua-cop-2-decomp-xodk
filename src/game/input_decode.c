@@ -686,3 +686,93 @@ void __cdecl re_Input_PortAttract(const uint8_t *player)
     }
     if (port->cursorFn != NULL) port->cursorFn(port);
 }
+
+/* ---- cursor sprite helpers (callee-less drawing code) ---- */
+typedef void (__cdecl *SpriteDrawFn)(float *v, uint32_t tex, uint32_t angle);
+#define SPRITE_DRAW ((SpriteDrawFn)(uintptr_t)0x444360)
+
+/* 0x40d330: draw one player's cursor sprite at (x, y) = words at +0x14/+0x16, depth = camera value + const */
+void __cdecl re_Cursor_DrawSprite(uint8_t *p)
+{
+    SYS_COV();
+    if (p[2] == 0) return;
+    float v[4];
+    int16_t x = *(int16_t *)(p + 0x14), y = *(int16_t *)(p + 0x16);
+    float depth = MEM(float, 0x4cf260) + MEM(float, 0x44d20c);
+    uint8_t style = p[0x3a];
+    v[0] = (float)x;
+    v[1] = (float)y;
+    v[2] = depth;
+    v[3] = 1.0f;
+    if (style == 4) SPRITE_DRAW(v, M32(0x459528), 0);
+    else SPRITE_DRAW(v, M32(0x459528 + (uint32_t)(int32_t)(int8_t)p[0] * 4), 0);
+}
+
+/* 0x40d300: draw the cursor sprite for each player whose cursor mode (byte +1) is 2 */
+void __cdecl re_Cursor_DrawBoth(void)
+{
+    SYS_COV();
+    if (M8(0x4cf1c1) == 2) CALL(void, __cdecl, 0x40d330, (uint32_t))(M32(0x4cf1cc));
+    if (M8(0x4cf205) == 2) CALL(void, __cdecl, 0x40d330, (uint32_t))(M32(0x4cf210));
+}
+
+/* 20 sprite slots of 0x1c bytes at 0x52b9a0: x y vx vy ay(float) angle(u16) spin(s16) tex(ptr) */
+#define SPR_SLOT(i) ((uint8_t *)(uintptr_t)(0x52b9a0 + (i) * 0x1c))
+
+/* 0x40d4a0: advance the flying sprites (gravity, spin); free one when it falls below y = 120 */
+void __cdecl re_Cursor_SpritesStep(void)
+{
+    SYS_COV();
+    for (int i = 0; i < 20; i++) {
+        uint8_t *s = SPR_SLOT(i);
+        if (*(uint32_t *)(s + 0x18) == 0) continue;
+        volatile float *f = (volatile float *)s;   /* each result is rounded to float in memory, as fstp does */
+        f[3] = f[4] + f[3];
+        f[0] = f[2] + f[0];
+        f[1] = f[1] + f[3];
+        *(uint16_t *)(s + 0x14) += *(uint16_t *)(s + 0x16);
+        if ((int32_t)*(uint32_t *)(s + 4) >= 0x42f00000) {
+            *(uint32_t *)(s + 0x18) = 0;
+            continue;
+        }
+        float v[4];
+        v[0] = f[0];
+        v[1] = f[1];
+        v[2] = MEM(float, 0x4cf260) - MEM(float, 0x44d21c);
+        v[3] = 1.0f;
+        SPRITE_DRAW(v, *(uint32_t *)(s + 0x18), *(uint16_t *)(s + 0x14));
+    }
+}
+
+/* 0x40d540: draw the flying sprites */
+void __cdecl re_Cursor_SpritesDraw(void)
+{
+    SYS_COV();
+    for (int i = 0; i < 20; i++) {
+        uint8_t *s = SPR_SLOT(i);
+        if (*(uint32_t *)(s + 0x18) == 0) continue;
+        float v[4];
+        v[0] = *(float *)s;
+        v[1] = *(float *)(s + 4);
+        v[2] = MEM(float, 0x4cf260);
+        v[3] = 1.0f;
+        /* the original passes eax with the high half left over from loading x */
+        SPRITE_DRAW(v, *(uint32_t *)(s + 0x18), (*(uint32_t *)s & 0xffff0000u) | *(uint16_t *)(s + 0x14));
+    }
+}
+
+/* 0x40ebe0 / 0x40ec60: HUD frame box, 16x16 at (a+2, b+2), animated style by tick & 7 (table at 0x4618d0 / 0x4618f0) */
+static void hud_box(int16_t a, int16_t b, uint32_t table)
+{
+    float r[4];
+    r[0] = (float)(a + 2);
+    r[1] = (float)(b + 2);
+    r[2] = (float)(a + 0x12);
+    r[3] = (float)(b + 0x12);
+    int32_t t = (int32_t)M32(0x4cf168);
+    int32_t s = t >> 31;
+    int32_t idx = ((((t ^ s) - s) & 7) ^ s) - s;
+    CALL(void, __cdecl, 0x445820, (float *, uint32_t, uint32_t))(r, M32(table + (uint32_t)idx * 4), 0);
+}
+void __cdecl re_Hud_Box0(int16_t a, int16_t b) { SYS_COV(); hud_box(a, b, 0x4618d0); }
+void __cdecl re_Hud_Box1(int16_t a, int16_t b) { SYS_COV(); hud_box(a, b, 0x4618f0); }

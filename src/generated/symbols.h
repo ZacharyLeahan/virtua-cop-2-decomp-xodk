@@ -101,14 +101,14 @@
 #define FUN_00403fd0 CALL(void, __cdecl, VA_FUN_00403fd0, (void)) /* [G] */
 #define VA_FUN_00404080 0x00404080u
 #define FUN_00404080 CALL(void, __cdecl, VA_FUN_00404080, (void)) /* [G] */
-#define VA_FUN_00404090 0x00404090u
-#define FUN_00404090 CALL(void, __cdecl, VA_FUN_00404090, (int)) /* [G] */
-#define VA_FUN_004040c0 0x004040c0u
-#define FUN_004040c0 CALL(void, __cdecl, VA_FUN_004040c0, (int, uint8_t)) /* [G] */
-#define VA_FUN_00404100 0x00404100u
-#define FUN_00404100 CALL(void, __cdecl, VA_FUN_00404100, (short)) /* [G] */
-#define VA_FUN_00404140 0x00404140u
-#define FUN_00404140 CALL(void, __cdecl, VA_FUN_00404140, (short, short, uint8_t *)) /* [G] */
+#define VA_Hud_DrawTableSprite 0x00404090u
+#define Hud_DrawTableSprite CALL(void, __cdecl, VA_Hud_DrawTableSprite, (int32_t)) /* [S] */
+#define VA_Hud_DrawPortIcon 0x004040c0u
+#define Hud_DrawPortIcon CALL(void, __cdecl, VA_Hud_DrawPortIcon, (int32_t, uint8_t)) /* [S] */
+#define VA_Hud_DrawSpritePair 0x00404100u
+#define Hud_DrawSpritePair CALL(void, __cdecl, VA_Hud_DrawSpritePair, (int16_t)) /* [S] */
+#define VA_Hud_DrawSpriteAt 0x00404140u
+#define Hud_DrawSpriteAt CALL(void, __cdecl, VA_Hud_DrawSpriteAt, (int16_t, int16_t, const void *)) /* [S] */
 #define VA_Body_AddForce 0x004041b0u
 #define Body_AddForce CALL(void, __cdecl, VA_Body_AddForce, (void *, const float *, const float *)) /* [S] */
 #define VA_Body_Collide 0x00404220u
@@ -227,8 +227,8 @@
 #define Camera_CheckTargets CALL(void, __cdecl, VA_Camera_CheckTargets, (void *)) /* [S] */
 #define VA_Camera_StartTracking 0x004089c0u
 #define Camera_StartTracking CALL(void, __cdecl, VA_Camera_StartTracking, (const uint8_t *, const uint8_t *)) /* [S] */
-#define VA_FUN_00408a50 0x00408a50u
-#define FUN_00408a50 CALL(void, __cdecl, VA_FUN_00408a50, (int, float *, float *)) /* [G] */
+#define VA_Body_ContactK 0x00408a50u
+#define Body_ContactK CALL(void, __cdecl, VA_Body_ContactK, (const void *, float *, const float *)) /* [S] */
 #define VA_FUN_00408b10 0x00408b10u
 #define FUN_00408b10 CALL(void, __fastcall, VA_FUN_00408b10, (uint32_t)) /* [G] */
 #define VA_FUN_00408b80 0x00408b80u
@@ -3092,8 +3092,8 @@
 #define R3d_VecFacing CALL(int, __cdecl, VA_R3d_VecFacing, (const void *, const float *)) /* [S] */
 #define VA_R3d_PolyShade 0x00444310u
 #define R3d_PolyShade CALL(short, __cdecl, VA_R3d_PolyShade, (const void *)) /* [S] */
-#define VA_FUN_00444360 0x00444360u
-#define FUN_00444360 CALL(void, __cdecl, VA_FUN_00444360, (float *, uint16_t *, short)) /* [G] */
+#define VA_Gfx_DrawSpriteRot 0x00444360u
+#define Gfx_DrawSpriteRot CALL(void, __cdecl, VA_Gfx_DrawSpriteRot, (const float *, const void *, int16_t)) /* [S] */
 #define VA_Gfx_DrawSaturnQuad 0x00445680u
 #define Gfx_DrawSaturnQuad CALL(void, __cdecl, VA_Gfx_DrawSaturnQuad, (const float *, const uint16_t *)) /* [S] */
 #define VA_Gfx_DrawSaturnRect 0x00445820u

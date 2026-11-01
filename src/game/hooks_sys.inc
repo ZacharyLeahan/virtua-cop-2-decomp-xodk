@@ -96,8 +96,18 @@ HOOK(0x00416d20, Demo_State1, 0)                    /* mode_dispatch.c */
 HOOK(0x00409650, Demo_State2, 0)                    /* mode_dispatch.c */
 HOOK(0x004096b0, Demo_State3, 0)                    /* mode_dispatch.c */
 HOOK(0x00432800, Demo_State4, 0)                    /* mode_dispatch.c */
+HOOK(0x0040d300, Cursor_DrawBoth, 0)               /* input_decode.c */
+HOOK(0x0040d330, Cursor_DrawSprite, 0)             /* input_decode.c */
+HOOK(0x0040d4a0, Cursor_SpritesStep, 0)            /* input_decode.c */
+HOOK(0x0040d540, Cursor_SpritesDraw, 0)            /* input_decode.c */
+HOOK(0x0040ebe0, Hud_Box0, 0)                      /* input_decode.c */
+HOOK(0x00424750, Arc_NameEntrySetup, 0)            /* mode_arcade.c */
 // ---- UNVERIFIED: replacements written but not proven by replay (not exercised by the recordings, or added after the
 // last full run). Move a line up only after tools/sys/verify.sh SYS passes with it. ----
+// HOOK(0x0040ec60, Hud_Box1, 0)                      /* input_decode.c */
+// HOOK(0x004247b0, Arc_NameEntryTick, 0)             /* mode_arcade.c */
+// HOOK(0x00417db0, Arc_RankInit, 0)                  /* mode_arcade.c */
+// HOOK(0x00417f50, Arc_RankTick, 0)                  /* mode_arcade.c */
 // HOOK(0x00446e70, File_MapWhole, 0)                  /* loaders_mids.c */
 // HOOK(0x00446fd0, Mids_Parse, 0)                     /* loaders_mids.c */
 // HOOK(0x004471d0, Mids_ConvertBlock, 0)              /* loaders_mids.c */

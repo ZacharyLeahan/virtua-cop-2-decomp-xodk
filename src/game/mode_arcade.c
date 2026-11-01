@@ -642,3 +642,181 @@ void __cdecl re_Arc_EndCard(void)
         if (*(uint8_t *)M32(0x7869f0) == 2) SETTINGS[0] = 2;
     }
 }
+
+/* ---- 0x424750: name-entry setup (sub-state 16 callee) ---- */
+void __cdecl re_Arc_NameEntrySetup(void)
+{
+    SYS_COV();
+    TIMER32 = 0;
+    M8(0x4dcddc) = 0;
+    M8(0x4dcdd9) = 0xff;
+    PROFILE[7] = 0;
+    M8(0x52b15f) = 0xff;
+    M8(0x52b15e) = 0xff;
+    C0(0x40eed0);
+    C0(0x4175c0);
+    C0(0x41a8d0);
+    C0(0x413950);
+    C0(0x446640);
+    C1(0x4379c0, 0x1f);
+    C0(0x418b40);
+    SUBSTATE++;
+}
+
+/* ---- 0x4247b0: name-entry per-tick body (sub-state 17 callee) ---- */
+void __cdecl re_Arc_NameEntryTick(void)
+{
+    SYS_COV();
+    TIMER32++;
+    uint8_t step = M8(0x4dcddc);
+    int16_t course = (int16_t)*(uint16_t *)(PROFILE + 0x18);
+    if (step & 1) {
+        int32_t idx = (int8_t)(step & 0xfe) + (course == 4 ? 24 : 0);
+        ((void (__cdecl *)(void))M32(0x47ff10 + (uint32_t)idx * 2))();
+    } else {
+        C0(0x424070);
+        C0(0x41a910);
+        M32(0x4ea1f8) += 8;
+        C0(0x4243c0);
+        C0(0x424190);
+        M8(0x4dcddc)++;
+    }
+    C0(0x441ac0);
+    C1(0x441af0, M16(0x4db8b2));
+    C1(0x441c00, M16(0x4db8b4));
+    C1(0x441d00, M16(0x4db8b6));
+    C4(0x404ea0, 0xbf3504f3u, 0xbf3504f3u, 0, 0x4cf270);
+    C0(0x441a70);
+    C0(0x440cd0);
+    C0(0x4243c0);
+    C0(0x414b10);
+    C0(0x41bfe0);
+    C0(0x41c010);
+    C0(0x440df0);
+    C0(0x401f10);
+    if (M8(0x52b454) != 0 || (uint16_t)course == 4)
+        C2(0x446650, TIMER32, (uint32_t)(uint16_t)course);
+}
+
+/* ---- 18: ranking screen setup (0x417db0) ---- */
+void __cdecl re_Arc_RankInit(void)
+{
+    SYS_COV();
+    C0(0x418b50);
+    C0(0x4019d0);
+    M8(0x52b481) = 1;
+    C1(0x4379c0, 0x11000e);
+    C1(0x437bb0, 2);
+    C3(0x437bc0, 0, 0, 0);
+    M8(0x52b8f3) = 1;
+    M8(0x52b943) = 1;
+    TIMER32 = 0x708;
+    PROFILE[7] = 1;
+    C0(0x429180);
+    PUSHCALL1_M16(0x442060, 0x4db8c4);
+    C1(0x41a650, 0x10);
+    C1(0x41a610, 0x11);
+    M8(0x52b15d) = 0;
+    M8(0x52b15c) = 0;
+    M8(0x52b153) = 0;
+    M8(0x52b152) = 0;
+    M32(0x52b158) = 0x437a0000;
+    for (uint32_t i = 0; i <= 1; i++) {
+        M16(0x52b168 + i * 3) = 0x1c1c;
+        M8(0x52b16a + i * 3) = 0x1c;
+    }
+    C0(0x4186b0);
+    C3(0x429900, 0x11, 3, 2);
+    for (uint32_t i = 0; i <= 1; i++) {
+        if (M8(0x52b15e + i) == 0xff) continue;
+        M32(0x52b920 + i * 0x50) = 0x41200000;
+        uint16_t x = (uint16_t)(i * 0x16);
+        C3(0x429900, (uint16_t)(x + 4), 0x1b, 2);
+        C3(0x429900, (uint16_t)(x + 9), 0x1b, 2);
+        C3(0x429900, (uint16_t)(x + 0xe), 0x1b, 2);
+        x += 2;
+        C3(0x429900, x, 0x15, 2);
+    }
+    SUBSTATE = 0x13;
+    C0(0x418b40);
+    C2(0x412690, 0x18, 0xf);
+}
+
+/* ---- 19: ranking screen tick (0x417f50) ---- */
+void __cdecl re_Arc_RankTick(void)
+{
+    SYS_COV();
+    float rect[4] = { 0.0f, 0.0f, 640.0f, 480.0f };
+    uint8_t n = 0;
+    C3(0x4459d0, (uint32_t)(uintptr_t)rect, 0x4c92b8, 0x4fffff);
+    C1(0x441840, 0x4c8948);
+    for (uint32_t i = 0; i <= 1; i++) {
+        uint32_t pl = PLAYER1 + i * 0x44;
+        if ((PLAYER_STATE(pl) & 0x1c) && M8(0x52b15e + i) != 0xff) {
+            C1(0x424040, 0x52b8f0 + i * 0x50);
+            uint32_t arg = M32(pl + 0xc);
+            M8(0x52b8f3 + i * 0x50) = 1;
+            C1(0x40d330, arg);
+            M8(0x52b152 + i) = 1;
+            n++;
+        } else {
+            PLAYER_STATE(pl) = 1;
+        }
+    }
+    M8(0x52b8e5) = (n == 2);
+    if (PLAYER_STATE(PLAYER1) != 1 || PLAYER_STATE(PLAYER2) != 1) {
+        C0(0x4181d0);
+        return;
+    }
+    uint8_t cl = M8(0x52b164);
+    if (cl != 1) {
+        C0(0x418ad0);
+        C0(0x418ad0);
+        C0(0x418ad0);
+        cl = M8(0x52b164);
+    }
+    if ((M16(0x52b8fe) & 0xc00) || (M16(0x52b94e) & 0xc00)) {
+        int32_t v = (int32_t)M32(0x4db984);
+        if (v > 0 && v <= 0x78) M32(0x4db984) = 1;
+        else if (v > 0x96 && v <= 0x10e) M32(0x4db984) = 0x96;
+    }
+    uint32_t sel;
+    int have = 1;
+    switch (M8(0x52b198)) {
+    case 0:
+        if (cl != 1) C1(0x4188a0, 0);
+        sel = 0x52b150;
+        break;
+    case 1:
+        if (cl != 1) C1(0x4188a0, 1);
+        sel = 0x52b151;
+        break;
+    case 2:
+        if (cl != 1) { C1(0x4188a0, 0); C1(0x4188a0, 1); }
+        sel = ((int32_t)M32(0x4db984) > 0x96) ? 0x52b150 : 0x52b151;
+        break;
+    case 3:
+        if (cl != 1) { C1(0x4188a0, 1); C1(0x4188a0, 0); }
+        sel = ((int32_t)M32(0x4db984) <= 0x96) ? 0x52b150 : 0x52b151;
+        break;
+    default:
+        have = 0;
+        sel = 0;
+        break;
+    }
+    if (have) {
+        C1(0x4463d0, (uint32_t)(int32_t)(int8_t)M8(sel));
+        cl = M8(0x52b164);
+    }
+    if (cl != 1 && M32(0x4b63d8) != 3) {
+        C1(0x4318c0, 1);
+        if (M32(0x4b63d8) == 3) return;
+    }
+    M8(0x52b164) = 1;
+    M32(0x4db984)--;
+    if (M32(0x4db984) == 0) {
+        C0(0x429b20);
+        SUBSTATE = 0x15;
+        C0(0x412710);
+    }
+}

@@ -305,6 +305,12 @@
 0x00404a20 void __cdecl Body_Step(uint8_t *actor, void *b);
 0x00404640 void __cdecl Body_Update(uint8_t *actor, void *b);
 0x00404220 void __cdecl Body_Collide(uint8_t *actor, float *centroid, float *velB, float *up, void *b);
+0x00444360 void __cdecl Gfx_DrawSpriteRot(const float *pos, const void *spr, int16_t angle);  // pos = {x, y, z, scale} Saturn units; angle 0 -> slot 12 sprite, else slot 11 poly
+0x00404140 void __cdecl Hud_DrawSpriteAt(int16_t x, int16_t y, const void *spr);
+0x00404090 void __cdecl Hud_DrawTableSprite(int32_t i);
+0x004040c0 void __cdecl Hud_DrawPortIcon(int32_t icon, uint8_t port);
+0x00404100 void __cdecl Hud_DrawSpritePair(int16_t x);
+0x00408a50 void __cdecl Body_ContactK(const void *b, float *out, const float *r);  // K = 1 + [r]x^T I^-1 [r]x (3x3)
 0x00443c90 void __cdecl R3d_DrawModelNearClip(const void *obj, int depthBias);
 0x00429020 void __cdecl Actor_FaceCamera(uint8_t *actor);
 0x00429180 void __cdecl Camera_Reset(void);

@@ -467,3 +467,19 @@ address,kind,name,comment,module
 0x0040c830,func,Input_PortStep,"V: one player's cursor update for this tick",ppj2dd
 0x0040c7d0,func,Input_PlayersUpdate,"V: per tick: step both players' ports",ppj2dd
 0x0040c8c0,func,Input_PortAttract,"V: cursor visibility + style cycling for a player's port",ppj2dd
+0x00424750,func,Arc_NameEntrySetup,"V: sub-state 16 callee: reset name-entry state, then sub-state 17",ppj2dd
+0x004247b0,func,Arc_NameEntryTick,"V: sub-state 17 callee: per-tick name-entry body (course 4 = 12-entry table at 0x47ff10 offset)",ppj2dd
+0x00417db0,func,Arc_RankInit,"V: sub-state 18: ranking screen setup, then sub-state 19",ppj2dd
+0x00417f50,func,Arc_RankTick,"V: sub-state 19: ranking screen tick; counts down 0x4db984 then sub-state 21",ppj2dd
+0x0040d300,func,Cursor_DrawBoth,"V: draw cursor sprite of each player in cursor mode 2",ppj2dd
+0x0040d330,func,Cursor_DrawSprite,"V: draw one player's cursor sprite via 0x444360",ppj2dd
+0x0040d4a0,func,Cursor_SpritesStep,"V: step and draw the 20 flying sprite slots at 0x52b9a0 (gravity, spin)",ppj2dd
+0x0040d540,func,Cursor_SpritesDraw,"V: draw the 20 flying sprite slots at 0x52b9a0",ppj2dd
+0x0040ebe0,func,Hud_Box0,"V: 16x16 animated HUD frame at (a+2,b+2), table 0x4618d0, via 0x445820",ppj2dd
+0x0040ec60,func,Hud_Box1,"V: same as Hud_Box0 with table 0x4618f0",ppj2dd
+0x00408a50,func,Body_ContactK,"G: contact matrix K = 1 + [r]x^T diag(1/I) [r]x for Body_Collide",ppj2dd
+0x00444360,func,Gfx_DrawSpriteRot,"V: sprite at pos {x,y,z,scale} (Saturn units), angle 0 -> slot 12 sprite, else rotated slot 11 poly; 16 anchor modes",ppj2dd
+0x00404140,func,Hud_DrawSpriteAt,"V: Gfx_DrawSpriteRot at integer (x,y), z = g_focal+1, scale 1 (1/6 for sprite 0x4616b0)",ppj2dd
+0x00404090,func,Hud_DrawTableSprite,"V: Hud_DrawSpriteAt with int8 xy table *0x4519b4 and sprite table *0x4519ac",ppj2dd
+0x004040c0,func,Hud_DrawPortIcon,"V: icon at (u16 0x4519a0[port], 60) if input port device byte is 0x25",ppj2dd
+0x00404100,func,Hud_DrawSpritePair,"V: sprites 0x4764d8/0x4764e8 at x-200 / x+200, y 84",ppj2dd
