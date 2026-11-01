@@ -177,3 +177,52 @@ Determinism (orig vs orig, `HOOKS=none`, `DRAWHASH=1`): **state identical over a
 identical (46,812,831 slot calls)** — `RESULT identical ticks=100726 draw=identical`. (Two replays must run on the
 *same* Wine prefix: two copies of the prefix at different paths give different module placement and hash differently
 from tick 1.)
+
+### The Expert stall: the course-2 tank boss (`rec-b5`)
+
+The stall at the end of `freeplay-beginner-full` is the **Expert (course 2) boss, a tank**, and it is *not* a glass pane or
+a target outside the |y| filter. Replaying to tick 63129 shows the boss: enemy slot 0, `kind` (+0x4ce) = 0x18, state
+(+8) = 0x38/0x39, `shootable` (+0xb) = 0, `onScreen` = 1, screen (+0x98) near (0,0), attached (+0x500) to StageObj slot 0.
+That object is type 0x15 (21), `fn` = 0x427d40, world pos about (420..467, 4, 117).
+
+- **Why it is unshootable.** `Enemy_Spawn` sets `shootable = 0` only for `kind == 5`, but the boss's spawn AI
+  `FUN_004260c0` explicitly writes `enemy[0xb] = 0` (and `hp=100`, `DAT_004cf90e=100`). `Enemy_HitTest` (0x40b610) runs
+  only when `shootable == 1`, so the bot can never hit the enemy.
+- **How it is really damaged.** Boss state 0x39 = `FUN_004262a0`: each tick it reads the *attached stage object's* byte
+  +8 (`DAT_004dd168`, i.e. `StageObj.b08`) and, when it is 1, decrements `DAT_004cf90e` and the hit counter. The tank's
+  own callback `FUN_00427d40` → `FUN_00427d90` sets `b08 = 1` and decrements `b0f` whenever `FUN_0041b770` reports a hit,
+  and `FUN_0041b770` is set by the *stage-object* shot test `FUN_0041b840` (screen-space spheres from `typeInfo+0xc`, the
+  same `Shot_HitSphere` path used for barrels/glass). So the player damages the tank by shooting the tank model's hit
+  spheres, which sit around the enemy root; after ~100 hits (`b0f`/`0x4e5` = 100) the boss advances.
+- **The bug in `drive2.py`.** The candidate filter required `shootable == 1`, so the boss was invisible to the bot; it
+  drifted to the screen centre and died forever. Fix: actors with `kind & 0x38 == 0x18` are treated as targets even when
+  `shootable == 0`, aimed at their root screen position with a wider sweep (`JITBOSS`, ±44 units) and never blacklisted.
+
+**The 4th course bit.** `0x4dcdaf` bit N = course N cleared. Bits 0-2 are the three selectable courses (Beginner/Medium/
+Expert); bit 3 is a **fourth, final course** that `Arc_MenuInit` (sub-state 1) unlocks the moment `0x4dcdaf & 7 == 7`:
+it jumps straight to sub-state 3 with `PROFILE+0x18 = 3` instead of showing the course select. Clearing it sets 0xf, and
+`Arc_EndInit` (sub-state 10) sends `cleared == 0xf` to the end card (sub-state 0x1a = 26) rather than the stage-end
+screen (0xb); the end card then goes to name entry (16/17). So a full clear is **four** courses, not three.
+
+### `freeplay-all` (`rec-b5`)
+
+`/work/m1/recordings/freeplay-all/` (and `/work/rec/recordings/freeplay-all/`, its own `vcop2.ini`) is 76267 ticks,
+mode 7 from tick 402. It clears **all four courses** with the fixed bot:
+
+| tick | event |
+|---|---|
+| 21085 | Beginner cleared (`cleared=0x1`), sub 11 |
+| 45726 | Medium cleared (`cleared=0x3`) |
+| 68030 | Expert cleared (`cleared=0x7`) — the tank boss was beaten |
+| 68324 | course 3 (the fourth/final course) starts directly from sub 1 (no course select) |
+| 70457 | end card, sub **26**, `cleared=0xf` |
+| 70548 | name entry, sub **17** (`course=4`) |
+| 72456 | results, sub **24/25** |
+| 72607 | ranking, sub **18/19** |
+
+Sub-states reached: 1,2,3,4,5,6,7,8,9,11,12,13,17,18,19,23,24,25,26 — new versus the old recordings are 17 (name entry),
+18/19 (ranking), 24/25 (results) and 26 (end card). The bot pressed Start + clicked through name entry and ranking
+(1558 shots, 311 reloads). Determinism (orig vs orig, `HOOKS=none`, `DRAWHASH=1`, two replays run **sequentially on the
+same prefix**, `replay_diff.py`): **state identical over all 76268 ticks, draw stream identical (32,301,748 slot calls)** —
+`RESULT identical ticks=76268 draw=identical`. (Running the two replays on two different prefixes gives a bogus
+divergence at tick 1 in `.data`/`g_pgStgInfo`; use one prefix, sequentially — `/work/rec/replay_seq_all.sh`.)

@@ -54,12 +54,18 @@ def actors(m):
         b = blob[i * 0x5d0:(i + 1) * 0x5d0]
         if b[0] != 1: continue
         x, y = struct.unpack_from("<ff", b, 0x98)
-        out.append(dict(i=i, x=x, y=y, tgt=b[0x550], st=b[0x4ce], vis=b[0xa0], ty=b[1], sh=b[0xb], hp=b[0x4d7]))
+        out.append(dict(i=i, x=x, y=y, tgt=b[0x550], st=b[0x4ce], vis=b[0xa0], ty=b[1], sh=b[0xb], hp=b[0x4d7],
+                        boss=(b[0x4ce] & 0x38) == 0x18))
     return out
 
 # The actor's reported screen position is not always where its model is drawn (sliding or falling soldiers,
 # camera shake), so the shots sweep a small pattern around it (game units).
 JIT = [(0, 0), (0, -18), (-18, -9), (18, -9), (0, 14), (-26, -26), (26, -26), (0, -34), (-12, 12), (12, 12), (-30, 0), (30, 0)]
+# Bosses (Enemy.kind & 0x38 == 0x18) are vehicles/tanks: Enemy.shootable is 0 (the enemy hit test is off) but the
+# player still damages them by shooting their attached StageObj's hit spheres, which sit around the same root. Sweep a
+# wider grid and never blacklist them (they need ~100 hits: see FUN_004262a0 / FUN_00427d90, DAT_004cf90e).
+JITBOSS = [(0, 0), (0, -18), (0, 18), (-18, 0), (18, 0), (-30, -18), (30, -18), (-30, 18), (30, 18),
+           (-44, 0), (44, 0), (0, -40), (0, 40), (-16, -34), (16, -34), (-16, 34), (16, 34)]
 
 def click_btn(n, hold=None):
     hold = S_HOLD if hold is None else hold
@@ -108,15 +114,18 @@ def play(secs, pid):
             cx, cy = struct.unpack("<hh", m.rd(0x52b904, 4))
             bl = {k: v for k, v in bl.items() if v > tick}
             # only shootable ones (Enemy.shootable +0xb == 1): enemies waiting off the bottom edge (state 0x15)
-            # are visible but unshootable and their y (~110) is outside the pointer's reach, which used to stall
-            cand = [a for a in actors(m) if a["vis"] and a["sh"] == 1 and not a["st"] & 0xc0 and a["i"] not in bl
-                    and abs(a["x"]) < 168 and abs(a["y"]) < 100]
-            if tgt is not None and (tshots > 40 or tick - ttick > 240 or not any(a["i"] == tgt for a in cand)):
-                if tshots > 40 or tick - ttick > 240: bl[tgt] = tick + 90
+            # are visible but unshootable and their y (~110) is outside the pointer's reach, which used to stall.
+            # Bosses are the exception: shootable is 0 but they are damaged through their StageObj hit spheres.
+            cand = [a for a in actors(m) if a["vis"] and not a["st"] & 0xc0 and a["i"] not in bl
+                    and abs(a["x"]) < 168 and abs(a["y"]) < 100
+                    and (a["sh"] == 1 or a["boss"])]
+            cur = next((a for a in cand if a["i"] == tgt), None)
+            if tgt is not None and ((cur is None) or (not cur["boss"] and (tshots > 40 or tick - ttick > 240))):
+                if cur is not None and not cur["boss"]: bl[tgt] = tick + 90
                 tgt = None
             if tgt is None and cand:
                 ttick = tick
-                a = min(cand, key=lambda a: ((a["st"] & 7) != 7, (a["x"] - cx) ** 2 + (a["y"] - cy) ** 2))
+                a = min(cand, key=lambda a: (0 if a["boss"] else 1, (a["st"] & 7) != 7, (a["x"] - cx) ** 2 + (a["y"] - cy) ** 2))
                 tgt = a["i"]; tshots = 0
             a = next((a for a in cand if a["i"] == tgt), None)
             px, py = D.pointer()
@@ -137,7 +146,8 @@ def play(secs, pid):
                 if abs(dx) > 20 or abs(dy) > 20:
                     D.xd("mousemove", D.clamp(px + int(dx * 0.7), 4, D.W - 4), D.clamp(py + int(dy * 0.7), D.YOFF + 4, D.YOFF + D.H - 4))
                 time.sleep(S_WAIT); continue
-            ox, oy = JIT[tshots % len(JIT)]
+            sweep = JITBOSS if a["boss"] else JIT
+            ox, oy = sweep[tshots % len(sweep)]
             dx, dy = a["x"] + ox - cx, a["y"] + oy - cy
             if abs(dx) < 9 and abs(dy) < 9:
                 if shots >= 5:
