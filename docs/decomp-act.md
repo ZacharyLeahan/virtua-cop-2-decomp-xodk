@@ -164,6 +164,13 @@ enm-b3 (`act_enemy_states.c`): 5 verified + 13 unverified written. Verified (all
 - (enm-b3) **x87 excess precision:** the original does `fstp [w1]` then `fld [w1]` (rounded to float). GCC forwards the extended value from the register, which was a 1-ulp divergence (0x415560, tick 2033 stage2). Re-read through `VF(x)` (volatile float load) whenever the original reloads a just-stored float.
 - (enm-b3) 0x414fd0 (dead-kind check) and 0x415020 are left as original calls; 0x414cd0's jump table maps only kinds exactly 8/0x10/0x18/0x20 to 0x43dab0/0x43efe0/0x426530/0x437690.
 
+act-b4 (act_obj.c, act_stage0/1/2.c): 16 hooks, verified (all enabled hooks, arcade-stage1/2/3): helpers 0x41b0e0, 0x41b160, 0x41b2a0, 0x41b2b0, 0x41bc40, 0x4407d0;
+states 0x41e9c0, 0x41edc0 (stale k.y slot, naked entry), 0x42edf0, 0x42f160, 0x42f580, 0x440480, 0x41c2a0, 0x422e90; inits 0x43f1a0 (work area), 0x422d90.
+- **0x41c070 written but hook DISABLED:** it diverges in stage2 (tick 4713) and stage3 (tick 5573) recordings, five bytes at w+7..w+0xb one tick after the init. Stale
+  slots k.y (entry esp - 8) and the stage record (esp - 0xc) are handed in by the naked entry, and the spring state matches, so the cause is the stack residue the original
+  frame leaves for the later state call. Fix: write the init as naked asm mirroring the original frame (or find the garbage reader in 0x41c2f0 handlers).
+- Still not written: 0x4231c0, 0x422ef0, 0x423200, 0x423260, 0x41d780, 0x41c2f0/0x41c410/0x41c750, 0x43f390 and its callees (0x43f410, 0x43f6a0, 0x43f4c0, 0x43f4e0), 0x41ab40, 0x41aba0, 0x41bb90.
+
 ## 3. Gotchas
 
 - **Stale locals.** 0x41ed70 never writes k.y of the vector it passes to `Spring_Init` (the local at entry esp - 8) and
@@ -209,3 +216,5 @@ enm-b3 (`act_enemy_states.c`): 5 verified + 13 unverified written. Verified (all
 - (enm-b1) Enemy hit test compares the |x|+|y|+|z| sum in x87 precision (`fcom` before `fstp`) and treats unordered as "less": `!(sum >= best)` on a
   `long double`. 0x43dee0 tail-jumps to 0x414600 (no locals there, so a plain call is exact). Jump tables of 0x414830 / 0x43dee0 only map kinds 8/0x10/0x18/0x20.
 - (enm-b1) verify.sh's COV summary is empty for these runs ("binary file matches"): read COV lines with `grep -a COV runs/<tag>-<rec>/vc2re.log`.
+- (act-b4) Several states pass an uninitialised local (`sub esp,N` frame with one slot never written, e.g. 0x41edc0 k.y at entry esp - 8): same naked-entry trick as 0x41ed70. If a state/init diverges one tick *after* it runs with a few unaligned bytes off, suspect residue of the original frame left on the stack (0x41c070).
+- (act-b4) 0x41b160 compares the reloaded pos.y with `!(x >= floor)` (unordered counts as below); reload stored floats with VF(). `ran` bytes and 8-bit loop counters (`jbe` on uint8) wrap: use uint8 loops.

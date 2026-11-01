@@ -158,3 +158,139 @@ void __cdecl re_Obj_State4408d0(StageObj *o)
     }
     CALL(void, __cdecl, 0x4407d0, (StageObj *, StageObj *, uint32_t, uint32_t, uint32_t))(link, o, 0xbfe66666u, 0x3f733333u, 0x40b00000u);
 }
+
+/* ---- act-b4 ---- */
+#define Mat_RotYRaw(a) CALL(void, __cdecl, 0x441c00, (uint32_t))((uint32_t)(int32_t)(int16_t)(a))
+#undef Mat_RotXRaw
+#undef Mat_RotZRaw
+#define Mat_RotXRaw(a) CALL(void, __cdecl, 0x441af0, (uint32_t))((uint32_t)(int32_t)(int16_t)(a))
+#define Mat_RotZRaw(a) CALL(void, __cdecl, 0x441d00, (uint32_t))((uint32_t)(int32_t)(int16_t)(a))
+static inline uint32_t fbits(float f) { uint32_t u; __builtin_memcpy(&u, &f, 4); return u; }
+
+/* 0x440480: state of the follower 0x440750 (b08 = step, variant 0 / 1).  The linked object steps one slot back (variant 0)
+ * or forward (1) whenever the int16 at 0x4db8d8 equals the step's entry in the tables 0x471f18 / 0x471f20.  From
+ * 0x4db8d8 >= 0x1518 it links to 0x4de210 and rebuilds the matrix at +0x3a0 (RotX -0x4000, scale).  Then two matrices are
+ * built from the linked object (rotation, translate by its position and the camera offsets 0x4db8b4..0x4db8c0, depending on
+ * the byte 0x4c8940) into +0x3a0 / +0x3d0 and used to draw two things with 0x4124f0 / 0x4125b0. */
+void __cdecl re_Obj_State440480(StageObj *o)
+{
+    StageObj *link = o->link;
+    uint8_t *ow = (uint8_t *)link + 0x730;   /* work area of the link at entry (not updated below) */
+    uint16_t t = MEM(uint16_t, 0x4db8d8);
+    ACT_COV();
+    if (o->variant == 0) {
+        if (MEM(uint16_t, 0x471f18 + o->b08 * 2) == t) {
+            link = (StageObj *)((uint8_t *)link - 0x858);
+            o->link = link;
+            o->b08++;
+        }
+    } else if (o->variant == 1) {
+        if (MEM(uint16_t, 0x471f20 + o->b08 * 2) == t) {
+            link = (StageObj *)((uint8_t *)link + 0x858);
+            o->link = link;
+            o->b08++;
+        }
+    }
+    if (MEM(uint16_t, 0x4db8d8) >= 0x1518) {
+        o->link = (StageObj *)0x4de210;
+        link = (StageObj *)0x4de210;
+        Mat_PushUnit();
+        Mat_RotXRaw(0xffffc000u);
+        Mat_ScaleRaw(0x430e38e3u, 0x3f800000u, 0x40b21643u);
+        Mat_GetCurrent((float *)((uint8_t *)o + 0x3a0));
+        Mat_Pop();
+    }
+    Mat_PushUnit();
+    Mat_RotZRaw((uint16_t)-link->rot[2]);
+    Mat_RotXRaw(link->rot[0]);
+    {
+        uint8_t cam = MEM(uint8_t, 0x4c8940);
+        uint8_t fl = ow[0x4e];
+        if (cam) {
+            uint16_t a = (fl & 0x20) ? (uint16_t)(0x8000 - (uint16_t)link->rot[1]) : (uint16_t)-link->rot[1];
+            Mat_RotYRaw(a);
+            Mat_TranslateRaw(fbits(-F32(link, 0x8c)), fbits(F32(link, 0x90) + MEM(float, 0x44dcec)), fbits(-F32(link, 0x94)));
+            Mat_TranslateRaw(MEM(uint32_t, 0x4db8b8), fbits(-MEM(float, 0x4db8bc)), MEM(uint32_t, 0x4db8c0));
+            Mat_RotYRaw(MEM(uint16_t, 0x4db8b4));
+        } else {
+            uint16_t a = (uint16_t)link->rot[1];
+            if (fl & 0x20)
+                a = (uint16_t)(a - 0x8000);
+            Mat_RotYRaw(a);
+            Mat_TranslateRaw(U32(link, 0x8c), fbits(F32(link, 0x90) + MEM(float, 0x44dcec)), fbits(-F32(link, 0x94)));
+            Mat_TranslateRaw(fbits(-MEM(float, 0x4db8b8)), fbits(-MEM(float, 0x4db8bc)), MEM(uint32_t, 0x4db8c0));
+            Mat_RotYRaw((uint16_t)-MEM(uint16_t, 0x4db8b4));
+        }
+    }
+    Mat_RotXRaw((uint16_t)-MEM(uint16_t, 0x4db8b2));
+    Mat_ScaleRaw(0x3f800000u, 0x3f800000u, 0xbf800000u);
+    Mat_GetCurrent((float *)((uint8_t *)o + 0x3d0));
+    Mat_Pop();
+    CALL(void, __cdecl, 0x4124f0, (uint32_t))(0);
+    Mat_PushUnit();
+    Mat_Multiply((const float *)((uint8_t *)o + 0x3a0));
+    Mat_TranslateRaw(0x3fe66666u, 0, 0x41133333u);
+    Mat_Multiply((const float *)((uint8_t *)o + 0x3d0));
+    CALL(void, __cdecl, 0x4125b0, (void))();
+    Mat_Pop();
+    CALL(void, __cdecl, 0x4124f0, (uint32_t))(1);
+    Mat_PushUnit();
+    Mat_Multiply((const float *)((uint8_t *)o + 0x3a0));
+    Mat_TranslateRaw(0x3fe66666u, 0x40233333u, 0x41133333u);
+    Mat_Multiply((const float *)((uint8_t *)o + 0x3d0));
+    CALL(void, __cdecl, 0x4125b0, (void))();
+    Mat_Pop();
+}
+
+/* 0x43f1a0 (o, w): work-area init of the 0x43f0d0 objects.  Clears w +0x14 +0x1c +0x20 +0x28 (dwords), +0x4c (word), +0x4e
+ * (byte); fn = 0x43f390, hidden (0x40).  Variants 0 / 1 get a spring of the stage-wide array 0x4cf850 + 0x48*variant (k =
+ * 0.096, 0, 0.112, damping 1.0) kicked by a tiny +/-0.0005 vector.  Then the mode comes from the table (w[0x4f] = 0 / 1) by
+ * variant; entries 0x20 of w[0x4e] are set for some; w[0x4f] == 2 -> mode 1. */
+void __cdecl re_Obj_InitWork43f1a0(StageObj *o, uint8_t *w)
+{
+    static const struct { uint8_t mode, flag; } t0[5] = { {2, 0}, {0, 0}, {3, 0}, {1, 0}, {1, 1} };
+    static const struct { uint8_t mode, flag; } t1[6] = { {0, 0}, {2, 0}, {1, 0}, {1, 0}, {0, 1}, {2, 1} };
+    int vr;
+    ACT_COV();
+    U32(w, 0x28) = 0;
+    U32(w, 0x20) = 0;
+    *(uint16_t *)(w + 0x4c) = 0;
+    U32(w, 0x1c) = 0;
+    U32(w, 0x14) = 0;
+    w[0x4e] = 0;
+    SETFN(o, 0x43f390);
+    o->flags |= 0x40;
+    vr = o->variant;
+    if (vr >= 0 && vr <= 1) {
+        float *sp = (float *)(uintptr_t)(0x4cf850 + vr * 0x48);
+        uint32_t k[3], v[3];
+        k[1] = 0;
+        k[0] = 0x3dc4af9b;
+        k[2] = 0x3de4f92e;
+        Spring_Init(sp, k, 0x3f800000u);
+        if (o->variant == 0) {
+            v[0] = 0xba03126f; v[2] = 0xba83126f;
+        } else {
+            v[0] = 0x3a03126f; v[2] = 0x3a83126f;
+        }
+        v[1] = 0;
+        CALL(void, __cdecl, 0x410870, (void *, void *, uint32_t *))(sp, sp + 6, v);
+    }
+    switch (w[0x4f]) {
+    case 0:
+        if ((unsigned)o->variant < 5) {
+            o->mode = t0[o->variant].mode;
+            if (t0[o->variant].flag) w[0x4e] |= 0x20;
+        }
+        break;
+    case 1:
+        if ((unsigned)o->variant < 6) {
+            o->mode = t1[o->variant].mode;
+            if (t1[o->variant].flag) w[0x4e] |= 0x20;
+        }
+        break;
+    case 2:
+        o->mode = 1;
+        break;
+    }
+}

@@ -157,3 +157,184 @@ void __cdecl re_Obj_Trigger41bfa0(void)
     r = (int32_t)(int64_t)(MEM(float, 0x4ea200 + i * 4) * MEM(float, 0x44d574));
     Obj_Trigger((uint32_t)(r << 8) - 0x5feed201u);
 }
+
+/* ---- act-b4 ---- */
+#ifndef VF
+#define VF(x) (*(volatile float *)&(x))
+#endif
+#define U32(o, off) (*(uint32_t *)((uint8_t *)(o) + (off)))
+#define Obj_Test41b7a0(o) CALL(uint8_t, __cdecl, 0x41b7a0, (StageObj *))(o)
+#define SETFN_(o, va) ((o)->fn = (StageObjFn)(uintptr_t)(va))
+#define CALLFN(va, o) CALL(void, __cdecl, va, (StageObj *))(o)
+#define Mat_TranslateRaw(x, y, z) CALL(void, __cdecl, 0x441e70, (uint32_t, uint32_t, uint32_t))(x, y, z)
+#define Obj_41b030(o) CALL(uint32_t, __cdecl, 0x41b030, (StageObj *))(o)
+#define Spring_Set410870(w, p, v) CALL(void, __cdecl, 0x410870, (void *, void *, float *))(w, p, v)
+#define Spring_Step4108b0(w) CALL(void, __cdecl, 0x4108b0, (void *))(w)
+#define Angle40e9a0(x, c) ((int16_t)CALL(int32_t, __cdecl, 0x40e9a0, (uint32_t, uint32_t))(x, c))
+#define Rand_Tick() ((int32_t)(int64_t)(MEM(float, 0x4ea200) * MEM(float, 0x44d5f8)))
+
+/* 0x41e9c0: state of the spring object 0x41e950 (phase = variant): 0 once the asset is ready (0x41b7a0) kick the spring
+ * from the three floats at 0x4ea200; every 8th random tick a smaller kick; when the linked object (slot 0) is no longer
+ * active turn into variant 1 and re-run 0x41e950.  1 on asset ready (0x41b770) another kick.  Then step the spring and
+ * draw: translate pos, RotY rot[1], Z/X angles from the spring state (0x40e9a0) stored in rot[2]/rot[0], RotY from +0x1c. */
+void __cdecl re_Obj_State41e9c0(StageObj *o)
+{
+    uint8_t *w = (uint8_t *)o + 0x730;
+    float v[3];
+    int vr = o->variant;
+    ACT_COV();
+    if (vr == 0) {
+        if (Obj_Test41b7a0(o)) {
+            v[0] = MEM(float, 0x4ea200) - MEM(float, 0x44d5f0);
+            v[1] = MEM(float, 0x4ea204) * MEM(float, 0x44d5f4) - MEM(float, 0x44d5dc);
+            v[2] = MEM(float, 0x4ea208) - MEM(float, 0x44d5f0);
+            Spring_Set410870(w, w + 0x18, v);
+        }
+        if (!(Rand_Tick() & 7)) {
+            v[0] = MEM(float, 0x4ea204) * MEM(float, 0x44d5fc) - MEM(float, 0x44d600);
+            v[2] = MEM(float, 0x4ea208) * MEM(float, 0x44d5fc) - MEM(float, 0x44d600);
+            v[1] = 0.0f;
+            Spring_Set410870(w, w + 0x18, v);
+        }
+        if (!(o->link->flags & 0x80)) {
+            o->variant = 1;
+            CALLFN(0x41e950, o);
+        }
+    } else if (vr == 1) {
+        if (Obj_Test41b770(o)) {
+            v[0] = MEM(float, 0x4ea204) * MEM(float, 0x44d608) - MEM(float, 0x44d60c);
+            v[1] = MEM(float, 0x4ea204) - MEM(float, 0x44d5f0);
+            v[2] = MEM(float, 0x4ea208) * MEM(float, 0x44d608) - MEM(float, 0x44d60c);
+            Spring_Set410870(w, w + 0x18, v);
+        }
+    }
+    Spring_Step4108b0(w);
+    Obj_41b030(o);
+    Mat_Push();
+    Mat_TranslateRaw(U32(o, 0x8c), U32(o, 0x90), U32(o, 0x94));
+    Mat_RotY(o->rot[1]);
+    o->rot[2] = Angle40e9a0(U32(w, 0x20), 0x4622f983);
+    Mat_RotZ(o->rot[2]);
+    o->rot[0] = Angle40e9a0(U32(w, 0x18), 0x4622f983);
+    Mat_RotX(o->rot[0]);
+    Mat_RotY(Angle40e9a0(U32(w, 0x1c), 0x4622f983));
+    Mat_GetCurrent(o->mtx);
+    if (!(o->flags & 0x40) && (o->mode & 1))
+        R3d_DrawObject(o->model);
+    Mat_Pop();
+}
+
+/* 0x41edc0: state of the debris object 0x41ed70 (phase b08): 1 mode 0xfffff, parts 1..n-1 from 0x469f64, trigger
+ * 0xa01603ff; 2 parts fall to recArg - pos.y until mode == 1; 3 (0x41ab40), phase 0, mode 1, trigger 0xa01604ff.  When the
+ * asset is ready (0x41b770) and b13 == 0, phase 1 and b09 = 1; kick the spring (k.y is a stale stack slot, handed in by the
+ * naked entry) and trigger 0x41bfa0.  While b09 is set the model is picked by the tick counter and stage 7; spring step,
+ * angles into rot[2] / rot[0], StageObj_Draw. */
+__attribute__((used)) void __cdecl act_State41edc0(StageObj *o, uint32_t stale)
+{
+    uint8_t *w = (uint8_t *)o + 0x730;
+    uint32_t vv[3];
+    ACT_COV();
+    switch (o->b08) {
+    case 1:
+        o->mode = 0xfffff;
+        CALL(void, __cdecl, 0x41b0e0, (StageObj *, uint32_t, uint32_t, uint32_t))(o, 0x469f64, 1, (uint8_t)(o->nParts - 1));
+        Obj_Trigger(0xa01603ff);
+        o->b08++;
+        break;
+    case 2: {
+        float f = *(float *)&o->recArg - o->pos[1];
+        CALL(void, __cdecl, 0x41b160, (StageObj *, float, uint32_t, uint32_t))(o, f, 1, (uint8_t)(o->nParts - 1));
+        if (o->mode == 1)
+            o->b08++;
+        break;
+    }
+    case 3:
+        CALL(void, __cdecl, 0x41ab40, (StageObj *))(o);
+        o->b08 = 0;
+        o->mode = 1;
+        Obj_Trigger(0xa01604ff);
+        break;
+    default:
+        break;
+    }
+    if (Obj_Test41b770(o)) {
+        if (o->b13 == 0) {
+            if (o->b08 == 0)
+                o->b08++;
+            o->b09 = 1;
+        }
+        {
+            float x = MEM(float, 0x4ea200) * MEM(float, 0x44d600) - MEM(float, 0x44d630);
+            float y = MEM(float, 0x4ea204) * MEM(float, 0x44d600) - MEM(float, 0x44d630);
+            vv[0] = *(uint32_t *)&x;
+            vv[1] = stale;
+            vv[2] = *(uint32_t *)&y;
+        }
+        Spring_Set410870(w, w + 0x18, (float *)vv);
+        CALL(void, __cdecl, 0x41bfa0, (void))();
+    }
+    if (o->b09) {
+        int32_t r = Rand_Tick() & 3;
+        int s7 = STAGE_NUM == 7;
+        if (r == 0)
+            o->model = (void *)(uintptr_t)(s7 ? 0x656e60 : 0x6570a0);
+        else
+            o->model = (void *)(uintptr_t)(s7 ? 0x656e70 : 0x6570b0);
+    }
+    Spring_Step4108b0(w);
+    o->rot[2] = Angle40e9a0(U32(w, 0x20), 0x4622f983);
+    o->rot[0] = Angle40e9a0(U32(w, 0x18), 0x4622f983);
+    StageObj_Draw((uint8_t *)o);
+}
+__attribute__((naked)) void __cdecl re_Obj_State41edc0(StageObj *o)
+{
+    __asm__ volatile("movl -8(%esp), %eax\n\t"
+                     "pushl %eax\n\t"
+                     "pushl 8(%esp)\n\t"
+                     "call _act_State41edc0\n\t"
+                     "addl $8, %esp\n\t"
+                     "ret");
+}
+
+/* 0x422d90: init (stage 1 entry 3): work +2 = 0 (word), +0x2c = 0, +4 = pointer by variant (0x468fa8 / 0x4519e8 / 0x4b4cb0 /
+ * 0x4b5288), +0 = 0x40; savedMode = mode, hidden, fn = 0x422e90, b0b = 0x1b + variant; 0x4231c0(o, w); then mode bit 1 is cleared
+ * (variant 1 also sets b09 = 10). */
+void __cdecl re_Obj_Init422d90(StageObj *o)
+{
+    static const uint32_t ptr[4] = { 0x468fa8, 0x4519e8, 0x4b4cb0, 0x4b5288 };
+    uint8_t *w = (uint8_t *)o + 0x730;
+    int v = o->variant;
+    ACT_COV();
+    *(uint16_t *)(w + 2) = 0;
+    *(uint32_t *)(w + 0x2c) = 0;
+    *(uint32_t *)(w + 4) = ptr[v & 3];
+    *(uint32_t *)w = 0x40;
+    o->savedMode = o->mode;
+    o->flags |= 0x40;
+    SETFN_(o, 0x422e90);
+    o->pad0b[0] = (uint8_t)(0x1b + (v & 3));
+    CALL(void, __cdecl, 0x4231c0, (StageObj *, void *))(o, w);
+    switch (o->variant) {
+    case 1:
+        o->b09 = 0xa;
+        /* fall through */
+    case 0:
+    case 2:
+        o->mode &= ~2u;
+        break;
+    }
+}
+
+/* 0x422e90: state of 0x422d90 objects: 0x422ef0 twice, 0x423200, 0x41b030, 0x423260, hidden bit from w+0, draw 0x41d780. */
+void __cdecl re_Obj_State422e90(StageObj *o)
+{
+    uint8_t *w = (uint8_t *)o + 0x730;
+    ACT_COV();
+    CALL(void, __cdecl, 0x422ef0, (StageObj *, void *))(o, w);
+    CALL(void, __cdecl, 0x422ef0, (StageObj *, void *))(o, w);
+    CALL(void, __cdecl, 0x423200, (StageObj *, void *))(o, w);
+    Obj_41b030(o);
+    CALL(void, __cdecl, 0x423260, (StageObj *, void *))(o, w);
+    o->flags |= w[0] & 0x40;
+    CALL(void, __cdecl, 0x41d780, (StageObj *))(o);
+}

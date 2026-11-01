@@ -37,6 +37,25 @@ HOOK(0x0043f0d0, Obj_Init43f0d0, 0)     /* act_stage2.c */
 HOOK(0x00440750, Obj_Init440750, 0)     /* act_stage2.c */
 HOOK(0x004408d0, Obj_State4408d0, 0)    /* act_stage2.c */
 HOOK(0x00440970, Obj_Init440970, 0)     /* act_stage2.c */
+/* act-b4: left-for-later stage-object functions and helpers */
+HOOK(0x0041b0e0, Obj_SetPartVel41b0e0, 0)  /* act_obj.c */
+HOOK(0x0041b160, Obj_PartsFall41b160, 0)   /* act_obj.c */
+HOOK(0x0041b2a0, Obj_SetModeByte41b2a0, 0) /* act_obj.c */
+HOOK(0x0041b2b0, Obj_Run41b2b0, 0)         /* act_obj.c */
+HOOK(0x0041bc40, Obj_Draw41bc40, 0)        /* act_obj.c */
+HOOK(0x004407d0, Obj_Follow4407d0, 0)      /* act_obj.c */
+// DIVERGENT (act-b4): needs the original frame residue, see docs/decomp-act.md; stage2 tick 4713, stage3 tick 5573.
+// HOOK(0x0041c070, Obj_Init41c070, 0)        /* act_stage0.c */
+HOOK(0x0041c2a0, Obj_State41c2a0, 0)       /* act_stage0.c */
+HOOK(0x00422d90, Obj_Init422d90, 0)        /* act_stage1.c */
+HOOK(0x00422e90, Obj_State422e90, 0)       /* act_stage1.c */
+HOOK(0x0041e9c0, Obj_State41e9c0, 0)       /* act_stage1.c */
+HOOK(0x0041edc0, Obj_State41edc0, 0)       /* act_stage1.c */
+HOOK(0x0042edf0, Obj_State42edf0, 0)       /* act_stage0.c */
+HOOK(0x0042f160, Obj_State42f160, 0)       /* act_stage0.c */
+HOOK(0x0042f580, Obj_State42f580, 0)       /* act_stage0.c */
+HOOK(0x0043f1a0, Obj_InitWork43f1a0, 0)    /* act_stage2.c */
+HOOK(0x00440480, Obj_State440480, 0)       /* act_stage2.c */
 /* enm-b1 (act_enemy.c): the enemy pool g_actors (0x52bbe0) */
 HOOK(0x0040a9b0, Enemy_Init, 0)          /* act_enemy.c */
 HOOK(0x0040b350, Enemy_Draw, 0)          /* act_enemy.c */

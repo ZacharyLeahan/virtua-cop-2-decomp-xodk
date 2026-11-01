@@ -328,3 +328,136 @@ uint8_t __cdecl re_Obj_Test41b7a0(StageObj *o)
         o->flags |= 0x14;
     return 0;
 }
+
+/* ---- act-b4: helpers ---- */
+#ifndef VF
+#define VF(x) (*(volatile float *)&(x))   /* the original stores a float and reloads it: re-read the rounded value */
+#endif
+#ifndef U32
+#define U32(o, off) (*(uint32_t *)((uint8_t *)(o) + (off)))
+#endif
+
+/* 0x41b0e0 (o, src, lo, hi): copy 20-byte records src[0..hi-lo] into the per-part arrays: 3 dwords -> o+0x17c+12*i
+ * (velocity), 3 words -> o+0x2f0+6*i (angular velocity), for part i = lo..hi (do-while on an 8-bit count). */
+void __cdecl re_Obj_SetPartVel41b0e0(StageObj *o, const uint8_t *src, uint8_t lo, uint8_t hi)
+{
+    ACT_COV();
+    if (hi >= lo) {
+        uint8_t cnt = (uint8_t)(hi - lo + 1);
+        uint32_t *v = (uint32_t *)((uint8_t *)o + 0x17c + lo * 12);
+        uint16_t *a = (uint16_t *)((uint8_t *)o + 0x2f0 + lo * 6);
+        do {
+            v[0] = *(const uint32_t *)(src + 0);
+            v[1] = *(const uint32_t *)(src + 4);
+            v[2] = *(const uint32_t *)(src + 8);
+            a[0] = *(const uint16_t *)(src + 0xc);
+            a[1] = *(const uint16_t *)(src + 0xe);
+            a[2] = *(const uint16_t *)(src + 0x10);
+            v += 3; a += 3; src += 0x14;
+        } while (--cnt);
+    }
+}
+
+/* 0x41b160 (o, floorY, lo, hi): debris physics for parts lo..hi whose bit is set in o->mode: spin (rot += angular vel),
+ * gravity on vel.y (0x44d558), pos += vel; when pos.y < floorY the part is placed on the floor, bounces (vel x/z *=
+ * 0x44d554, vel.y *= 0x44d55c), angular velocity halves and reverses, and once vel.y < 0.05 (0x3d4ccccd) the part's bit
+ * is cleared.  Returns the new mode. */
+uint32_t __cdecl re_Obj_PartsFall41b160(StageObj *o, float floorY, uint8_t lo, uint8_t hi)
+{
+    uint32_t mode = o->mode;
+    uint8_t i;
+    ACT_COV();
+    for (i = lo; hi >= i; i++) {
+        uint32_t bit = 1u << (i & 31);
+        if (mode & bit) {
+            int16_t *rot = (int16_t *)((uint8_t *)o + 0x278 + i * 6);
+            int16_t *av = (int16_t *)((uint8_t *)o + 0x2f0 + i * 6);
+            float *pos = (float *)((uint8_t *)o + 0x8c + i * 12);
+            float *vel = (float *)((uint8_t *)o + 0x17c + i * 12);
+            rot[0] += av[0];
+            rot[1] += av[1];
+            rot[2] += av[2];
+            vel[1] = vel[1] - MEM(float, 0x44d558);
+            pos[0] = vel[0] + pos[0];
+            pos[1] = VF(vel[1]) + pos[1];
+            pos[2] = vel[2] + pos[2];
+            if (!(VF(pos[1]) >= floorY)) {
+                pos[1] = floorY;
+                vel[0] = vel[0] * MEM(float, 0x44d554);
+                vel[1] = vel[1] * MEM(float, 0x44d55c);
+                vel[2] = vel[2] * MEM(float, 0x44d554);
+                av[0] = (int16_t)-(av[0] >> 1);
+                av[1] = (int16_t)-(av[1] >> 1);
+                av[2] = (int16_t)-(av[2] >> 1);
+                if (*(int32_t *)&vel[1] < 0x3d4ccccd)
+                    mode &= ~bit;
+            }
+        }
+        if (i == 0xff) break;
+    }
+    o->mode = mode;
+    return mode;
+}
+
+/* 0x41b2a0 (o, p): mode = *(uint8_t *)p */
+void __cdecl re_Obj_SetModeByte41b2a0(StageObj *o, const uint8_t *p)
+{
+    ACT_COV();
+    o->mode = *p;
+}
+
+/* 0x41bc40 (o, m): push, translate to pos, multiply by matrix m, save the matrix at +0x370, draw the model unless hidden
+ * (0x40) or draw bit clear, pop. */
+void __cdecl re_Obj_Draw41bc40(StageObj *o, const float *m)
+{
+    ACT_COV();
+    Mat_Push();
+    CALL(void, __cdecl, 0x441e70, (uint32_t, uint32_t, uint32_t))(U32(o, 0x8c), U32(o, 0x90), U32(o, 0x94));
+    Mat_Multiply(m);
+    Mat_GetCurrent(o->mtx);
+    if (!(o->flags & 0x40) && (o->mode & 1))
+        R3d_DrawObject(o->model);
+    Mat_Pop();
+}
+
+/* 0x4407d0 (link, o, x, y, z): o->pos = link rotation (RotY rot[1], RotX rot[0], RotZ rot[2]) applied to (x,y,z), plus
+ * link->pos; then draws o (0x41b030, camera from link's matrix, translate (x,y,z), save matrix, parts 0x41bab0). */
+void __cdecl re_Obj_Follow4407d0(StageObj *link, StageObj *o, uint32_t x, uint32_t y, uint32_t z)
+{
+    ACT_COV();
+    Mat_PushUnit();
+    Mat_RotY(link->rot[1]);
+    Mat_RotX(link->rot[0]);
+    Mat_RotZ(link->rot[2]);
+    CALL(void, __cdecl, 0x404ea0, (uint32_t, uint32_t, uint32_t, float *))(x, y, z, o->pos);
+    Mat_Pop();
+    o->pos[0] = link->pos[0] + o->pos[0];
+    o->pos[1] = link->pos[1] + o->pos[1];
+    o->pos[2] = link->pos[2] + o->pos[2];
+    CALL(uint32_t, __cdecl, 0x41b030, (StageObj *))(o);
+    Mat_Push();
+    Camera_CopyToRender((const uint32_t *)link->mtx);
+    CALL(void, __cdecl, 0x441e70, (uint32_t, uint32_t, uint32_t))(x, y, z);
+    Mat_GetCurrent(o->mtx);
+    if (!(o->flags & 0x40))
+        CALL(void, __cdecl, 0x41bab0, (StageObj *, uint32_t, uint32_t))(o, 1, (uint8_t)(o->nParts - 1));
+    Mat_Pop();
+}
+
+/* 0x41b2b0 (o, t): two-phase "break apart" step driven by a 16-byte table t (b08 = 1: mode = t[4], parts t[1]..n-1 from the
+ * table at t[8], trigger t[0xc]; b08 = 2: parts t[1]..n-1 fall to recArg - pos.y until mode == t[2], then b08++). */
+void __cdecl re_Obj_Run41b2b0(StageObj *o, const uint8_t *t)
+{
+    ACT_COV();
+    if (o->b08 == 1) {
+        o->mode = *(const uint32_t *)(t + 4);
+        CALL(void, __cdecl, 0x41b0e0, (StageObj *, uint32_t, uint32_t, uint32_t))(o, *(const uint32_t *)(t + 8), t[1], (uint8_t)(o->nParts - 1));
+        CALL(void, __cdecl, 0x431ee0, (uint32_t))(*(const uint32_t *)(t + 0xc));
+        o->b08++;
+    } else if (o->b08 == 2) {
+        float f = *(float *)&o->recArg - o->pos[1];
+        CALL(void, __cdecl, 0x41b160, (StageObj *, float, uint32_t, uint32_t))(o, f, t[1], (uint8_t)(o->nParts - 1));
+        if ((uint32_t)t[2] == o->mode)
+            o->b08++;
+    }
+}

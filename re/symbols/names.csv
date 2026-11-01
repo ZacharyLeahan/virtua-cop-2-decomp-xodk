@@ -614,3 +614,20 @@ address,kind,name,comment,module
 0x00415cd0,func,Enemy_State415cd0,"U: countdown (enm-b3, unexecuted)",ppj2dd
 0x0042b1b0,func,Enemy_State42b1b0,"U: rise/throw (enm-b3, unexecuted)",ppj2dd
 0x0042b290,func,Enemy_State42b290,"U: throw 0x28 (enm-b3, unexecuted)",ppj2dd
+0x0041b0e0,func,Obj_SetPartVel41b0e0,"copy 20-byte part velocity records into parts lo..hi (act-b4)",ppj2dd
+0x0041b160,func,Obj_PartsFall41b160,"debris physics for parts lo..hi: gravity, floor bounce (act-b4)",ppj2dd
+0x0041b2a0,func,Obj_SetModeByte41b2a0,"mode = *(u8*)p (act-b4)",ppj2dd
+0x0041b2b0,func,Obj_Run41b2b0,"two-phase break-apart step from a 16-byte table (act-b4)",ppj2dd
+0x0041bc40,func,Obj_Draw41bc40,"push, translate pos, multiply m, save matrix, draw model (act-b4)",ppj2dd
+0x004407d0,func,Obj_Follow4407d0,"position o relative to link's rotation, then draw (act-b4)",ppj2dd
+0x0041e9c0,func,Obj_State41e9c0,"spring object state of 0x41e950 (act-b4)",ppj2dd
+0x0041edc0,func,Obj_State41edc0,"debris/spring state of 0x41ed70 (act-b4)",ppj2dd
+0x0042edf0,func,Obj_State42edf0,"spring + 4 detachable parts state of 0x42f0e0 (act-b4)",ppj2dd
+0x0042f160,func,Obj_State42f160,"stage 0 state with spring kick, parts, blink (act-b4)",ppj2dd
+0x0042f580,func,Obj_State42f580,"stage 0 state: spin, spawn effect, fall (act-b4)",ppj2dd
+0x0043f1a0,func,Obj_InitWork43f1a0,"work-area init of 0x43f0d0 objects (act-b4)",ppj2dd
+0x00440480,func,Obj_State440480,"follower state building two camera-relative matrices (act-b4)",ppj2dd
+0x0041c070,func,Obj_Init41c070,"U: stage 0 entry 4 init; written, hook disabled (diverges: frame residue) (act-b4)",ppj2dd
+0x0041c2a0,func,Obj_State41c2a0,"state of 0x41c070 objects (act-b4)",ppj2dd
+0x00422d90,func,Obj_Init422d90,"stage 1 entry 3 init (act-b4)",ppj2dd
+0x00422e90,func,Obj_State422e90,"state of 0x422d90 objects (act-b4)",ppj2dd
