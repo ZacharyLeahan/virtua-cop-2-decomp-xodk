@@ -890,3 +890,23 @@ address,kind,name,comment,module
 0x0042eba0,func,StageObj_Init_BA0,"V: misc-b14 init + install state 0x42eb10",ppj2dd
 0x0042ebc0,func,StageObj_State_EBC0,"V: misc-b14 stage-object state: spawn effect 0x412060 once",ppj2dd
 0x0042ec40,func,StageObj_Init_C40,"V: misc-b14 init + install state 0x42ebc0",ppj2dd
+0x0043d5e0,func,Boss_Init,"V: misc-b16 boss cluster",ppj2dd
+0x0043d630,func,Boss_PhaseTick,"V: misc-b16 boss cluster",ppj2dd
+0x0043d6c0,func,Boss_Update,"V: misc-b16 boss cluster",ppj2dd
+0x0043d7b0,func,Boss_State_D7B0,"V: misc-b16 boss cluster",ppj2dd
+0x0043d7d0,func,Boss_State_D7D0,"V: misc-b16 boss cluster",ppj2dd
+0x0043d820,func,Boss_AttackSelect,"V: misc-b16 boss cluster",ppj2dd
+0x0043d8e0,func,Boss_PickMoveState,"V: misc-b16 boss cluster",ppj2dd
+0x0043d960,func,Boss_PickDodgeState,"V: misc-b16 boss cluster",ppj2dd
+0x0043dab0,func,Boss_Hit,"V: misc-b16 boss cluster",ppj2dd
+0x0043dbd0,func,Boss_State_DBD0,"V: misc-b16 boss cluster",ppj2dd
+0x0043dc10,func,Boss_State_DC10,"V: misc-b16 boss cluster",ppj2dd
+0x0043dc70,func,Boss_State_DC70,"V: misc-b16 boss cluster",ppj2dd
+0x0043dca0,func,Boss_State_DCA0,"V: misc-b16 boss cluster",ppj2dd
+0x0043dcd0,func,Boss_State_DCD0,"V: misc-b16 boss cluster",ppj2dd
+0x0043dd20,func,Boss_State_DD20,"V: misc-b16 boss cluster",ppj2dd
+0x0043ddc0,func,Boss_State_DDC0,"V: misc-b16 boss cluster",ppj2dd
+0x0043de10,func,Boss_State_DE10,"V: misc-b16 boss cluster",ppj2dd
+0x0043de50,func,Boss_GaugeUpdate,"V: misc-b16 boss cluster",ppj2dd
+0x0043dea0,func,Boss_ShowGauge,"V: misc-b16 boss cluster",ppj2dd
+0x0043df80,func,Boss_SpawnEffect,"V: misc-b16 boss cluster",ppj2dd
