@@ -154,6 +154,9 @@ Things found on the way that the harness recipe (docs/harness.md section 2) does
    hot-path calls with constant arguments are pushed inline (`PUSHCALL1`, `C1..C3` in mode_arcade.c), coverage probes are compiled
    out of the normal build, and the tail-jumping dispatchers (`Game_ModeDispatch`, `Mode_Arcade`, `Mode_StagePlay`) are naked
    asm so the handlers run at the same stack depth as in the original. See also the lane R3D notes in r3d_proj.c.
+   Any SYS handler whose original has a different frame depth than the C (`Mode_Demo` sub 0x10, `Demo_State1`/`Arc_Continue`/
+   `Arc_BgLoadInit` frameless) must be naked asm: the freeplay-beginner continue-screen draws diverged (+4 DrawPoly at t10951)
+   when these used a C frame of 0x20/4/8/4 bytes.
 2. **The length of `HOOKS=` in vc2re.ini changes the state hash.** A long line changes Wine's heap layout, which shifts where
    LoadLibrary maps `PG_STG*.DLL` (module handles and DLL addresses end up in `g_pgStgInfo`/`g_pgStgModules`) and the CRT heap.
    `HOOKS=@file` (src/harness/main.c) reads the list from `<exe dir>\file`, so the ini is identical for every run;

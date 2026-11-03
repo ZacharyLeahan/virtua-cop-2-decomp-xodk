@@ -1,6 +1,8 @@
 # Known verification issues
 
-## freeplay-beginner: draw-only divergence (open, 2026-11-02)
+## freeplay-beginner: draw-only divergence (RESOLVED 2026-11-04)
+**Resolution:** not a missing free-play branch (the C matched the disassembly branch by branch). The C versions of Mode_Demo (frame 0x20 vs the original 0x10), Demo_State1, Arc_Continue and Arc_BgLoadInit (frameless originals) had different stack depths, and their replaced callees read stale stack slots, so the draw stream changed. They are now naked asm with the original frames (mode_dispatch.c, mode_arcade.c). All 4 recordings are identical (state and draw) with all hooks. Original report follows.
+
 With every enabled hook on (322), arcade-stage1/2/3 are identical. freeplay-beginner keeps an identical **game state**
 for all 32,522 ticks, but its **draw stream** diverges from tick 10951 (call 272, slot 11: 4 extra calls).
 

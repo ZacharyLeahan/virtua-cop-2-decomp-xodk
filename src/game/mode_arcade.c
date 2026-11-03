@@ -435,20 +435,42 @@ void __cdecl re_Arc_ContinueInit(void)
     Arc_Continue();
 }
 
-void __cdecl re_Arc_Continue(void)
+/* Naked asm (frameless, like the original): the callees read stale stack, so no compiler frame may be added. */
+#define NK_CALL(a) "movl $" #a ", %eax\n\tcall *%eax\n\t"
+__attribute__((naked)) void __cdecl re_Arc_Continue(void)
 {
-    SYS_COV();
-    Arc_CommonTick();
-    M16(0x4dcdba)--;
-    C1(0x425a10, PLAYER1);
-    C1(0x425a10, PLAYER2);
-    int16_t secs = (int16_t)((int16_t)M16(0x4dcdba) / 0x1e);
-    C2(0x40f4a0, 0, secs);
-    Arc_PlayerTick();
-    C1(0x40f6c0, 1);
-    if (!((int16_t)M16(0x4dcdba) > 0)) SUBSTATE = 0xe;
-    C1(0x425750, PLAYER1);
-    C1(0x425750, PLAYER2);
+    __asm__ volatile(
+        NK_CALL(0x424ea0)                   /* Arc_CommonTick */
+        "decw 0x4dcdba\n\t"
+        "pushl $0x4cf1c0\n\t"
+        NK_CALL(0x425a10)
+        "addl $4, %esp\n\t"
+        "pushl $0x4cf204\n\t"
+        NK_CALL(0x425a10)
+        "movw $0x1e, %cx\n\t"
+        "addl $4, %esp\n\t"
+        "movw 0x4dcdba, %ax\n\t"
+        "cwtd\n\t"
+        "idivw %cx\n\t"
+        "pushl %eax\n\t"
+        "pushl $0\n\t"
+        NK_CALL(0x40f4a0)
+        "addl $8, %esp\n\t"
+        NK_CALL(0x424bc0)                   /* Arc_PlayerTick */
+        "pushl $1\n\t"
+        NK_CALL(0x40f6c0)
+        "addl $4, %esp\n\t"
+        "cmpw $0, 0x4dcdba\n\t"
+        "jg 1f\n\t"
+        "movw $0xe, 0x4cf120\n"
+        "1:\n\t"
+        "pushl $0x4cf1c0\n\t"
+        NK_CALL(0x425750)
+        "addl $4, %esp\n\t"
+        "pushl $0x4cf204\n\t"
+        NK_CALL(0x425750)
+        "addl $4, %esp\n\t"
+        "ret");
 }
 
 /* ---- 14/15: game over ---- */
@@ -530,18 +552,21 @@ void __cdecl re_Arc_Exit(void)
 }
 
 /* ---- 22/23: load the stage's second half in the background (queue pump) ---- */
-void __cdecl re_Arc_BgLoadInit(void)
+__attribute__((naked)) void __cdecl re_Arc_BgLoadInit(void)
 {
-    SYS_COV();
-    SUBSTATE = 0x17;
-    Arc_CommonTick();
-    C0(0x4107a0);
-    M8(0x52b760) = 1;
-    Arc_CommonTick();
-    int course = *(int16_t *)(PROFILE + 0x18);
-    int sel = (int8_t)PROFILE[0xb];
-    CALL(void, __cdecl, M32(0x480048 + (sel + course * 2) * 4), (void))();
-    Arc_BgLoad();
+    __asm__ volatile(
+        "movw $0x17, 0x4cf120\n\t"
+        NK_CALL(0x424ea0)                   /* Arc_CommonTick */
+        NK_CALL(0x4107a0)
+        "movb $1, 0x52b760\n\t"
+        NK_CALL(0x424ea0)
+        "movl 0x4cf164, %eax\n\t"
+        "movsbl 0xb(%eax), %edx\n\t"
+        "movswl 0x18(%eax), %ecx\n\t"
+        "leal (%edx,%ecx,2), %ecx\n\t"
+        "call *0x480048(,%ecx,4)\n\t"       /* per-course/profile loader */
+        "movl $0x424fb0, %eax\n\t"
+        "jmp *%eax");                       /* falls into Arc_BgLoad */
 }
 
 void __cdecl re_Arc_BgLoad(void)

@@ -233,26 +233,65 @@ void __cdecl re_Mode_DemoInit(void)
 }
 
 /* mode 6: attract demo.  Any start/fire press sends it to sub-state 4 (exit); every 16 ticks a
- * "PUSH START" style text is drawn for ticks 2..11. */
-void __cdecl re_Mode_Demo(void)
+ * "PUSH START" style text is drawn for ticks 2..11.
+ * Naked asm on purpose: the original has a 0x10-byte frame and the sub-state handlers it calls read stale stack slots, so
+ * the frame depth must match exactly (a C version with the usual frame breaks the draw stream with FREE PLAY settings).
+ * C equivalent:
+ *   ++g_demoTicks;  if (any start/fire edge) substate = 4;  table[substate]();
+ *   phase = |tick & 15| (sign-folded);  if (phase in 2..11) { pos = {0, substate-of-course==6 ? 96 : 72, ?, 1};
+ *   if (substate != 4) Text_DrawCentered(pos, 0x4c8ec8, 0x12e, 0x1d); } */
+__attribute__((naked)) void __cdecl re_Mode_Demo(void)
 {
-    SYS_COV();
-    float pos[4];
-    M32(0x4dcdb4)++;
-    if ((PORT_EDGE16(0) & 0x800) || (PORT_EDGE16(1) & 0x800) || (PORT_EDGE16(0) & 0x400) || (PORT_EDGE16(1) & 0x400))
-        SUBSTATE16 = 4;
-    CALLPTR(M32(0x48f4d0 + (int16_t)SUBSTATE16 * 4))();
-    int32_t t = (int32_t)M32(0x4cf168);
-    int32_t sign = t >> 31;
-    uint8_t phase = (uint8_t)(((((t ^ sign) - sign) & 0xf) ^ sign) - sign);
-    if (phase < 0xc && phase > 1) {
-        pos[0] = 0.0f;
-        pos[1] = 72.0f;
-        if (*(int16_t *)(M32(0x4cf164) + 0x18) == 6) pos[1] = 96.0f;
-        pos[3] = 1.0f;
-        if (SUBSTATE16 != 4)
-            CALL(void, __cdecl, 0x4248b0, (float *, uint32_t, int, int))(pos, 0x4c8ec8, 0x12e, 0x1d);
-    }
+    __asm__ volatile(
+        "subl $0x10, %esp\n\t"
+        "incl 0x4dcdb4\n\t"
+        "movl $0x800, %eax\n\t"
+        "testw %ax, 0x52b8fe\n\t"
+        "jne 2f\n\t"
+        "testw %ax, 0x52b94e\n\t"
+        "jne 2f\n\t"
+        "movl $0x400, %eax\n\t"
+        "testw %ax, 0x52b8fe\n\t"
+        "jne 2f\n\t"
+        "testw %ax, 0x52b94e\n\t"
+        "je 3f\n"
+        "2:\n\t"
+        "movw $4, 0x4cf120\n"
+        "3:\n\t"
+        "movswl 0x4cf120, %eax\n\t"
+        "call *0x48f4d0(,%eax,4)\n\t"
+        "movl 0x4cf168, %eax\n\t"
+        "cltd\n\t"
+        "xorl %edx, %eax\n\t"
+        "subl %edx, %eax\n\t"
+        "andl $0xf, %eax\n\t"
+        "xorl %edx, %eax\n\t"
+        "subl %edx, %eax\n\t"
+        "cmpb $0xc, %al\n\t"
+        "jae 5f\n\t"
+        "cmpb $1, %al\n\t"
+        "jbe 5f\n\t"
+        "movl $0, (%esp)\n\t"
+        "movl $0x42900000, 4(%esp)\n\t"
+        "movl 0x4cf164, %eax\n\t"
+        "cmpw $6, 0x18(%eax)\n\t"
+        "jne 4f\n\t"
+        "movl $0x42c00000, 4(%esp)\n"
+        "4:\n\t"
+        "movl $0x3f800000, 12(%esp)\n\t"
+        "cmpw $4, 0x4cf120\n\t"
+        "je 5f\n\t"
+        "leal (%esp), %eax\n\t"
+        "pushl $0x1d\n\t"
+        "pushl $0x12e\n\t"
+        "pushl $0x4c8ec8\n\t"
+        "pushl %eax\n\t"
+        "movl $0x4248b0, %eax\n\t"
+        "call *%eax\n\t"
+        "addl $0x10, %esp\n"
+        "5:\n\t"
+        "addl $0x10, %esp\n\t"
+        "ret");
 }
 
 /* mode 7: arcade game.  The sub-state selects a handler from 0x47ff70 (jumped to, like the original); a null entry
@@ -452,38 +491,47 @@ void __cdecl re_Demo_State0(void)
     M32(0x52b44c) = 0x3f800000;
 }
 
-/* demo sub-state 1: one tick of the demo (the gameplay skeleton without input/HUD parts) */
-void __cdecl re_Demo_State1(void)
+/* demo sub-state 1: one tick of the demo (the gameplay skeleton without input/HUD parts).
+ * Naked asm: the original has no frame, and its callees read stale stack, so no compiler frame may be added.
+ * C equivalent: see the call list below (0x416dc0, 0x417150, then either 0x416e10 or the per-tick skeleton, then
+ * 0x4171d0, 0x4172b0, 0x446600). */
+#define NK_CALL(a) "movl $" #a ", %eax\n\tcall *%eax\n\t"
+__attribute__((naked)) void __cdecl re_Demo_State1(void)
 {
-    SYS_COV();
-    MC0(0x416dc0);
-    MC0(0x417150);
-    if (M8(0x52b453) == 1) {
-        MC0(0x416e10);
-    } else {
-        M32(0x4cf1b0)++;
-        MC0(0x4296d0);                      /* Camera_Update */
-        MC0(0x416e80);
-        MC1(0x40f770, 0x52b8f0);
-        MC0(0x440cd0);
-        MC0(0x41ad60);
-        MC0(0x4178c0);
-        MC0(0x4146b0);
-        MC0(0x414b10);                      /* Enemy_UpdateAll */
-        Task_RunPhase10();
-        MC0(0x440d50);
-        MC0(0x416920);
-        MC0(0x425b10);
-        Task_RunPhase20();
-        MC0(0x440df0);
-        MC0(0x431920);
-        MC0(0x42db10);
-        MC0(0x40d300);
-        MC0(0x401f10);                      /* Stage_TimedEvents */
-    }
-    MC0(0x4171d0);
-    MC0(0x4172b0);
-    MC0(0x446600);
+    __asm__ volatile(
+        NK_CALL(0x416dc0)
+        NK_CALL(0x417150)
+        "cmpb $1, 0x52b453\n\t"
+        "jne 1f\n\t"
+        NK_CALL(0x416e10)
+        "jmp 2f\n"
+        "1:\n\t"
+        "incl 0x4cf1b0\n\t"
+        NK_CALL(0x4296d0)                   /* Camera_Update */
+        NK_CALL(0x416e80)
+        "pushl $0x52b8f0\n\t"
+        NK_CALL(0x40f770)
+        "addl $4, %esp\n\t"
+        NK_CALL(0x440cd0)
+        NK_CALL(0x41ad60)
+        NK_CALL(0x4178c0)
+        NK_CALL(0x4146b0)
+        NK_CALL(0x414b10)                   /* Enemy_UpdateAll */
+        NK_CALL(0x41bfe0)                   /* Task_RunPhase10 */
+        NK_CALL(0x440d50)
+        NK_CALL(0x416920)
+        NK_CALL(0x425b10)
+        NK_CALL(0x41c010)                   /* Task_RunPhase20 */
+        NK_CALL(0x440df0)
+        NK_CALL(0x431920)
+        NK_CALL(0x42db10)
+        NK_CALL(0x40d300)
+        NK_CALL(0x401f10)                   /* Stage_TimedEvents */
+        "2:\n\t"
+        NK_CALL(0x4171d0)
+        NK_CALL(0x4172b0)
+        NK_CALL(0x446600)
+        "ret");
 }
 
 /* demo sub-state 2: next demo stage (3 of them, 0x536012 cycles 0..2) */
