@@ -853,3 +853,40 @@ address,kind,name,comment,module
 0x0041c670,func,StageObj_SwingPair,"V: misc-b12 moving: +0x2600 on two limb x-angles",ppj2dd
 0x0041c6d0,func,StageObj_SwingQuad,"V: misc-b12 moving: +,-,+,- 0x2600 on four limbs",ppj2dd
 0x0041c750,func,StageObj_InitTrackBytes,"V: misc-b12 clear 11 bytes at +0x8c, fill +0x97 from table",ppj2dd
+0x0041d050,func,StageScr_PerpVelocity,"V: misc-b13 stage script op: perpendicular velocity (+0x26c/0x274) ramp from |vxz|/cmd",ppj2dd
+0x0041d140,func,StageScr_Wait,"V: misc-b13 stage script op: wait cmd(+8) ticks",ppj2dd
+0x0041d180,func,StageScr_MoveUntilDist,"V: misc-b13 stage script op: move until xz distance >= cmd.f",ppj2dd
+0x0041d200,func,StageScr_WaitUntilTimer,"V: misc-b13 stage script op: wait until stage timer >= cmd(+8)",ppj2dd
+0x0041d250,func,StageScr_SetCallback,"V: misc-b13 stage script op: o->fn = tbl_ActorCallbacks_475c60[cmd]",ppj2dd
+0x0041d280,func,StageScr_StopMotion,"V: misc-b13 stage script op: zero both velocities",ppj2dd
+0x0041d2c0,func,StageScr_WaitUntilTimerC0,"V: misc-b13 like StageScr_WaitUntilTimer, flag bits 0xc0",ppj2dd
+0x0041d310,func,StageObj_ClearActive,"V: misc-b13 clear obj flag 0x80",ppj2dd
+0x0041d320,func,StageScr_Cue,"V: misc-b13 stage script op: fire cue cmd(+8) via 0x431ee0",ppj2dd
+0x0041d350,func,StageScr_MoveToTrack,"V: misc-b13 stage script op: velocity toward track point over N ticks",ppj2dd
+0x0041d430,func,StageScr_SetVel,"V: misc-b13 stage script op: velocity = 3 floats of the cmd",ppj2dd
+0x0041d560,func,StageObj_SnapToTrackPoint,"V: misc-b13 pos = track point o[0x735], cursor +0x730",ppj2dd
+0x0041d5a0,func,StageObj_StepAlongTrack,"V: misc-b13 per-tick track following (vel, yaw, pitch), then fixups + draw",ppj2dd
+0x0041d6e0,func,StageObj_DrawAll,"V: misc-b13 draw model and parts 1..n-1 under the object matrix",ppj2dd
+0x0041d780,func,StageObj_DrawSplit,"V: misc-b13 draw parts by mask 0x1c, set inside, clear after the matrix pop",ppj2dd
+0x0041e090,func,Camera_SaveAnchorAngles,"V: misc-b13 0x4db8b2/b4 -> 0x4db8dc/de; 0x4db8c4/c6 = 0x182d",ppj2dd
+0x0041e0c0,func,Enemy_SpawnAt,"V: misc-b13 Enemy_Init on slot idx at pos, heading from tbl 0x4b5cf8, +0xa2 = 0x80",ppj2dd
+0x0042e0f0,func,Cursor_SetPosFromAnchor,"cursor record +8..+0x10 = anchor 0x4db8b8..c0",ppj2dd
+0x0042e120,func,Cursor_LoadTarget,"record +0x14.. = floats at the +0x20/24/28 follow pointers",ppj2dd
+0x0042e140,func,Cursor_SetTweenLen,"record +6 = max(2, s16 0x4db8cc / 3)",ppj2dd
+0x0042e170,func,Cursor_SetFollowPtrs,"(rec, base): follow pointers = base+0x70/74/78",ppj2dd
+0x0042e190,func,Cursor_DrawLocked,"draws spinning locked cursor model twice",ppj2dd
+0x0042e250,func,Cursors_Update,"per-frame update of both cursor slots",ppj2dd
+0x0042e2a0,func,Cursor_DrawPlayer,"one player's cursor records at 0x4d42d0 + idx*0x70",ppj2dd
+0x0042e330,func,Cursors_StepAll,"calls Cursor_Step for slots 0,1",ppj2dd
+0x0042e350,func,Cursor_Step,"cursor state machine 3 init/4 tween/5 at target",ppj2dd
+0x0042e4a0,func,Cursor_DrawSlot,"draws cursor frame model 0..10 by tween progress",ppj2dd
+0x0042e6d0,func,Cursor_DrawSpin,"draws spinning cursor, angle (tick<<14)/len",ppj2dd
+0x0042e7a0,func,Cursor_SetFollowTable,"follow pointers = 0x4dd8f0 + idx*12",ppj2dd
+0x0042ea10,func,StageObj_State_EA10,"stage-object state: effect calls then advance",ppj2dd
+0x0042eab0,func,StageObj_InitTrack_AB0,"track cursor init limit 0xffe table 0x48af0c",ppj2dd
+0x0042eaf0,func,StageObj_Init_AF0,"init + install state 0x42ea10 and run it",ppj2dd
+0x0042eb10,func,StageObj_State_EB10,"stage-object state: advance when timer == 0x5c8",ppj2dd
+0x0042eb60,func,StageObj_InitTrack_B60,"track cursor init limit 0x1fe table 0x48affc",ppj2dd
+0x0042eba0,func,StageObj_Init_BA0,"init + install state 0x42eb10",ppj2dd
+0x0042ebc0,func,StageObj_State_EBC0,"stage-object state: spawn effect 0x412060 once",ppj2dd
+0x0042ec40,func,StageObj_Init_C40,"init + install state 0x42ebc0",ppj2dd
