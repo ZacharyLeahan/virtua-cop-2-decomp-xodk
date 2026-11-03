@@ -28,7 +28,6 @@ address,kind,name,comment,module
 0x0040a5d0,func,Gfx_UpdateViewport,"V: slot6 GetInfo(&g_hglInfo); recomputes half-size and Gfx_UpdateProjection",ppj2dd
 0x0040e7b0,func,Gfx_SetSuspend,"G: stores flag at 0x459634 and calls HGL slot 3",ppj2dd
 0x00442100,func,Gfx_UpdateProjection,"V: focal = (w/2)/tan(fov/2), fy = 1.5*(h/2)/tan -> fy=1.125fx at 640x480",ppj2dd
-0x00437bc0,func,Gfx_SetLight,"V: (r,g,b) shorts -> HGL slot 14",ppj2dd
 0x00445cd0,func,Gfx_SetBackColor,"V: (r,g,b) shorts -> HGL slot 13; D3D plug-in uses it as the RGB555 clear colour in BeginFrame",ppj2dd
 0x004459d0,func,Gfx_DrawSprite,"V: calls HGL slot 12",ppj2dd
 0x004421c0,func,R3d_DrawObject,"V: per-object draw dispatch on type bits, skipped when g_skipDraw; calls R3d_DrawModel / 0x443c90",ppj2dd
@@ -69,9 +68,6 @@ address,kind,name,comment,module
 0x004332c0,func,DInput_PollMouse,"V: GetDeviceState DIMOUSESTATE (16 bytes)",ppj2dd
 0x00433310,func,Joy_Init,"V: segajoy.vxd DeviceIoControl / joyGetDevCaps",ppj2dd
 # ---------------- sound / music ----------------
-0x00437c60,func,Snd_Init,"V: DirectSoundCreate, primary buffer, channel table",ppj2dd
-0x00437d70,func,Snd_Shutdown,"V",ppj2dd
-0x00437ff0,func,Snd_LoadWvp,"V: loads SE\\*.WVP (sound12.wvp etc.)",ppj2dd
 0x00412720,func,CdAudio_Open,"V: MCI_OPEN cdaudio",ppj2dd
 0x00412780,func,Music_PlayTrack,"V: id<=0x2c: MCI play CD track; id>0x2c: SONG*.MDS via MIDI stream",ppj2dd
 0x00412a40,func,Music_Stop,"V",ppj2dd
@@ -264,7 +260,6 @@ address,kind,name,comment,module
 0x004dcda4,label,g_nodeFreeTail,"V: free header pool: tail",ppj2dd
 0x004db990,label,g_nodePool,"V: 64 x 16-byte task headers",ppj2dd
 0x004dbda0,label,g_eventRam,"V: event RAM (task bodies)",ppj2dd
-0x00437de0,func,Snd_LoadSet,"V: per-stage sound bank loader: Snd_LoadWvp for a set of WVP ids",ppj2dd
 # ---------------- lane R3D: matrix stack / projection / 3D pipeline (Saturn SGL-style API) ----------------
 0x00441730,func,R3d_IsOriginVisible,"V: projects the current matrix's origin; 1 if inside the +-window half extents (z > 0)",ppj2dd
 0x004417c0,func,Mat_GetCurrent,"V: copy the current matrix (stack top) out (SGL slGetMatrix)",ppj2dd
@@ -676,3 +671,81 @@ address,kind,name,comment,module
 0x0040efc0,func,Sfx_PlayPairSeries,"5x 0x429900(id,0x19,1)+0x429ac0, ids 7..15 or 35..27",ppj2dd
 0x0040f410,func,Sfx_PlayStartA,"0x429900(5,0xc,1); 0x429a20(0x457898,0)",ppj2dd
 0x0040f740,func,Sfx_PlayPlayerCue,"0x429900(o[0]*37-36,0x14,1); 0x429ac0",ppj2dd
+0x004101a0,func,Hud_DrawBarRows,"3 runs of 0x436720 tiles, x=p[0]*k-k, rows 18-27",ppj2dd
+0x00410230,func,Hud_ClearPanelDirty,"clears dirty byte 0x806ae3+who, blanks 2 sprite slots",ppj2dd
+0x004103c0,func,Light_SetDim50,"Gfx_SetLight(0x50,0,0)",ppj2dd
+0x00410560,func,Hud_DrawBonusIcon,"slot draw gated on p[0x29] countdown",ppj2dd
+0x004105d0,func,Hud_ShowSlot26,"slot (p[0]*28-27,0x1a) + draw",ppj2dd
+0x00410600,func,Hud_BlinkSlot26,"tick%16 in 2..11 -> anim 0x457964 else ShowSlot26",ppj2dd
+0x004106b0,func,Hud_DrawJoinPrompt,"player state==2: slot + blink anim 0x457958",ppj2dd
+0x00410720,func,Hud_PanelsStart,"reset ports, join prompts blink, stageCtx[6]=0",ppj2dd
+0x00410770,func,Hud_PanelsStop,"join prompts steady, stageCtx[6]=1",ppj2dd
+0x004107a0,func,Hud_AnimSlot16,"slot (16,4) anim 0x457958 mode 2",ppj2dd
+0x004107c0,func,Hud_ShowSlot16,"slot (16,4) draw",ppj2dd
+0x004107e0,func,Hud_BlinkSlot5C,"slot (5,12) anim 0x457950 when t%16<8",ppj2dd
+0x00410fa0,func,Menu_DrawSlideSprites,"menu slide offset step / two sprites at fixed layouts",ppj2dd
+0x004111d0,func,Menu_SlideSelect,"start left/right slide on p[1] sign, sound 0xa01103ff",ppj2dd
+0x004112b0,func,Menu_ExitToMode7,"player state 1->2, game mode word =7",ppj2dd
+0x00411570,func,Hud_TaskStep,"intro prop task state machine, ends in 0x41aec0",ppj2dd
+0x00411710,func,Hud_TaskInit,"t[0xb]={0x24,0x25,0x26}[t[7]], task fn=0x411570",ppj2dd
+0x004118c0,func,Task_InitBank,"t+0x34=0x4dd160+t[7]*2136, 0x42eab0, task fn=0x411750",ppj2dd
+0x00411930,func,Task_InitBoss,"t+0x27c=0xe5c8, 0x404560, task fn=0x411960",ppj2dd
+0x00411cc0,func,Task_InitPtrs,"stageCtx[0xb] -> t+0x3c/0x40/0x44 ptrs, task fn=0x411c00",ppj2dd
+0x00428650,func,Move_NextStep,"advance move-script record; load d54/speed; w4e=-1",ppj2dd
+0x004286a0,func,Move_ApplyHeading,"x -= sin(h)*speed, z -= cos(h)*speed unless flags&0x120",ppj2dd
+0x00428870,func,Move_CheckSpeedStop,"limit(+0x77e) >= speed -> b41=0xff + Move_NextStep",ppj2dd
+0x004288b0,func,Move_StartStep,"step0: x/z/heading from table 0x4867a0 by trunc(speed); else next step; clear offsets",ppj2dd
+0x00428a40,func,Move_Tick,"step>=0x1e next step else apply heading",ppj2dd
+0x00428bf0,func,Move_BeginFade,"clear b776/7, decay six 16-bit offsets by v/n",ppj2dd
+0x00428f60,func,Move_SlotPhase,"per-slot k phase machine on S[k+0x42..0x48]",ppj2dd
+0x00428fd0,func,Move_Phase,"b776==0: b46=1; countdown b41; start phase 2",ppj2dd
+0x00429080,func,Anim_StepB,"state byte b8>=0xa counter/advance",ppj2dd
+0x004298b0,func,SprCache_ClearAll,"clear sprite-cell grid 0x4d50a0 and entry table 0x4d90a0",ppj2dd
+0x00429900,func,SprCache_SetCursor,"x,y,layer shorts at 0x4db8a4/a2/a0",ppj2dd
+0x00429930,func,SprCache_Add,"add sprite def to first free entry of cursor layer; returns slot",ppj2dd
+0x00429a00,func,SprCache_Remove,"clear entry def pointer (slot,layer)",ppj2dd
+0x00429a20,func,SprCache_Show,"replace sprite shown at cursor cell with table[idx]",ppj2dd
+0x00429ac0,func,SprCache_ClearCell,"drop sprite at cursor cell",ppj2dd
+0x00429b20,func,SprCache_ClearAll2,"duplicate of ClearAll",ppj2dd
+0x00429b70,func,SprCache_ClearLayer,"clear one layer",ppj2dd
+0x00429c30,func,SprCache_PrintNumber,"print BCD number as digit sprites (naked asm copy)",ppj2dd
+0x00429e60,func,Pt_LineSide,"classify point against line p-q (1..10)",ppj2dd
+0x00431030,func,Obj_Init431030,"V: stage-1 prop init: clear 0x4d42a8, Spring_Init if ctx+0x18==0, table entry by task[4]/[7] (stride 0x858), state fn 0x430d30",ppj2dd
+0x004311e0,func,Obj_Kick4311e0,"V: at stage timer 0x398 Body_AddForce(task+0x730) + event 0xa0130aff",ppj2dd
+0x00431250,func,Obj_Kick431250,"V: same shape, timer 0x447",ppj2dd
+0x004312c0,func,Obj_Kick4312c0,"V: same shape, timer 0x5cd",ppj2dd
+0x00431330,func,Obj_Kick431330,"V: same shape, timer 0x5cd",ppj2dd
+0x004313a0,func,Obj_Kick4313a0,"V: same shape, timer 0x5d2",ppj2dd
+0x00431650,func,Obj_StateKick431650,"V: asset test -> body shove + trigger + flag 0x80000000, frame-counter tail (limit 0x5a)",ppj2dd
+0x004317c0,func,Obj_BounceDamp4317c0,"V: height clamp/bounce damp, picks task+0x24, frame-counter tail (limit 0x78)",ppj2dd
+0x004318e0,func,Player_TickCooldown,"V: player record state 2: run 0x40f030 unless ctx+0x18==7, count p[6] down",ppj2dd
+0x00431920,func,Fx_TickAll,"V: cooldown both players, then 10 effect slots (0x52bbe0 stride 0x5d0): life--, draw",ppj2dd
+0x00431990,func,Fx_DrawAll,"V: draw every live effect slot with draw flag",ppj2dd
+0x004319d0,func,Fx_DrawSlot,"V: Gfx_DrawSpriteRot of sprite 0x461700 at (s+0x98,s+0x9c,focal+1)",ppj2dd
+0x00431a30,func,Anim_Start,"V: set a+0x18/+0x20 from sums, 0x416070, zero +0x58/+0x60, Anim_Select",ppj2dd
+0x00431a90,func,Anim_Select,"V: select animation id: tables 0x5d6018 / 0x4cab74 -> a+0x50/0x54/0x3c/0x40/0x44/0x46/0x4d3",ppj2dd
+0x00431af0,func,Anim_Step,"V: reset script pointer/counter then Anim_LoadFrame",ppj2dd
+0x00431b20,func,Anim_LoadFrame,"V: copy frame floats + 0x50-byte record to a+0xdc, mirror if a[0xd6]==1",ppj2dd
+0x00431b80,func,Anim_Mirror,"V: horizontal flip of the 0x50-byte angle record at a+0xdc",ppj2dd
+0x00431e90,func,Shot_HitSphereWide,"V: Shot_HitSphere with port tolerance temporarily 4.0",ppj2dd
+0x00431ec0,func,Snd_Start,"V: Snd_Init(0x52b87c); Asset_LoadSoundSet(0); clear 0x4d42a7",ppj2dd
+0x004231c0,func,Scr_ClearMotionBits,"G: object-script opcode handler (misc-b8)",ppj2dd
+0x00423200,func,Scr_AddScrollKick,"G: object-script opcode handler (misc-b8)",ppj2dd
+0x00423410,func,Scr_SetFace,"G: object-script opcode handler (misc-b8)",ppj2dd
+0x00423450,func,Scr_SetPos,"G: object-script opcode handler (misc-b8)",ppj2dd
+0x00423490,func,Scr_SetOfs,"G: object-script opcode handler (misc-b8)",ppj2dd
+0x00423510,func,Scr_Set368,"G: object-script opcode handler (misc-b8)",ppj2dd
+0x00423550,func,Scr_Set278,"G: object-script opcode handler (misc-b8)",ppj2dd
+0x00423570,func,Scr_Set36c,"G: object-script opcode handler (misc-b8)",ppj2dd
+0x00423590,func,Scr_Set2f4,"G: object-script opcode handler (misc-b8)",ppj2dd
+0x004235b0,func,Scr_Set27c,"G: object-script opcode handler (misc-b8)",ppj2dd
+0x004235d0,func,Scr_Set36a,"G: object-script opcode handler (misc-b8)",ppj2dd
+0x004235f0,func,Scr_Set2f2,"G: object-script opcode handler (misc-b8)",ppj2dd
+0x00423630,func,Scr_SetU2c,"G: object-script opcode handler (misc-b8)",ppj2dd
+0x00423650,func,Scr_SetOfsZ,"G: object-script opcode handler (misc-b8)",ppj2dd
+0x00423670,func,Scr_WaitFrames,"G: object-script opcode handler (misc-b8)",ppj2dd
+0x004236b0,func,Scr_WaitUntil,"G: object-script opcode handler (misc-b8)",ppj2dd
+0x004236f0,func,Scr_SetStateFn,"G: object-script opcode handler (misc-b8)",ppj2dd
+0x00423710,func,Scr_ClearMotion,"G: object-script opcode handler (misc-b8)",ppj2dd
+0x00423780,func,Scr_WaitUntilLatch,"G: object-script opcode handler (misc-b8)",ppj2dd
+0x004237c0,func,Scr_ClearBit7,"G: object-script opcode handler (misc-b8)",ppj2dd

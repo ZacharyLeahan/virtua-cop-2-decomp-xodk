@@ -43,3 +43,6 @@ emitted asm with the original (`i686-w64-mingw32-objdump -d build/vc2re.dll`). I
 - `MATCH='DRAW TICK: 10951'` counts only the divergence you are chasing.
 - `KEEP=file` always enables some hooks. Use it for stack-layout pairs, such as mode handlers whose replaced
   callees depend on their frame. Disabling one half of a pair causes unrelated earlier divergences.
+
+### Stale builds after rsync
+`rsync -a` keeps the local mtimes, so ninja can decide that a changed `hooks.inc` or `*.inc` is older than its object and skip the rebuild of src/harness/hooks.c. The result is `FATAL: HOOKS: unknown replacement '<name>'` and exit(3) at tick 0. A newly added `.c` file also needs `cmake -S . -B build`, because the source glob is configure-time. After syncing, run `touch src/harness/hooks.c` (or use `rsync -rlp` without `-t`) and re-run cmake whenever files were added.

@@ -30,3 +30,4 @@ Names: append to re/symbols/names.csv (address,kind,name,comment,module), never 
 - Don't run Wine or builds on pro.
 - Don't contact anyone.
 - Don't edit files owned by other running batches (listed in your brief).
+- NEVER pkill or killall on the droplet: several batches share it. Only `kill <PID>` processes you started yourself.
