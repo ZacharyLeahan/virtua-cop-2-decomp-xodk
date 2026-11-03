@@ -28,6 +28,7 @@ address,kind,name,comment,module
 0x0040a5d0,func,Gfx_UpdateViewport,"V: slot6 GetInfo(&g_hglInfo); recomputes half-size and Gfx_UpdateProjection",ppj2dd
 0x0040e7b0,func,Gfx_SetSuspend,"G: stores flag at 0x459634 and calls HGL slot 3",ppj2dd
 0x00442100,func,Gfx_UpdateProjection,"V: focal = (w/2)/tan(fov/2), fy = 1.5*(h/2)/tan -> fy=1.125fx at 640x480",ppj2dd
+0x00437bc0,func,Gfx_SetLight,"V: (r,g,b) shorts -> HGL slot 14",ppj2dd
 0x00445cd0,func,Gfx_SetBackColor,"V: (r,g,b) shorts -> HGL slot 13; D3D plug-in uses it as the RGB555 clear colour in BeginFrame",ppj2dd
 0x004459d0,func,Gfx_DrawSprite,"V: calls HGL slot 12",ppj2dd
 0x004421c0,func,R3d_DrawObject,"V: per-object draw dispatch on type bits, skipped when g_skipDraw; calls R3d_DrawModel / 0x443c90",ppj2dd
@@ -68,6 +69,9 @@ address,kind,name,comment,module
 0x004332c0,func,DInput_PollMouse,"V: GetDeviceState DIMOUSESTATE (16 bytes)",ppj2dd
 0x00433310,func,Joy_Init,"V: segajoy.vxd DeviceIoControl / joyGetDevCaps",ppj2dd
 # ---------------- sound / music ----------------
+0x00437c60,func,Snd_Init,"V: DirectSoundCreate, primary buffer, channel table",ppj2dd
+0x00437d70,func,Snd_Shutdown,"V",ppj2dd
+0x00437ff0,func,Snd_LoadWvp,"V: loads SE\\*.WVP (sound12.wvp etc.)",ppj2dd
 0x00412720,func,CdAudio_Open,"V: MCI_OPEN cdaudio",ppj2dd
 0x00412780,func,Music_PlayTrack,"V: id<=0x2c: MCI play CD track; id>0x2c: SONG*.MDS via MIDI stream",ppj2dd
 0x00412a40,func,Music_Stop,"V",ppj2dd
@@ -260,6 +264,7 @@ address,kind,name,comment,module
 0x004dcda4,label,g_nodeFreeTail,"V: free header pool: tail",ppj2dd
 0x004db990,label,g_nodePool,"V: 64 x 16-byte task headers",ppj2dd
 0x004dbda0,label,g_eventRam,"V: event RAM (task bodies)",ppj2dd
+0x00437de0,func,Snd_LoadSet,"V: per-stage sound bank loader: Snd_LoadWvp for a set of WVP ids",ppj2dd
 # ---------------- lane R3D: matrix stack / projection / 3D pipeline (Saturn SGL-style API) ----------------
 0x00441730,func,R3d_IsOriginVisible,"V: projects the current matrix's origin; 1 if inside the +-window half extents (z > 0)",ppj2dd
 0x004417c0,func,Mat_GetCurrent,"V: copy the current matrix (stack top) out (SGL slGetMatrix)",ppj2dd
@@ -749,3 +754,23 @@ address,kind,name,comment,module
 0x00423710,func,Scr_ClearMotion,"G: object-script opcode handler (misc-b8)",ppj2dd
 0x00423780,func,Scr_WaitUntilLatch,"G: object-script opcode handler (misc-b8)",ppj2dd
 0x004237c0,func,Scr_ClearBit7,"G: object-script opcode handler (misc-b8)",ppj2dd
+0x004371f0,func,Enemy_PickReaction,"G: pick next reaction 0-7 (never same as previous), start it (misc-b7)",ppj2dd
+0x00437bf0,func,Enemy_FoldFlag4e7,"G: byte+0x4e7 |= (int8)>>2 when bits 2-3 set (misc-b7)",ppj2dd
+0x004379a0,func,Gfx_SetFlags4379a0,"G: OR mask into 0x4d0198, return 1 (misc-b7)",ppj2dd
+0x004377a0,func,Gfx_Set4377a0,"G: render-param setter stores args into 0x4d01xx area (misc-b7) (misc-b7)",ppj2dd
+0x004377c0,func,Gfx_Set4377c0,"G: render-param setter stores args into 0x4d01xx area (misc-b7) (misc-b7)",ppj2dd
+0x004377e0,func,Gfx_Set4377e0,"G: render-param setter stores args into 0x4d01xx area (misc-b7) (misc-b7)",ppj2dd
+0x00437800,func,Gfx_Set437800,"G: render-param setter stores args into 0x4d01xx area (misc-b7) (misc-b7)",ppj2dd
+0x00437960,func,Gfx_Set437960,"G: render-param setter stores args into 0x4d01xx area (misc-b7) (misc-b7)",ppj2dd
+0x00437970,func,Gfx_Set437970,"G: render-param setter stores args into 0x4d01xx area (misc-b7) (misc-b7)",ppj2dd
+0x00437980,func,Gfx_Set437980,"G: render-param setter stores args into 0x4d01xx area (misc-b7) (misc-b7)",ppj2dd
+0x00437990,func,Gfx_Set437990,"G: render-param setter stores args into 0x4d01xx area (misc-b7) (misc-b7)",ppj2dd
+0x004379f0,func,Gfx_Set4379f0,"G: render-param setter stores args into 0x4d01xx area (misc-b7) (misc-b7)",ppj2dd
+0x00437a10,func,Gfx_Set437a10,"G: render-param setter stores args into 0x4d01xx area (misc-b7) (misc-b7)",ppj2dd
+0x00437a30,func,Gfx_Set437a30,"G: render-param setter stores args into 0x4d01xx area (misc-b7) (misc-b7)",ppj2dd
+0x00437a50,func,Gfx_Set437a50,"G: render-param setter stores args into 0x4d01xx area (misc-b7) (misc-b7)",ppj2dd
+0x00437ac0,func,Gfx_Set437ac0,"G: render-param setter stores args into 0x4d01xx area (misc-b7) (misc-b7)",ppj2dd
+0x00437ae0,func,Gfx_Set437ae0,"G: render-param setter stores args into 0x4d01xx area (misc-b7) (misc-b7)",ppj2dd
+0x00437b2c,func,Gfx_Set437b2c,"G: render-param setter stores args into 0x4d01xx area (misc-b7) (misc-b7)",ppj2dd
+0x00437ba0,func,Gfx_Set437ba0,"G: render-param setter stores args into 0x4d01xx area (misc-b7) (misc-b7)",ppj2dd
+0x00437bb0,func,Gfx_Set437bb0,"G: render-param setter stores args into 0x4d01xx area (misc-b7) (misc-b7)",ppj2dd
