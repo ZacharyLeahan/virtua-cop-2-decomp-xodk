@@ -890,6 +890,26 @@ address,kind,name,comment,module
 0x0042eba0,func,StageObj_Init_BA0,"V: misc-b14 init + install state 0x42eb10",ppj2dd
 0x0042ebc0,func,StageObj_State_EBC0,"V: misc-b14 stage-object state: spawn effect 0x412060 once",ppj2dd
 0x0042ec40,func,StageObj_Init_C40,"V: misc-b14 init + install state 0x42ebc0",ppj2dd
+0x00440010,func,CamScr_WaitUntil,"misc-b15 camera script / track player",ppj2dd
+0x00440060,func,CamScr_ClearVel,"misc-b15 camera script / track player",ppj2dd
+0x00440080,func,CamScr_ClearBit80,"misc-b15 camera script / track player",ppj2dd
+0x00440090,func,CamScr_ScaleVel,"misc-b15 camera script / track player",ppj2dd
+0x00440100,func,CamScr_WaitMoved,"misc-b15 camera script / track player",ppj2dd
+0x004401d0,func,CamScr_SetVel,"misc-b15 camera script / track player",ppj2dd
+0x004401f0,func,CamScr_WaitFrames,"misc-b15 camera script / track player",ppj2dd
+0x00440240,func,CamScr_WaitMovedN,"misc-b15 camera script / track player",ppj2dd
+0x00440320,func,CamScr_Steer,"misc-b15 camera script / track player",ppj2dd
+0x00440420,func,CamScr_Skip8,"misc-b15 camera script / track player",ppj2dd
+0x00440430,func,CamScr_Sfx,"misc-b15 camera script / track player",ppj2dd
+0x004409c0,func,CamTrack_Select,"misc-b15 camera script / track player",ppj2dd
+0x004409e0,func,CamTrack_Load,"misc-b15 camera script / track player",ppj2dd
+0x00440a20,func,CamTrack_Restart,"misc-b15 camera script / track player",ppj2dd
+0x00440a40,func,Cam_ObjCulled,"misc-b15 camera script / track player",ppj2dd
+0x00440bd0,func,Cam_DrawList,"misc-b15 camera script / track player",ppj2dd
+0x00440c40,func,Cam_DrawSetup,"misc-b15 camera script / track player",ppj2dd
+0x00440c90,func,CamTrack_StepA,"misc-b15 camera script / track player",ppj2dd
+0x00440cd0,func,CamTrack_StepB,"misc-b15 camera script / track player",ppj2dd
+0x00440d50,func,Cam_BossIntro,"misc-b15 camera script / track player",ppj2dd
 0x0043d5e0,func,Boss_Init,"V: misc-b16 boss cluster",ppj2dd
 0x0043d630,func,Boss_PhaseTick,"V: misc-b16 boss cluster",ppj2dd
 0x0043d6c0,func,Boss_Update,"V: misc-b16 boss cluster",ppj2dd

@@ -61,3 +61,24 @@ HOOK(0x00425b10, Arc_PickBossTarget, 0)                /* misc_b9.c */
 HOOK(0x00425c50, Arc_Possess, 0)                       /* misc_b9.c */
 HOOK(0x00425cc0, Sys_InitPhase1, 0)                    /* misc_b9.c */
 HOOK(0x00425d60, Sys_InitPhase5, 0)                    /* misc_b9.c */
+/* Lane MISC batch misc-b15: camera-script ops and camera track player 0x440010-0x440d50 */
+HOOK(0x00440010, CamScr_WaitUntil, 0)              /* misc_b15.c */
+HOOK(0x00440060, CamScr_ClearVel, 0)               /* misc_b15.c */
+HOOK(0x00440080, CamScr_ClearBit80, 0)             /* misc_b15.c */
+HOOK(0x00440090, CamScr_ScaleVel, 0)               /* misc_b15.c */
+HOOK(0x00440100, CamScr_WaitMoved, 0)              /* misc_b15.c */
+HOOK(0x004401d0, CamScr_SetVel, 0)                 /* misc_b15.c */
+HOOK(0x004401f0, CamScr_WaitFrames, 0)             /* misc_b15.c */
+HOOK(0x00440240, CamScr_WaitMovedN, 0)             /* misc_b15.c */
+HOOK(0x00440320, CamScr_Steer, 0)                  /* misc_b15.c */
+HOOK(0x00440420, CamScr_Skip8, 0)                  /* misc_b15.c */
+HOOK(0x00440430, CamScr_Sfx, 0)                    /* misc_b15.c */
+HOOK(0x004409c0, CamTrack_Select, 0)               /* misc_b15.c */
+HOOK(0x004409e0, CamTrack_Load, 0)                 /* misc_b15.c */
+HOOK(0x00440a20, CamTrack_Restart, 0)              /* misc_b15.c */
+HOOK(0x00440a40, Cam_ObjCulled, 0)                 /* misc_b15.c */
+HOOK(0x00440bd0, Cam_DrawList, 0)                  /* misc_b15.c */
+HOOK(0x00440c40, Cam_DrawSetup, 0)                 /* misc_b15.c */
+HOOK(0x00440c90, CamTrack_StepA, 0)                /* misc_b15.c */
+HOOK(0x00440cd0, CamTrack_StepB, 0)                /* misc_b15.c */
+HOOK(0x00440d50, Cam_BossIntro, 0)                 /* misc_b15.c */
