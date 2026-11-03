@@ -39,7 +39,6 @@ address,kind,name,comment,module
 0x00409cb0,func,PgStg_LoadAll,"V: FindFirstFile PG_STG*.DLL",ppj2dd
 0x00409d80,func,PgStg_LoadDll,"V: LoadLibrary + GetPGDLLInfo(&g_pgStgInfo[n]) (0x88-byte record)",ppj2dd
 0x00409d50,func,PgStg_FreeAll,"V",ppj2dd
-0x0041e120,func,PgStg_BuildList,"V: builds the list of usable PG_STG records at 0x535700 (in netplay only the ones both sides have)",ppj2dd
 0x0040a8c0,func,Tex_UploadFromMemory,"V: uploads texture+palette that live in a PG_STG DLL via HGL slot 10",ppj2dd
 0x00535700,label,g_pgStgList,"V: pointers to usable g_pgStgInfo records",ppj2dd
 # ---------------- file / asset loading ----------------
@@ -376,6 +375,7 @@ address,kind,name,comment,module
 0x00410a90,func,Mode_Title,"V: mode 4: title menu",ppj2dd
 0x004326d0,func,Mode_DemoInit,"V: mode 5",ppj2dd
 0x00432740,func,Mode_Demo,"V: mode 6: attract demo",ppj2dd
+0x00425240,func,Mode_Arcade,"V: mode 7: arcade game sub-state dispatch",ppj2dd
 0x0043ae50,func,Mode_MenuInit,"V: mode 8",ppj2dd
 0x0043b000,func,Mode_Menu,"V: mode 9",ppj2dd
 0x004318d0,func,Mode_Nothing,"V: mode 10",ppj2dd
@@ -403,8 +403,6 @@ address,kind,name,comment,module
 0x00424ab0,func,Arc_PlayInit,"V: mode 7 sub-state 8",ppj2dd
 0x00424b10,func,Arc_Play,"V: mode 7 sub-state 9: the gameplay tick",ppj2dd
 0x00424bc0,func,Arc_PlayerTick,"V: per-player refresh for players not in state 2",ppj2dd
-0x0041df10,func,Arc_EndInit,"V: mode 7 sub-state 10",ppj2dd
-0x0041dfe0,func,Arc_End,"V: mode 7 sub-state 11",ppj2dd
 0x00424cb0,func,Arc_ContinueInit,"V: mode 7 sub-state 12",ppj2dd
 0x00424d00,func,Arc_Continue,"V: mode 7 sub-state 13",ppj2dd
 0x00424d80,func,Arc_GameOverInit,"V: mode 7 sub-state 14",ppj2dd
@@ -415,6 +413,8 @@ address,kind,name,comment,module
 0x00424e20,func,Arc_Exit,"V: mode 7 sub-state 21: back to mode 1",ppj2dd
 0x00424f70,func,Arc_BgLoadInit,"V: mode 7 sub-state 22",ppj2dd
 0x00424fb0,func,Arc_BgLoad,"V: mode 7 sub-state 23",ppj2dd
+0x00425000,func,Arc_ResultsInit,"V: mode 7 sub-state 24",ppj2dd
+0x00425100,func,Arc_Results,"V: mode 7 sub-state 25",ppj2dd
 0x00424c40,func,Arc_EndCard,"V: mode 7 sub-state 26",ppj2dd
 0x00408430,func,Camera_StoreWorld,"V: camera-to-world matrix (translate, yaw, pitch, roll, inverse screen scale) into g_cameraWorld",ppj2dd
 0x004084b0,func,Camera_ApplyView,"V: current matrix x= RotZ(-rz) RotX(-rx) RotY(-ry) Translate(-pos), then Camera_StoreWorld",ppj2dd
@@ -501,7 +501,6 @@ address,kind,name,comment,module
 0x0041f760,func,Obj_Init41f760,"V: body 0x469c90, spring 0x4dd070[variant] -> fn 0x41f7d0",ppj2dd
 0x0041f1e0,func,Obj_Init41f1e0,"V: body 0x46a2e8 -> fn 0x41f210",ppj2dd
 0x0041f090,func,Obj_Init41f090,"V: body 0x46a128 -> fn 0x41ef80 (called now)",ppj2dd
-0x0041e950,func,Obj_Init41e950,"V: own spring, damping by variant (stale local otherwise) -> fn 0x41e9c0",ppj2dd
 0x00421f70,func,Obj_Init421f70,"V: angles, body 0x46b2e8, mode 3, variant 0 -> fn 0x421c70",ppj2dd
 0x00422030,func,Obj_Init422030,"V: angles, body 0x46c028, mode 3, variant 1 -> fn 0x421c70",ppj2dd
 0x004220d0,func,Obj_Init4220d0,"V: body 0x46c278, mode 3, variant 2 -> fn 0x421c70",ppj2dd
@@ -509,7 +508,6 @@ address,kind,name,comment,module
 0x00411520,func,Obj_Init411520,"V: work-area descriptor, mode = byte 0 -> fn 0x411460 (called now)",ppj2dd
 0x00430770,func,Obj_Init430770,"V: own spring, 11 byte params from 0x475c40 -> fn 0x430340 (called now)",ppj2dd
 0x00430c30,func,Obj_Init430c30,"V: model by stage/type, link = slot+variant -> fn 0x430820",ppj2dd
-0x0041ed70,func,Obj_Init41ed70,"V: mode 1, own spring k=(24,stale,40) -> fn 0x41edc0",ppj2dd
 0x00446270,func,Game_ResetStageCtx,"V: Game_Init: FUN_00425270, g_stageCtx = 0x4cf130, byte 0x4929f4 = 0",ppj2dd
 0x00446290,func,Game_FrameCallback,"V: callback registered by Game_Init via 0x418ac0: 0x40bce0, 0x40edf0, 0x403660, tail jump 0x446330",ppj2dd
 0x004462b0,func,Game_CopyBlock4929f0,"V: Mode_Arcade path: 0x418b10 copies 0xf00 bytes 0x4929f0 -> 0x4d1250",ppj2dd
@@ -530,7 +528,6 @@ address,kind,name,comment,module
 0x00408b10,func,Opt_ResetPads,"V: sets 4 pad codes via 0x429900 from table 0x456a30, resets screen state",ppj2dd
 0x00408b80,func,Opt_Refresh,"V: calls 0x408ba0(0), and (1) when word 0x4cf120 nonzero",ppj2dd
 0x0041a9d0,func,StageObj_Spawn,"V: copies a spawn record into a slot, fn = tbl 0x473fc8[stage][behaviour]",ppj2dd
-0x0041e840,func,Obj_Init41e840,"V: stage 1 b5: variant!=0 model/typeinfo, mode 1 -> 0x41e870",ppj2dd
 0x0041f0c0,func,Obj_Init41f0c0,"V: stage 1 b7: body 0x46a220 -> 0x41f0f0",ppj2dd
 0x0042f0e0,func,Obj_Init42f0e0,"V: stage 0 b8: spring, bytes 3..6 -> 0x42edf0",ppj2dd
 0x0042f2f0,func,Obj_Init42f2f0,"V: stage 0 b10: spring k=60,70,80 -> 0x42f160",ppj2dd
@@ -551,7 +548,6 @@ address,kind,name,comment,module
 0x0041b770,func,Obj_Test41b770,"V: asset-ready test (flag 0x20 -> 0x8), else polls 0x41b6c0",ppj2dd
 0x0041b7a0,func,Obj_Test41b7a0,"V: like 41b770, marks 0x14 when poll != 0xff",ppj2dd
 0x0041bfa0,func,Obj_Trigger41bfa0,"V: trigger event from 0x4ea200[tick&1]*3.0",ppj2dd
-0x0041e870,func,Obj_State41e870,"V: stage 1 b5 state (4 phases)",ppj2dd
 0x0041f0f0,func,Obj_State41f0f0,"V: stage 1 b7 state: body, impulse, blink, deactivate",ppj2dd
 0x004215d0,func,Obj_State4215d0,"V: stage 1 b10 state machine (7 phases)",ppj2dd
 0x0043f0d0,func,Obj_Init43f0d0,"V: stage 2 b5: work vtable 0x46f108, then 0x43f1a0",ppj2dd
@@ -617,8 +613,6 @@ address,kind,name,comment,module
 0x0041b2b0,func,Obj_Run41b2b0,"two-phase break-apart step from a 16-byte table (act-b4)",ppj2dd
 0x0041bc40,func,Obj_Draw41bc40,"push, translate pos, multiply m, save matrix, draw model (act-b4)",ppj2dd
 0x004407d0,func,Obj_Follow4407d0,"position o relative to link's rotation, then draw (act-b4)",ppj2dd
-0x0041e9c0,func,Obj_State41e9c0,"spring object state of 0x41e950 (act-b4)",ppj2dd
-0x0041edc0,func,Obj_State41edc0,"debris/spring state of 0x41ed70 (act-b4)",ppj2dd
 0x0042edf0,func,Obj_State42edf0,"spring + 4 detachable parts state of 0x42f0e0 (act-b4)",ppj2dd
 0x0042f160,func,Obj_State42f160,"stage 0 state with spring kick, parts, blink (act-b4)",ppj2dd
 0x0042f580,func,Obj_State42f580,"stage 0 state: spin, spawn effect, fall (act-b4)",ppj2dd
@@ -771,6 +765,26 @@ address,kind,name,comment,module
 0x00437b2c,func,Gfx_Set437b2c,"G: render-param setter stores args into 0x4d01xx area (misc-b7) (misc-b7)",ppj2dd
 0x00437ba0,func,Gfx_Set437ba0,"G: render-param setter stores args into 0x4d01xx area (misc-b7) (misc-b7)",ppj2dd
 0x00437bb0,func,Gfx_Set437bb0,"G: render-param setter stores args into 0x4d01xx area (misc-b7) (misc-b7)",ppj2dd
+0x004250c0,func,Arc_ContinueSkipCheck,"V: misc-b9 arcade player-record helper",ppj2dd
+0x00425270,func,Arc_PlayersInit,"V: misc-b9 arcade player-record helper",ppj2dd
+0x004252e0,func,Arc_StageCtxReset,"V: misc-b9 arcade player-record helper",ppj2dd
+0x00425350,func,Arc_PlayersResetAll,"V: misc-b9 arcade player-record helper",ppj2dd
+0x00425390,func,Arc_PlayerReset,"V: misc-b9 arcade player-record helper",ppj2dd
+0x004253d0,func,Arc_StageSetPlayerMode,"V: misc-b9 arcade player-record helper",ppj2dd
+0x00425400,func,Arc_PlayerContinue,"V: misc-b9 arcade player-record helper",ppj2dd
+0x00425450,func,Arc_StageResetFlags,"V: misc-b9 arcade player-record helper",ppj2dd
+0x004254b0,func,Arc_PlayersRevive,"V: misc-b9 arcade player-record helper",ppj2dd
+0x004254d0,func,Arc_PlayerRevive,"V: misc-b9 arcade player-record helper",ppj2dd
+0x00425610,func,Arc_MenuCheckAll,"V: misc-b9 arcade player-record helper",ppj2dd
+0x00425670,func,Arc_ContinueCheckAll,"V: misc-b9 arcade player-record helper",ppj2dd
+0x00425890,func,Arc_TimeoutCheckAll,"V: misc-b9 arcade player-record helper",ppj2dd
+0x004258b0,func,Arc_ResumeCheckAll,"V: misc-b9 arcade player-record helper",ppj2dd
+0x00425a10,func,Arc_CountdownBeep,"V: misc-b9 arcade player-record helper",ppj2dd
+0x00425ae0,func,Arc_PostDeathTimer,"V: misc-b9 arcade player-record helper",ppj2dd
+0x00425b10,func,Arc_PickBossTarget,"V: misc-b9 arcade player-record helper",ppj2dd
+0x00425c50,func,Arc_Possess,"V: misc-b9 arcade player-record helper",ppj2dd
+0x00425cc0,func,Sys_InitPhase1,"V: misc-b9 arcade player-record helper",ppj2dd
+0x00425d60,func,Sys_InitPhase5,"V: misc-b9 arcade player-record helper",ppj2dd
 0x004191d0,func,Prj_InitFlyToScreen,"V: misc-b10 fly-to-screen object init",ppj2dd
 0x00419330,func,Prj_TaskFlyToScreen,"V: misc-b10 fly-to-screen object task",ppj2dd
 0x00419400,func,Prj_StepFlyToScreen,"V: misc-b10 fly-to-screen arc step",ppj2dd

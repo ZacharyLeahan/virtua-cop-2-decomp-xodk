@@ -40,3 +40,24 @@ HOOK(0x004236f0, Scr_SetStateFn, 0)                    /* misc_b8.c */
 HOOK(0x00423710, Scr_ClearMotion, 0)                   /* misc_b8.c */
 HOOK(0x00423780, Scr_WaitUntilLatch, 0)                /* misc_b8.c */
 HOOK(0x004237c0, Scr_ClearBit7, 0)                     /* misc_b8.c */
+/* Lane MISC batch misc-b9: arcade player-record helpers 0x4250c0-0x425d60 */
+HOOK(0x004250c0, Arc_ContinueSkipCheck, 0)             /* misc_b9.c */
+HOOK(0x00425270, Arc_PlayersInit, 0)                   /* misc_b9.c */
+HOOK(0x004252e0, Arc_StageCtxReset, 0)                 /* misc_b9.c */
+HOOK(0x00425350, Arc_PlayersResetAll, 0)               /* misc_b9.c */
+HOOK(0x00425390, Arc_PlayerReset, 0)                   /* misc_b9.c */
+HOOK(0x004253d0, Arc_StageSetPlayerMode, 0)            /* misc_b9.c */
+HOOK(0x00425400, Arc_PlayerContinue, 0)                /* misc_b9.c */
+HOOK(0x00425450, Arc_StageResetFlags, 0)               /* misc_b9.c */
+HOOK(0x004254b0, Arc_PlayersRevive, 0)                 /* misc_b9.c */
+HOOK(0x004254d0, Arc_PlayerRevive, 0)                  /* misc_b9.c */
+HOOK(0x00425610, Arc_MenuCheckAll, 0)                  /* misc_b9.c */
+HOOK(0x00425670, Arc_ContinueCheckAll, 0)              /* misc_b9.c */
+HOOK(0x00425890, Arc_TimeoutCheckAll, 0)               /* misc_b9.c */
+HOOK(0x004258b0, Arc_ResumeCheckAll, 0)                /* misc_b9.c */
+HOOK(0x00425a10, Arc_CountdownBeep, 0)                 /* misc_b9.c */
+HOOK(0x00425ae0, Arc_PostDeathTimer, 0)                /* misc_b9.c */
+HOOK(0x00425b10, Arc_PickBossTarget, 0)                /* misc_b9.c */
+HOOK(0x00425c50, Arc_Possess, 0)                       /* misc_b9.c */
+HOOK(0x00425cc0, Sys_InitPhase1, 0)                    /* misc_b9.c */
+HOOK(0x00425d60, Sys_InitPhase5, 0)                    /* misc_b9.c */
