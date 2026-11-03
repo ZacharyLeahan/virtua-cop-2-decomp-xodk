@@ -19,7 +19,7 @@ typedef struct {
     uint32_t draw_dump;    /* DRAWDUMP: write the full call list of this tick as draw_N.bin */
     uint32_t dump_tick;    /* DUMPTICK: write a full state snapshot at the end of this tick (0 = never) */
     char coverage[64];     /* COVERAGE: list file (beside the exe) of function entries to int3-trace; empty = off (coverage.c) */
-    char hooks[8192];      /* HOOKS: none | all | comma list of names, '-name' removes, '+name' adds */
+    char hooks[65536];     /* HOOKS: none | all | comma list of names, '-name' removes, '+name' adds */
     char out_dir[MAX_PATH];/* OUT: directory for hashes.bin / dump / log (Windows path) */
     char input[MAX_PATH];  /* INPUT: input file to write (record) or read (replay) */
     char exclude[MAX_PATH];/* EXCLUDE: exclusion list (addr size reason), default <exe dir>\vc2re_exclude.txt */

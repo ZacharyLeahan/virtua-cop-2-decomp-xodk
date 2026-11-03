@@ -96,7 +96,8 @@ static void load_config(void)
         /* HOOKS=@name: read the list from <exe dir>\name (newlines act as commas). Keeps vc2re.ini identical
          * between runs with different hook sets: a long HOOKS= line changes Wine's heap layout, which shifts
          * where LoadLibrary maps the PG_STG DLLs and the CRT heap, and that is visible in the state hash. */
-        char path[MAX_PATH], buf[sizeof g_re.hooks];
+        static char buf[sizeof g_re.hooks];
+        char path[MAX_PATH];
         DWORD got = 0;
         snprintf(path, sizeof path, "%s%s", exe, g_re.hooks + 1);
         HANDLE h = CreateFileA(path, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
