@@ -930,3 +930,23 @@ address,kind,name,comment,module
 0x0043de50,func,Boss_GaugeUpdate,"V: misc-b16 boss cluster",ppj2dd
 0x0043dea0,func,Boss_ShowGauge,"V: misc-b16 boss cluster",ppj2dd
 0x0043df80,func,Boss_SpawnEffect,"V: misc-b16 boss cluster",ppj2dd
+0x0043e010,func,Boss2_ArmRecord,"V: misc-b17 set state-record +2 to 1 if 0",ppj2dd
+0x0043e030,func,Boss2_BurstState,"V: misc-b17 burst projectile state fn (phases 0-5)",ppj2dd
+0x0043e340,func,Boss2_EaseRatio,"V: misc-b17 extended-precision ease ratio (returns st0)",ppj2dd
+0x0043e3b0,func,Boss2_ShotHitsAny,"V: misc-b17 shot table vs port1/port2 hit spheres",ppj2dd
+0x0043e6d0,func,Boss2_Init,"V: misc-b17 boss2 init",ppj2dd
+0x0043e7e0,func,Boss2_Update,"V: misc-b17 boss2 per-tick update + phase thresholds",ppj2dd
+0x0043e910,func,Boss2_IntroState,"V: misc-b17 boss2 intro timeline",ppj2dd
+0x0043e9c0,func,Boss2_PickMove,"V: misc-b17 boss2 next move pick (ecx=obj ptr leaks as move count on some paths)",ppj2dd
+0x0043ebe0,func,Boss2_SetMoveTarget,"V: misc-b17 step=(target-pos)/n",ppj2dd
+0x0043ec30,func,Boss2_StepPos,"V: misc-b17 pos += step",ppj2dd
+0x0043ec60,func,Boss2_Wobble,"V: misc-b17 sin bob + probe effect",ppj2dd
+0x0043ed40,func,Boss2_State_ED40,"V: misc-b17",ppj2dd
+0x0043edb0,func,Boss2_State_EDB0,"V: misc-b17 throw state",ppj2dd
+0x0043ee80,func,Boss2_State_EE80,"V: misc-b17",ppj2dd
+0x0043eee0,func,Boss2_State_EEE0,"V: misc-b17 attack state",ppj2dd
+0x0043efa0,func,Boss2_State_EFA0,"V: misc-b17 falling state",ppj2dd
+0x0043efe0,func,Boss2_Hit,"V: misc-b17 hit/die handler",ppj2dd
+0x0043f110,func,StageObj_Init43f110,"V: misc-b17 work-area init variant",ppj2dd
+0x0043f390,func,StageObj_Update43f390,"V: misc-b17 work-area update",ppj2dd
+0x0043f410,func,StageObj_StepWork43f410,"V: misc-b17 work-area step + heading",ppj2dd
