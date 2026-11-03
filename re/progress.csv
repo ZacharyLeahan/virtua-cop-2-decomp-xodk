@@ -413,7 +413,7 @@ address,size,name,callees,status,covered,file
 0x00415620,141,FUN_00415620,1,done,0,hooks_act.inc
 0x004156b0,240,FUN_004156b0,3,done,0,hooks_act.inc
 0x004157a0,156,FUN_004157a0,2,unverified,0,hooks_act.inc
-0x00415840,320,FUN_00415840,4,done,0,hooks_act.inc
+0x00415840,320,FUN_00415840,4,unverified,0,hooks_act.inc
 0x004159a0,246,FUN_004159a0,5,done,0,hooks_act.inc
 0x00415aa0,280,FUN_00415aa0,3,done,0,hooks_act.inc
 0x00415bc0,257,FUN_00415bc0,1,unverified,0,hooks_act.inc
@@ -731,7 +731,7 @@ address,size,name,callees,status,covered,file
 0x00422a45,65,FUN_00422a45,2,todo,1,
 0x00422aa0,273,FUN_00422aa0,2,todo,1,
 0x00422bc0,462,FUN_00422bc0,12,todo,0,
-0x00422d90,249,FUN_00422d90,1,done,0,hooks_act.inc
+0x00422d90,249,FUN_00422d90,1,unverified,0,hooks_act.inc
 0x00422e90,84,FUN_00422e90,5,unverified,0,hooks_act.inc
 0x00422ef0,715,FUN_00422ef0,7,todo,1,
 0x004231c0,50,FUN_004231c0,0,todo,1,
