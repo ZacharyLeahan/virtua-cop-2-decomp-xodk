@@ -46,3 +46,6 @@ emitted asm with the original (`i686-w64-mingw32-objdump -d build/vc2re.dll`). I
 
 ### Stale builds after rsync
 `rsync -a` keeps the local mtimes, so ninja can decide that a changed `hooks.inc` or `*.inc` is older than its object and skip the rebuild of src/harness/hooks.c. The result is `FATAL: HOOKS: unknown replacement '<name>'` and exit(3) at tick 0. A newly added `.c` file also needs `cmake -S . -B build`, because the source glob is configure-time. After syncing, run `touch src/harness/hooks.c` (or use `rsync -rlp` without `-t`) and re-run cmake whenever files were added.
+
+### Float literals under the precision pragma
+GCC folds `0.00125f` to an exact long double constant (`fld TBYTE`), but the original loads the rounded float (`fld DWORD`). Write inexact float constants as `static const float k = 0.00125f;`, then check the emitted asm. This was found in misc-b10, where Prj_ScreenToWorld diverged.
