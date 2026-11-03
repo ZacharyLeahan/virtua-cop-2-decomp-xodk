@@ -950,3 +950,21 @@ address,kind,name,comment,module
 0x0043f110,func,StageObj_Init43f110,"V: misc-b17 work-area init variant",ppj2dd
 0x0043f390,func,StageObj_Update43f390,"V: misc-b17 work-area update",ppj2dd
 0x0043f410,func,StageObj_StepWork43f410,"V: misc-b17 work-area step + heading",ppj2dd
+0x00438450,func,Snd_FreeAllBanks,"V: misc-b18 free all WVP banks (bank 0x11 only if flag)",ppj2dd
+0x00438480,func,Snd_Command,"V: misc-b18 sound command interpreter ch<<24|op<<16|val<<8 (op 0 start/retune, 3 restart, 5 volume); no-op without IDirectSound",ppj2dd
+0x00438820,func,Snd_StartEffect,"V: misc-b18 start (bank,index) in a free channel record, returns channel or -1",ppj2dd
+0x00438bc0,func,Snd_ResetChannels,"V: misc-b18 stop all 40 channel records + reset voice states",ppj2dd
+0x00438db0,func,Follower_UpdatePos,"V: misc-b18 follower position from camera yaw/pitch globals",ppj2dd
+0x00438e40,func,Follower_State,"V: misc-b18",ppj2dd
+0x00438e70,func,Follower_Init,"V: misc-b18",ppj2dd
+0x00438ec0,func,StageObj_Init438ec0,"V: misc-b18",ppj2dd
+0x00438f10,func,StageObj_State438f10,"V: misc-b18",ppj2dd
+0x00438f20,func,StageObj_State438f20,"V: misc-b18",ppj2dd
+0x00438f60,func,StageObj_State438f60,"V: misc-b18 drifting prop -> physics body",ppj2dd
+0x00439250,func,StageObj_Init439250,"V: misc-b18 trail anchors",ppj2dd
+0x00439320,func,StageObj_State439320,"V: misc-b18",ppj2dd
+0x00439420,func,StageObj_State439420,"V: misc-b18",ppj2dd
+0x004394e0,func,StageObj_Init4394e0,"V: misc-b18",ppj2dd
+0x00439520,func,StageObj_State439520,"V: misc-b18 thrown props kind 0x17/0x18",ppj2dd
+0x00439d60,func,StageObj_State439d60,"V: misc-b18",ppj2dd
+0x00439e50,func,StageObj_State439e50,"V: misc-b18",ppj2dd
