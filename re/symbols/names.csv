@@ -810,3 +810,23 @@ address,kind,name,comment,module
 0x00416f90,func,Clear_DrawPhase,"V: misc-b11 stage-clear sprites",ppj2dd
 0x00417150,func,Clear_TickBonus,"V: misc-b11 bonus flag / phase fallback",ppj2dd
 0x004171d0,func,Clear_DrawResult,"V: misc-b11 result sprite drift/draw",ppj2dd
+0x0041b030,func,StageObj_UpdateFacingFlag,"V: misc-b12 flag 0x40 from camera-anchor heading cone",ppj2dd
+0x0041b340,func,StageObj_UpdateAll,"V: misc-b12 per-tick update of active stage objects (stage 2 type dispatch)",ppj2dd
+0x0041b3b0,func,StageObj_ChildPos,"V: misc-b12 b.pos = a.pos + a.rot*(x,y,z)",ppj2dd
+0x0041b460,func,StageObj_FindEnemyInSpheres,"V: misc-b12 first enemy inside a hit sphere sets flag 8",ppj2dd
+0x0041b6c0,func,StageObj_PickShooter,"V: misc-b12 try both ports, flag 0x10, manhattan dist to +0x20",ppj2dd
+0x0041b7d0,func,StageObj_TestPort,"V: misc-b12 pick sphere/box hit test by mode byte +0xc",ppj2dd
+0x0041b840,func,StageObj_HitBoxTest,"V: misc-b12 part hit boxes vs shot port; closest manhattan if flag 2",ppj2dd
+0x0041b9e0,func,StageObj_DrawWithShadow,"V: misc-b12 draw object under parent matrix then shadow",ppj2dd
+0x0041ba70,func,StageObj_DrawWithShadow2,"V: misc-b12 draw via 0x41bc40, parts and shadow",ppj2dd
+0x0041bab0,func,StageObj_DrawParts,"V: misc-b12 draw parts first..last present in mask",ppj2dd
+0x0041bb90,func,StageObj_DrawPart,"V: misc-b12 draw one part",ppj2dd
+0x0041bcb0,func,StageObj_DrawShadow,"V: misc-b12 flat ground shadow of part n",ppj2dd
+0x0041bd40,func,StageObj_DrawShadowScaled,"V: misc-b12 shadow scaled by 2*|m scale terms|",ppj2dd
+0x0041be70,func,StageObj_HitSphereTest,"V: misc-b12 hit spheres vs port; records part/centre",ppj2dd
+0x0041bf80,func,StageObj_SphereHit,"V: misc-b12 wrapper for 0x429f40",ppj2dd
+0x0041c2f0,func,StageObj_StepFlight,"V: misc-b12 vel/pos step with yaw/pitch facing",ppj2dd
+0x0041c410,func,StageObj_TypeFixups,"V: misc-b12 stage 0/2 per-type limb swing and variant fixups",ppj2dd
+0x0041c670,func,StageObj_SwingPair,"V: misc-b12 moving: +0x2600 on two limb x-angles",ppj2dd
+0x0041c6d0,func,StageObj_SwingQuad,"V: misc-b12 moving: +,-,+,- 0x2600 on four limbs",ppj2dd
+0x0041c750,func,StageObj_InitTrackBytes,"V: misc-b12 clear 11 bytes at +0x8c, fill +0x97 from table",ppj2dd
