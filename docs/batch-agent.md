@@ -18,7 +18,7 @@ State lives in the repo, not in agent memory.
 1. Write each function into the lane's `src/game/*.c` files and add a `HOOK` line to the lane's `hooks_*.inc`.
 2. Build and verify on the droplet in your lane workspace (`/work/lane-r3d` or `/work/lane-sys`, which have their
    own scripts: `jobs.sh` / `tools/sys/verify.sh`). The bar is state hash plus draw stream identical on
-   arcade-stage1/2/3 **plus freeplay-beginner** (the four recordings `tools/act/verify.sh all` runs by default),
+   arcade-stage1/2/3 **plus freeplay-beginner and freeplay-all** (the five recordings `tools/act/verify.sh all` runs by default),
    with **all** enabled hooks on.
 3. Functions no recording executes go into the lane's UNVERIFIED block.
 4. Remove your lines from `re/claims.txt`, run `tools/progress.py`, append new names to `re/symbols/names.csv`,

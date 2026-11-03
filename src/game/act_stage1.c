@@ -298,43 +298,113 @@ __attribute__((naked)) void __cdecl re_Obj_State41edc0(StageObj *o)
 
 /* 0x422d90: init (stage 1 entry 3): work +2 = 0 (word), +0x2c = 0, +4 = pointer by variant (0x468fa8 / 0x4519e8 / 0x4b4cb0 /
  * 0x4b5288), +0 = 0x40; savedMode = mode, hidden, fn = 0x422e90, b0b = 0x1b + variant; 0x4231c0(o, w); then mode bit 1 is cleared
- * (variant 1 also sets b09 = 10). */
-void __cdecl re_Obj_Init422d90(StageObj *o)
+ * (variant 1 also sets b09 = 10).
+ * Naked asm, a verbatim port of the original: it has a 0x20-byte local table + 3 saved regs, so 0x4231c0 runs 0x20 bytes lower
+ * on the stack and reads stale slots there (freeplay-beginner t11076, g_stageObjs+0x2ea0). A C version has a smaller frame. */
+__attribute__((naked)) void __cdecl re_Obj_Init422d90(StageObj *o)
 {
-    static const uint32_t ptr[4] = { 0x468fa8, 0x4519e8, 0x4b4cb0, 0x4b5288 };
-    uint8_t *w = (uint8_t *)o + 0x730;
-    int v = o->variant;
-    ACT_COV();
-    *(uint16_t *)(w + 2) = 0;
-    *(uint32_t *)(w + 0x2c) = 0;
-    *(uint32_t *)(w + 4) = ptr[v & 3];
-    *(uint32_t *)w = 0x40;
-    o->savedMode = o->mode;
-    o->flags |= 0x40;
-    SETFN_(o, 0x422e90);
-    o->pad0b[0] = (uint8_t)(0x1b + (v & 3));
-    CALL(void, __cdecl, 0x4231c0, (StageObj *, void *))(o, w);
-    switch (o->variant) {
-    case 1:
-        o->b09 = 0xa;
-        /* fall through */
-    case 0:
-    case 2:
-        o->mode &= ~2u;
-        break;
-    }
+    __asm__ volatile(
+                     "sub $0x20,%esp\n\t"
+                     "lea 0x5(%esp),%eax\n\t"
+                     "push %ebx\n\t"
+                     "push %esi\n\t"
+                     "xor %ebx,%ebx\n\t"
+                     "movl $0x468fa8,0x8(%esp)\n\t"
+                     "movb $0x1b,0xc(%esp)\n\t"
+                     "mov %bx,(%eax)\n\t"
+                     "push %ebp\n\t"
+                     "mov %bl,0x2(%eax)\n\t"
+                     "lea 0x19(%esp),%eax\n\t"
+                     "movl $0x4519e8,0x14(%esp)\n\t"
+                     "movb $0x1c,0x18(%esp)\n\t"
+                     "mov %bx,(%eax)\n\t"
+                     "mov %bl,0x2(%eax)\n\t"
+                     "lea 0x21(%esp),%eax\n\t"
+                     "movl $0x4b4cb0,0x1c(%esp)\n\t"
+                     "movb $0x1d,0x20(%esp)\n\t"
+                     "mov %bx,(%eax)\n\t"
+                     "mov 0x30(%esp),%esi\n\t"
+                     "mov %bl,0x2(%eax)\n\t"
+                     "lea 0x29(%esp),%eax\n\t"
+                     "movl $0x4b5288,0x24(%esp)\n\t"
+                     "movb $0x1e,0x28(%esp)\n\t"
+                     "mov %bx,(%eax)\n\t"
+                     "lea 0x730(%esi),%ecx\n\t"
+                     "mov %bl,0x2(%eax)\n\t"
+                     "mov %bx,0x2(%ecx)\n\t"
+                     "mov %ebx,0x2c(%ecx)\n\t"
+                     "movsbl 0x7(%esi),%eax\n\t"
+                     "mov 0xc(%esp,%eax,8),%edx\n\t"
+                     "mov %edx,0x4(%ecx)\n\t"
+                     "movb $0x40,(%ecx)\n\t"
+                     "mov (%esi),%ebp\n\t"
+                     "mov 0x18(%esi),%eax\n\t"
+                     "or $0x40,%ebp\n\t"
+                     "mov %eax,0x1c(%esi)\n\t"
+                     "push %ecx\n\t"
+                     "mov %ebp,(%esi)\n\t"
+                     "movl $0x422e90,0x38(%esi)\n\t"
+                     "movsbl 0x7(%esi),%edx\n\t"
+                     "push %esi\n\t"
+                     "mov 0x18(%esp,%edx,8),%al\n\t"
+                     "mov %al,0xb(%esi)\n\t"
+                     "movl $0x4231c0, %edx\n\t"
+                     "call *%edx\n\t"
+                     "movsbl 0x7(%esi),%eax\n\t"
+                     "add $0x8,%esp\n\t"
+                     "test %eax,%eax\n\t"
+                     "je 1f\n\t"
+                     "cmp $0x1,%eax\n\t"
+                     "je 2f\n\t"
+                     "cmp $0x2,%eax\n\t"
+                     "je 3f\n\t"
+                     "pop %ebp\n\t"
+                     "pop %esi\n\t"
+                     "pop %ebx\n\t"
+                     "add $0x20,%esp\n\t"
+                     "ret\n\t"
+                     "1:\n\t"
+                     "mov 0x18(%esi),%eax\n\t"
+                     "pop %ebp\n\t"
+                     "and $0xfffffffd,%eax\n\t"
+                     "mov %eax,0x18(%esi)\n\t"
+                     "pop %esi\n\t"
+                     "pop %ebx\n\t"
+                     "add $0x20,%esp\n\t"
+                     "ret\n\t"
+                     "2:\n\t"
+                     "mov 0x18(%esi),%eax\n\t"
+                     "pop %ebp\n\t"
+                     "movb $0xa,0x9(%esi)\n\t"
+                     "and $0xfffffffd,%eax\n\t"
+                     "mov %eax,0x18(%esi)\n\t"
+                     "pop %esi\n\t"
+                     "pop %ebx\n\t"
+                     "add $0x20,%esp\n\t"
+                     "ret\n\t"
+                     "3:\n\t"
+                     "mov 0x18(%esi),%eax\n\t"
+                     "pop %ebp\n\t"
+                     "and $0xfffffffd,%eax\n\t"
+                     "mov %eax,0x18(%esi)\n\t"
+                     "pop %esi\n\t"
+                     "pop %ebx\n\t"
+                     "add $0x20,%esp\n\t"
+                     "ret");
 }
 
-/* 0x422e90: state of 0x422d90 objects: 0x422ef0 twice, 0x423200, 0x41b030, 0x423260, hidden bit from w+0, draw 0x41d780. */
-void __cdecl re_Obj_State422e90(StageObj *o)
+/* 0x422e90: state of 0x422d90 objects: 0x422ef0 twice, 0x423200, 0x41b030, 0x423260, hidden bit from w+0, draw 0x41d780.
+ * Naked asm with the original's frame (see 0x41c2a0): the callees read stale stack slots. */
+__attribute__((naked)) void __cdecl re_Obj_State422e90(StageObj *o)
 {
-    uint8_t *w = (uint8_t *)o + 0x730;
-    ACT_COV();
-    CALL(void, __cdecl, 0x422ef0, (StageObj *, void *))(o, w);
-    CALL(void, __cdecl, 0x422ef0, (StageObj *, void *))(o, w);
-    CALL(void, __cdecl, 0x423200, (StageObj *, void *))(o, w);
-    Obj_41b030(o);
-    CALL(void, __cdecl, 0x423260, (StageObj *, void *))(o, w);
-    o->flags |= w[0] & 0x40;
-    CALL(void, __cdecl, 0x41d780, (StageObj *))(o);
+    __asm__ volatile("pushl %esi\n\t" "pushl %edi\n\t"
+                     "movl 12(%esp), %edi\n\t" "leal 0x730(%edi), %esi\n\t"
+                     "pushl %esi\n\t" "pushl %edi\n\t" "movl $0x422ef0, %eax\n\t" "call *%eax\n\t" "addl $8, %esp\n\t"
+                     "pushl %esi\n\t" "pushl %edi\n\t" "movl $0x422ef0, %eax\n\t" "call *%eax\n\t" "addl $8, %esp\n\t"
+                     "pushl %esi\n\t" "pushl %edi\n\t" "movl $0x423200, %eax\n\t" "call *%eax\n\t" "addl $8, %esp\n\t"
+                     "pushl %edi\n\t" "movl $0x41b030, %eax\n\t" "call *%eax\n\t" "addl $4, %esp\n\t"
+                     "pushl %esi\n\t" "pushl %edi\n\t" "movl $0x423260, %eax\n\t" "call *%eax\n\t" "addl $8, %esp\n\t"
+                     "movb (%esi), %al\n\t" "andl $0x40, %eax\n\t" "movl (%edi), %ecx\n\t" "orl %eax, %ecx\n\t"
+                     "pushl %edi\n\t" "movl %ecx, (%edi)\n\t" "movl $0x41d780, %eax\n\t" "call *%eax\n\t" "addl $4, %esp\n\t"
+                     "popl %edi\n\t" "popl %esi\n\t" "ret");
 }

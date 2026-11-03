@@ -390,8 +390,8 @@ __attribute__((used)) void __cdecl act_Init41c070(StageObj *o, uint32_t staleK1,
     uint32_t k[3];
     int stage;
     ACT_COV();
-    *(uint32_t *)(w + 8) = 0;
-    *(uint32_t *)(w + 4) = 0x40;
+    *(uint16_t *)(w + 8) = 0;   /* the original stores a word and a byte here, not dwords */
+    w[4] = 0x40;
     o->savedMode = o->mode;
     SETFN(o, 0x41c2a0);
     o->flags |= 0x40;
@@ -467,14 +467,17 @@ __attribute__((naked)) void __cdecl re_Obj_Init41c070(StageObj *o)
                      "ret");
 }
 
-/* 0x41c2a0: state of 0x41c070 objects: 0x41c2f0 and 0x41c410 on (o, w), 0x41b030, hidden bit from w+4, draw 0x41d780. */
-void __cdecl re_Obj_State41c2a0(StageObj *o)
+/* 0x41c2a0: state of 0x41c070 objects: 0x41c2f0 and 0x41c410 on (o, w), 0x41b030, hidden bit from w+4, draw 0x41d780.
+ * Naked asm with the original's frame (push esi/edi, pushed args): the callees read stale stack slots, so the frame layout
+ * must match the original's, not just its depth (freeplay-beginner t5741). */
+__attribute__((naked)) void __cdecl re_Obj_State41c2a0(StageObj *o)
 {
-    uint8_t *w = WK(o);
-    ACT_COV();
-    CALL(void, __cdecl, 0x41c2f0, (StageObj *, void *))(o, w);
-    CALL(void, __cdecl, 0x41c410, (StageObj *, void *))(o, w);
-    Obj_41b030(o);
-    o->flags |= w[4] & 0x40;
-    CALL(void, __cdecl, 0x41d780, (StageObj *))(o);
+    __asm__ volatile("pushl %esi\n\t" "pushl %edi\n\t"
+                     "movl 12(%esp), %edi\n\t" "leal 0x730(%edi), %esi\n\t"
+                     "pushl %esi\n\t" "pushl %edi\n\t" "movl $0x41c2f0, %eax\n\t" "call *%eax\n\t" "addl $8, %esp\n\t"
+                     "pushl %esi\n\t" "pushl %edi\n\t" "movl $0x41c410, %eax\n\t" "call *%eax\n\t" "addl $8, %esp\n\t"
+                     "pushl %edi\n\t" "movl $0x41b030, %eax\n\t" "call *%eax\n\t" "addl $4, %esp\n\t"
+                     "movb 4(%esi), %al\n\t" "andl $0x40, %eax\n\t" "movl (%edi), %ecx\n\t" "orl %eax, %ecx\n\t"
+                     "pushl %edi\n\t" "movl %ecx, (%edi)\n\t" "movl $0x41d780, %eax\n\t" "call *%eax\n\t" "addl $4, %esp\n\t"
+                     "popl %edi\n\t" "popl %esi\n\t" "ret");
 }

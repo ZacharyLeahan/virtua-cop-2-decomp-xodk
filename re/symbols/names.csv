@@ -660,3 +660,19 @@ address,kind,name,comment,module
 0x0041af70,func,StageObj_SelectTarget,"V: nearest active+0x10 stage object by obj+0x20 -> 0x4ea218/0x4ea21c + flag 0x20; secondary flag 4 rule (misc-b2)",ppj2dd
 0x0041b590,func,StageObj_CheckTaskZone,"V: first type-3 task within radius (XZ) of obj sets flag 8 and returns flags (misc-b2)",ppj2dd
 0x0041b640,func,StageObj_DistCheck,"V: 1 if b active and XZ dist(a,b) < (r1+r2)^2 (misc-b2)",ppj2dd
+0x0040c790,func,Obj_SetSlotPos,"unless linked record byte1==1: block+0x10=slot*22-11, +0x14=that*8-176",ppj2dd
+0x0040d3e0,func,Hud_SpawnSlot,"first free of 20 28-byte slots at 0x52b9a0 filled from player rec + tables",ppj2dd
+0x0040e4b0,func,Cd_CheckDisc,"loops Cd_FindDrive with insert-CD dialog (UNVERIFIED, no coverage)",ppj2dd
+0x0040e870,func,Camera_SetDefaultOrient,"calls 0x424140 with fixed raw float args",ppj2dd
+0x0040e8d0,func,Camera_PlaceByTimer,"player block by timer 0x4db984 -> 0x4db8b8/c0, tail-calls 0x424380",ppj2dd
+0x0040e9b0,func,Matrix_GetCol2,"copy dwords +0x24/28/2c of *g_matTop to out-pointers",ppj2dd
+0x0040e9e0,func,Matrix_SetDiagDefault,"g_matTop diag = -176,-160,160, rest 0",ppj2dd
+0x0040ea40,func,Matrix_SetDiag,"g_matTop diag = args, rest 0",ppj2dd
+0x0040ece0,func,LightFade_StartDown100,"fade down from 0x100 over n frames (UNVERIFIED, no coverage)",ppj2dd
+0x0040ed30,func,LightFade_StartUpFFFF,"fade up from 0xffff over n frames",ppj2dd
+0x0040ed70,func,LightFade_StartUpFF00,"fade up from 0xff00 over n frames",ppj2dd
+0x0040edb0,func,LightFade_StartDown1,"fade down from 1 over n frames",ppj2dd
+0x0040edf0,func,LightFade_Step,"per-frame fade step -> Gfx_SetLight (UNVERIFIED, no coverage)",ppj2dd
+0x0040efc0,func,Sfx_PlayPairSeries,"5x 0x429900(id,0x19,1)+0x429ac0, ids 7..15 or 35..27",ppj2dd
+0x0040f410,func,Sfx_PlayStartA,"0x429900(5,0xc,1); 0x429a20(0x457898,0)",ppj2dd
+0x0040f740,func,Sfx_PlayPlayerCue,"0x429900(o[0]*37-36,0x14,1); 0x429ac0",ppj2dd

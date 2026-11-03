@@ -527,7 +527,7 @@ void __cdecl re_Enemy_Hit415840(Enemy *e)
         CALL(void, __cdecl, 0x431ee0, (uint32_t))(t[i].snd);
         e->state = t[i].state;
         switch (i) {
-        case 0: e->motReq = 0x53; goto attach;
+        case 0: e->motReq = 0x53; break; /* the original does NOT set attachObj here */
         case 1: case 2:
             e->motReq = 0x33;
             ECALL(0x41a260, e);

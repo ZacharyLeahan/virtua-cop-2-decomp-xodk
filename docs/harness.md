@@ -269,8 +269,9 @@ Keep the exclusion mechanism for real Windows, where handles may differ.
   `arcade-stage1/2/3` in turn because each course loads different models, motions, scenes and textures. Use
   `legacy-play-route` only for a fast smoke test (2476 ticks, ~20 s per replay). Boot, attract demo, title and menus (modes
   0-6) are in all of them. Nothing covers Proving Ground (modes 0xb/0xc) or finishing a course.
-  - **The verification bar is the four recordings `tools/act/verify.sh all` runs by default:**
-    `arcade-stage1 arcade-stage2 arcade-stage3 freeplay-beginner`. The first three are the per-course arcade runs above;
+  - **The verification bar is the five recordings `tools/act/verify.sh all` runs by default:**
+    `arcade-stage1 arcade-stage2 arcade-stage3 freeplay-beginner freeplay-all` (freeplay-all added 2026-11-04: 76,268 ticks,
+    ~6.5 min, clears all 4 courses incl. bosses, ending, ranking, name entry). The first three are the per-course arcade runs above;
     `freeplay-beginner` is 32,522 ticks (~18 min) of continuous mode-7 Beginner play with free play + 9 lives
     (`Continue=10`/`1PLife=9` in the recording's own `vcop2.ini`, which `launch*.sh` picks up from beside `input.vc2i`),
     ~13.7 M draw calls. It reaches enemy states and stage-object inits that the short arcade runs never do, so it is what

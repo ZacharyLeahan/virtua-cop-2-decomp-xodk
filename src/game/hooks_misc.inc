@@ -1,4 +1,20 @@
 /* Lane MISC: coverage-driven batches outside the R3D/SYS/ACT files. Same HOOK() format; keep sorted by address. */
+HOOK(0x0040c790, Obj_SetSlotPos, 0)           /* misc_b3.c */
+HOOK(0x0040d3e0, Hud_SpawnSlot, 0)            /* misc_b3.c */
+HOOK(0x0040e4b0, Cd_CheckDisc, 0)           /* misc_b3.c */
+HOOK(0x0040e870, Camera_SetDefaultOrient, 0)  /* misc_b3.c */
+HOOK(0x0040e8d0, Camera_PlaceByTimer, 0)      /* misc_b3.c */
+HOOK(0x0040e9b0, Matrix_GetCol2, 0)           /* misc_b3.c */
+HOOK(0x0040e9e0, Matrix_SetDiagDefault, 0)    /* misc_b3.c */
+HOOK(0x0040ea40, Matrix_SetDiag, 0)           /* misc_b3.c */
+HOOK(0x0040ece0, LightFade_StartDown100, 0)       /* misc_b3.c */
+HOOK(0x0040ed30, LightFade_StartUpFFFF, 0)    /* misc_b3.c */
+HOOK(0x0040ed70, LightFade_StartUpFF00, 0)    /* misc_b3.c */
+HOOK(0x0040edb0, LightFade_StartDown1, 0)     /* misc_b3.c */
+HOOK(0x0040edf0, LightFade_Step, 0)       /* misc_b3.c */
+HOOK(0x0040efc0, Sfx_PlayPairSeries, 0)       /* misc_b3.c */
+HOOK(0x0040f410, Sfx_PlayStartA, 0)           /* misc_b3.c */
+HOOK(0x0040f740, Sfx_PlayPlayerCue, 0)        /* misc_b3.c */
 HOOK(0x00410660, Hud_ClearPlayerText, 0)   /* misc_410.c */
 HOOK(0x00410820, Spring_Init, 0)           /* misc_410.c */
 HOOK(0x00410870, Spring_SetState, 0)       /* misc_410.c */

@@ -1,7 +1,7 @@
 #!/bin/bash
 # Lane ACT verification, run on the droplet from /work/lane-act/repo (copy of tools/sys/verify.sh).
 #   tools/act/verify.sh "<hooks>" [recording ...]
-#   (default recordings: arcade-stage1 arcade-stage2 arcade-stage3 freeplay-beginner -- the standard set)
+#   (default recordings: arcade-stage1..3 freeplay-beginner freeplay-all -- the standard 5-recording set, ~25 min)
 # <hooks>: a comma list, or ACT = every enabled hook in hooks_act.inc, or all = every enabled hook of all lanes
 # (hooks.inc + hooks_*.inc, skipping `#if 0` blocks and // lines).
 # For each recording: baseline replay with HOOKS=none (cached in $BASE/<rec>; delete $BASE after EVERY rebuild), then a
@@ -17,7 +17,7 @@ G=$REPO/src/game
 [ "$HOOKS" = ACT ] && HOOKS=$(hooklist "$G/hooks_act.inc")
 [ "$HOOKS" = all ] && HOOKS=$(hooklist "$G/hooks.inc" "$G"/hooks_*.inc)   # every lane file, incl. hooks_misc.inc
 echo "hooks ($(echo "$HOOKS" | tr , '\n' | grep -c .)): $(echo "$HOOKS" | cut -c1-200)"
-RECS=${*:-arcade-stage1 arcade-stage2 arcade-stage3 freeplay-beginner}
+RECS=${*:-arcade-stage1 arcade-stage2 arcade-stage3 freeplay-beginner freeplay-all}
 TAG=${TAG:-t}; BASE=$M1_ROOT/base; mkdir -p "$BASE" "$M1_RUNS"
 [ "${SKIP_DEPLOY:-0}" = 1 ] || "$REPO/tools/m1/deploy.sh" >/dev/null || exit 1
 rc=0

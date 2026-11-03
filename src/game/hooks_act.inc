@@ -46,10 +46,10 @@ HOOK(0x0041b2b0, Obj_Run41b2b0, 0)         /* act_obj.c */
 HOOK(0x0041bc40, Obj_Draw41bc40, 0)        /* act_obj.c */
 HOOK(0x004407d0, Obj_Follow4407d0, 0)      /* act_obj.c */
 // DIVERGENT (act-b4): needs the original frame residue, see docs/decomp-act.md; stage2 tick 4713, stage3 tick 5573.
-// HOOK(0x0041c070, Obj_Init41c070, 0)        /* act_stage0.c */
-// HOOK(0x0041c2a0, Obj_State41c2a0, 0)    /* act_stage0.c  UNVERIFIED: diverges on freeplay-beginner t5741 (g_stageObjs+0x1ea0) together with 0x422e90; each alone identical. Suspect stale stack. */
-// HOOK(0x00422d90, Obj_Init422d90, 0)        /* act_stage1.c */  UNVERIFIED: freeplay-beginner t11076 g_stageObjs+0x2ea0 (single-hook culprit, bisected)
-// HOOK(0x00422e90, Obj_State422e90, 0)    /* act_stage1.c  UNVERIFIED: see 0x41c2a0 */
+HOOK(0x0041c070, Obj_Init41c070, 0)        /* act_stage0.c */
+HOOK(0x0041c2a0, Obj_State41c2a0, 0)    /* act_stage0.c naked, original frame (ver-b2) */
+HOOK(0x00422d90, Obj_Init422d90, 0)        /* act_stage1.c */
+HOOK(0x00422e90, Obj_State422e90, 0)    /* act_stage1.c naked, original frame (ver-b2) */
 HOOK(0x0041e9c0, Obj_State41e9c0, 0)       /* act_stage1.c */
 HOOK(0x0041edc0, Obj_State41edc0, 0)       /* act_stage1.c */
 HOOK(0x0042edf0, Obj_State42edf0, 0)       /* act_stage0.c */
@@ -72,15 +72,15 @@ HOOK(0x00415e30, Enemy_SetStateFn, 0)    /* act_enemy.c */
 HOOK(0x0043dee0, Enemy_RunAi, 0)         /* act_enemy.c */
 // ---- UNVERIFIED (act-b1): written and compiled, but no arcade-stage1/2/3 replay executes them (ACT_COVERAGE build).
 // Enable one only after a recording reaches it (stage 1 / stage 7 objects of table 46d858 / 475d70).
-// HOOK(0x00411520, Obj_Init411520, 0)                 /* act_obj.c */
-// HOOK(0x0041f090, Obj_Init41f090, 0)                 /* act_obj.c */
-// HOOK(0x0041f1e0, Obj_Init41f1e0, 0)                 /* act_obj.c */
-// HOOK(0x0041f760, Obj_Init41f760, 0)                 /* act_obj.c */
-// HOOK(0x0041f9c0, Obj_Init41f9c0, 0)                 /* act_obj.c */
-// HOOK(0x00421f70, Obj_Init421f70, 0)                 /* act_obj.c */
-// HOOK(0x00422030, Obj_Init422030, 0)                 /* act_obj.c */
-// HOOK(0x004220d0, Obj_Init4220d0, 0)                 /* act_obj.c */
-// HOOK(0x00422980, Obj_InitDrawFlagsByVariant, 0)     /* act_obj.c */
+HOOK(0x00411520, Obj_Init411520, 0)                 /* act_obj.c */
+// HOOK(0x0041f090, Obj_Init41f090, 0)                 /* act_obj.c */ UNVERIFIED: freeplay-all state diverges t27311 g_stageObjs+0x4ea0, first reached t27310; suspects (not bisected)
+// HOOK(0x0041f1e0, Obj_Init41f1e0, 0)                 /* act_obj.c */ UNVERIFIED: freeplay-all state diverges t27311 g_stageObjs+0x4ea0, first reached t27310; suspects (not bisected)
+HOOK(0x0041f760, Obj_Init41f760, 0)                 /* act_obj.c */
+HOOK(0x0041f9c0, Obj_Init41f9c0, 0)                 /* act_obj.c */
+HOOK(0x00421f70, Obj_Init421f70, 0)                 /* act_obj.c */
+HOOK(0x00422030, Obj_Init422030, 0)                 /* act_obj.c */
+HOOK(0x004220d0, Obj_Init4220d0, 0)                 /* act_obj.c */
+HOOK(0x00422980, Obj_InitDrawFlagsByVariant, 0)     /* act_obj.c */
 HOOK(0x00414c00, Enemy_State414c00, 0)  /* act_enemy_states.c */
 HOOK(0x00414cd0, Enemy_State414cd0, 0)  /* act_enemy_states.c */
 HOOK(0x00415070, Enemy_State415070, 0)  /* act_enemy_states.c */
@@ -97,7 +97,7 @@ HOOK(0x00415560, Enemy_State415560, 0)  /* act_enemy_states.c */
 HOOK(0x00415620, Enemy_State415620, 0)  /* act_enemy_states.c (verified on freeplay-beginner) */
 HOOK(0x004156b0, Enemy_State4156b0, 0)  /* act_enemy_states.c (verified on freeplay-beginner) */
 HOOK(0x004159a0, Enemy_State4159a0, 0)  /* act_enemy_states.c */
-// HOOK(0x00415840, Enemy_Hit415840, 0)  /* act_enemy_states.c */  UNVERIFIED: freeplay-beginner draw t10951 / state t11352 (single-hook culprit, bisected)
+HOOK(0x00415840, Enemy_Hit415840, 0)  /* act_enemy_states.c */
 HOOK(0x00415aa0, Enemy_State415aa0, 0)  /* act_enemy_states.c */
 HOOK(0x00415cd0, Enemy_State415cd0, 0)  /* act_enemy_states.c (verified on freeplay-beginner) */
 HOOK(0x0042af40, Enemy_State42af40, 0)  /* act_enemy_states.c */
@@ -111,10 +111,10 @@ HOOK(0x0042b0b0, Enemy_State42b0b0, 0)  /* act_enemy_states.c */
 HOOK(0x0042b0d0, Enemy_State42b0d0, 0)  /* act_enemy_states.c */
 HOOK(0x0042b290, Enemy_State42b290, 0)  /* act_enemy_states.c (verified on freeplay-beginner) */
 // UNVERIFIED (enm-b3): no recording executes these.
-// HOOK(0x004152d0, Enemy_State4152d0, 0)  /* act_enemy_states.c */
-// HOOK(0x00415400, Enemy_State415400, 0)  /* act_enemy_states.c */
-// HOOK(0x00415520, Enemy_State415520, 0)  /* act_enemy_states.c */
-// HOOK(0x00415540, Enemy_State415540, 0)  /* act_enemy_states.c */
-// HOOK(0x004157a0, Enemy_State4157a0, 0)  /* act_enemy_states.c */
-// HOOK(0x00415bc0, Enemy_State415bc0, 0)  /* act_enemy_states.c */
-// HOOK(0x0042b1b0, Enemy_State42b1b0, 0)  /* act_enemy_states.c */
+HOOK(0x004152d0, Enemy_State4152d0, 0)  /* act_enemy_states.c */
+HOOK(0x00415400, Enemy_State415400, 0)  /* act_enemy_states.c */
+HOOK(0x00415520, Enemy_State415520, 0)  /* act_enemy_states.c */
+HOOK(0x00415540, Enemy_State415540, 0)  /* act_enemy_states.c */
+HOOK(0x004157a0, Enemy_State4157a0, 0)  /* act_enemy_states.c */
+HOOK(0x00415bc0, Enemy_State415bc0, 0)  /* act_enemy_states.c */
+HOOK(0x0042b1b0, Enemy_State42b1b0, 0)  /* act_enemy_states.c */
