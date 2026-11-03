@@ -376,7 +376,6 @@ address,kind,name,comment,module
 0x00410a90,func,Mode_Title,"V: mode 4: title menu",ppj2dd
 0x004326d0,func,Mode_DemoInit,"V: mode 5",ppj2dd
 0x00432740,func,Mode_Demo,"V: mode 6: attract demo",ppj2dd
-0x00425240,func,Mode_Arcade,"V: mode 7: arcade game sub-state dispatch",ppj2dd
 0x0043ae50,func,Mode_MenuInit,"V: mode 8",ppj2dd
 0x0043b000,func,Mode_Menu,"V: mode 9",ppj2dd
 0x004318d0,func,Mode_Nothing,"V: mode 10",ppj2dd
@@ -416,8 +415,6 @@ address,kind,name,comment,module
 0x00424e20,func,Arc_Exit,"V: mode 7 sub-state 21: back to mode 1",ppj2dd
 0x00424f70,func,Arc_BgLoadInit,"V: mode 7 sub-state 22",ppj2dd
 0x00424fb0,func,Arc_BgLoad,"V: mode 7 sub-state 23",ppj2dd
-0x00425000,func,Arc_ResultsInit,"V: mode 7 sub-state 24",ppj2dd
-0x00425100,func,Arc_Results,"V: mode 7 sub-state 25",ppj2dd
 0x00424c40,func,Arc_EndCard,"V: mode 7 sub-state 26",ppj2dd
 0x00408430,func,Camera_StoreWorld,"V: camera-to-world matrix (translate, yaw, pitch, roll, inverse screen scale) into g_cameraWorld",ppj2dd
 0x004084b0,func,Camera_ApplyView,"V: current matrix x= RotZ(-rz) RotX(-rx) RotY(-ry) Translate(-pos), then Camera_StoreWorld",ppj2dd
@@ -774,3 +771,23 @@ address,kind,name,comment,module
 0x00437b2c,func,Gfx_Set437b2c,"G: render-param setter stores args into 0x4d01xx area (misc-b7) (misc-b7)",ppj2dd
 0x00437ba0,func,Gfx_Set437ba0,"G: render-param setter stores args into 0x4d01xx area (misc-b7) (misc-b7)",ppj2dd
 0x00437bb0,func,Gfx_Set437bb0,"G: render-param setter stores args into 0x4d01xx area (misc-b7) (misc-b7)",ppj2dd
+0x004191d0,func,Prj_InitFlyToScreen,"V: misc-b10 fly-to-screen object init",ppj2dd
+0x00419330,func,Prj_TaskFlyToScreen,"V: misc-b10 fly-to-screen object task",ppj2dd
+0x00419400,func,Prj_StepFlyToScreen,"V: misc-b10 fly-to-screen arc step",ppj2dd
+0x004194e0,func,Prj_InitThrown,"V: misc-b10 thrown shootable object init",ppj2dd
+0x00419700,func,Prj_TaskThrown,"V: misc-b10 thrown object task",ppj2dd
+0x00419800,func,Prj_StepThrown,"V: misc-b10 thrown object flight step",ppj2dd
+0x00419930,func,Prj_BuildMatrixThrown,"V: misc-b10 face-target matrix",ppj2dd
+0x00419a40,func,Prj_Draw,"V: misc-b10 draw with +0x48 matrix",ppj2dd
+0x00419a90,func,Prj_KillThrown,"V: misc-b10 thrown object killed by shot",ppj2dd
+0x00419ae0,func,Prj_KillAllThrown,"V: misc-b10 kill all thrown objects",ppj2dd
+0x00419b20,func,Prj_ShotTestEvent,"V: misc-b10 per-port shot hit test vs thrown objects",ppj2dd
+0x00419c10,func,Prj_PickSpawnSlot,"V: misc-b10 random unused spawn slot 0-6",ppj2dd
+0x00419c80,func,Prj_ScreenToWorld,"V: misc-b10 screen point to world point",ppj2dd
+0x00419dc0,func,Prj_BuildMatrix,"V: misc-b10 debris object matrix",ppj2dd
+0x00419e40,func,Prj_Draw2,"V: misc-b10 draw with +0x48 matrix",ppj2dd
+0x00419e70,func,Prj_Alloc,"V: misc-b10 allocate type-2 event + object at owner gun pos",ppj2dd
+0x00419f50,func,Prj_SpawnFromPlayer,"V: misc-b10 spawn object from player state",ppj2dd
+0x00419fd0,func,Prj_SpawnThrown,"V: misc-b10 spawn thrown object from player",ppj2dd
+0x0041a020,func,Prj_SpawnThrownDefault,"V: misc-b10 spawn thrown object at default point",ppj2dd
+0x0041a150,func,Prj_TaskBounce,"V: misc-b10 bouncing debris task",ppj2dd
