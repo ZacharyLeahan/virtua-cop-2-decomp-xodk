@@ -791,3 +791,22 @@ address,kind,name,comment,module
 0x00419fd0,func,Prj_SpawnThrown,"V: misc-b10 spawn thrown object from player",ppj2dd
 0x0041a020,func,Prj_SpawnThrownDefault,"V: misc-b10 spawn thrown object at default point",ppj2dd
 0x0041a150,func,Prj_TaskBounce,"V: misc-b10 bouncing debris task",ppj2dd
+0x00416070,func,Enemy_RebaseAttachOffset,"V: misc-b11 recompute attach offset +0x504/+0x50c on the ridden stage object",ppj2dd
+0x00416210,func,Enemy_CheckHitByBlast,"V: misc-b11 kind-3 task radius check -> Enemy_StartLaunch",ppj2dd
+0x00416340,func,Enemy_StartLaunch,"V: misc-b11 fling enemy away at angle, state 7",ppj2dd
+0x004163f0,func,Enemy_CheckAttachReact,"V: misc-b11 reaction to the ridden stage object type (0x1c/0x12/8/0xd)",ppj2dd
+0x004165b0,func,Enemy_PickClosest,"V: misc-b11 keep closest enemy to camera in 0x52b460/464",ppj2dd
+0x00416680,func,Enemy_AttackPlayers,"V: misc-b11 pick target player(s), Player_TakeHit, muzzle fx for kind 2",ppj2dd
+0x00416820,func,Player_ActiveId,"V: misc-b11 id if state==2 && +6==0 else 0",ppj2dd
+0x00416840,func,Player_TakeHit,"V: misc-b11 player hit by enemy",ppj2dd
+0x004168c0,func,Player_DropAmmo,"V: misc-b11 p[2]--",ppj2dd
+0x004168e0,func,Player_Penalty,"V: misc-b11 reset combo, p[0x28]-=2 (min 1)",ppj2dd
+0x00416920,func,Player_TickHitBoth,"V: misc-b11 Player_TickHit for each flagged player",ppj2dd
+0x00416950,func,Player_TickHit,"V: misc-b11 hit-flash countdown",ppj2dd
+0x004169e0,func,Enemy_DetachFromObj,"V: misc-b11 release the ridden stage object (types 8/0xd)",ppj2dd
+0x00416dc0,func,Clear_StartPhase,"V: misc-b11 stage-clear screen phase start from tick table 0x46dce0",ppj2dd
+0x00416e10,func,Clear_TickPhase,"V: misc-b11 stage-clear phase countdown, tail to Clear_DrawPhase",ppj2dd
+0x00416e80,func,Clear_SetupBonus,"V: misc-b11 bonus counter setup at 6 table ticks (0x416e8f is inside it, not a function)",ppj2dd
+0x00416f90,func,Clear_DrawPhase,"V: misc-b11 stage-clear sprites",ppj2dd
+0x00417150,func,Clear_TickBonus,"V: misc-b11 bonus flag / phase fallback",ppj2dd
+0x004171d0,func,Clear_DrawResult,"V: misc-b11 result sprite drift/draw",ppj2dd
