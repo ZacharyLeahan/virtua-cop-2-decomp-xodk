@@ -82,3 +82,25 @@ HOOK(0x00440c40, Cam_DrawSetup, 0)                 /* misc_b15.c */
 HOOK(0x00440c90, CamTrack_StepA, 0)                /* misc_b15.c */
 HOOK(0x00440cd0, CamTrack_StepB, 0)                /* misc_b15.c */
 HOOK(0x00440d50, Cam_BossIntro, 0)                 /* misc_b15.c */
+/* Lane MISC batch misc-b20: results-screen HUD printers 0x441140-0x4416a0, rotate-matrix sin/cos helpers + epilogues
+ * 0x441ba7-0x441df5, Game_Init / deferred-call table 0x4461b0-0x446650 */
+HOOK(0x00441140, Obj_ClearWord44, 0)               /* misc_b20.c */
+HOOK(0x00441210, Hud_DrawSpriteIdx, 0)              /* misc_b20.c */
+HOOK(0x00441280, Hud_DrawNumber, 0)                /* misc_b20.c */
+HOOK(0x004413b0, Result_ScreenInit, 0)             /* misc_b20.c */
+HOOK(0x00441450, Result_DrawPlayerPanel, 0)        /* misc_b20.c */
+HOOK(0x00441520, Result_PlayRankSfx, 0)            /* misc_b20.c */
+HOOK(0x00441560, Result_DrawStats, 0)              /* misc_b20.c */
+HOOK(0x004416a0, Result_RankFromStats, 0)          /* misc_b20.c */
+HOOK(0x00441ba7, Mat_LoadSinCosA, 0)               /* misc_b20.c */
+HOOK(0x00441bea, Mat_EpilogA, 0)                   /* misc_b20.c */
+HOOK(0x00441cb2, Mat_LoadSinCosB, 0)               /* misc_b20.c */
+HOOK(0x00441cf5, Mat_EpilogB, 0)                   /* misc_b20.c */
+HOOK(0x00441db2, Mat_LoadSinCosC, 0)               /* misc_b20.c */
+HOOK(0x00441df5, Mat_EpilogC, 0)                   /* misc_b20.c */
+HOOK(0x004461b0, Game_Init, 0)                     /* misc_b20.c */
+HOOK(0x00446300, Game_QueueTask, 0)                /* misc_b20.c */
+HOOK(0x00446330, Game_RunTasks, 0)                 /* misc_b20.c */
+HOOK(0x00446600, Hud_ShowBadge, 0)                 /* misc_b20.c */
+HOOK(0x00446640, Hud_ResetKeyIdx, 0)               /* misc_b20.c */
+HOOK(0x00446650, Hud_KeyFrameStep, 0)              /* misc_b20.c */

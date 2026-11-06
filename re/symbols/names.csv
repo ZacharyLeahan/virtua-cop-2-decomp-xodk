@@ -987,3 +987,22 @@ address,kind,name,comment,module
 0x00437900,func,Gfx_Set437900,"G: render-param setter dword,dword,word (misc-b19)",ppj2dd
 0x00437920,func,Gfx_Set437920,"G: render-param setter dword,dword,word (misc-b19)",ppj2dd
 0x00437940,func,Gfx_Set437940,"G: render-param setter dword,dword,word (misc-b19)",ppj2dd
+0x00441140,func,Obj_ClearWord44,"V: misc-b20 word +0x44 = 0",ppj2dd
+0x00441210,func,Hud_DrawSpriteIdx,"V: misc-b20 draw table[idx] at (x,y) via Gfx_DrawSprite",ppj2dd
+0x00441280,func,Hud_DrawNumber,"V: misc-b20 right-aligned number as digit sprites",ppj2dd
+0x004413b0,func,Result_ScreenInit,"V: misc-b20 results screen init sequence",ppj2dd
+0x00441450,func,Result_DrawPlayerPanel,"V: misc-b20 results panel, returns rank",ppj2dd
+0x00441520,func,Result_PlayRankSfx,"V: misc-b20 rank voice via 0x412690",ppj2dd
+0x00441560,func,Result_DrawStats,"V: misc-b20 results stat sprites and numbers",ppj2dd
+0x004416a0,func,Result_RankFromStats,"V: misc-b20 rank 0-10 from player record",ppj2dd
+0x00441ba7,func,Mat_LoadSinCosA,"V: misc-b20 naked, caller ebp frame sin/cos lerp",ppj2dd
+0x00441bea,func,Mat_EpilogA,"V: misc-b20 shared epilogue chunk (jmp target)",ppj2dd
+0x00441cb2,func,Mat_LoadSinCosB,"V: misc-b20 naked, caller ebp frame",ppj2dd
+0x00441cf5,func,Mat_EpilogB,"V: misc-b20 epilogue chunk",ppj2dd
+0x00441db2,func,Mat_LoadSinCosC,"V: misc-b20 naked, caller ebp frame",ppj2dd
+0x00441df5,func,Mat_EpilogC,"V: misc-b20 epilogue chunk",ppj2dd
+0x00446300,func,Game_QueueTask,"V: misc-b20 append fn to deferred table 0x4cf170",ppj2dd
+0x00446330,func,Game_RunTasks,"V: misc-b20 run and clear deferred table",ppj2dd
+0x00446600,func,Hud_ShowBadge,"V: misc-b20",ppj2dd
+0x00446640,func,Hud_ResetKeyIdx,"V: misc-b20 dword 0x4cf11c = 0",ppj2dd
+0x00446650,func,Hud_KeyFrameStep,"V: misc-b20 keyed sprite frame step",ppj2dd
