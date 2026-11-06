@@ -1209,3 +1209,21 @@ address,kind,name,comment,module
 0x00440da0,func,Stage_RunScriptA,"V: misc-b34: timer 0, 0x440a20 with 0x4cf148 +7",ppj2dd
 0x00440dc0,func,Stage_RunScriptB,"V: misc-b34: timer=0x4d42a2, 0x440cd0 with 0x4cf148 +7",ppj2dd
 0x0040e9a0,func,Math_MulFtol,"V: misc-b34: (int)(a*b) of two floats via __ftol",ppj2dd
+0x00401640,func,Snd_ResetMixer,"V: misc-b36: unit gains + zeroed pan/reverb setters (0x437ac0..0x437a50)",ppj2dd
+0x004016a0,func,Scene0_SetDefaults,"V: misc-b36: device settings 0x412600.. + Snd_SetParam table 0x44f2d8",ppj2dd
+0x00401760,func,Scene0_Setup,"V: misc-b36: title scene bank loads / colours / rect",ppj2dd
+0x00401930,func,SprCache_ShowCursorA,"V: misc-b36: cursor (5,0x1b,0) show table 0x486788 idx0",ppj2dd
+0x00401950,func,SprCache_ShowCursorB,"V: misc-b36: cursor (0,0,1) show 0x486788 idx2 then tail jmp 0x401930",ppj2dd
+0x00401980,func,Scene0_Enter,"V: misc-b36: load texpack 0x13, Scene0_SetDefaults/Setup, clear layers",ppj2dd
+0x004019d0,func,Scene1_Setup,"V: misc-b36: second scene set-up (flag 0x44f2d4=2)",ppj2dd
+0x00401ca0,func,Scene_Switch,"V: misc-b36: scene switch by short id (-1..5), jump table 0x401e88",ppj2dd
+0x00401eb0,func,Scene_SwitchSimple,"V: misc-b36: mode 3/4 scene switch",ppj2dd
+0x00402cc0,func,Rect_DrawLeft,"V: misc-b36: draw Saturn rect unless off-screen; returns 0 if right edge negative",ppj2dd
+0x00402d20,func,Rect_DrawRight,"V: misc-b36: draw Saturn rect unless off-screen; returns 0 if left edge > 352",ppj2dd
+0x00402d70,func,Backdrop_Draw,"V: misc-b36: tiled scrolling backdrop runs (mask bits 1/2/4/8)",ppj2dd
+0x00403250,func,Backdrop_TrackCamera,"V: misc-b36: camera tracking + zoom 0x806af4, calls Backdrop_DrawFrame",ppj2dd
+0x00403390,func,Backdrop_DrawFrame,"V: misc-b36: DrawSpriteRot + four Saturn quads around (px,py)",ppj2dd
+0x00403660,func,SprCache_FlushPending,"V: misc-b36: deferred cursor moves (flags 0x44f2d0/d1)",ppj2dd
+0x004037b0,func,Hud_DrawBar,"V: misc-b36: framed progress bar, fill=(int)(v*1.8)",ppj2dd
+0x00403950,func,Flag4cf90f_Clear,"V: misc-b36: byte 0x4cf90f = 0",ppj2dd
+0x00403960,func,SprCache_ShowCursorC,"V: misc-b36: cursor (4,0xd,2) show table 0x44f490 idx0",ppj2dd
