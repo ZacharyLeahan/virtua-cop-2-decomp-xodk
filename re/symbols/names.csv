@@ -1257,6 +1257,22 @@ address,kind,name,comment,module
 0x0040e990,func,Math_FloatToInt,"V: misc-b38: fld float arg; tail jmp __ftol",ppj2dd
 0x0040eb20,func,Cursor_Place,"V: misc-b38: cell cursor record -> pixels -> rectangle drawer 0x40ebe0/0x40ec60",ppj2dd
 0x0040ee70,func,Hud_BlinkIcon,"V: misc-b38: colour-cycle entry, sprite at (10,0x17), blink draw / frame 1",ppj2dd
+0x004172b0,func,Hud_DrawStageSprites,"V: misc-b33: two HUD sprites at fixed positions (rank panel, then a second one while the 0x52b450 counter is 0x47..0x4f); verbatim naked",ppj2dd
+0x00417380,func,Obj_InitScaledDrift,"V: misc-b33: +0x18=0, speed +0x17c=0.7f, fn=0x4173a0",ppj2dd
+0x004173a0,func,Obj_StateScaledDrift,"V: misc-b33: stage-timer thresholds pick +0x17c; +0x8c += +0x17c; draw 0x41aec0",ppj2dd
+0x00417420,func,Intro_BeginTrack,"V: misc-b33: intro script cursor 0x4cebd0 = 0x475c00[0x4cf148]; free WVP bank 0x30",ppj2dd
+0x00417440,func,Intro_RunOps,"V: misc-b33: run intro script ops whose stamp equals the stage timer (music, event, skip)",ppj2dd
+0x00417570,func,Intro_SelectTrack,"V: misc-b33: cursor = 0x475c30[0x4cf148][(s8)0x4cf13b]",ppj2dd
+0x00417590,func,Enemy_SelectSceneList,"V: misc-b33: ctx+0x20 = scene list table, ctx+0x24 = its entry",ppj2dd
+0x004175c0,func,Enemy_BeginScene,"V: misc-b33: select list, load scene, reset step counters",ppj2dd
+0x00417820,func,Enemy_NextSceneEntry,"V: misc-b33: ctx+0x24 = Enemy_FindNextEntry(...), ctx+0x16 = its timer word or -1",ppj2dd
+0x00417870,func,Enemy_FindNextEntry,"V: misc-b33: next non-terminator scene entry; sets scene flags 2/4 at list ends",ppj2dd
+0x004178c0,func,Enemy_SceneTick,"V: misc-b33: advance scene entry/list when no live spawn slot is left",ppj2dd
+0x0041a8d0,func,StageObj_SelectScript,"V: misc-b33: g_stageObjScript = 0x473f88[stage]",ppj2dd
+0x0041aba0,func,StageObj_ApplyPartOffsets,"V: misc-b33: transform per-part offsets of an object into rot/pos deltas (verbatim naked)",ppj2dd
+0x0041ae40,func,StageObj_DrawPartsAll,"V: misc-b33: per present part: push matrix, apply part transform, draw model (verbatim naked)",ppj2dd
+0x0041f550,func,Obj_Init41f550,"V: misc-b33: Spring_Init on +0x730, fn=0x41f490, call it (verbatim naked)",ppj2dd
+0x0041f5a0,func,Obj_State41f5a0,"V: misc-b33: asset test, Spring_SetState from 0x4ea200/4, trigger, rot from spring via ftol (verbatim naked)",ppj2dd
 0x0040f030,func,Hud_LifeBarUpdate,"V: misc-b40 icon row (<=5) or number for the life gauge, queues flicker cb 0x40efa0/b0",ppj2dd
 0x0040f4a0,func,Hud_ScoreRow,"V: misc-b40 score/credit number fields (slot or shared box)",ppj2dd
 0x0040f650,func,Hud_ScoreRowClear,"V: misc-b40 clear score row cells + blank string",ppj2dd
