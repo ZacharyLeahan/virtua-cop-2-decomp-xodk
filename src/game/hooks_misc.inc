@@ -321,6 +321,26 @@ HOOK(0x00418d40, Cam_StepOrbit,                                0)        /* misc
 HOOK(0x0041a260, Enemy_LaunchDebris,                           0)        /* misc_b23.c */
 HOOK(0x0041a330, Mode_InitOverlay,                             0)        /* misc_b23.c */
 HOOK(0x0041a3d0, Mode_ExitOverlay,                             0)        /* misc_b23.c */
+HOOK(0x00420b20, Obj_SwingTimed_A,                             0)        /* misc_b25.c */
+HOOK(0x00420bf0, Obj_SwingTimed_B,                             0)        /* misc_b25.c */
+HOOK(0x00420d60, Obj_DrawRotated,                              0)        /* misc_b25.c */
+HOOK(0x00420e10, Obj_SlideTimed,                               0)        /* misc_b25.c */
+HOOK(0x004211e0, Obj_Gate_A,                                   0)        /* misc_b25.c */
+HOOK(0x00421330, Obj_Gate_B,                                   0)        /* misc_b25.c */
+HOOK(0x00421490, Obj_Gate_C,                                   0)        /* misc_b25.c */
+HOOK(0x00421710, Obj_Scroll_421710,                            0)        /* misc_b25.c */
+HOOK(0x004217e0, Obj_Scroll_4217e0,                            0)        /* misc_b25.c */
+HOOK(0x004218c0, Obj_Scroll_4218c0,                            0)        /* misc_b25.c */
+/* UNVERIFIED: diverges freeplay-all tick 38356 (bisect: Obj_ClampPos_A alone); extended-precision clamp compare/store not matched */
+/* HOOK(0x00421a10, Obj_ClampPos_A,                               0) */
+HOOK(0x00421b40, Obj_ClampPos_B,                               0)        /* misc_b25.c */
+HOOK(0x00421c70, Obj_MultiPart_Update,                         0)        /* misc_b25.c */
+HOOK(0x00422130, Obj_Debris_Update,                            0)        /* misc_b25.c */
+HOOK(0x004221f0, Obj_Debris_Init,                              0)        /* misc_b25.c */
+HOOK(0x00422250, Obj_Spin_Init,                                0)        /* misc_b25.c */
+HOOK(0x004222b0, Obj_Spin_Update,                              0)        /* misc_b25.c */
+HOOK(0x004229b0, Obj_Launch_Update,                            0)        /* misc_b25.c */
+HOOK(0x00422aa0, Obj_Fall_Update,                              0)        /* misc_b25.c */
 HOOK(0x004244c0, Obj_RunScriptAndPost,                         0)        /* misc_b27.c */
 HOOK(0x004248b0, Hud_DrawSpriteCentered,                       0)        /* misc_b27.c */
 HOOK(0x00425520, Player_PauseToggle,                           0)        /* misc_b27.c */

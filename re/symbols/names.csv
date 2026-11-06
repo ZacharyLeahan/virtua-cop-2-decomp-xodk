@@ -1120,6 +1120,25 @@ address,kind,name,comment,module
 0x00426370,func,Boss_InitKnockVelocity,"V: knock-back velocity + heading from home position (misc-b27)",ppj2dd
 0x004263e0,func,Boss_KnockbackState,"V: boss knock-back ballistic state (misc-b27)",ppj2dd
 0x00426480,func,Boss_StateAnimEvents,"V: boss state: anim-frame events (misc-b27)",ppj2dd
+0x00420b20,func,Obj_SwingTimed_A,"V: misc-b25: timed swing gate: states by stage timer 0x6ce/0x6e2/0x6f4, rotates -0x400/tick, draws",ppj2dd
+0x00420bf0,func,Obj_SwingTimed_B,"V: misc-b25: timed swing gate: timer 0x55a/0x574, +-0x150 per tick by variant, ends in Obj_DrawRotated",ppj2dd
+0x00420d60,func,Obj_DrawRotated,"V: misc-b25: common tail: 0x41b030 update, translate+rotY(+0x27a) draw unless hidden, 0x41b770 -> 0x41bfa0",ppj2dd
+0x00420e10,func,Obj_SlideTimed,"V: misc-b25: slides x/z at timers 0x339..0x34d; hidden flag forced clear 0x313..0x356",ppj2dd
+0x004211e0,func,Obj_Gate_A,"V: misc-b25: gate: timer 0x5a5, 10-tick wait, spin -0x800, wait slot 0x52b369 phase 9, spin +0x100, timer 0x780",ppj2dd
+0x00421330,func,Obj_Gate_B,"V: misc-b25: gate: timer 0x5a5, slot 0x52b341 phase 9, +0x800, slot 0x52b351 phase 9, -0x100, timer 0x615",ppj2dd
+0x00421490,func,Obj_Gate_C,"V: misc-b25: gate like B without sounds, -0x800 / +0x100",ppj2dd
+0x00421710,func,Obj_Scroll_421710,"V: misc-b25: scripted drift by timers 0x16d/0x186",ppj2dd
+0x004217e0,func,Obj_Scroll_4217e0,"V: misc-b25: per-variant timed drift, then handler 0x4218c0",ppj2dd
+0x004218c0,func,Obj_Scroll_4218c0,"V: misc-b25: second drift phase with trigger table; y follows 0x4db8bc",ppj2dd
+0x00421a10,func,Obj_ClampPos_A,"V: misc-b25: clamp x/z around anchor (stage 7) or x window 0x4059999a..0x40933333",ppj2dd
+0x00421b40,func,Obj_ClampPos_B,"V: misc-b25: as 0x421a10 with window 0x40eccccd..0x4109999a",ppj2dd
+0x00421c70,func,Obj_MultiPart_Update,"V: misc-b25: multi-part scenery object: build part transforms from 0x48b010, models by variant, clamp, draw",ppj2dd
+0x00422130,func,Obj_Debris_Update,"V: misc-b25: debris life countdown / model switch, ends 0x41aec0",ppj2dd
+0x004221f0,func,Obj_Debris_Init,"V: misc-b25: init debris record then run 0x422130",ppj2dd
+0x00422250,func,Obj_Spin_Init,"V: misc-b25: init spin record via 0x410820 then run 0x4222b0",ppj2dd
+0x004222b0,func,Obj_Spin_Update,"V: misc-b25: random kick via 0x410870, step, draw with ftol angles",ppj2dd
+0x004229b0,func,Obj_Launch_Update,"V: misc-b25: launch-row table 0x475d30 (12 B rows): 0x41b0e0 / 0x41b160 until mask matches; NAKED (stale stack read by 0x41aec0)",ppj2dd
+0x00422aa0,func,Obj_Fall_Update,"V: misc-b25: ballistic fall: damp/snap to anchor, gravity, position integrate",ppj2dd
 0x00426500,func,Boss_StateEnterD8,"V: misc-b28: state 0x3b / anim 0xd8 once +0x3c == 0",ppj2dd
 0x00426530,func,Boss_StateGaugeHit,"V: misc-b28: gauge -1/-2, to state 0x3c (anim 0xd9) or 5 (anim 0xe1, cue 5000)",ppj2dd
 0x00426b80,func,Stub_ReturnOne,"V: misc-b28: returns 1",ppj2dd

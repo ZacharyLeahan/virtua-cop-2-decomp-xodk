@@ -63,3 +63,4 @@ Another batch, `misc-b19`, runs at the same time in /work/lane-act and edits the
 ## Report (at most 150 words)
 Verified, parked and failed functions (with reasons), and new gotchas.
 - The working tree on pro also holds the other batch's in-progress files. When you rsync, add `--exclude misc_b19.c`, and in the droplet copy strip the other batch's lines from its hooks file (`sed -i '/misc_b19/d'` only if they are tagged; otherwise restore that hooks file from `git show HEAD:src/game/<file>`).
+- **Sync target is `$M1_ROOT/repo/`, never `$M1_ROOT/`** (rsync --delete into the lane root wipes the Wine prefix, recordings and baselines).
