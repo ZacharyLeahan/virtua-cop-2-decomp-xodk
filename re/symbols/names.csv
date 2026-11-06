@@ -1081,3 +1081,22 @@ address,kind,name,comment,module
 0x0041f370,func,Obj_State41f370,"V: misc-b24: spring prop state: kick on ready, angles -> rot, part draw; stale y at entry esp-8",ppj2dd
 0x0041f440,func,Obj_Init41f440,"V: misc-b24: Spring_Init k=(0.06,stale,0.1) damp 0.985 then state 0x41f370 (verbatim naked)",ppj2dd
 0x0041f490,func,Obj_State41f490,"V: misc-b24: like 0x41f370 with kick r-2.0; stale y at entry esp-8",ppj2dd
+0x00423260,func,Obj_StageTimedEvent,"V: per-type stage-timer event of a stage object (misc-b26)",ppj2dd
+0x00423340,func,Obj_PlaneHit,"V: first of 8 planes (0x46badc) whose transformed y <= obj y; back off + state 0x422bc0 (misc-b26)",ppj2dd
+0x004237d0,func,Scr_PlaySound,"V: object-script opcode: play sound id at op+8 (misc-b26)",ppj2dd
+0x004239e0,func,Continue_Wait,"V: continue screen waiting for a slot pick (misc-b26)",ppj2dd
+0x00423a90,func,Continue_Leave,"V: continue screen 0x43-tick exit slide (misc-b26)",ppj2dd
+0x00423b20,func,Continue_Draw,"V: continue screen draw: models + hud (misc-b26)",ppj2dd
+0x00423b60,func,Continue_DrawModels,"V: continue screen slot models (misc-b26)",ppj2dd
+0x00423c10,func,Continue_DrawHud,"V: continue screen sprites, countdown digits, labels (misc-b26)",ppj2dd
+0x00423df0,func,Hud_DrawLabel,"V: draw text at (x,y,90.0,1.0) via 0x444360 (misc-b26)",ppj2dd
+0x00423e40,func,Hud_DrawSpriteRect,"V: centred sprite rect via Gfx_DrawSprite (misc-b26)",ppj2dd
+0x00423f00,func,Continue_PortInput,"V: continue screen pointer/button handler per port (misc-b26)",ppj2dd
+0x00424010,func,Continue_CheckCancel,"V: pad cancel zeroes the continue countdown (misc-b26)",ppj2dd
+0x00424040,func,Obj_RunStateFn,"V: clear +0x3a, call state fn at +4, latch +2 (misc-b26)",ppj2dd
+0x00424070,func,Cutscene_LoadStep,"V: load intro camera step from 0x47fb30 (20-byte entries) (misc-b26)",ppj2dd
+0x00424100,func,Cutscene_Tick,"V: intro camera update + stage timer++ (misc-b26)",ppj2dd
+0x00424140,func,Cutscene_Offset,"V: add offsets to the camera step, tail-jump to 0x424380 (misc-b26)",ppj2dd
+0x00424190,func,Stage_BuildActorTable,"V: build actor table 0x52b330 for the stage + course tweaks (misc-b26)",ppj2dd
+0x00424380,func,Cutscene_StepTick,"V: step tick, returns 1 when the step ends (misc-b26)",ppj2dd
+0x00424470,func,Obj_InitRigid424470,"V: init rigid-body style stage object, state 0x4244c0 (misc-b26)",ppj2dd
