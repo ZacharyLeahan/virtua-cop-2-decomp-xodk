@@ -1061,3 +1061,23 @@ address,kind,name,comment,module
 0x0041a260,func,Enemy_LaunchDebris,"V: misc-b23: enemy spawns bouncing debris projectile from owner attach point",ppj2dd
 0x0041a330,func,Mode_InitOverlay,"V: misc-b23: overlay render params reset then flag 0x470e68 = 1",ppj2dd
 0x0041a3d0,func,Mode_ExitOverlay,"V: misc-b23: flag 0x470e68 = 0, clear bit 1 of 0x52b830",ppj2dd
+0x0041c7a0,func,Obj_PartsBreak41c7a0,"V: misc-b24: parts 7..10 break away (wait/spawn debris/fall), parts 3..6 timer -> state 0x41d990 or arm tilt spring; stale y at entry esp-8",ppj2dd
+0x0041cae0,func,Obj_SpringTilt41cae0,"V: misc-b24: step tilt spring, angles -> rot[0]/rot[2], rotate part anchors 3..6; stale y at entry esp-8",ppj2dd
+0x0041cc30,func,Obj_Trigger41cc30,"V: misc-b24: parts 4/5 fire trigger 0x41bfa0 once ready; part 4 sets +0x30a angle",ppj2dd
+0x0041cc80,func,Scr_LoadVec41cc80,"V: misc-b24: script op: w+0x10..0x18 = op[3,5,7], op += 0x20",ppj2dd
+0x0041ccb0,func,Scr_SetPos41ccb0,"V: misc-b24: script op: obj pos = op[3,5,7], op += 0x20",ppj2dd
+0x0041ccf0,func,Scr_SetVelY41ccf0,"V: misc-b24: script op: obj+0x180 = op[3], op += 0x10",ppj2dd
+0x0041cd10,func,Scr_SetVelY41cd10,"V: misc-b24: script op: obj+0x270 = op[3], op += 0x10",ppj2dd
+0x0041cd30,func,Scr_Move41cd30,"V: misc-b24: script op: add normalised xz dir * speed to velocity until travelled op[5]",ppj2dd
+0x0041ce30,func,Scr_CopyVec41ce30,"V: misc-b24: script op: w+0x30..0x38 = w+0x10..0x18, op += 8",ppj2dd
+0x0041ce60,func,Scr_Turn41ce60,"V: misc-b24: script op: circular move (-vz,vx)*ratio with turn counter w+0x3e",ppj2dd
+0x0041cf50,func,Scr_MoveFollow41cf50,"V: misc-b24: script op: (-vz,vx)*ratio until xz distance from start >= op[5]",ppj2dd
+0x0041ebf0,func,Obj_State41ebf0,"V: misc-b24: timed slide states (timer 0x2b2), sound 0xa01703ff",ppj2dd
+0x0041ece0,func,Obj_State41ece0,"V: misc-b24: timed slide states (timer 0x389) then stop",ppj2dd
+0x0041ef80,func,Obj_State41ef80,"V: misc-b24: rigid-body prop: kick on ready, model flicker by random&3, body update/draw",ppj2dd
+0x0041f210,func,Obj_State41f210,"V: misc-b24: rigid-body prop: model pick + kick on ready, body update/draw",ppj2dd
+0x0041f2d0,func,Obj_State41f2d0,"V: misc-b24: break-apart prop state: model 0x657090 once ready, 0x41b2b0 step, draw",ppj2dd
+0x0041f320,func,Obj_Init41f320,"V: misc-b24: init of 0x41f2d0 objects (break table 0x48affc)",ppj2dd
+0x0041f370,func,Obj_State41f370,"V: misc-b24: spring prop state: kick on ready, angles -> rot, part draw; stale y at entry esp-8",ppj2dd
+0x0041f440,func,Obj_Init41f440,"V: misc-b24: Spring_Init k=(0.06,stale,0.1) damp 0.985 then state 0x41f370 (verbatim naked)",ppj2dd
+0x0041f490,func,Obj_State41f490,"V: misc-b24: like 0x41f370 with kick r-2.0; stale y at entry esp-8",ppj2dd
