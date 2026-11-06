@@ -1313,3 +1313,24 @@ address,kind,name,comment,module
 0x0042db10,func,Cursors_UpdateAll,"V: misc-b35 update both players' cursors",ppj2dd
 0x0042db60,func,Cursor_UpdatePlayer,"V: misc-b35 lock-on cursor state machine",ppj2dd
 0x0042de60,func,Cursor_Draw,"V: misc-b35 cursor model ladder + draw",ppj2dd
+0x0042ec60,func,StageObj_State42ec60,"V: misc-b37 wait for hit 0x41b460 (state 0->1), state 3 clears active bit, draw with own matrix + parts",ppj2dd
+0x0042ed40,func,StageObj_Init42ed40,"V: misc-b37 InitTrack_B60 then install state 0x42ec60",ppj2dd
+0x0042ed60,func,StageObj_SpringKick,"V: misc-b37 rising edge of (b<a) kicks spring o+0x730 with -0.5*vec and plays 0xa0130aff",ppj2dd
+0x004316f0,func,StageObj_Step4316f0,"V: misc-b37 once asset ready push force into rigid body (slot from 0x4ea200*65536 __ftol &7), 0x80000000 timer flag",ppj2dd
+0x00431ee0,func,Snd_PlayCode,"V: misc-b37 sound code dispatcher (0xa00001ff..4ff controls, 0xa07.. command interpreter, else StartEffect)",ppj2dd
+0x00431f70,func,Stage_InitStartCamera,"V: misc-b37 start camera values from tables 0x470f00/0x470f10, intro render, reload WVP 0x30",ppj2dd
+0x00436f10,func,Boss_InitPhase436f10,"V: misc-b37 boss init: heading+=0x8000, target (360,50,-3512), wobble phase from tick",ppj2dd
+0x00436fa0,func,Boss_TickPhase436fa0,"V: misc-b37 frame counter +0x514 -> phase index 0x4cf90d, Boss1_Wobble, Boss_ShowGauge",ppj2dd
+0x00440df0,func,Gfx_SetWindowFull,"V: misc-b37 Gfx_SetWindow(0,0,w,h,0x7fff,cx,cy) from screen globals",ppj2dd
+0x00440e20,func,R3d_IsOffscreen,"V: misc-b37 1 if point projects outside screen (flags +0x10: 1 sides, 4/8 top/bottom, 0x10 never, 0x40)",ppj2dd
+0x00440fa0,func,Obj_CopyWord4c,"V: misc-b37 if dword +0x3c==0 copy word +0x4c to +0x4a",ppj2dd
+0x004466d0,func,Fx_SpawnRingBurst,"V: misc-b37 event kind 3 cb 0x446750, sets 0x52b468",ppj2dd
+0x00446750,func,Fx_RingBurstStep,"V: misc-b37 growing/shrinking ring burst, two counter-rotating models",ppj2dd
+0x00446890,func,Fx_SpawnPuff,"V: misc-b37 event kind 1 cb 0x4468f0",ppj2dd
+0x004468f0,func,Fx_PuffStep,"V: misc-b37 puff animation, 16-frame model table 0x46c4f8",ppj2dd
+0x004469f0,func,Fx_SpawnSpark,"V: misc-b37 event kind 1 cb 0x446a60 with owner byte pointer",ppj2dd
+0x00446a60,func,Fx_SparkStep,"V: misc-b37 spark animation, ends when owner byte is 0, model table 0x4ccd08",ppj2dd
+0x00446b60,func,Fx_SpawnSparkAt,"V: misc-b37 spark spawn with model index from target word82 & 3",ppj2dd
+0x00446be0,func,StageObj_State446be0,"V: misc-b37 scripted fall-over (6 states, wreck model 0x657f10)",ppj2dd
+0x00446e40,func,StageObj_Init446e40,"V: misc-b37 init: save +0x18 in +0x1c, install 0x446be0 and run once",ppj2dd
+0x004476a0,func,Midi_CloseCurrent,"V: misc-b37 close+free current MIDI song object 0x4ccd34",ppj2dd
