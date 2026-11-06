@@ -1174,6 +1174,24 @@ address,kind,name,comment,module
 0x0042c4a0,func,Hud_DecCounter,"V: misc-b30: 0x4d4594 = max(0, -1)",ppj2dd
 0x0042c4c0,func,Hud_SetCounter3,"V: misc-b30: 0x4d4598 = 3",ppj2dd
 0x0042d340,func,Net_CheckLobby,"V: misc-b30: load DPCTRL, call CheckLobby, unload",ppj2dd
+0x0042f6e0,func,Obj_InitSwing,"V: misc-b31: swing prop init (speed 0, state 0x42f710)",ppj2dd
+0x0042f710,func,Obj_SwingState,"V: misc-b31: swing/bounce prop state, limit table L[variant]",ppj2dd
+0x0042fa40,func,Obj_HopFallState,"V: misc-b31: hop and fall prop with two bounces",ppj2dd
+0x0042fc10,func,Obj_InitTimedDropA,"V: misc-b31: timed drop at stage timer 0xa1e",ppj2dd
+0x0042fc30,func,Obj_InitTimedDropB,"V: misc-b31: timed drop at stage timer 0xa1f",ppj2dd
+0x0042fc50,func,Obj_InitTimedDropC,"V: misc-b31: timed drop at stage timer 0xa8c",ppj2dd
+0x0042fc70,func,Obj_InitTimedDrop,"V: misc-b31: arm timed drop (obj+0x730 = timer)",ppj2dd
+0x0042fca0,func,Obj_TimedDropState,"V: misc-b31: timed drop state (nod, fall, deactivate)",ppj2dd
+0x0042fe10,func,Obj_InitSideSpin,"V: misc-b31: side spin prop init (slot 0x4d42ac/ae)",ppj2dd
+0x0042fe60,func,Obj_SideSpinState,"V: misc-b31: side spin rise state gated by 0x52bc24",ppj2dd
+0x00430340,func,Obj_FragBreakState,"V: misc-b31: multi-part break-away state (stale spring y)",ppj2dd
+0x00430820,func,Obj_ChildFragState,"V: misc-b31: child fragment bound to parent obj (+0x34)",ppj2dd
+0x00430d30,func,Obj_StageDropState,"V: misc-b31: stage-timed drop prop (stale spring y/z)",ppj2dd
+0x00431110,func,Obj_TableBodyState,"V: misc-b31: table-driven body state (naked, original frame depth)",ppj2dd
+0x00431160,func,Obj_RandomKickState,"V: misc-b31: random body kick + trigger",ppj2dd
+0x00431460,func,Obj_RandomBurstState,"V: misc-b31: random +-2.5 body kick, then 0x4317c0",ppj2dd
+0x00431510,func,Obj_RandomJitterState,"V: misc-b31: random jitter kick, then 0x4317c0",ppj2dd
+0x004315b0,func,Obj_RandomUpKickState,"V: misc-b31: random upward kick + trigger",ppj2dd
 0x00432030,func,Pad_FlagsToSlot,"V: misc-b32: pad +0xd bits 4/2/8 -> slot 0/1/2",ppj2dd
 0x00432060,func,Player_Init,"V: misc-b32: arm player actor from per-stage tables, start command list",ppj2dd
 0x00432110,func,Player_SetStartPos,"V: misc-b32: stage start vector to 0x40a9b0",ppj2dd
