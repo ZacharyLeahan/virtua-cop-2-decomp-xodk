@@ -1100,3 +1100,23 @@ address,kind,name,comment,module
 0x00424190,func,Stage_BuildActorTable,"V: build actor table 0x52b330 for the stage + course tweaks (misc-b26)",ppj2dd
 0x00424380,func,Cutscene_StepTick,"V: step tick, returns 1 when the step ends (misc-b26)",ppj2dd
 0x00424470,func,Obj_InitRigid424470,"V: init rigid-body style stage object, state 0x4244c0 (misc-b26)",ppj2dd
+0x004244c0,func,Obj_RunScriptAndPost,"V: state of 0x424470: 0x41c2f0(o, o+0x730) then 0x41aec0(o) (misc-b27)",ppj2dd
+0x004248b0,func,Hud_DrawSpriteCentered,"V: (pos float*, spr, w, h): rect centred on pos, then 0x4459d0 (misc-b27)",ppj2dd
+0x00425520,func,Player_PauseToggle,"V: start button on active player toggles pause (0x4dcdb9 mask, phase 0x4cf120 0x14/9) (misc-b27)",ppj2dd
+0x004256a0,func,Player_JoinOnStart,"V: other player joins on start while credits remain (misc-b27)",ppj2dd
+0x00425750,func,Player_ContinueOnStart,"V: start pressed during continue countdown 0x4dcdba (misc-b27)",ppj2dd
+0x00425810,func,Player_EnterContinue,"V: active player out of lives enters state 4, countdown 0x12c if credits (misc-b27)",ppj2dd
+0x004258e0,func,Continue_Tick,"V: per-tick continue countdown of a state-4 player (digit = timer/30) (misc-b27)",ppj2dd
+0x00425e00,func,Stage_LoadPrep07,"V: call list of 0x41a6xx/0x41a7xx prep calls, variant 7 (misc-b27)",ppj2dd
+0x00425ea0,func,Stage_LoadPrepRun02,"V: runs fn table 0x47ffe0 with byte args 0x480018, then prep calls (misc-b27)",ppj2dd
+0x00425f00,func,Stage_LoadPrepRun08,"V: as 0x425ea0, from index 1, byte args 0x480027 (misc-b27)",ppj2dd
+0x00425f60,func,Stage_LoadPrepRun0C,"V: as 0x425ea0, from index 1, byte args 0x480037 (misc-b27)",ppj2dd
+0x00425fc0,func,Stage_LoadPrep0F,"V: call list, variant 0xf (misc-b27)",ppj2dd
+0x00426040,func,Stage_LoadPrep10,"V: call list, variant 0x10 (misc-b27)",ppj2dd
+0x004260c0,func,Boss_InitHealthGauge,"V: boss init: gauge 0x4cf90e = 100, +0x4e5 = 100 (misc-b27)",ppj2dd
+0x00426100,func,Boss_UpdateGaugeTier,"V: gauge -> tier 0x4cf90d, tick counter +0x514++, calls 0x43dea0 (misc-b27)",ppj2dd
+0x00426180,func,Boss_StateTimeline,"V: boss state: events keyed on tick counter +0x514 (misc-b27)",ppj2dd
+0x004262a0,func,Boss_GaugeStepState,"V: boss gauge step / reset to state 0x3a (misc-b27)",ppj2dd
+0x00426370,func,Boss_InitKnockVelocity,"V: knock-back velocity + heading from home position (misc-b27)",ppj2dd
+0x004263e0,func,Boss_KnockbackState,"V: boss knock-back ballistic state (misc-b27)",ppj2dd
+0x00426480,func,Boss_StateAnimEvents,"V: boss state: anim-frame events (misc-b27)",ppj2dd
