@@ -1006,3 +1006,18 @@ address,kind,name,comment,module
 0x00446600,func,Hud_ShowBadge,"V: misc-b20",ppj2dd
 0x00446640,func,Hud_ResetKeyIdx,"V: misc-b20 dword 0x4cf11c = 0",ppj2dd
 0x00446650,func,Hud_KeyFrameStep,"V: misc-b20 keyed sprite frame step",ppj2dd
+0x00412690,func,Music_Request,"V: id 0x24..0x2c = Snd_StartEffect, else Music_PlayTrack or Music_Stop (misc-b21)",ppj2dd
+0x00412440,func,Camera_InViewCone,"V: bearing from camera to (x,z) inside the 16-bit view cone (misc-b21)",ppj2dd
+0x00412360,func,HitMarker_Collect,"V: marker reward: cue + player counter/cursor style by kind (misc-b21)",ppj2dd
+0x00412220,func,HitMarker_Slide,"V: recoil state: move by velocity, draw sprite+icon (misc-b21)",ppj2dd
+0x00412110,func,HitMarker_Fly,"V: project/draw the flying marker, lifetime countdown, gun hit tests (misc-b21)",ppj2dd
+0x004120c0,func,HitMarker_Run,"V: hit-marker task handler: type 10 fly, 0 collect, else slide (misc-b21)",ppj2dd
+0x00412de0,func,Impact_SpawnFlash,"V: 0x3c event, handler 0x412e50, cue 0xa01108ff (misc-b21)",ppj2dd
+0x00412e50,func,Impact_FlashUpdate,"V: 10-frame rising flash model (misc-b21)",ppj2dd
+0x00412f30,func,Impact_SpawnPuff,"V: 0x3c event, handler 0x412f80, cue 0xa01108ff (misc-b21)",ppj2dd
+0x00412f80,func,Impact_PuffUpdate,"V: 12-frame puff model at scale 0.12 (misc-b21)",ppj2dd
+0x00413120,func,Effect_SpawnE,"V: 0x3c event, handler 0x413180, follows owner stage object (misc-b21)",ppj2dd
+0x00413180,func,Effect_UpdateE,"V: 4-model cycling effect with per-frame scale table (misc-b21)",ppj2dd
+0x004132d0,func,Effect_UpdateA,"V: burst A handler: grow, hold, spawn burst C (misc-b21)",ppj2dd
+0x00413490,func,Effect_UpdateB,"V: burst B handler (misc-b21)",ppj2dd
+0x00413620,func,Effect_UpdateC,"V: burst C handler (misc-b21)",ppj2dd
