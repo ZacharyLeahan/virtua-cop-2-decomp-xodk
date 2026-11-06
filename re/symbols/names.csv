@@ -1041,3 +1041,23 @@ address,kind,name,comment,module
 0x0040bc10,func,Ports_Init,"V: misc-b22: clear + init both input port records",ppj2dd
 0x0040bc80,func,Port_ResetPad,"V: misc-b22: pad bytes +0x4d/+0x4e = 0, id +0x4c = 0x25",ppj2dd
 0x0040bce0,func,Input_MergePads,"V: misc-b22: merge Saturn pad halves per port, set trigger bytes",ppj2dd
+0x004181d0,func,NameEntry_Update,"V: misc-b23: high-score name-entry screen per tick: draw 30 tiles, hit-test cursors, input, markers",ppj2dd
+0x004183a0,func,NameEntry_HitTile,"V: misc-b23: Shot_HitSphere of player p's port vs sphere 0x470e30",ppj2dd
+0x004183d0,func,NameEntry_DrawCursor,"V: misc-b23: draw cursor object of player p (shared object when both on same tile in 2P skin)",ppj2dd
+0x00418430,func,NameEntry_DrawNextSlot,"V: misc-b23: marker on next free letter slot of player p",ppj2dd
+0x004184b0,func,NameEntry_HandleInput,"V: misc-b23: fire pressed: delete 0x1b / blank 0x1c / finish 0x1d / append letter, then draw typed letters",ppj2dd
+0x004185d0,func,NameEntry_AppendChar,"V: misc-b23: store typed letter, count saturates at 3",ppj2dd
+0x00418610,func,NameEntry_DrawLetters,"V: misc-b23: draw typed letters of player p",ppj2dd
+0x004186b0,func,NameEntry_Init,"V: misc-b23: load score table into working list 0x52b170 and rank both players",ppj2dd
+0x00418800,func,NameEntry_SetRankFlag,"V: misc-b23: rank flag 0x52b150[p] = 5 if rank >= 5 else 0",ppj2dd
+0x00418830,func,HiScore_InsertSorted,"V: misc-b23: insert player score into sorted list 0x52b170[10], returns index+1",ppj2dd
+0x00418a10,func,Gfx_InitScreen,"V: misc-b23: reciprocal table 0x4eb150, matrix reset, window size from table 0x470e70[mode], perspective, Joy_Init",ppj2dd
+0x00418ac0,func,Game_SetFrameEndHook,"V: misc-b23: store callback called by Game_FrameEndHook",ppj2dd
+0x00418b40,func,Flag470e68_Set,"V: misc-b23: dword 0x470e68 = 1",ppj2dd
+0x00418b50,func,Flag470e68_Clear,"V: misc-b23: dword 0x470e68 = 0",ppj2dd
+0x00418c30,func,Cam_StepLinear,"V: misc-b23: camera angles (round via ftol +0.5) and position += velocity",ppj2dd
+0x00418cb0,func,Cam_BeginOrbit,"V: misc-b23: orbit step = angle/n (neg if dir -1), radius = dist camera to pivot",ppj2dd
+0x00418d40,func,Cam_StepOrbit,"V: misc-b23: advance angle, camera = pivot - (sin, cos)*radius",ppj2dd
+0x0041a260,func,Enemy_LaunchDebris,"V: misc-b23: enemy spawns bouncing debris projectile from owner attach point",ppj2dd
+0x0041a330,func,Mode_InitOverlay,"V: misc-b23: overlay render params reset then flag 0x470e68 = 1",ppj2dd
+0x0041a3d0,func,Mode_ExitOverlay,"V: misc-b23: flag 0x470e68 = 0, clear bit 1 of 0x52b830",ppj2dd
