@@ -1257,3 +1257,23 @@ address,kind,name,comment,module
 0x0040e990,func,Math_FloatToInt,"V: misc-b38: fld float arg; tail jmp __ftol",ppj2dd
 0x0040eb20,func,Cursor_Place,"V: misc-b38: cell cursor record -> pixels -> rectangle drawer 0x40ebe0/0x40ec60",ppj2dd
 0x0040ee70,func,Hud_BlinkIcon,"V: misc-b38: colour-cycle entry, sprite at (10,0x17), blink draw / frame 1",ppj2dd
+0x0040f030,func,Hud_LifeBarUpdate,"V: misc-b40 icon row (<=5) or number for the life gauge, queues flicker cb 0x40efa0/b0",ppj2dd
+0x0040f4a0,func,Hud_ScoreRow,"V: misc-b40 score/credit number fields (slot or shared box)",ppj2dd
+0x0040f650,func,Hud_ScoreRowClear,"V: misc-b40 clear score row cells + blank string",ppj2dd
+0x0040f6c0,func,Hud_StageNumber,"V: misc-b40 stage icon + digit",ppj2dd
+0x0040f770,func,Hud_ButtonFlash,"V: misc-b40 button flash frames by phase (+0x2d)",ppj2dd
+0x0040f970,func,Hud_AmmoBarDraw,"V: misc-b40 queue bar rect, draw 7 ammo cells",ppj2dd
+0x0040ff40,func,Hud_BarRowA,"V: misc-b40 6-icon row, table 0x4577ec",ppj2dd
+0x00410070,func,Hud_BarRowB,"V: misc-b40 6-icon row, table 0x4577e8",ppj2dd
+0x00410280,func,Hud_PlayerMarker,"V: misc-b40 blinking player marker",ppj2dd
+0x004103d0,func,Hud_WeaponIconDraw,"V: misc-b40 weapon icon by mask +0x31",ppj2dd
+0x004104e0,func,Hud_WeaponIconClear,"V: misc-b40 clear weapon icon cell",ppj2dd
+0x004108b0,func,Osc_Step,"V: misc-b40 3-axis oscillator, pos p[6..8], vel p[9..11]",ppj2dd
+0x00410ce0,func,Input_DecPort,"V: misc-b40 zero nav record 0x52b484+4*id, dispatch by device kind",ppj2dd
+0x00411250,func,Pause_Check,"V: misc-b40 music pause + pause menu dispatch",ppj2dd
+0x00411460,func,StageObj_State411460,"V: misc-b40 stage prop state (asset wait, hit marker)",ppj2dd
+0x00411750,func,StageObj_State411750,"V: misc-b40 stage prop state with child attach",ppj2dd
+0x00411960,func,StageObj_State411960,"V: misc-b40 stage prop state: random force, blink",ppj2dd
+0x00411b40,func,StageObj_State411b40,"V: misc-b40 stage prop state: drift",ppj2dd
+0x00411c00,func,StageObj_State411c00,"V: misc-b40 stage prop: rise and spin",ppj2dd
+0x00411d00,func,StageObj_State411d00,"V: misc-b40 stage prop: z slide, visibility windows",ppj2dd

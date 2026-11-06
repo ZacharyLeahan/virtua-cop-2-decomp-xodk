@@ -285,3 +285,23 @@ HOOK(0x0040ee70, Hud_BlinkIcon, 0)              /* misc_b38.c */
 /* HOOK(0x0040d5a0, WinMain, 0) */          /* misc_b38.c */
 /* UNVERIFIED: MainWndProc 0x0040d950 not ported: 2662-byte window procedure (about 60 message/menu cases, WM_SIZING metrics maths, ini/plug-in start-up in WM_CREATE); out of the time box. */  /* misc_b38.c */
 /* HOOK(0x0040d950, MainWndProc, 0) */      /* misc_b38.c */
+HOOK(0x0040f030, Hud_LifeBarUpdate, 0)          /* misc_b40.c */
+HOOK(0x0040f4a0, Hud_ScoreRow, 0)               /* misc_b40.c */
+HOOK(0x0040f650, Hud_ScoreRowClear, 0)          /* misc_b40.c */
+HOOK(0x0040f6c0, Hud_StageNumber, 0)            /* misc_b40.c */
+HOOK(0x0040f770, Hud_ButtonFlash, 0)            /* misc_b40.c */
+HOOK(0x0040f970, Hud_AmmoBarDraw, 0)            /* misc_b40.c */
+HOOK(0x0040ff40, Hud_BarRowA, 0)                /* misc_b40.c */
+HOOK(0x00410070, Hud_BarRowB, 0)                /* misc_b40.c */
+HOOK(0x00410280, Hud_PlayerMarker, 0)           /* misc_b40.c */
+HOOK(0x004103d0, Hud_WeaponIconDraw, 0)         /* misc_b40.c */
+HOOK(0x004104e0, Hud_WeaponIconClear, 0)        /* misc_b40.c */
+HOOK(0x004108b0, Osc_Step, 0)                   /* misc_b40.c */
+HOOK(0x00410ce0, Input_DecPort, 0)              /* misc_b40.c */
+HOOK(0x00411250, Pause_Check, 0)                /* misc_b40.c */
+HOOK(0x00411460, StageObj_State411460, 0)       /* misc_b40.c */
+HOOK(0x00411750, StageObj_State411750, 0)       /* misc_b40.c */
+HOOK(0x00411960, StageObj_State411960, 0)       /* misc_b40.c */
+HOOK(0x00411b40, StageObj_State411b40, 0)       /* misc_b40.c */
+HOOK(0x00411c00, StageObj_State411c00, 0)       /* misc_b40.c */
+HOOK(0x00411d00, StageObj_State411d00, 0)       /* misc_b40.c */
