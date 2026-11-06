@@ -1158,3 +1158,19 @@ address,kind,name,comment,module
 0x00428970,func,Move_Spawn,"V: misc-b28: at counter 1 spawn thrown objects (table 0x4867b8)",ppj2dd
 0x00428a00,func,Move_HeadingFade,"V: misc-b28: heading + fade until counter 0x20",ppj2dd
 0x00428a70,func,Move_PassBy,"V: misc-b28: drive across, exit flags 0x11000, slot phases",ppj2dd
+0x0042a160,func,SceneEvent_Reset,"V: misc-b30: clear nearest hit, reselect event list, clear decals",ppj2dd
+0x0042a180,func,SceneEvent_SelectList,"V: misc-b30: 0x4d5098 = table 0x47fb10[stage][sub]",ppj2dd
+0x0042a1a0,func,SceneEvent_SelectListAlt,"V: misc-b30: same from table 0x47fb20 when present",ppj2dd
+0x0042a1d0,func,SceneEvent_HitBox,"V: misc-b30: box hit test (0x429f40) of active players vs event",ppj2dd
+0x0042a230,func,SceneEvent_HitSphere,"V: misc-b30: sphere hit test (Shot_HitSphereWide) of active players vs event",ppj2dd
+0x0042a2b0,func,SceneEvent_Fire,"V: misc-b30: play event cue, spawn decal at gun cursor",ppj2dd
+0x0042a560,func,Mat2x3_Solve,"V: misc-b30: Gauss-Jordan on 2x3 float system, out = last column",ppj2dd
+0x0042a640,func,Decal_Alloc,"V: misc-b30: take a node from the 32-slot decal pool (recycles oldest)",ppj2dd
+0x0042a6f0,func,Decal_Reset,"V: misc-b30: free all decal nodes",ppj2dd
+0x0042a720,func,Decal_Spawn,"V: misc-b30: place a decal at a screen point via camera matrix + Mat2x3_Solve",ppj2dd
+0x0042a8a0,func,Decal_Free,"V: misc-b30: unlink decal node",ppj2dd
+0x0042a900,func,Decal_Expire,"V: misc-b30: free decal if expiry is 0 or passed",ppj2dd
+0x0042a940,func,Decal_DrawAll,"V: misc-b30: draw visible decals, expire the rest",ppj2dd
+0x0042c4a0,func,Hud_DecCounter,"V: misc-b30: 0x4d4594 = max(0, -1)",ppj2dd
+0x0042c4c0,func,Hud_SetCounter3,"V: misc-b30: 0x4d4598 = 3",ppj2dd
+0x0042d340,func,Net_CheckLobby,"V: misc-b30: load DPCTRL, call CheckLobby, unload",ppj2dd
