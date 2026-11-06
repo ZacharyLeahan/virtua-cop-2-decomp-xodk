@@ -262,3 +262,26 @@ HOOK(0x004037b0, Hud_DrawBar, 0)                /* misc_b36.c */
 HOOK(0x00403950, Flag4cf90f_Clear, 0)           /* misc_b36.c */
 HOOK(0x00403960, SprCache_ShowCursorC, 0)       /* misc_b36.c */
 HOOK(0x00405fc0, Config_GetIniPath, 0)          /* misc_b36.c */
+/* Lane MISC batch misc-b38: menu item widgets, plug-in enumeration, start-up helpers. WinMain (0x40d5a0) and MainWndProc (0x40d950) are not ported. */
+HOOK(0x00409de0, Hgl_EnumPlugins, 0)            /* misc_b38.c */
+HOOK(0x00409fd0, Hgl_QueryPlugin, 0)            /* misc_b38.c */
+HOOK(0x0040cb20, Menu_ItemRepeat, 0)            /* misc_b38.c */
+HOOK(0x0040cbf0, Menu_ItemCommit, 0)            /* misc_b38.c */
+HOOK(0x0040cd10, Menu_ItemUpdate, 0)            /* misc_b38.c */
+HOOK(0x0040cd50, Menu_DrawVolume, 0)            /* misc_b38.c */
+HOOK(0x0040d030, Menu_DrawItemFrame4, 0)        /* misc_b38.c */
+HOOK(0x0040d090, Menu_DrawItemFrame3, 0)        /* misc_b38.c */
+HOOK(0x0040e420, Cd_FindDrive, 0)               /* misc_b38.c */
+HOOK(0x0040e770, Ime_Disable, 0)                /* misc_b38.c */
+HOOK(0x0040e7d0, Locale_InitDefault, 0)         /* misc_b38.c */
+HOOK(0x0040e890, Scene_KickA, 0)                /* misc_b38.c */
+HOOK(0x0040e8b0, Scene_KickB, 0)                /* misc_b38.c */
+HOOK(0x0040e920, Stage_OutroStep, 0)            /* misc_b38.c */
+HOOK(0x0040e990, Math_FloatToInt, 0)            /* misc_b38.c */
+HOOK(0x0040e9a0, Math_MulFtol, 0)               /* misc_b38.c */
+HOOK(0x0040eb20, Cursor_Place, 0)               /* misc_b38.c */
+HOOK(0x0040ee70, Hud_BlinkIcon, 0)              /* misc_b38.c */
+/* UNVERIFIED: WinMain 0x0040d5a0 not ported: the fixed-step clock keys on return addresses inside the original loop (0x40d7eb, 0x40d808, 0x40d835, 0x40d8ba, 0x40d8c4). */  /* misc_b38.c */
+/* HOOK(0x0040d5a0, WinMain, 0) */          /* misc_b38.c */
+/* UNVERIFIED: MainWndProc 0x0040d950 not ported: 2662-byte window procedure (about 60 message/menu cases, WM_SIZING metrics maths, ini/plug-in start-up in WM_CREATE); out of the time box. */  /* misc_b38.c */
+/* HOOK(0x0040d950, MainWndProc, 0) */      /* misc_b38.c */

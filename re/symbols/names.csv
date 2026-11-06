@@ -1227,3 +1227,15 @@ address,kind,name,comment,module
 0x004037b0,func,Hud_DrawBar,"V: misc-b36: framed progress bar, fill=(int)(v*1.8)",ppj2dd
 0x00403950,func,Flag4cf90f_Clear,"V: misc-b36: byte 0x4cf90f = 0",ppj2dd
 0x00403960,func,SprCache_ShowCursorC,"V: misc-b36: cursor (4,0xd,2) show table 0x44f490 idx0",ppj2dd
+0x0040cb20,func,Menu_ItemRepeat,"V: misc-b38: menu item left-button repeat: delay counter +0x2e, spends +0x28, denied sound",ppj2dd
+0x0040cbf0,func,Menu_ItemCommit,"V: misc-b38: menu item hold counter +0x2a / confirm mask +0x36, reloads +0x28 from table 0x459500",ppj2dd
+0x0040cd10,func,Menu_ItemUpdate,"V: misc-b38: item update: repeat+commit+0x40f770 or only 0x40f870",ppj2dd
+0x0040cd50,func,Menu_DrawVolume,"V: misc-b38: item with number (digits 0x457808) then repeat+commit+0x40f970",ppj2dd
+0x0040d030,func,Menu_DrawItemFrame4,"V: misc-b38: item sprite frame 4 then repeat+commit+0x410070",ppj2dd
+0x0040d090,func,Menu_DrawItemFrame3,"V: misc-b38: item sprite frame 3 then repeat+commit+0x40ff40",ppj2dd
+0x0040e890,func,Scene_KickA,"V: misc-b38: 0x424140(0,0,0,0,-32)",ppj2dd
+0x0040e8b0,func,Scene_KickB,"V: misc-b38: 0x424140(0,0,-0.016f bits,0,0)",ppj2dd
+0x0040e920,func,Stage_OutroStep,"V: misc-b38: camera drift, fade at clock 0x80, teardown then mode word 0x18",ppj2dd
+0x0040e990,func,Math_FloatToInt,"V: misc-b38: fld float arg; tail jmp __ftol",ppj2dd
+0x0040eb20,func,Cursor_Place,"V: misc-b38: cell cursor record -> pixels -> rectangle drawer 0x40ebe0/0x40ec60",ppj2dd
+0x0040ee70,func,Hud_BlinkIcon,"V: misc-b38: colour-cycle entry, sprite at (10,0x17), blink draw / frame 1",ppj2dd
