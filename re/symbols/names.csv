@@ -1120,3 +1120,22 @@ address,kind,name,comment,module
 0x00426370,func,Boss_InitKnockVelocity,"V: knock-back velocity + heading from home position (misc-b27)",ppj2dd
 0x004263e0,func,Boss_KnockbackState,"V: boss knock-back ballistic state (misc-b27)",ppj2dd
 0x00426480,func,Boss_StateAnimEvents,"V: boss state: anim-frame events (misc-b27)",ppj2dd
+0x00426500,func,Boss_StateEnterD8,"V: misc-b28: state 0x3b / anim 0xd8 once +0x3c == 0",ppj2dd
+0x00426530,func,Boss_StateGaugeHit,"V: misc-b28: gauge -1/-2, to state 0x3c (anim 0xd9) or 5 (anim 0xe1, cue 5000)",ppj2dd
+0x00426b80,func,Stub_ReturnOne,"V: misc-b28: returns 1",ppj2dd
+0x00426e50,func,Enemy_BuildMatrix,"V: misc-b28: world matrix + velocity (+0x64..0x6c), capture at +0xa4",ppj2dd
+0x00426f40,func,Enemy_Project,"V: misc-b28: screen projection +0x94..0x9c, visible flag +0xa0, depth byte +0xa1",ppj2dd
+0x00427040,func,Enemy_AimAtCamera,"V: misc-b28: yaw/pitch to camera into +0x4ea/+0x4e8",ppj2dd
+0x00427ca0,func,PartsObj_Init,"V: misc-b28: 20-part stage object init (sub-struct +0x730)",ppj2dd
+0x00427d40,func,PartsObj_Tick,"V: misc-b28: per-tick pipeline after stage tick 0x1b55",ppj2dd
+0x00427d90,func,PartsObj_Update,"V: misc-b28: phase machine + per-part hit counters / explode / fall",ppj2dd
+0x00428130,func,PartsObj_DrawPart,"V: misc-b28: draw one part (matrix capture at +0x370+0x30*i)",ppj2dd
+0x004281d0,func,PartsObj_Draw,"V: misc-b28: draw body, parts 0..0x13 and extra parts",ppj2dd
+0x004283d0,func,PartsObj_CaptureMatrices,"V: misc-b28: capture columns of the two stored matrices into sub+0x60..0x74",ppj2dd
+0x00428450,func,PartsObj_Explode,"V: misc-b28: detach part i with random up-speed and spin",ppj2dd
+0x004285c0,func,PartsObj_SpawnSmoke,"V: misc-b28: smoke puff at random heading (0x446890)",ppj2dd
+0x00428710,func,Move_StepHeadingPhase,"V: misc-b28: heading + phase until counter 0x1e, cue 0xa01904ff once",ppj2dd
+0x00428760,func,Move_Arc,"V: misc-b28: swing on a circle around a centre derived at counter 0",ppj2dd
+0x00428970,func,Move_Spawn,"V: misc-b28: at counter 1 spawn thrown objects (table 0x4867b8)",ppj2dd
+0x00428a00,func,Move_HeadingFade,"V: misc-b28: heading + fade until counter 0x20",ppj2dd
+0x00428a70,func,Move_PassBy,"V: misc-b28: drive across, exit flags 0x11000, slot phases",ppj2dd
