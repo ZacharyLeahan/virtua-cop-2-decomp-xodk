@@ -1190,3 +1190,22 @@ address,kind,name,comment,module
 0x004366c0,func,Hud_SetCursor,"V: misc-b32: SetCursor(x,y,3) when HUD on",ppj2dd
 0x004366f0,func,Hud_SetCursor2,"V: misc-b32: duplicate of Hud_SetCursor",ppj2dd
 0x00436720,func,Hud_PrintChars,"V: misc-b32: per-char cursor + clear-cell loop",ppj2dd
+0x004379c0,func,Snd_SetCtrlBits,"V: misc-b34: 0x4d0198 control word: low half bits set, high half bits cleared first",ppj2dd
+0x00437a70,func,Snd_SetRect,"V: misc-b34: store (x0,y0,x1,y1) + width/height at 0x4d0188..",ppj2dd
+0x00437b00,func,Snd_SetParam,"V: misc-b34: set one of five u16 params (0..3,5); case 3 body is 0x437b2c",ppj2dd
+0x00437c10,func,Obj_CountSteps,"V: misc-b34: count steps of s16 step until the limit (+0x46), result +0x4d9/+0x4da",ppj2dd
+0x00437de0,func,Snd_LoadStageBanks,"V: misc-b34: per-stage list of SE WVP banks to load/free",ppj2dd
+0x0043ab00,func,Intro_InitPlayers,"V: misc-b34: pick random start command list per active player, Player_Init, Players_Tick",ppj2dd
+0x0043ac90,func,Intro_DrawScene,"V: misc-b34: intro backdrop object set and rotated pairs",ppj2dd
+0x0043cd10,func,Rec_InitFromDef,"V: misc-b34: r[2]=def byte 1, apply def to linked record",ppj2dd
+0x0043cd40,func,Opt_ApplyConfig,"V: misc-b34: working option records -> stage context/players",ppj2dd
+0x0043cdb0,func,Rec_ApplyDef,"V: misc-b34: copy definition record (table 0x786aa4) into run record",ppj2dd
+0x0043f4c0,func,Obj_TestTrigger,"V: misc-b34: 0x41b770 ready -> tail jmp 0x41bfa0",ppj2dd
+0x0043f4e0,func,Actor_DrawPartList,"V: misc-b34: draw (part,pose) byte-pair list of a scripted actor",ppj2dd
+0x0043f6a0,func,Actor_StageTimeline,"V: misc-b34: stage-timer keyed scripted edits for the 6 scripted actors",ppj2dd
+0x0043fc70,func,AnimCmd_WaitDist,"V: misc-b34: anim command: wait until moved a distance",ppj2dd
+0x0043fd50,func,AnimCmd_Turn,"V: misc-b34: anim command: heading move with turn counter",ppj2dd
+0x0043fe60,func,AnimCmd_Curve,"V: misc-b34: anim command: curved path",ppj2dd
+0x00440da0,func,Stage_RunScriptA,"V: misc-b34: timer 0, 0x440a20 with 0x4cf148 +7",ppj2dd
+0x00440dc0,func,Stage_RunScriptB,"V: misc-b34: timer=0x4d42a2, 0x440cd0 with 0x4cf148 +7",ppj2dd
+0x0040e9a0,func,Math_MulFtol,"V: misc-b34: (int)(a*b) of two floats via __ftol",ppj2dd
