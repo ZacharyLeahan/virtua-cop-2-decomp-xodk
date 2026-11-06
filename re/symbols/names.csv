@@ -1293,3 +1293,23 @@ address,kind,name,comment,module
 0x00411b40,func,StageObj_State411b40,"V: misc-b40 stage prop state: drift",ppj2dd
 0x00411c00,func,StageObj_State411c00,"V: misc-b40 stage prop: rise and spin",ppj2dd
 0x00411d00,func,StageObj_State411d00,"V: misc-b40 stage prop: z slide, visibility windows",ppj2dd
+0x00414fd0,func,Player_StartHitReaction,"V: misc-b35 flags&0xc0: state 5, callback, anim byte, penalty",ppj2dd
+0x00415020,func,Player_ApplyHitPenalty,"V: misc-b35 drop ammo + penalty on shooter, counter 3, +0x4fe=0x5a",ppj2dd
+0x00415da0,func,Actor_NextScriptStep,"V: misc-b35 advance 4-short command list at +0x4bc",ppj2dd
+0x00415e50,func,Actor_CalcHopVelocity,"V: misc-b35 +0x4f8/+0x4fc from sqrt ballistic",ppj2dd
+0x00415ef0,func,Actor_IntegrateHop,"V: misc-b35 velocity/position integrate with gravity K",ppj2dd
+0x00415f50,func,Player_DrawAttached,"V: misc-b35 matrix chain from attached player record",ppj2dd
+0x0041f640,func,StageObj_Init41f640,"V: misc-b35 spring init, fn=0x41f5a0",ppj2dd
+0x0041f690,func,StageObj_State41f690,"V: misc-b35 body kick + timer state",ppj2dd
+0x0041f730,func,StageObj_Init41f730,"V: misc-b35 body init, fn=0x41f690",ppj2dd
+0x0041f7d0,func,StageObj_State41f7d0,"V: misc-b35 spring/body state with 6 angles",ppj2dd
+0x0041fa20,func,StageObj_State41fa20,"V: misc-b35 spring state, stale y (naked entry)",ppj2dd
+0x00422ef0,func,Actor_StepTumble,"V: misc-b35 tumbling debris velocity/position step",ppj2dd
+0x00428ba0,func,Boss_StepParts,"V: misc-b35 state fn + part animators 0/1",ppj2dd
+0x00428cd0,func,Boss_StepPartAnim,"V: misc-b35 hit-reaction angle animator",ppj2dd
+0x00429f40,func,Reticle_HitTest,"V: misc-b35 project 4 corners, edge classifier",ppj2dd
+0x0042dab0,func,Cursors_InitAll,"V: misc-b35 calls Cursors_Init, returns 0",ppj2dd
+0x0042dac0,func,Cursors_Init,"V: misc-b35 init 4 cursor records",ppj2dd
+0x0042db10,func,Cursors_UpdateAll,"V: misc-b35 update both players' cursors",ppj2dd
+0x0042db60,func,Cursor_UpdatePlayer,"V: misc-b35 lock-on cursor state machine",ppj2dd
+0x0042de60,func,Cursor_Draw,"V: misc-b35 cursor model ladder + draw",ppj2dd
