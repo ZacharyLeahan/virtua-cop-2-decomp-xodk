@@ -1174,3 +1174,19 @@ address,kind,name,comment,module
 0x0042c4a0,func,Hud_DecCounter,"V: misc-b30: 0x4d4594 = max(0, -1)",ppj2dd
 0x0042c4c0,func,Hud_SetCounter3,"V: misc-b30: 0x4d4598 = 3",ppj2dd
 0x0042d340,func,Net_CheckLobby,"V: misc-b30: load DPCTRL, call CheckLobby, unload",ppj2dd
+0x00432030,func,Pad_FlagsToSlot,"V: misc-b32: pad +0xd bits 4/2/8 -> slot 0/1/2",ppj2dd
+0x00432060,func,Player_Init,"V: misc-b32: arm player actor from per-stage tables, start command list",ppj2dd
+0x00432110,func,Player_SetStartPos,"V: misc-b32: stage start vector to 0x40a9b0",ppj2dd
+0x00432160,func,Players_Tick,"V: misc-b32: per-tick step of both player actors + command list advance",ppj2dd
+0x00432200,func,Intro_StepA,"V: misc-b32: stage-intro stepper A (timer 0x4d42a2)",ppj2dd
+0x004322f0,func,Intro_StepB,"V: misc-b32: stage-intro stepper B",ppj2dd
+0x00432420,func,Intro_StepC,"V: misc-b32: stage-intro stepper C",ppj2dd
+0x00432530,func,Intro_Dispatch,"V: misc-b32: run stepper table 0x48f498[stage], timer++",ppj2dd
+0x00432550,func,Intro_Render,"V: misc-b32: intro camera render set-up (naked, tail jmp 0x441a70)",ppj2dd
+0x004325d0,func,Intro_CheckSkip,"V: misc-b32: button press ends intro",ppj2dd
+0x00432620,func,Players_ChooseChars,"V: misc-b32: default character per slot",ppj2dd
+0x00436680,func,Hud_CacheReset,"V: misc-b32: SprCache_ClearAll + flag, tail jmp 0x418b30",ppj2dd
+0x004366a0,func,Hud_ClearLayer,"V: misc-b32: ClearLayer(byte of arg2)",ppj2dd
+0x004366c0,func,Hud_SetCursor,"V: misc-b32: SetCursor(x,y,3) when HUD on",ppj2dd
+0x004366f0,func,Hud_SetCursor2,"V: misc-b32: duplicate of Hud_SetCursor",ppj2dd
+0x00436720,func,Hud_PrintChars,"V: misc-b32: per-char cursor + clear-cell loop",ppj2dd
