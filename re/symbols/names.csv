@@ -968,3 +968,22 @@ address,kind,name,comment,module
 0x00439520,func,StageObj_State439520,"V: misc-b18 thrown props kind 0x17/0x18",ppj2dd
 0x00439d60,func,StageObj_State439d60,"V: misc-b18",ppj2dd
 0x00439e50,func,StageObj_State439e50,"V: misc-b18",ppj2dd
+0x00437030,func,Boss1_Wobble,"G: boss1 y-bob by sine phase +0x502, spawn 2 muzzle effects (misc-b19)",ppj2dd
+0x00437120,func,Boss1_State_7120,"G: boss1 intro/death timeline on tick counter +0x514 (misc-b19)",ppj2dd
+0x00437320,func,Boss1_Update,"G: boss1 per-tick: step, throw volley, run state record (misc-b19)",ppj2dd
+0x00437390,func,Boss1_ThrowVolley,"G: throw N objects on move frames 0xf/0x14/0x19, cue after last (misc-b19)",ppj2dd
+0x00437460,func,Boss1_State_7460,"G: boss1 state: glow draw, throw at anim 0xe6 (misc-b19)",ppj2dd
+0x004374d0,func,Boss1_DrawGlow,"G: two draws of model 0x607750 with flicker scale (misc-b19)",ppj2dd
+0x004375a0,func,Boss1_State_75A0,"G: boss1 attack frame: side byte, Enemy_AttackPlayers mode 4 (misc-b19)",ppj2dd
+0x00437610,func,Boss1_State_7610,"G: boss1 idle: cue, pick reaction, run (misc-b19)",ppj2dd
+0x00437650,func,Boss1_State_7650,"G: boss1 fall state until pos.y <= limit (misc-b19)",ppj2dd
+0x00437690,func,Boss1_Hit,"G: boss1 hit: counter/gauge, die or flinch (misc-b19)",ppj2dd
+0x00437770,func,Gfx_SetSwapRB,"G: 5-5-5 colour with red/blue swapped into 0x4d01d2 (misc-b19)",ppj2dd
+0x00437820,func,Gfx_Set437820,"G: 4 dwords to 0x4d0220 (misc-b19)",ppj2dd
+0x00437850,func,Gfx_Set437850,"G: 4 dwords to 0x4d01e0 (misc-b19)",ppj2dd
+0x00437880,func,Gfx_Set437880,"G: 4 dwords to 0x4d01b0 (misc-b19)",ppj2dd
+0x004378b0,func,Gfx_Set4378b0,"G: 4 dwords to 0x4d0170 (misc-b19)",ppj2dd
+0x004378e0,func,Gfx_Set4378e0,"G: render-param setter dword,dword,word (misc-b19)",ppj2dd
+0x00437900,func,Gfx_Set437900,"G: render-param setter dword,dword,word (misc-b19)",ppj2dd
+0x00437920,func,Gfx_Set437920,"G: render-param setter dword,dword,word (misc-b19)",ppj2dd
+0x00437940,func,Gfx_Set437940,"G: render-param setter dword,dword,word (misc-b19)",ppj2dd
