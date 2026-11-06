@@ -1021,3 +1021,23 @@ address,kind,name,comment,module
 0x004132d0,func,Effect_UpdateA,"V: burst A handler: grow, hold, spawn burst C (misc-b21)",ppj2dd
 0x00413490,func,Effect_UpdateB,"V: burst B handler (misc-b21)",ppj2dd
 0x00413620,func,Effect_UpdateC,"V: burst C handler (misc-b21)",ppj2dd
+0x0040a0e0,func,Hgl_SelectPlugin,"V: misc-b22: load HGL plug-in by menu id via IAT calls (harness hooks GetProcAddress there), init, re-upload texture packs",ppj2dd
+0x0040a400,func,Hgl_SelectByName,"V: misc-b22: pick plug-in by ini Dllname/Devicename",ppj2dd
+0x0040a4d0,func,Hgl_Unload,"V: misc-b22: slot1 Shutdown then FreeLibrary",ppj2dd
+0x0040a580,func,Menu_CheckHglItems,"V: misc-b22: tick the menu item of the current plug-in",ppj2dd
+0x0040a5d0,func,Gfx_UpdateViewport,"V: misc-b22: GetInfo then viewport float size/half size and projection",ppj2dd
+0x0040a960,func,Enemy_ScaleIfFlag,"V: misc-b22: Mat_Scale(1.75)x3 when 0x4db981 set",ppj2dd
+0x0040a990,func,Actors_Clear,"V: misc-b22: zero g_actors (10 x 0x5d0)",ppj2dd
+0x0040ac10,func,Enemy_AnimTick,"V: misc-b22: per-tick anim command/phase handling, Anim_Start/Anim_Step",ppj2dd
+0x0040acc0,func,Enemy_BuildBones,"V: misc-b22: 16 bone matrices from skeleton offsets and joint angles",ppj2dd
+0x0040b3a0,func,Enemy_DrawBones15,"V: misc-b22: draw 15 meshes (e+0x440) with bone matrices e+0x16c",ppj2dd
+0x0040b470,func,Enemy_DrawParts,"V: misc-b22: draw the mesh list of body kind e+0x554",ppj2dd
+0x0040b510,func,Enemy_DrawAll,"V: misc-b22: per active actor: body, hit flashes, muzzle",ppj2dd
+0x0040b830,func,Enemy_DrawHitFlashes,"V: misc-b22: flash objects at hit points (mask e+0x548)",ppj2dd
+0x0040b970,func,Enemy_ScriptOp,"V: misc-b22: one op of the actor event script (naked entry; stale esp-4 slot as bone idx)",ppj2dd
+0x0040bb00,func,Enemy_DrawMuzzle,"V: misc-b22: muzzle object with matrix e+0x558",ppj2dd
+0x0040bb50,func,Enemy_LatchGunSource,"V: misc-b22: gun anchor pair e+0x450/+0x45c by owner kind",ppj2dd
+0x0040bbe0,func,Enemy_CopyPoseBlock,"V: misc-b22: copy 0x3c bytes of pose block to e+0x440",ppj2dd
+0x0040bc10,func,Ports_Init,"V: misc-b22: clear + init both input port records",ppj2dd
+0x0040bc80,func,Port_ResetPad,"V: misc-b22: pad bytes +0x4d/+0x4e = 0, id +0x4c = 0x25",ppj2dd
+0x0040bce0,func,Input_MergePads,"V: misc-b22: merge Saturn pad halves per port, set trigger bytes",ppj2dd
