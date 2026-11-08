@@ -903,7 +903,7 @@ address,size,name,callees,status,covered,file
 0x00427770,32,FUN_00427770,1,unverified,0,hooks_misc3.inc
 0x00427790,115,FUN_00427790,1,unverified,0,hooks_misc3.inc
 0x00427810,85,FUN_00427810,1,unverified,0,hooks_misc3.inc
-0x00427841,178,FUN_00427841,3,todo,0,
+0x00427841,178,FUN_00427841,3,unverified,0,trivial.csv
 0x00427960,56,FUN_00427960,0,done,1,hooks_misc3.inc
 0x004279a0,624,FUN_004279a0,10,done,1,hooks_misc3.inc
 0x00427c10,134,FUN_00427c10,1,done,1,hooks_misc3.inc

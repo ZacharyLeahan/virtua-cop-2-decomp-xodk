@@ -90,3 +90,4 @@ address,kind,parent_or_body,note
 0x0043adc0,stub,ret,"1-3 byte function, too small to hook"
 0x0043bb5b,split,0x0043bb50,nop-padded Ghidra split inside parent
 0x0043ef90,stub,ret,"1-3 byte function, too small to hook"
+0x00427841,case,0x00427810,"jump-table case body inside 0x427810 (mid fadd [0x44d7d4]); parent written as UNVERIFIED in misc_unv_b4.c"

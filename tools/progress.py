@@ -15,7 +15,7 @@ re/trivial.csv (address,kind,parent_or_body,note) lists rows that cannot or need
   stub   1-3 byte function (`ret`, `xor eax,eax;ret`): always `done`, file trivial.csv (C in src/game/trivial.c)
   split  Ghidra split point inside a parent function: `done` when the parent is done
   case   jump-table case body of a parent function: `done` when the parent is done
-A split/case whose parent is still todo stays todo (it is part of the parent's work).
+A split/case takes its parent's status (done / unverified); while the parent is todo it stays todo (part of the parent's work).
 
 The covered column is 1 when at least one recording in re/coverage.csv executes the function
 (a COVERAGE replay, see docs/harness.md "Coverage mode"). `next` prefers covered functions:
@@ -118,8 +118,8 @@ def main():
                 r["status"], r["file"] = "done", "trivial.csv"
             else:
                 par = byaddr.get(int(t["parent_or_body"], 16))
-                if par and par["status"] == "done":
-                    r["status"], r["file"] = "done", "trivial.csv"
+                if par and par["status"] in ("done", "unverified"):   # follows the parent's status
+                    r["status"], r["file"] = par["status"], "trivial.csv"
     with OUT.open("w", newline="") as f:
         w = csv.DictWriter(f, fieldnames=["address", "size", "name", "callees", "status", "covered", "file"])
         w.writeheader(); w.writerows(rows)
