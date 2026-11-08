@@ -11,6 +11,12 @@ Status meanings:
   claimed     reserved by a batch agent (re/claims.txt: "0xADDR agent-label")
   todo        still original code
 
+re/trivial.csv (address,kind,parent_or_body,note) lists rows that cannot or need not be hooked:
+  stub   1-3 byte function (`ret`, `xor eax,eax;ret`): always `done`, file trivial.csv (C in src/game/trivial.c)
+  split  Ghidra split point inside a parent function: `done` when the parent is done
+  case   jump-table case body of a parent function: `done` when the parent is done
+A split/case whose parent is still todo stays todo (it is part of the parent's work).
+
 The covered column is 1 when at least one recording in re/coverage.csv executes the function
 (a COVERAGE replay, see docs/harness.md "Coverage mode"). `next` prefers covered functions:
 they are the ones a recording can actually verify a replacement for.
@@ -30,6 +36,7 @@ HOOKS = sorted((ROOT / "src/game").glob("hooks*.inc"))
 CLAIMS = ROOT / "re/claims.txt"
 COVERAGE = ROOT / "re/coverage.csv"
 OUT = ROOT / "re/progress.csv"
+TRIVIAL = ROOT / "re/trivial.csv"
 HOOK_RE = re.compile(r"HOOK\((0x[0-9a-fA-F]+),\s*(\w+),\s*([^)]*)\)")
 
 
@@ -99,6 +106,20 @@ def main():
             rows.append(dict(address=f"0x{a:08x}", size=0, name=name, callees=0, status=st,
                              covered=1 if a in cov else 0, file=where))
     rows.sort(key=lambda r: int(r["address"], 16))
+    if TRIVIAL.exists():
+        with TRIVIAL.open() as f:
+            tv = {int(r["address"], 16): r for r in csv.DictReader(f)}
+        byaddr = {int(r["address"], 16): r for r in rows}
+        for a, t in tv.items():
+            r = byaddr.get(a)
+            if r is None or r["status"] != "todo":
+                continue
+            if t["kind"] == "stub":
+                r["status"], r["file"] = "done", "trivial.csv"
+            else:
+                par = byaddr.get(int(t["parent_or_body"], 16))
+                if par and par["status"] == "done":
+                    r["status"], r["file"] = "done", "trivial.csv"
     with OUT.open("w", newline="") as f:
         w = csv.DictWriter(f, fieldnames=["address", "size", "name", "callees", "status", "covered", "file"])
         w.writeheader(); w.writerows(rows)

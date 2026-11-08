@@ -1,15 +1,13 @@
-# Pause state (2026-11-07)
+# Pause state (2026-11-08, usage limit)
 
-Paused at the user's request ("wrap up until 3am Sunday"). Droplet vc2-re-2 is destroyed; main is clean.
+All 4 subagents stopped mid-task; their files are in the working tree (uncommitted). Droplets up: vc2-re-3 203.0.113.12,
+vc2-re-4 203.0.113.11, vc2-re-5 203.0.113.17 (verify-only). Destroy them by ~2026-11-10.
 
-- **Progress:** 1048/1588 fns done (66.0%, 66.8% of bytes), 28 unverified/parked. Every committed batch
-  (misc-b19..b38, b40) was verified identical on all 5 recordings against most of HEAD at the time.
-- **First step on resume:** one combined `tools/act/verify.sh all` on HEAD (no batch has run against the exact final HEAD).
-- **Interrupted:** misc-b42 (19 hooks, 0x406000-0x415000) is on branch `wip/misc-b42`. freeplay-all diverges at tick
-  72458 (mode 7, draw too); the bisect had narrowed it to 5 of 10 hooks. Finish the bisect, park the culprit, re-verify, merge.
-- **Coverage-driven todo is exhausted** apart from b42: the remaining ~490 todo functions are never reached by the 5 recordings.
-  Next: new recordings that reach them (2P, continue/game over, options/menus, ranking, sound paths), or write them
-  unverified. Also: parked functions (Obj_ClampPos_A, Obj_Init41f090/41f1e0, WinMain, MainWndProc, ...), C rewrites of
-  naked-asm ports (misc-b33 has 8), retire the 0x437b2c hook now that 0x437b00 is hooked whole.
-- **New droplet:** `tools/wine/setup-droplet.sh` + `tools/wine/setup-lanes.sh` (game from extract/fs, recordings from
-  extract/recordings). Brief generator pattern: tools/oc/briefs/misc-b19.full.md (lane-act) / misc-b20.full.md (lane-sys).
+- Committed up to cf0693d: harness wmcmd/poke, menus/menu8/padhud, asm2c-b1, misc-b48, misc-b51.
+- Snapshot-2 verify (HEAD + fix-b5: misc_b25.c misc_b35.c hooks_r3d.inc hooks_sys.inc) was running on vc2-re-5
+  (/work/lane-{act,sys}/v2.log). If all 11 identical: commit those 4 files.
+- Finished, uncommitted, need a combined verify: misc-b49, misc-b50, trivial-b1 (re/trivial.csv, src/game/trivial.c, tools/progress.py).
+- Stopped mid-way: misc-b52 (19 fns written, all recordings identical except freeplay-all re-run pending), misc-b53 (poke fns 41-60),
+  asm2c-b2 (misc_b33.c / misc_fix3.c to C; was about to run full verify), rec-b7 (coverage via pokes/wmcmd for extract/tmp/uncov_todo.txt).
+  Briefs in tools/oc/briefs/<label>.full.md. Resume each with a fresh agent told to check its own files/claims first.
+- Working tree count: ~1369 done (86%), 213 todo uncovered.

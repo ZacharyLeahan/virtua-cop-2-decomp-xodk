@@ -83,3 +83,10 @@ parked + why.
 Coordinator note: proving-ground currently diverges at t854 because of another agent's in-progress hooks (not yours). Judge your
 hooks by: identical with every hook on for the other recordings, and for proving-ground identical with your hooks alone
 (`verify.sh <your comma list> proving-ground`). Report it, don't chase it.
+
+## RESUME NOTE (2026-11-09)
+A previous agent with this label was stopped mid-task (usage limit). Its partial work is in the working tree and on the droplet lane:
+inspect it first (your src files, re/claims.txt, logs in your lane dir / extract/tmp/<label>) and continue from there rather than
+starting over. Coordinator state: fix-b5 is committed (pg-f2 identical now, so every recording should be identical with all hooks);
+misc-b49/b50/b52 + trivial-b1 are being verified for commit. If a run gets killed with exit 137, re-run it alone (don't run two Wine
+replays in one lane at once).

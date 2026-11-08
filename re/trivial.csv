@@ -1,0 +1,92 @@
+address,kind,parent_or_body,note
+0x00401c70,stub,ret,"1-3 byte function, too small to hook"
+0x00401c80,stub,ret,"1-3 byte function, too small to hook"
+0x00403650,stub,ret,"1-3 byte function, too small to hook"
+0x00403720,stub,ret,"1-3 byte function, too small to hook"
+0x00403940,stub,ret,"1-3 byte function, too small to hook"
+0x0040609f,split,0x00406090,nop-padded Ghidra split inside parent
+0x004080dd,split,0x004080d0,nop-padded Ghidra split inside parent
+0x0040eaa0,stub,"xor eax,eax;ret","1-3 byte function, too small to hook"
+0x0040eab0,stub,ret,"1-3 byte function, too small to hook"
+0x0040ebc0,stub,ret,"1-3 byte function, too small to hook"
+0x0040efa0,stub,ret,"1-3 byte function, too small to hook"
+0x0040efb0,stub,ret,"1-3 byte function, too small to hook"
+0x004124c0,stub,ret,"1-3 byte function, too small to hook"
+0x004124d0,stub,ret,"1-3 byte function, too small to hook"
+0x004124e0,stub,ret,"1-3 byte function, too small to hook"
+0x004124f0,stub,ret,"1-3 byte function, too small to hook"
+0x00412500,stub,ret,"1-3 byte function, too small to hook"
+0x00412510,stub,ret,"1-3 byte function, too small to hook"
+0x00412520,stub,ret,"1-3 byte function, too small to hook"
+0x00412530,stub,ret,"1-3 byte function, too small to hook"
+0x00412540,stub,ret,"1-3 byte function, too small to hook"
+0x00412550,stub,ret,"1-3 byte function, too small to hook"
+0x00412560,stub,ret,"1-3 byte function, too small to hook"
+0x00412570,stub,ret,"1-3 byte function, too small to hook"
+0x00412580,stub,ret,"1-3 byte function, too small to hook"
+0x00412590,stub,ret,"1-3 byte function, too small to hook"
+0x004125a0,stub,ret,"1-3 byte function, too small to hook"
+0x004125b0,stub,ret,"1-3 byte function, too small to hook"
+0x004125c0,stub,ret,"1-3 byte function, too small to hook"
+0x004125d0,stub,ret,"1-3 byte function, too small to hook"
+0x004125e0,stub,ret,"1-3 byte function, too small to hook"
+0x00412600,stub,ret,"1-3 byte function, too small to hook"
+0x00412610,stub,ret,"1-3 byte function, too small to hook"
+0x00412620,stub,ret,"1-3 byte function, too small to hook"
+0x00412630,stub,ret,"1-3 byte function, too small to hook"
+0x00412640,stub,ret,"1-3 byte function, too small to hook"
+0x00412650,stub,ret,"1-3 byte function, too small to hook"
+0x00412660,stub,ret,"1-3 byte function, too small to hook"
+0x00412670,stub,ret,"1-3 byte function, too small to hook"
+0x00412680,stub,ret,"1-3 byte function, too small to hook"
+0x00416e8f,split,0x00416e80,nop-padded Ghidra split inside parent
+0x0041786f,stub,int3,"int3 padding labelled __break by Ghidra, not a function"
+0x00418b30,stub,ret,"1-3 byte function, too small to hook"
+0x0041a5d0,stub,ret,"1-3 byte function, too small to hook"
+0x0041a6a0,stub,ret,"1-3 byte function, too small to hook"
+0x0041a6c0,stub,ret,"1-3 byte function, too small to hook"
+0x0041a700,stub,ret,"1-3 byte function, too small to hook"
+0x0041a710,stub,ret,"1-3 byte function, too small to hook"
+0x0041a720,stub,ret,"1-3 byte function, too small to hook"
+0x0041a730,stub,ret,"1-3 byte function, too small to hook"
+0x0041a740,stub,ret,"1-3 byte function, too small to hook"
+0x0041a7b0,stub,ret,"1-3 byte function, too small to hook"
+0x0041d1a5,split,0x0041d180,"mid-body Ghidra split inside parent, never a call/jmp target"
+0x0041e89b,case,0x0041e870,jump-table case body of parent
+0x0041e8f4,case,0x0041e870,jump-table case body of parent
+0x004227f8,case,0x00422770,jump-table case body of parent
+0x0042285d,case,0x00422770,jump-table case body of parent
+0x00422a45,case,0x004229b0,jump-table case body of parent
+0x004260b0,stub,ret,"1-3 byte function, too small to hook"
+0x00426a90,stub,ret,"1-3 byte function, too small to hook"
+0x00426aa0,stub,ret,"1-3 byte function, too small to hook"
+0x00426ab0,stub,ret,"1-3 byte function, too small to hook"
+0x00426ac0,stub,"xor eax,eax;ret","1-3 byte function, too small to hook"
+0x00426ad0,stub,"xor eax,eax;ret","1-3 byte function, too small to hook"
+0x00426ae0,stub,"xor al,al;ret","1-3 byte function, too small to hook"
+0x00426af0,stub,"xor al,al;ret","1-3 byte function, too small to hook"
+0x00426b00,stub,ret,"1-3 byte function, too small to hook"
+0x00426b10,stub,ret,"1-3 byte function, too small to hook"
+0x00426b20,stub,"xor eax,eax;ret","1-3 byte function, too small to hook"
+0x00426b30,stub,"xor eax,eax;ret","1-3 byte function, too small to hook"
+0x00426b40,stub,"xor eax,eax;ret","1-3 byte function, too small to hook"
+0x00426b50,stub,"xor eax,eax;ret","1-3 byte function, too small to hook"
+0x00426b60,stub,"xor eax,eax;ret","1-3 byte function, too small to hook"
+0x00426b70,stub,"xor eax,eax;ret","1-3 byte function, too small to hook"
+0x00427841,case,0x00427810,jump-table case body of parent
+0x00429e50,stub,ret,"1-3 byte function, too small to hook"
+0x0042c86c,split,0x0042c860,nop-padded Ghidra split inside parent
+0x0042ce1c,split,0x0042ce10,nop-padded Ghidra split inside parent
+0x0042d0b0,stub,ret,"1-3 byte function, too small to hook"
+0x0042f637,case,0x0042f580,jump-table case body of parent
+0x0042f657,case,0x0042f580,jump-table case body of parent
+0x0042f67e,case,0x0042f580,jump-table case body of parent
+0x0042f6a6,case,0x0042f580,jump-table case body of parent
+0x0042fd71,split,0x0042fca0,"mid-body Ghidra split inside parent, never a call/jmp target"
+0x0042ff0e,split,0x0042fe60,"mid-body Ghidra split inside parent, never a call/jmp target"
+0x004318c0,stub,ret,"1-3 byte function, too small to hook"
+0x00431f60,stub,"xor al,al;ret","1-3 byte function, too small to hook"
+0x004371fe,case,0x00436e30,jump-table case body of parent
+0x0043adc0,stub,ret,"1-3 byte function, too small to hook"
+0x0043bb5b,split,0x0043bb50,nop-padded Ghidra split inside parent
+0x0043ef90,stub,ret,"1-3 byte function, too small to hook"
