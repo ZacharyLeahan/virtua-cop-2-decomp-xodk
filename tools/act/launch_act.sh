@@ -18,6 +18,12 @@ INI_SRC=$M1_ROOT/vcop2.ini.pinned
 [ -f "$INI_SRC" ] && cp "$INI_SRC" "$GAMEDIR/vcop2.ini"
 ensure_x
 stop_game
+# Pin the Wine registry too: Wine rewrites *.reg on every run, and a run that changes settings (Device Select in `menus` /
+# `rec7-d`) leaked into the startup state of the NEXT run (rec7-d diverged at tick 1 depending on what ran before it).
+# The first run in a lane snapshots the registry; every run restores it.
+wineserver -w 2>/dev/null
+if [ -d "$M1_ROOT/reg.pinned" ]; then cp "$M1_ROOT"/reg.pinned/*.reg "$WINEPREFIX/"
+else mkdir -p "$M1_ROOT/reg.pinned" && cp "$WINEPREFIX"/*.reg "$M1_ROOT/reg.pinned/"; fi
 export VC2RE_OUT=$(winpath "$OUT")
 [ -n "$VC2RE_INPUT_UNIX" ] && export VC2RE_INPUT=$(winpath "$VC2RE_INPUT_UNIX")
 cd "$GAMEDIR"

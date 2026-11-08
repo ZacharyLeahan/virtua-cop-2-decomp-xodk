@@ -315,3 +315,29 @@ Regression: with no `wmcmd.txt` the harness is inert; replays of arcade-stage1/3
 vs a build with the two call sites removed are identical (state + draw).
 Coverage: **49 newly covered todo functions, 13543 bytes** (list `extract/tmp/menus_todo.txt`, column `menus` in `re/coverage.csv`). Dialog proc
 HWND values and `.data` are the same in both runs; the dialogs only run between ticks, so wall-clock time never enters the game state.
+
+
+### `rec7-a`, `rec7-b`, `rec7-d` (rec-b7: spawn-script and device-page pokes; synthetic)
+
+Files in `extract/recordings/rec7-*/` (droplet `/work/recordings/rec7-*`); `rec7-a/mkpoke.py` generates the stage-object chains
+(`mkpoke.py T0 STEP ORIG_STAGE STAGE ENTRY...`). Pokes use the new `@SRC` / `*PTR+OFF` syntax (docs/harness.md "Memory pokes").
+
+**`rec7-a`** (6191 ticks; input = `arcade-stage2`, stage number 1). From tick 3399 the script pointer `g_stageObjScript` is pointed at the
+stage-1 spawn list 0x461600..0x461620 (5 batches, timers 1440..2350, never reached by the shot-down bot) and each batch timer word is set to the
+current `g_stageTimer`, so `StageObj_SpawnBatch` spawns them 25 ticks apart. At tick 3790 the behaviour bytes of two records (0x461123, 0x46113b) are set to 46 / 47
+and the first batch fires again, which runs the unused init callbacks 0x422740 / 0x4228e0 (behaviours 46, 47 of table 0x475d70). 20 todo fns.
+**`rec7-b`** (6212 ticks; input = `arcade-stage1`, stage 0). Same trick with: stage-2 list 0x4ca3c0..0x4ca3f8 (tick 1800), stage-6 list 0x4b3c98 /
+0x4b3cc0 / 0x4b3cd8 (2200-2230; the tables 0x473fc8[0] / 0x473f68[0] are swapped for stage 6's / stage 2's during the three spawn ticks only, because
+changing `g_stageCtx->stage` itself crashes), stage-0 list 0x4753d8 / 0x4753e0 (2262). The stage-6 entries 0x4b3cb8 and 0x4b3ce0 (behaviours 5, 9:
+0x4275d0, 0x427790) crash in the renderer (0x44243e, bad model pointer) and 0x4b3c98's objects crash after ~24 ticks, so each batch is replaced quickly.
+26 todo fns. **`rec7-d`** (986 ticks; input = first 1000 ticks of `arcade-stage1` as in `menus`, plus `wmcmd.txt`). Before each `Device Select` command the pad
+device variables `DAT_0048f8b8/bc` (P1/P2 device type) and `DAT_004cedac/b0` are poked (GamePad, Joystick, Saturn port/pad/mouse...) and the dialog's
+Next button opens the matching settings page, which the disabled radio buttons made unreachable: 13 todo fns (0x434b80, 0x435160, 0x4351a0, 0x4354a0, 0x435510,
+0x435a10, 0x435a40, 0x435c00, 0x435f90, 0x435fc0, 0x436060, 0x436420, 0x436450).
+**Caveat for rec7-d:** the dialogs save `vcop2.ini` (device types) and `tools/m1/deploy.sh` re-pins the live ini into `vcop2.ini.pinned` at every run, so after
+running `rec7-d` (or `menus`) restore the pinned ini from a clean copy (`/work/recordings/freeplay-beginner/vcop2.ini`) before other runs. The other
+recordings' stage timing changed with a polluted pin (rec7-b went from 6212 to 1874 ticks).
+Determinism (`HOOKS=none`, `DRAWHASH=1`, two sequential replays, plus the COVERAGE run): identical for all three (`rec7-a` 6191, `rec7-b` 6212, `rec7-d` 986 ticks, draw identical).
+Hook check (`tools/act/verify.sh all`, 1281 hooks): `rec7-a` identical, `rec7-d` identical; **`rec7-b` diverges at tick 2263** (state only, `g_stageObjs+0x3ea0`,
+draw identical); `tools/bisect_hooks.sh rec7-b 2300` (MATCH='TICK: 2263') -> single culprit **StageObj_RunAll** (0x41ad60), reported, not fixed.
+Columns `rec7-a`, `rec7-b`, `rec7-d` in `re/coverage.csv`; newly covered list `extract/tmp/rec7_todo.txt`: **59 todo fns / 11827 bytes**.

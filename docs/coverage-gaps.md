@@ -22,3 +22,13 @@ device, so a `dy>0` burst is the selection, not a position. Mode 0xb loads, mode
 to start"), click -> sub 3 select the field, click -> sub 5..23 (entry-point select 7/9, play 11, round result 17/19, set end 21, ...).
 Input is only the mouse: left button = shoot (edge), right = reload; the loop from sub 5 runs by itself, so even idle input cycles
 through rounds (the AI wins "SET1 YOU LOSE", 0 vs 1).
+
+## rec-b7 update (spawn-script and device-page pokes; recordings `rec7-a`, `rec7-b`, `rec7-d`, docs/recordings.md)
+59 more todo functions / 11827 bytes covered (154 / 19338 bytes remain; list `extract/tmp/rec7_todo.txt`). The "stage-object and enemy state
+functions" row was not dead code: the spawn scripts list batches whose stage timers the bot never reaches. Poking `g_stageObjScript` and the entry's timer word
+fires them (stage 1: 0x41fba0-0x421070, 0x422740/0x4228e0; stage 2: 0x418e30-0x419130, 0x43f160; stage 0: 0x42ff70.., 0x436790.., 0x438ea0; stage 6/4:
+0x4274e0-0x427c10, 0x427610-0x4279a0). Device pages 0x434b80, 0x435510, 0x435c00, 0x436060 and their helpers are reached by poking the device-type variables
+before the Device Select command. Still unreached: init callbacks 0x4275d0 / 0x427790 (spawning them crashes the renderer: they need stage-6 assets),
+0x415350 (stage 7, no script), the second state functions of stage-1 objects (0x41fd60, 0x41ff80, 0x420050, 0x420260, 0x4206d0: they run only after the
+object is shot / reaches a later state, needs a closed-loop bot), 0x4096f0-0x409c00 / 0x403aa0-0x403eb0 / 0x4410xx / 0x4463xx helpers (error paths, not analysed),
+DirectPlay lobby 0x42cdb0-0x42d2c0, PG end card 0x42c5d0, cursor/HUD 0x40e520 / 0x410bf0, mode-8 pages left from `menu8`.

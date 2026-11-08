@@ -141,6 +141,11 @@ Reaches code the shipped game never enters (mode 8/9 menu pages, other pointer-d
   `TICK` is `g_reTick` there, the tick number of that tick's input record. The value is stored with a plain write of the given size.
 - **Inert when unused:** no file means no handle is opened (a handle would shift Win32 handle values stored in `.data`, see the HOOKS=@ note);
   existing recordings replay bit-identically. Baseline and hooked replays apply the same pokes, so state and draw hashes compare as usual.
+- **Extended syntax (rec-b7):** `VALUE` may be `@SRC` or `@SRC+ADD` (the dword at address SRC plus ADD, read when the poke is applied; e.g. copy
+  `g_stageTimer` 0x4db8d8 into a spawn-script timer); `ADDR` may be `*PTR+OFF` (the dword at PTR plus OFF, a field of a heap struct such as
+  `*0x4cf164+0x18` = stage number); `SIZE` 0 = peek (only logs `peek tick N: [addr] = value`; VALUE required but ignored). Up to 4096 pokes.
+  Stage-object lists: the compare in `StageObj_RunAll` is on the low 16 bits of `g_stageTimer`, so poking `g_stageObjScript` (0x4ea1f8) to a
+  list entry and that entry's timer word to `@0x4db8d8+0..2` fires the batch within 2 ticks (`extract/recordings/rec7-a/mkpoke.py`).
 - **Synthetic:** a poke-driven path is code the shipped game may never run; the recordings `menu8` and `padhud` (docs/recordings.md) are for
   verifying the port, not representative play.
 
