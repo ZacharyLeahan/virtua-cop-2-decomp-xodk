@@ -1727,3 +1727,31 @@ address,kind,name,comment,module
 0x0043a670,func,Menu_SlideB_Start,"U: unv-b5 UNVERIFIED menu sprite slide-out start, no recording reaches it",ppj2dd
 0x0043a6a0,func,Menu_SlideB_Step,"U: unv-b5 UNVERIFIED menu sprite slide-out step, no recording reaches it",ppj2dd
 0x0043a7c0,func,Pad_ButtonsToBits,"U: unv-b5 UNVERIFIED pad word to direction/button bits, no recording reaches it",ppj2dd
+0x0043c4f0,func,Mn_OptBackToTop,"U: unv-b6 UNVERIFIED option menu back to top",ppj2dd
+0x0043c6b0,func,Mn_SubMenuNext,"U: unv-b6 UNVERIFIED option sub-menu next",ppj2dd
+0x0043c6d0,func,Mn_SubMenuPrev,"U: unv-b6 UNVERIFIED option sub-menu prev",ppj2dd
+0x0043c840,func,Mn_OptKeyA,"U: unv-b6 UNVERIFIED option menu key handler, never reached",ppj2dd
+0x0043c890,func,Mn_OptKeyB,"U: unv-b6 UNVERIFIED option menu key handler, never reached",ppj2dd
+0x0043c8d0,func,Mn_OptKeyC,"U: unv-b6 UNVERIFIED option menu key handler, never reached",ppj2dd
+0x0043c9d0,func,Mn_OptKeyD,"U: unv-b6 UNVERIFIED option menu key handler, never reached",ppj2dd
+0x0043ca80,func,Mn_OptApplyExit,"U: unv-b6 UNVERIFIED option menu apply and exit, never reached",ppj2dd
+0x0043cb60,func,Mn_OptSnapshot,"U: unv-b6 UNVERIFIED option snapshot copy, only via 0x43ca80",ppj2dd
+0x0043cbe0,func,Mn_OptSetDefaults,"U: unv-b6 UNVERIFIED option defaults, never reached",ppj2dd
+0x0043cf80,func,Pk_ResultsState2,"U: unv-b6 UNVERIFIED PG results state 2, never reached",ppj2dd
+0x0043cfe0,func,Pk_ResultsState3,"U: unv-b6 UNVERIFIED PG results state 3, never reached",ppj2dd
+0x0043d040,func,Pk_ResultsState4,"U: unv-b6 UNVERIFIED PG results state 4, never reached",ppj2dd
+0x0043e430,func,Boss2_SpawnDebris,"U: unv-b6 UNVERIFIED boss-2 debris burst, never reached",ppj2dd
+0x0043e620,func,Boss2_DebrisUpdate,"U: unv-b6 UNVERIFIED boss-2 debris, only via 0x43e430",ppj2dd
+0x00440450,func,ScriptOp_SetXZ,"U: unv-b6 UNVERIFIED camera script op, never reached",ppj2dd
+0x00440f50,func,Obj_CullStoreTimer,"U: unv-b6 UNVERIFIED stage object helper, never reached",ppj2dd
+0x00440fc0,func,Obj_AnimPickA,"U: unv-b6 UNVERIFIED stage object anim pick, never reached",ppj2dd
+0x00441000,func,Obj_AnimPickB,"U: unv-b6 UNVERIFIED stage object anim pick, never reached",ppj2dd
+0x00441050,func,Obj_AnimPickC,"U: unv-b6 UNVERIFIED stage object anim pick, never reached",ppj2dd
+0x004410c0,func,Obj_AnimPickD,"U: unv-b6 UNVERIFIED stage object anim pick, never reached",ppj2dd
+0x004410e0,func,Obj_AnimPickE,"U: unv-b6 UNVERIFIED stage object anim pick, never reached",ppj2dd
+0x00441110,func,Obj_AnimPickF,"U: unv-b6 UNVERIFIED stage object anim pick, never reached",ppj2dd
+0x004463d0,func,Rank_DrawScreen,"U: unv-b6 UNVERIFIED ranking screen, never reached",ppj2dd
+0x00446430,func,Rank_DrawHeader,"U: unv-b6 UNVERIFIED ranking screen, never reached",ppj2dd
+0x004464b0,func,Rank_DrawRows,"U: unv-b6 UNVERIFIED ranking screen, never reached",ppj2dd
+0x00446620,func,Rank_ShowCaption0,"U: unv-b6 UNVERIFIED ranking screen, never reached",ppj2dd
+0x00447640,func,Midi_ResumeCurrent,"U: unv-b6 UNVERIFIED MIDI resume, never reached",ppj2dd

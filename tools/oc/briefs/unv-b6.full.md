@@ -3,7 +3,7 @@ This is the Virtua Cop 2 PC (1997) decompilation, a functional (not byte-matchin
 - Original functions in the running PPJ2DD.EXE are replaced one at a time with clean C, via a hook DLL (vc2re.dll).
 - Each replacement is proven equivalent by deterministic input replay. Both the per-tick game-state hash and the renderer draw-call stream must stay identical to the original.
 - Repo: /path/to/virtua-cop-2-decomp on this machine (buildhost.example.org, the user's main machine: keep it light).
-- All builds and Wine runs happen on the droplet root@203.0.113.11 (ssh works). Sync source with `rsync -a --delete --exclude extract --exclude build --exclude 'build*' --exclude .git` and touch the synced files so ninja rebuilds.
+- All builds and Wine runs happen on the droplet root@203.0.113.12 (ssh works). Sync source with `rsync -a --delete --exclude extract --exclude build --exclude 'build*' --exclude .git` and touch the synced files so ninja rebuilds.
 
 Read only what you need:
 - docs/harness.md §2: the recipe for adding a replacement.
@@ -31,13 +31,13 @@ Names: append to re/symbols/names.csv (address,kind,name,comment,module), never 
 - Don't contact anyone.
 - Don't edit files owned by other running batches (listed in your brief).
 
-- The droplet is new (vc2-re-4) and has **no Ghidra**. Use extract/ghidra/decomp/ppj2dd.c on pro for decompiles, and on the droplet use
+- The droplet is new (vc2-re-3) and has **no Ghidra**. Use extract/ghidra/decomp/ppj2dd.c on pro for decompiles, and on the droplet use
   `i686-w64-mingw32-objdump -d -M intel --start-address=0xA --stop-address=0xB /work/game/VCOP2/PROJECT/PPJ2DD.EXE` for disassembly.
 - Addresses that are not 16-byte aligned may be mid-function entries or jump-table case bodies (see the 0x437b2c note in misc_b7.c). Check before hooking; skip them if they are not real function entries.
 
 
-You are batch agent `unv-b6` (UNREACHABLE functions, unverified C). Workspace /work/lane-act on vc2-re-4 (root@203.0.113.11, Xvfb :93).
-One other agent (asm2c-b2, vc2-re-3) edits misc_b33.c / misc_fix3.c: use the committed versions of those in your droplet copy.
+You are batch agent `unv-b6` (UNREACHABLE functions, unverified C). Workspace /work/lane-act on vc2-re-3 (root@203.0.113.12, Xvfb :93).
+One other agent (unv-b5, on vc2-re-4) writes misc_unv_b5.c and appends commented lines to hooks_misc3.inc; exclude its in-progress file if it breaks your build.
 
 ## Context
 These functions are executed by none of the 14 recordings (docs/coverage-gaps.md has the triage: error paths, DirectPlay netplay,

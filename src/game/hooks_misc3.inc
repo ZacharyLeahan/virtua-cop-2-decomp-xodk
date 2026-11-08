@@ -384,3 +384,32 @@ HOOK(0x0043f160, Obj_Init43f160, 0)             /* misc_b56.c */
 /* HOOK(0x0043a670, Menu_SlideB_Start, 0) */  /* misc_unv_b5.c UNVERIFIED: unreachable by any recording (menu slide never started) */
 /* HOOK(0x0043a6a0, Menu_SlideB_Step, 0) */  /* misc_unv_b5.c UNVERIFIED: unreachable by any recording (menu slide never started) */
 /* HOOK(0x0043a7c0, Pad_ButtonsToBits, 0) */  /* misc_unv_b5.c UNVERIFIED: unreachable by any recording (pad record decode never reached) */
+/* HOOK(0x0043c4f0, Mn_OptBackToTop, 0) */  /* misc_unv_b6.c UNVERIFIED: unreachable by any recording (option menu back to top) */
+/* HOOK(0x0043c6b0, Mn_SubMenuNext, 0) */  /* misc_unv_b6.c UNVERIFIED: unreachable by any recording (option sub-menu next) */
+/* HOOK(0x0043c6d0, Mn_SubMenuPrev, 0) */  /* misc_unv_b6.c UNVERIFIED: unreachable by any recording (option sub-menu prev) */
+/* HOOK(0x0043c840, Mn_OptKeyA, 0) */  /* misc_unv_b6.c UNVERIFIED: unreachable by any recording (option menu key handler, never reached) */
+/* HOOK(0x0043c890, Mn_OptKeyB, 0) */  /* misc_unv_b6.c UNVERIFIED: unreachable by any recording (option menu key handler, never reached) */
+/* HOOK(0x0043c8d0, Mn_OptKeyC, 0) */  /* misc_unv_b6.c UNVERIFIED: unreachable by any recording (option menu key handler, never reached) */
+/* HOOK(0x0043c9d0, Mn_OptKeyD, 0) */  /* misc_unv_b6.c UNVERIFIED: unreachable by any recording (option menu key handler, never reached) */
+/* HOOK(0x0043ca80, Mn_OptApplyExit, 0) */  /* misc_unv_b6.c UNVERIFIED: unreachable by any recording (option menu apply and exit, never reached) */
+/* HOOK(0x0043cb60, Mn_OptSnapshot, 0) */  /* misc_unv_b6.c UNVERIFIED: unreachable by any recording (option snapshot copy, only via 0x43ca80) */
+/* HOOK(0x0043cbe0, Mn_OptSetDefaults, 0) */  /* misc_unv_b6.c UNVERIFIED: unreachable by any recording (option defaults, never reached) */
+/* HOOK(0x0043cf80, Pk_ResultsState2, 0) */  /* misc_unv_b6.c UNVERIFIED: unreachable by any recording (PG results state 2, never reached) */
+/* HOOK(0x0043cfe0, Pk_ResultsState3, 0) */  /* misc_unv_b6.c UNVERIFIED: unreachable by any recording (PG results state 3, never reached) */
+/* HOOK(0x0043d040, Pk_ResultsState4, 0) */  /* misc_unv_b6.c UNVERIFIED: unreachable by any recording (PG results state 4, never reached) */
+/* HOOK(0x0043e430, Boss2_SpawnDebris, 0) */  /* misc_unv_b6.c UNVERIFIED: unreachable by any recording (boss-2 debris burst, never reached) */
+/* HOOK(0x0043e620, Boss2_DebrisUpdate, 0) */  /* misc_unv_b6.c UNVERIFIED: unreachable by any recording (boss-2 debris, only via 0x43e430) */
+/* HOOK(0x00440450, ScriptOp_SetXZ, 0) */  /* misc_unv_b6.c UNVERIFIED: unreachable by any recording (camera script op, never reached) */
+/* HOOK(0x00440f50, Obj_CullStoreTimer, 0) */  /* misc_unv_b6.c UNVERIFIED: unreachable by any recording (stage object helper, never reached) */
+/* HOOK(0x00440fc0, Obj_AnimPickA, 0) */  /* misc_unv_b6.c UNVERIFIED: unreachable by any recording (stage object anim pick, never reached) */
+/* HOOK(0x00441000, Obj_AnimPickB, 0) */  /* misc_unv_b6.c UNVERIFIED: unreachable by any recording (stage object anim pick, never reached) */
+/* HOOK(0x00441050, Obj_AnimPickC, 0) */  /* misc_unv_b6.c UNVERIFIED: unreachable by any recording (stage object anim pick, never reached) */
+/* HOOK(0x004410c0, Obj_AnimPickD, 0) */  /* misc_unv_b6.c UNVERIFIED: unreachable by any recording (stage object anim pick, never reached) */
+/* HOOK(0x004410e0, Obj_AnimPickE, 0) */  /* misc_unv_b6.c UNVERIFIED: unreachable by any recording (stage object anim pick, never reached) */
+/* HOOK(0x00441110, Obj_AnimPickF, 0) */  /* misc_unv_b6.c UNVERIFIED: unreachable by any recording (stage object anim pick, never reached) */
+/* HOOK(0x004463d0, Rank_DrawScreen, 0) */  /* misc_unv_b6.c UNVERIFIED: unreachable by any recording (ranking screen, never reached) */
+/* HOOK(0x00446430, Rank_DrawHeader, 0) */  /* misc_unv_b6.c UNVERIFIED: unreachable by any recording (ranking screen, never reached) */
+/* HOOK(0x004464b0, Rank_DrawRows, 0) */  /* misc_unv_b6.c UNVERIFIED: unreachable by any recording (ranking screen, never reached) */
+/* HOOK(0x00446620, Rank_ShowCaption0, 0) */  /* misc_unv_b6.c UNVERIFIED: unreachable by any recording (ranking screen, never reached) */
+/* HOOK(0x00447470, Midi_StreamPause, 0) */  /* misc_unv_b6.c UNVERIFIED: unreachable by any recording (MIDI pause, never reached) */
+/* HOOK(0x00447640, Midi_ResumeCurrent, 0) */  /* misc_unv_b6.c UNVERIFIED: unreachable by any recording (MIDI resume, never reached) */
