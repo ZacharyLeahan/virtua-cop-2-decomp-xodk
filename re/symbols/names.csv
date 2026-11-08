@@ -1678,3 +1678,27 @@ address,kind,name,comment,module
 0x004275d0,func,StageObj_ZDriftInit,"U: unv-b3 UNVERIFIED init: flags 0x1ec3, update = ZDrift19, sound",ppj2dd
 0x004275f0,func,StageObj_ZDrift19,"U: unv-b3 UNVERIFIED z += 1.9f then StageObj_Draw",ppj2dd
 0x00427770,func,StageObj_ZDrift09,"U: unv-b3 UNVERIFIED z += 0.9f then StageObj_Draw",ppj2dd
+0x00427790,func,StageObj_TimedFlyInit,"U: unv-b4 UNVERIFIED stage object init, spawned only in the end-of-stage timed sequence",ppj2dd
+0x00427810,func,StageObj_TimedFlyUpdate,"U: unv-b4 UNVERIFIED update of the timed fly object, never spawned",ppj2dd
+0x00428ec0,func,StageObj_SetPartSteps,"U: unv-b4 UNVERIFIED part rest-step setup, never called",ppj2dd
+0x004290f0,func,StageObj_HitTilt,"U: unv-b4 UNVERIFIED one-shot tilt on hit, never reached",ppj2dd
+0x00429df0,func,SprCache_DrawStringStep,"U: unv-b4 UNVERIFIED spaced sprite string draw, never called",ppj2dd
+0x0042ab70,func,EndCard_Step1,"U: unv-b4 UNVERIFIED PG end card step, never shown",ppj2dd
+0x0042abc0,func,EndCard_Step2,"U: unv-b4 UNVERIFIED PG end card step, never shown",ppj2dd
+0x0042ac20,func,EndCard_Step3,"U: unv-b4 UNVERIFIED PG end card step, never shown",ppj2dd
+0x0042c5d0,func,Game_ResetFrameState,"U: unv-b4 UNVERIFIED frame state reset, error path",ppj2dd
+0x0042cdb0,func,Net_CallIfSession,"U: unv-b4 UNVERIFIED DirectPlay netplay, no session in any recording",ppj2dd
+0x0042cdd0,func,Net_SuspendGfxIfSession,"U: unv-b4 UNVERIFIED DirectPlay netplay, no session in any recording",ppj2dd
+0x0042cdf0,func,Net_PollDisconnect,"U: unv-b4 UNVERIFIED DirectPlay netplay, no session in any recording",ppj2dd
+0x0042cef0,func,Net_SendMsg23,"U: unv-b4 UNVERIFIED DirectPlay netplay, no session in any recording",ppj2dd
+0x0042cf20,func,Net_SendMsg24,"U: unv-b4 UNVERIFIED DirectPlay netplay, no session in any recording",ppj2dd
+0x0042cf50,func,Net_SendAndWaitAck,"U: unv-b4 UNVERIFIED DirectPlay netplay, no session in any recording",ppj2dd
+0x0042d020,func,Net_WaitMsg22,"U: unv-b4 UNVERIFIED DirectPlay netplay, no session in any recording",ppj2dd
+0x0042d0c0,func,Dlg_NetErrorProc,"U: unv-b4 UNVERIFIED net error dialog, no session in any recording",ppj2dd
+0x0042d240,func,Dlg_NetErrorShowA,"U: unv-b4 UNVERIFIED net error dialog, no session in any recording",ppj2dd
+0x0042d2c0,func,Dlg_NetErrorShowB,"U: unv-b4 UNVERIFIED net error dialog, no session in any recording",ppj2dd
+0x00430090,func,StageObj_PickupTumble,"U: unv-b4 UNVERIFIED pickup object never spawned",ppj2dd
+0x00430130,func,StageObj_PickupBounce,"U: unv-b4 UNVERIFIED pickup object never spawned",ppj2dd
+0x004302a0,func,StageObj_PickupFade,"U: unv-b4 UNVERIFIED pickup object never spawned",ppj2dd
+0x004302d0,func,StageObj_PopEffect,"U: unv-b4 UNVERIFIED pickup pop effect, never reached",ppj2dd
+0x00431410,func,StageObj_SpawnDebris,"U: unv-b4 UNVERIFIED debris spawn on hit, never reached",ppj2dd

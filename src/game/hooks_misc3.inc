@@ -335,3 +335,27 @@ HOOK(0x0043f160, Obj_Init43f160, 0)             /* misc_b56.c */
 /* HOOK(0x004275d0, StageObj_ZDriftInit, 0) */  /* misc_unv_b3.c UNVERIFIED: unreachable by any recording (tiny object, never spawned) */
 /* HOOK(0x004275f0, StageObj_ZDrift19, 0) */  /* misc_unv_b3.c UNVERIFIED: unreachable by any recording (tiny object, never spawned) */
 /* HOOK(0x00427770, StageObj_ZDrift09, 0) */  /* misc_unv_b3.c UNVERIFIED: unreachable by any recording (tiny object, never spawned) */
+/* HOOK(0x00427790, StageObj_TimedFlyInit, 0) */  /* misc_unv_b4.c UNVERIFIED: unreachable by any recording (stage object init, spawned only in the end-of-stage timed sequence) */
+/* HOOK(0x00427810, StageObj_TimedFlyUpdate, 0) */  /* misc_unv_b4.c UNVERIFIED: unreachable by any recording (update of the timed fly object, never spawned) */
+/* HOOK(0x00428ec0, StageObj_SetPartSteps, 0) */  /* misc_unv_b4.c UNVERIFIED: unreachable by any recording (part rest-step setup, never called) */
+/* HOOK(0x004290f0, StageObj_HitTilt, 0) */  /* misc_unv_b4.c UNVERIFIED: unreachable by any recording (one-shot tilt on hit, never reached) */
+/* HOOK(0x00429df0, SprCache_DrawStringStep, 0) */  /* misc_unv_b4.c UNVERIFIED: unreachable by any recording (spaced sprite string draw, never called) */
+/* HOOK(0x0042ab70, EndCard_Step1, 0) */  /* misc_unv_b4.c UNVERIFIED: unreachable by any recording (PG end card step, never shown) */
+/* HOOK(0x0042abc0, EndCard_Step2, 0) */  /* misc_unv_b4.c UNVERIFIED: unreachable by any recording (PG end card step, never shown) */
+/* HOOK(0x0042ac20, EndCard_Step3, 0) */  /* misc_unv_b4.c UNVERIFIED: unreachable by any recording (PG end card step, never shown) */
+/* HOOK(0x0042c5d0, Game_ResetFrameState, 0) */  /* misc_unv_b4.c UNVERIFIED: unreachable by any recording (frame state reset, error path) */
+/* HOOK(0x0042cdb0, Net_CallIfSession, 0) */  /* misc_unv_b4.c UNVERIFIED: unreachable by any recording (DirectPlay netplay, no session in any recording) */
+/* HOOK(0x0042cdd0, Net_SuspendGfxIfSession, 0) */  /* misc_unv_b4.c UNVERIFIED: unreachable by any recording (DirectPlay netplay, no session in any recording) */
+/* HOOK(0x0042cdf0, Net_PollDisconnect, 0) */  /* misc_unv_b4.c UNVERIFIED: unreachable by any recording (DirectPlay netplay, no session in any recording) */
+/* HOOK(0x0042cef0, Net_SendMsg23, 0) */  /* misc_unv_b4.c UNVERIFIED: unreachable by any recording (DirectPlay netplay, no session in any recording) */
+/* HOOK(0x0042cf20, Net_SendMsg24, 0) */  /* misc_unv_b4.c UNVERIFIED: unreachable by any recording (DirectPlay netplay, no session in any recording) */
+/* HOOK(0x0042cf50, Net_SendAndWaitAck, 0) */  /* misc_unv_b4.c UNVERIFIED: unreachable by any recording (DirectPlay netplay, no session in any recording) */
+/* HOOK(0x0042d020, Net_WaitMsg22, 0) */  /* misc_unv_b4.c UNVERIFIED: unreachable by any recording (DirectPlay netplay, no session in any recording) */
+/* HOOK(0x0042d0c0, Dlg_NetErrorProc, 0) */  /* misc_unv_b4.c UNVERIFIED: unreachable by any recording (net error dialog, no session in any recording) */
+/* HOOK(0x0042d240, Dlg_NetErrorShowA, 0) */  /* misc_unv_b4.c UNVERIFIED: unreachable by any recording (net error dialog, no session in any recording) */
+/* HOOK(0x0042d2c0, Dlg_NetErrorShowB, 0) */  /* misc_unv_b4.c UNVERIFIED: unreachable by any recording (net error dialog, no session in any recording) */
+/* HOOK(0x00430090, StageObj_PickupTumble, 0) */  /* misc_unv_b4.c UNVERIFIED: unreachable by any recording (pickup object never spawned) */
+/* HOOK(0x00430130, StageObj_PickupBounce, 0) */  /* misc_unv_b4.c UNVERIFIED: unreachable by any recording (pickup object never spawned) */
+/* HOOK(0x004302a0, StageObj_PickupFade, 0) */  /* misc_unv_b4.c UNVERIFIED: unreachable by any recording (pickup object never spawned) */
+/* HOOK(0x004302d0, StageObj_PopEffect, 0) */  /* misc_unv_b4.c UNVERIFIED: unreachable by any recording (pickup pop effect, never reached) */
+/* HOOK(0x00431410, StageObj_SpawnDebris, 0) */  /* misc_unv_b4.c UNVERIFIED: unreachable by any recording (debris spawn on hit, never reached) */
