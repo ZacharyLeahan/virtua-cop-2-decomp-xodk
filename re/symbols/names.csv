@@ -1544,3 +1544,23 @@ address,kind,name,comment,module
 0x0043c920,func,Mn_OptPage7,"V: misc-b53 option page 7, 8 rows",ppj2dd
 0x0043ca10,func,Mn_PlayEntry,"V: misc-b53 play/pause entry sub*9+3+cursor",ppj2dd
 0x0043cb40,func,Mn_FourFrames,"V: misc-b53 4x Game_FrameEndHook",ppj2dd
+0x00418e30,func,Obj_FollowerTick,"V: misc-b54 follower position update (Follower_UpdatePos)",ppj2dd
+0x00418e40,func,Obj_FollowerInit,"V: misc-b54 type 0x2e, tick 0x418e30",ppj2dd
+0x004190a0,func,Obj_CopyParentTick,"V: misc-b54 copy pose + matrix from the parent object at +0x34",ppj2dd
+0x00419130,func,Obj_CopyParentInit,"V: misc-b54 type 0x2a, parent g_stageObjs[variant]",ppj2dd
+0x0041fba0,func,Obj_Gate41fba0,"V: misc-b54 timed gate: 0x5a0 swing down/up, off at 0x5c8",ppj2dd
+0x0041fc90,func,Obj_Gate41fc90,"V: misc-b54 timed gate 0x5a2; re-arms to 0x41fd60",ppj2dd
+0x0041fe60,func,Obj_Gate41fe60,"V: misc-b54 timed gate 0x5aa + player phase; re-arms to 0x41ff80",ppj2dd
+0x00420170,func,Obj_Gate420170,"V: misc-b54 timed gate 0x7a8..0x7e9; re-arms to 0x420260",ppj2dd
+0x004203b0,func,Obj_Gate4203b0,"V: misc-b54 timed gate 0x7f0..0x852",ppj2dd
+0x004204b0,func,Obj_Gate4204b0,"V: misc-b54 timed gate 0x76c with two player-phase waits",ppj2dd
+0x00420600,func,Obj_Gate420600,"V: misc-b54 timed gate 0x76c; re-arms to 0x4206d0",ppj2dd
+0x004207f0,func,Obj_Gate4207f0,"V: misc-b54 timed gate 0x76c player-phase wait step 0x800",ppj2dd
+0x00420910,func,Obj_Gate420910,"V: misc-b54 timed gate 0x76c player-phase wait step 0x900",ppj2dd
+0x00420a30,func,Obj_Gate420a30,"V: misc-b54 timed gate 0x66a..0x68a",ppj2dd
+0x00420c90,func,Obj_Gate420c90,"V: misc-b54 gate turning +-0x800/tick 0x927..0x960",ppj2dd
+0x00420df0,func,Obj_Init420df0,"V: misc-b54 tick = 0x420e00",ppj2dd
+0x00420e00,func,Obj_Tick420e00,"V: misc-b54 StageObj_Draw only",ppj2dd
+0x00420eb0,func,Obj_InitBody420eb0,"V: misc-b54 Body_Init(0x46b8a0) tick 0x420ee0",ppj2dd
+0x00420ee0,func,Obj_KickBody,"V: misc-b54 wait player phase 9; sound + one Body_AddForce by variant; Body_Update + draw",ppj2dd
+0x00421040,func,Obj_InitBody421040,"V: misc-b54 Body_Init(0x46b968) tick 0x421070",ppj2dd
