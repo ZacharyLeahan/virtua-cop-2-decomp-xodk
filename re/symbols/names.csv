@@ -1584,3 +1584,22 @@ address,kind,name,comment,module
 0x0042ffb0,func,Obj_Tick42ffb0,"V: misc-b55 state fn from table 0x48ae08, draw rotated z,x,y, 0x41bab0",ppj2dd
 0x00430070,func,Obj_Tick430070,"V: misc-b55 advance state when stage timer >= table 0x48adb8[variant]",ppj2dd
 0x00434b80,func,Dlg_DeviceAssignProc,"V: misc-b55 device assignment dialog proc (stdcall) Player n, combos 0x41e/41f/425/426",ppj2dd
+0x00435160,func,Dlg_PadLoad4,"V: misc-b56 load 4 stored device choices of the player (table 0x4d4278) into 0x4ced90",ppj2dd
+0x004351a0,func,Dlg_PadFill4,"V: misc-b56 fill the 4 combos of the Saturn page for 2/3/4+ devices",ppj2dd
+0x004354a0,func,Dlg_ComboFillN,"V: misc-b56 reset a combo and add n strings",ppj2dd
+0x00435510,func,Dlg_PadProc3,"V: misc-b56 game pad device page dialog proc (stdcall) with slider 0x46d, table 0x4d4280",ppj2dd
+0x00435a10,func,Dlg_PadLoad3,"V: misc-b56 load 3 choices (table 0x4d4280)",ppj2dd
+0x00435a40,func,Dlg_PadFill3,"V: misc-b56 fill combos 0x41e/41f/426 of the game pad page",ppj2dd
+0x00435c00,func,Dlg_JoyProc2,"V: misc-b56 2-combo joystick page dialog proc (stdcall), table 0x4d4270 stride 3",ppj2dd
+0x00435f90,func,Dlg_JoyLoad2,"V: misc-b56 load 2 choices (table 0x4d4270)",ppj2dd
+0x00435fc0,func,Dlg_JoyFill2,"V: misc-b56 fill combos 0x41e/41f of the joystick page",ppj2dd
+0x00436060,func,Dlg_Joy3Proc,"V: misc-b56 3-combo device page dialog proc (stdcall), table 0x4d4260, 8 devices",ppj2dd
+0x00436420,func,Dlg_Joy3Load,"V: misc-b56 load 3 choices (table 0x4d4260)",ppj2dd
+0x00436450,func,Dlg_Joy3Fill,"V: misc-b56 fill combos 0x41e/41f/425 with list 0x48fb18",ppj2dd
+0x00436790,func,Obj_Init436790,"V: misc-b56 init of the rolling body object (body table by variant, state 0x436800)",ppj2dd
+0x00436800,func,Obj_Tick436800,"V: misc-b56 rolling body object tick (state fn table 0x4afc88, velocity swirl, draws 2 parts)",ppj2dd
+0x00436af0,func,Path_Step436af0,"V: misc-b56 copy path point xyz into the object, advance 0x20 bytes",ppj2dd
+0x00436de0,func,Path_TimedAdvance,"V: misc-b56 advance path record (0x10) once stage timer reaches its time",ppj2dd
+0x00438e90,func,Obj_Fwd438e90,"V: misc-b56 forwards to 0x438db0",ppj2dd
+0x00438ea0,func,Obj_Init438ea0,"V: misc-b56 install state 0x438e90 and run it",ppj2dd
+0x0043f160,func,Obj_Init43f160,"V: misc-b56 init: body descriptor 0x46f700, record 0x471f08[variant], part id 0x46f750[variant]",ppj2dd
