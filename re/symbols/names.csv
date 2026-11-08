@@ -1603,3 +1603,53 @@ address,kind,name,comment,module
 0x00438e90,func,Obj_Fwd438e90,"V: misc-b56 forwards to 0x438db0",ppj2dd
 0x00438ea0,func,Obj_Init438ea0,"V: misc-b56 install state 0x438e90 and run it",ppj2dd
 0x0043f160,func,Obj_Init43f160,"V: misc-b56 init: body descriptor 0x46f700, record 0x471f08[variant], part id 0x46f750[variant]",ppj2dd
+0x00403aa0,func,Mn_PortPick,"U: unv-b1 UNVERIFIED pad cursor page: cursor sprite + page cycle + choice (0x786ac3/0x786ac0)",ppj2dd
+0x00403ce0,func,Mn_PortCursorTick,"U: unv-b1 UNVERIFIED pad cursor page tick: confirm/cancel, re-centre cursor, blink sprites",ppj2dd
+0x00403de0,func,Mn_PortCursorReset,"U: unv-b1 UNVERIFIED port cursor = (0x2d,7), choice cleared",ppj2dd
+0x00403e10,func,Mn_PortCursorRestore,"U: unv-b1 UNVERIFIED port cursor from saved pair 0x786ab8/ba",ppj2dd
+0x00403e50,func,Mn_PortCursorsCommit,"U: unv-b1 UNVERIFIED both cursors into objects 0x4cfb70/74 then 418b50/43afe0/418b40",ppj2dd
+0x00403eb0,func,Mn_PortTrailPush,"U: unv-b1 UNVERIFIED push cursor byte pair into the 128-entry trail ring (0x4cfb80+0x2a)",ppj2dd
+0x004092c0,func,Hud_PortLevelStep,"U: unv-b1 UNVERIFIED per-port level 1..5 (flags 0x400/0x200) copied to 0x52bbd0",ppj2dd
+0x00409340,func,Hud_PortMarkOn,"U: unv-b1 UNVERIFIED marker flag 0x4ceb84[i]=1 and SprCache_SetCursor(i*30+1,6,2)",ppj2dd
+0x00409370,func,Hud_PortMarkOff,"U: unv-b1 UNVERIFIED marker flag clear and redraw",ppj2dd
+0x004096f0,func,Cutscene_Step4096f0,"U: unv-b1 UNVERIFIED slide view until step 0xcd then Cutscene_StepTick",ppj2dd
+0x00409720,func,Cutscene_Step409720,"U: unv-b1 UNVERIFIED sound cues at step 100 and at step end",ppj2dd
+0x00409750,func,Cutscene_Offset409750,"U: unv-b1 UNVERIFIED constant Cutscene_Offset",ppj2dd
+0x00409770,func,Cutscene_Offset409770,"U: unv-b1 UNVERIFIED constant Cutscene_Offset with 0x4dd178=0x293",ppj2dd
+0x004097a0,func,Cutscene_Offset4097a0,"U: unv-b1 UNVERIFIED constant Cutscene_Offset",ppj2dd
+0x004097c0,func,Cutscene_OrbitCam,"U: unv-b1 UNVERIFIED orbiting camera: sin/cos of 0x536010 times radius 0x536014, look-at via Math_Atan2/Sqrtf",ppj2dd
+0x00409af0,func,Cutscene_Offset409af0,"U: unv-b1 UNVERIFIED constant Cutscene_Offset",ppj2dd
+0x00409b10,func,Cutscene_Offset409b10,"U: unv-b1 UNVERIFIED constant Cutscene_Offset with 0x4dd178=0x1e4d",ppj2dd
+0x00409b30,func,Cutscene_Step409b30,"U: unv-b1 UNVERIFIED cue at steps 0x11/0x41/0x55/0x5f/0x6e then z += 0.9 and StepTick",ppj2dd
+0x00409c00,func,Cutscene_Cam409c00,"U: unv-b1 UNVERIFIED short-scene camera placement from 0x4dd1ec/f4 or Offset for step>0x37",ppj2dd
+0x0040b410,func,Obj_DrawParts40b410,"U: unv-b1 UNVERIFIED draw 10 parts through Mat_Push/Mat_Multiply/R3d_DrawObject/Mat_Pop",ppj2dd
+0x0040bca0,func,Input_FoldButtons,"U: unv-b1 UNVERIFIED fold two button bytes to a nibble (returns AL only)",ppj2dd
+0x0040caf0,func,Input_PortRefreshType2,"U: unv-b1 UNVERIFIED port type 2: init sub-record 0x40ebc0 if byte+3==0 then Input_PortLazyInit",ppj2dd
+0x0040e520,func,Dlg_SquadChoiceProc,"U: unv-b1 UNVERIFIED dialog proc: radios 0x429/0x42a OK=choice+1 Cancel=0 (stdcall)",ppj2dd
+0x0040eac0,func,Mem_Copy30,"U: unv-b1 UNVERIFIED copy 12 dwords src to dst",ppj2dd
+0x0040eef0,func,Hud_JoinPrompt,"U: unv-b1 UNVERIFIED join prompt: SetCursor(0x11,0x18,1) then blink prompt 0x4578b0 or clear 0x429ac0",ppj2dd
+0x0040ef60,func,Port_CheckDeviceCursor,"U: unv-b2 UNVERIFIED device-ready check of a port record, no recording reaches it",ppj2dd
+0x0040f430,func,Hud_DrawPortMenuRows,"U: unv-b2 UNVERIFIED port menu rows page",ppj2dd
+0x00410bf0,func,Input_StickToCursorDelta,"U: unv-b2 UNVERIFIED stick menu step, menu pad page",ppj2dd
+0x00410cb0,func,Input_PadToMenuMove,"U: unv-b2 UNVERIFIED pad menu step, menu pad page",ppj2dd
+0x00413000,func,FxSpinObj_Spawn,"U: unv-b2 UNVERIFIED spawner never called",ppj2dd
+0x00413060,func,FxSpinObj_Run,"U: unv-b2 UNVERIFIED task of FxSpinObj_Spawn, never spawned",ppj2dd
+0x00413fa0,func,Hud_DrawBarGauge,"U: unv-b2 UNVERIFIED gauge never drawn",ppj2dd
+0x00414080,func,Hud_DrawPortNumber,"U: unv-b2 UNVERIFIED number never drawn",ppj2dd
+0x00415350,func,Actor_StepIfScriptDone,"U: unv-b2 UNVERIFIED no caller executed",ppj2dd
+0x00416530,func,Enemy_StartDebrisFall,"U: unv-b2 UNVERIFIED enemy debris state, never entered",ppj2dd
+0x004188a0,func,Score_InsertEntry,"U: unv-b2 UNVERIFIED high-score insert, no recording reaches the name entry",ppj2dd
+0x00418dc0,func,StageObj_StepTrackW,"U: unv-b2 UNVERIFIED track-follow object never spawned",ppj2dd
+0x00418dd0,func,StageObj_StartTrackA,"U: unv-b2 UNVERIFIED track-follow object never spawned",ppj2dd
+0x00418e00,func,StageObj_StartTrackB,"U: unv-b2 UNVERIFIED track-follow object never spawned",ppj2dd
+0x00418e60,func,StageObj_FallState,"U: unv-b2 UNVERIFIED fall object never spawned",ppj2dd
+0x00419070,func,StageObj_FallStart,"U: unv-b2 UNVERIFIED fall object never spawned",ppj2dd
+0x00419170,func,StageObj_AimYawAtCamera,"U: unv-b2 UNVERIFIED object never spawned",ppj2dd
+0x0041a8f0,func,Stage_SetBgTable,"U: unv-b2 UNVERIFIED no caller executed",ppj2dd
+0x0041d3f0,func,TrackCmd_SetHeadingVec,"U: unv-b2 UNVERIFIED track script command, scripts never run",ppj2dd
+0x0041d470,func,TrackCmd_SetField18,"U: unv-b2 UNVERIFIED track script command, scripts never run",ppj2dd
+0x0041d490,func,TrackCmd_SetAccel,"U: unv-b2 UNVERIFIED track script command, scripts never run",ppj2dd
+0x0041d4d0,func,TrackCmd_SetVelocity,"U: unv-b2 UNVERIFIED track script command, scripts never run",ppj2dd
+0x0041d510,func,TrackCmd_SetAngVel,"U: unv-b2 UNVERIFIED track script command, scripts never run",ppj2dd
+0x0041d870,func,StageObj_DrawWithParts,"U: unv-b2 UNVERIFIED draw of the break-apart object, never spawned",ppj2dd
+0x0041d990,func,StageObj_BreakApart,"U: unv-b2 UNVERIFIED break-apart object, never spawned (crashes the renderer when spawned)",ppj2dd

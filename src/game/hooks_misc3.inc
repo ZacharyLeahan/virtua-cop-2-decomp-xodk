@@ -260,3 +260,53 @@ HOOK(0x00436de0, Path_TimedAdvance, 0)          /* misc_b56.c */
 HOOK(0x00438e90, Obj_Fwd438e90, 0)              /* misc_b56.c */
 HOOK(0x00438ea0, Obj_Init438ea0, 0)             /* misc_b56.c */
 HOOK(0x0043f160, Obj_Init43f160, 0)             /* misc_b56.c */
+/* HOOK(0x00403aa0, Mn_PortPick, 0) */  /* misc_unv_b1.c UNVERIFIED: unreachable by any recording (pad cursor page, options/continue screen) */
+/* HOOK(0x00403ce0, Mn_PortCursorTick, 0) */  /* misc_unv_b1.c UNVERIFIED: unreachable by any recording (pad cursor page) */
+/* HOOK(0x00403de0, Mn_PortCursorReset, 0) */  /* misc_unv_b1.c UNVERIFIED: unreachable by any recording (pad cursor page) */
+/* HOOK(0x00403e10, Mn_PortCursorRestore, 0) */  /* misc_unv_b1.c UNVERIFIED: unreachable by any recording (pad cursor page) */
+/* HOOK(0x00403e50, Mn_PortCursorsCommit, 0) */  /* misc_unv_b1.c UNVERIFIED: unreachable by any recording (pad cursor page) */
+/* HOOK(0x00403eb0, Mn_PortTrailPush, 0) */  /* misc_unv_b1.c UNVERIFIED: unreachable by any recording (pad cursor page) */
+/* HOOK(0x004092c0, Hud_PortLevelStep, 0) */  /* misc_unv_b1.c UNVERIFIED: unreachable by any recording (HUD level picker) */
+/* HOOK(0x00409340, Hud_PortMarkOn, 0) */  /* misc_unv_b1.c UNVERIFIED: unreachable by any recording (HUD level picker) */
+/* HOOK(0x00409370, Hud_PortMarkOff, 0) */  /* misc_unv_b1.c UNVERIFIED: unreachable by any recording (HUD level picker) */
+/* HOOK(0x004096f0, Cutscene_Step4096f0, 0) */  /* misc_unv_b1.c UNVERIFIED: unreachable by any recording (unused cutscene script step) */
+/* HOOK(0x00409720, Cutscene_Step409720, 0) */  /* misc_unv_b1.c UNVERIFIED: unreachable by any recording (unused cutscene script step) */
+/* HOOK(0x00409750, Cutscene_Offset409750, 0) */  /* misc_unv_b1.c UNVERIFIED: unreachable by any recording (unused cutscene script step) */
+/* HOOK(0x00409770, Cutscene_Offset409770, 0) */  /* misc_unv_b1.c UNVERIFIED: unreachable by any recording (unused cutscene script step) */
+/* HOOK(0x004097a0, Cutscene_Offset4097a0, 0) */  /* misc_unv_b1.c UNVERIFIED: unreachable by any recording (unused cutscene script step) */
+/* HOOK(0x004097c0, Cutscene_OrbitCam, 0) */  /* misc_unv_b1.c UNVERIFIED: unreachable by any recording (orbiting camera of an unused cutscene) */
+/* HOOK(0x00409af0, Cutscene_Offset409af0, 0) */  /* misc_unv_b1.c UNVERIFIED: unreachable by any recording (unused cutscene script step) */
+/* HOOK(0x00409b10, Cutscene_Offset409b10, 0) */  /* misc_unv_b1.c UNVERIFIED: unreachable by any recording (unused cutscene script step) */
+/* HOOK(0x00409b30, Cutscene_Step409b30, 0) */  /* misc_unv_b1.c UNVERIFIED: unreachable by any recording (unused cutscene script step) */
+/* HOOK(0x00409c00, Cutscene_Cam409c00, 0) */  /* misc_unv_b1.c UNVERIFIED: unreachable by any recording (unused cutscene script step) */
+/* HOOK(0x0040b410, Obj_DrawParts40b410, 0) */  /* misc_unv_b1.c UNVERIFIED: unreachable by any recording (object that crashes the renderer when spawned) */
+/* HOOK(0x0040bca0, Input_FoldButtons, 0) */  /* misc_unv_b1.c UNVERIFIED: unreachable by any recording (caller 0x40bce0 never takes the path) */
+/* HOOK(0x0040caf0, Input_PortRefreshType2, 0) */  /* misc_unv_b1.c UNVERIFIED: unreachable by any recording (rarely-taken port type 2 path) */
+/* HOOK(0x0040e520, Dlg_SquadChoiceProc, 0) */  /* misc_unv_b1.c UNVERIFIED: unreachable by any recording (modal dialog, never opened) */
+/* HOOK(0x0040eac0, Mem_Copy30, 0) */  /* misc_unv_b1.c UNVERIFIED: unreachable by any recording (no caller executed) */
+/* HOOK(0x0040eef0, Hud_JoinPrompt, 0) */  /* misc_unv_b1.c UNVERIFIED: unreachable by any recording (join prompt, no recording leaves a port idle) */
+/* HOOK(0x0040ef60, Port_CheckDeviceCursor, 0) */  /* misc_unv_b2.c UNVERIFIED: unreachable by any recording (device-ready check of a port record, no recording reaches it) */
+/* HOOK(0x0040f430, Hud_DrawPortMenuRows, 0) */  /* misc_unv_b2.c UNVERIFIED: unreachable by any recording (port menu rows page) */
+/* HOOK(0x00410bf0, Input_StickToCursorDelta, 0) */  /* misc_unv_b2.c UNVERIFIED: unreachable by any recording (stick menu step, menu pad page) */
+/* HOOK(0x00410cb0, Input_PadToMenuMove, 0) */  /* misc_unv_b2.c UNVERIFIED: unreachable by any recording (pad menu step, menu pad page) */
+/* HOOK(0x00413000, FxSpinObj_Spawn, 0) */  /* misc_unv_b2.c UNVERIFIED: unreachable by any recording (spawner never called) */
+/* HOOK(0x00413060, FxSpinObj_Run, 0) */  /* misc_unv_b2.c UNVERIFIED: unreachable by any recording (task of FxSpinObj_Spawn, never spawned) */
+/* HOOK(0x00413fa0, Hud_DrawBarGauge, 0) */  /* misc_unv_b2.c UNVERIFIED: unreachable by any recording (gauge never drawn) */
+/* HOOK(0x00414080, Hud_DrawPortNumber, 0) */  /* misc_unv_b2.c UNVERIFIED: unreachable by any recording (number never drawn) */
+/* HOOK(0x00415350, Actor_StepIfScriptDone, 0) */  /* misc_unv_b2.c UNVERIFIED: unreachable by any recording (no caller executed) */
+/* HOOK(0x00416530, Enemy_StartDebrisFall, 0) */  /* misc_unv_b2.c UNVERIFIED: unreachable by any recording (enemy debris state, never entered) */
+/* HOOK(0x004188a0, Score_InsertEntry, 0) */  /* misc_unv_b2.c UNVERIFIED: unreachable by any recording (high-score insert, no recording reaches the name entry) */
+/* HOOK(0x00418dc0, StageObj_StepTrackW, 0) */  /* misc_unv_b2.c UNVERIFIED: unreachable by any recording (track-follow object never spawned) */
+/* HOOK(0x00418dd0, StageObj_StartTrackA, 0) */  /* misc_unv_b2.c UNVERIFIED: unreachable by any recording (track-follow object never spawned) */
+/* HOOK(0x00418e00, StageObj_StartTrackB, 0) */  /* misc_unv_b2.c UNVERIFIED: unreachable by any recording (track-follow object never spawned) */
+/* HOOK(0x00418e60, StageObj_FallState, 0) */  /* misc_unv_b2.c UNVERIFIED: unreachable by any recording (fall object never spawned) */
+/* HOOK(0x00419070, StageObj_FallStart, 0) */  /* misc_unv_b2.c UNVERIFIED: unreachable by any recording (fall object never spawned) */
+/* HOOK(0x00419170, StageObj_AimYawAtCamera, 0) */  /* misc_unv_b2.c UNVERIFIED: unreachable by any recording (object never spawned) */
+/* HOOK(0x0041a8f0, Stage_SetBgTable, 0) */  /* misc_unv_b2.c UNVERIFIED: unreachable by any recording (no caller executed) */
+/* HOOK(0x0041d3f0, TrackCmd_SetHeadingVec, 0) */  /* misc_unv_b2.c UNVERIFIED: unreachable by any recording (track script command, scripts never run) */
+/* HOOK(0x0041d470, TrackCmd_SetField18, 0) */  /* misc_unv_b2.c UNVERIFIED: unreachable by any recording (track script command, scripts never run) */
+/* HOOK(0x0041d490, TrackCmd_SetAccel, 0) */  /* misc_unv_b2.c UNVERIFIED: unreachable by any recording (track script command, scripts never run) */
+/* HOOK(0x0041d4d0, TrackCmd_SetVelocity, 0) */  /* misc_unv_b2.c UNVERIFIED: unreachable by any recording (track script command, scripts never run) */
+/* HOOK(0x0041d510, TrackCmd_SetAngVel, 0) */  /* misc_unv_b2.c UNVERIFIED: unreachable by any recording (track script command, scripts never run) */
+/* HOOK(0x0041d870, StageObj_DrawWithParts, 0) */  /* misc_unv_b2.c UNVERIFIED: unreachable by any recording (draw of the break-apart object, never spawned) */
+/* HOOK(0x0041d990, StageObj_BreakApart, 0) */  /* misc_unv_b2.c UNVERIFIED: unreachable by any recording (break-apart object, never spawned (crashes the renderer when spawned)) */
