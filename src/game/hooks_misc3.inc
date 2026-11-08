@@ -38,25 +38,25 @@ HOOK(0x0042ae70, Pg_DrawRankBoxes, 0)           /* misc_b44.c */
 HOOK(0x0042af10, Pg_DrawBlinkText, 0)           /* misc_b44.c */
 HOOK(0x0042b350, Pg_Init, 0)                    /* misc_b44.c verbatim naked */
 /* misc-b45 (Proving Ground select/stage, verbatim naked ports) */
-HOOK(0x0042b4d0, Pk_ModeTick42b4d0, 0)          /* misc_b45.c verbatim naked */
-HOOK(0x0042b510, Pk_ModeSelect, 0)          /* misc_b45.c verbatim naked */
-HOOK(0x0042b6f0, Pk_SlideOutStart, 0)          /* misc_b45.c verbatim naked */
-HOOK(0x0042b730, Pk_SlideOutTick, 0)          /* misc_b45.c verbatim naked */
-HOOK(0x0042b880, Pk_SlideInStart, 0)          /* misc_b45.c verbatim naked */
-HOOK(0x0042b8c0, Pk_SlideInTick, 0)          /* misc_b45.c verbatim naked */
-HOOK(0x0042ba10, Pk_ZoomStart, 0)          /* misc_b45.c verbatim naked */
-HOOK(0x0042ba40, Pk_ZoomTick, 0)          /* misc_b45.c verbatim naked */
-HOOK(0x0042bc90, Pk_DrawBackground, 0)          /* misc_b45.c verbatim naked */
-HOOK(0x0042bcd0, Pk_DrawCenteredText, 0)          /* misc_b45.c verbatim naked */
-HOOK(0x0042be00, Pk_StageStart, 0)          /* misc_b45.c verbatim naked */
-HOOK(0x0042bee0, Pk_StageTick, 0)          /* misc_b45.c verbatim naked */
-HOOK(0x0042bfd0, Pk_StageEndCheck, 0)          /* misc_b45.c verbatim naked */
-HOOK(0x0042c0e0, Pk_FinishStart, 0)          /* misc_b45.c verbatim naked */
-HOOK(0x0042c100, Pk_FinishTick, 0)          /* misc_b45.c verbatim naked */
-HOOK(0x0042c110, Pk_UpdateFinish, 0)          /* misc_b45.c verbatim naked */
-HOOK(0x0042c190, Pk_UpdateIdle, 0)          /* misc_b45.c verbatim naked */
-HOOK(0x0042c210, Pk_CheckEnd, 0)          /* misc_b45.c verbatim naked */
-HOOK(0x0042c470, Pk_SetDual, 0)          /* misc_b45.c verbatim naked */
+HOOK(0x0042b4d0, Pk_ModeTick42b4d0, 0)          /* misc_b45.c */
+HOOK(0x0042b510, Pk_ModeSelect, 0)          /* misc_b45.c */
+HOOK(0x0042b6f0, Pk_SlideOutStart, 0)          /* misc_b45.c */
+HOOK(0x0042b730, Pk_SlideOutTick, 0)          /* misc_b45.c */
+HOOK(0x0042b880, Pk_SlideInStart, 0)          /* misc_b45.c */
+HOOK(0x0042b8c0, Pk_SlideInTick, 0)          /* misc_b45.c */
+HOOK(0x0042ba10, Pk_ZoomStart, 0)          /* misc_b45.c */
+HOOK(0x0042ba40, Pk_ZoomTick, 0)          /* misc_b45.c */
+HOOK(0x0042bc90, Pk_DrawBackground, 0)          /* misc_b45.c */
+HOOK(0x0042bcd0, Pk_DrawCenteredText, 0)          /* misc_b45.c */
+HOOK(0x0042be00, Pk_StageStart, 0)          /* misc_b45.c */
+HOOK(0x0042bee0, Pk_StageTick, 0)          /* misc_b45.c */
+HOOK(0x0042bfd0, Pk_StageEndCheck, 0)          /* misc_b45.c */
+HOOK(0x0042c0e0, Pk_FinishStart, 0)          /* misc_b45.c */
+HOOK(0x0042c100, Pk_FinishTick, 0)          /* misc_b45.c */
+HOOK(0x0042c110, Pk_UpdateFinish, 0)          /* misc_b45.c */
+HOOK(0x0042c190, Pk_UpdateIdle, 0)          /* misc_b45.c */
+HOOK(0x0042c210, Pk_CheckEnd, 0)          /* misc_b45.c */
+HOOK(0x0042c470, Pk_SetDual, 0)          /* misc_b45.c */
 HOOK(0x0043a810, Pk_PadDirBits, 0)          /* misc_b47.c */
 HOOK(0x0043a870, Pk_DrawPadHelp, 0)          /* misc_b47.c */
 HOOK(0x0043ce20, Pk_ResultsInit, 0)          /* misc_b47.c */
