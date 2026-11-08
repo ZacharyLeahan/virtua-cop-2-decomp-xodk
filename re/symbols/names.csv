@@ -1653,3 +1653,28 @@ address,kind,name,comment,module
 0x0041d510,func,TrackCmd_SetAngVel,"U: unv-b2 UNVERIFIED track script command, scripts never run",ppj2dd
 0x0041d870,func,StageObj_DrawWithParts,"U: unv-b2 UNVERIFIED draw of the break-apart object, never spawned",ppj2dd
 0x0041d990,func,StageObj_BreakApart,"U: unv-b2 UNVERIFIED break-apart object, never spawned (crashes the renderer when spawned)",ppj2dd
+0x0041dcf0,func,StageObj_BurstRun,"U: unv-b3 UNVERIFIED stage object: body + 5 debris parts, bursts when camera anchor within 5.0 (state 0 init, 1 burst/fall, 2 clear)",ppj2dd
+0x0041fd60,func,StageObj_DoorSeqA,"U: unv-b3 UNVERIFIED door swing state machine: stage timer 0x618, -0x300 / +0x100 angle steps",ppj2dd
+0x0041ff80,func,StageObj_DoorSeqB,"U: unv-b3 UNVERIFIED door swing state machine: timer 0x705, chains to DoorSeqC via +0x38",ppj2dd
+0x00420050,func,StageObj_DoorSeqC,"U: unv-b3 UNVERIFIED door swing state machine: timer 0x836, waits on cell slot byte 0x52b331",ppj2dd
+0x00420260,func,StageObj_DoorSeqD,"U: unv-b3 UNVERIFIED door swing state machine: two cell waits (0x52b359, 0x52b361)",ppj2dd
+0x004206d0,func,StageObj_DoorSeqE,"U: unv-b3 UNVERIFIED door swing state machine: cell wait 0x52b341, +-0x800 steps",ppj2dd
+0x00422430,func,StageObj_LaunchInit,"U: unv-b3 UNVERIFIED launch object init: body, matrix chain, random force, switches to LaunchRun",ppj2dd
+0x00422590,func,StageObj_LaunchRun,"U: unv-b3 UNVERIFIED launch object per-tick: random kick, clamp, body update, draw",ppj2dd
+0x00422660,func,StageObj_LaunchClamp,"U: unv-b3 UNVERIFIED bit-pattern clamp of x/z, bounce at z limit (obj, body)",ppj2dd
+0x00422bc0,func,StageObj_BurstFall,"U: unv-b3 UNVERIFIED ring burst + spinning parts falling object",ppj2dd
+0x004234d0,func,TrackCmd2_SetAccel,"U: unv-b3 UNVERIFIED track cmd: +0x26c..0x274 = cursor dwords, cursor += 0x20",ppj2dd
+0x00423530,func,TrackCmd2_SetAngRateX,"U: unv-b3 UNVERIFIED track cmd: u16 +0x2f0 = dword at cursor+8",ppj2dd
+0x00423610,func,TrackCmd2_SetHeading,"U: unv-b3 UNVERIFIED track cmd: u16 +0x27a = dword at cursor+8",ppj2dd
+0x004237f0,func,TrackCmd2_Stop,"U: unv-b3 UNVERIFIED track cmd: clear velocity/accel/angle rates, cursor += 8",ppj2dd
+0x004244e0,func,StageObj_EmitSparks,"U: unv-b3 UNVERIFIED Effect_SpawnA/D with random z offset",ppj2dd
+0x00424560,func,StageObj_SparkShower,"U: unv-b3 UNVERIFIED 4-state spark shower object (state 2 falls into 3)",ppj2dd
+0x00425640,func,Mode_GunLockToggle,"U: unv-b3 UNVERIFIED negate g_gunLockMask, mode word 0x4cf120 = 9",ppj2dd
+0x00425a80,func,Hud_StateEightStep,"U: unv-b3 UNVERIFIED HUD record byte1==8 step (0x4dcdda 0 / 0x59)",ppj2dd
+0x00425d10,func,Stage_QueueLoadsA,"U: unv-b3 UNVERIFIED CAMMOV 2, sound set 4, scene 2, tex/model pack 4",ppj2dd
+0x00425db0,func,Stage_QueueLoadsB,"U: unv-b3 UNVERIFIED CAMMOV 4, sound set 6, scene 4, tex/model pack 9",ppj2dd
+0x00425e50,func,Stage_QueueLoadsC,"U: unv-b3 UNVERIFIED CAMMOV 8, sound set 9, scene 8, packs 0xe + Scene_SwitchSimple(4)",ppj2dd
+0x004273e0,func,StageObj_DrawPartsRot,"U: unv-b3 UNVERIFIED draw model + up to 20 parts by flag bits",ppj2dd
+0x004275d0,func,StageObj_ZDriftInit,"U: unv-b3 UNVERIFIED init: flags 0x1ec3, update = ZDrift19, sound",ppj2dd
+0x004275f0,func,StageObj_ZDrift19,"U: unv-b3 UNVERIFIED z += 1.9f then StageObj_Draw",ppj2dd
+0x00427770,func,StageObj_ZDrift09,"U: unv-b3 UNVERIFIED z += 0.9f then StageObj_Draw",ppj2dd

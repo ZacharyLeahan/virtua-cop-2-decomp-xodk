@@ -310,3 +310,28 @@ HOOK(0x0043f160, Obj_Init43f160, 0)             /* misc_b56.c */
 /* HOOK(0x0041d510, TrackCmd_SetAngVel, 0) */  /* misc_unv_b2.c UNVERIFIED: unreachable by any recording (track script command, scripts never run) */
 /* HOOK(0x0041d870, StageObj_DrawWithParts, 0) */  /* misc_unv_b2.c UNVERIFIED: unreachable by any recording (draw of the break-apart object, never spawned) */
 /* HOOK(0x0041d990, StageObj_BreakApart, 0) */  /* misc_unv_b2.c UNVERIFIED: unreachable by any recording (break-apart object, never spawned (crashes the renderer when spawned)) */
+/* HOOK(0x0041dcf0, StageObj_BurstRun, 0) */  /* misc_unv_b3.c UNVERIFIED: unreachable by any recording (burst-debris object, never spawned (crashes the renderer when spawned)) */
+/* HOOK(0x0041fd60, StageObj_DoorSeqA, 0) */  /* misc_unv_b3.c UNVERIFIED: unreachable by any recording (door swing sequence A, object never spawned) */
+/* HOOK(0x0041ff80, StageObj_DoorSeqB, 0) */  /* misc_unv_b3.c UNVERIFIED: unreachable by any recording (door swing sequence B, object never spawned) */
+/* HOOK(0x00420050, StageObj_DoorSeqC, 0) */  /* misc_unv_b3.c UNVERIFIED: unreachable by any recording (door swing sequence C, object never spawned) */
+/* HOOK(0x00420260, StageObj_DoorSeqD, 0) */  /* misc_unv_b3.c UNVERIFIED: unreachable by any recording (door swing sequence D, object never spawned) */
+/* HOOK(0x004206d0, StageObj_DoorSeqE, 0) */  /* misc_unv_b3.c UNVERIFIED: unreachable by any recording (door swing sequence E, object never spawned) */
+/* HOOK(0x00422430, StageObj_LaunchInit, 0) */  /* misc_unv_b3.c UNVERIFIED: unreachable by any recording (launch object init, never spawned) */
+/* HOOK(0x00422590, StageObj_LaunchRun, 0) */  /* misc_unv_b3.c UNVERIFIED: unreachable by any recording (launch object run, never spawned) */
+/* HOOK(0x00422660, StageObj_LaunchClamp, 0) */  /* misc_unv_b3.c UNVERIFIED: unreachable by any recording (launch object bounds clamp, never spawned) */
+/* HOOK(0x00422bc0, StageObj_BurstFall, 0) */  /* misc_unv_b3.c UNVERIFIED: unreachable by any recording (ring-burst debris object, never spawned) */
+/* HOOK(0x004234d0, TrackCmd2_SetAccel, 0) */  /* misc_unv_b3.c UNVERIFIED: unreachable by any recording (track script command (second engine), scripts never run) */
+/* HOOK(0x00423530, TrackCmd2_SetAngRateX, 0) */  /* misc_unv_b3.c UNVERIFIED: unreachable by any recording (track script command (second engine), scripts never run) */
+/* HOOK(0x00423610, TrackCmd2_SetHeading, 0) */  /* misc_unv_b3.c UNVERIFIED: unreachable by any recording (track script command (second engine), scripts never run) */
+/* HOOK(0x004237f0, TrackCmd2_Stop, 0) */  /* misc_unv_b3.c UNVERIFIED: unreachable by any recording (track script command (second engine), scripts never run) */
+/* HOOK(0x004244e0, StageObj_EmitSparks, 0) */  /* misc_unv_b3.c UNVERIFIED: unreachable by any recording (spark emitter of the spark-shower object, never spawned) */
+/* HOOK(0x00424560, StageObj_SparkShower, 0) */  /* misc_unv_b3.c UNVERIFIED: unreachable by any recording (spark-shower object, never spawned) */
+/* HOOK(0x00425640, Mode_GunLockToggle, 0) */  /* misc_unv_b3.c UNVERIFIED: unreachable by any recording (gun lock bit 0x80 of 0x52b8fe never set) */
+/* HOOK(0x00425a80, Hud_StateEightStep, 0) */  /* misc_unv_b3.c UNVERIFIED: unreachable by any recording (HUD state 8 branch, never taken) */
+/* HOOK(0x00425d10, Stage_QueueLoadsA, 0) */  /* misc_unv_b3.c UNVERIFIED: unreachable by any recording (stage asset load sequence A, never called) */
+/* HOOK(0x00425db0, Stage_QueueLoadsB, 0) */  /* misc_unv_b3.c UNVERIFIED: unreachable by any recording (stage asset load sequence B, never called) */
+/* HOOK(0x00425e50, Stage_QueueLoadsC, 0) */  /* misc_unv_b3.c UNVERIFIED: unreachable by any recording (stage asset load sequence C, never called) */
+/* HOOK(0x004273e0, StageObj_DrawPartsRot, 0) */  /* misc_unv_b3.c UNVERIFIED: unreachable by any recording (draw of a 20-part object, never spawned) */
+/* HOOK(0x004275d0, StageObj_ZDriftInit, 0) */  /* misc_unv_b3.c UNVERIFIED: unreachable by any recording (tiny object, never spawned) */
+/* HOOK(0x004275f0, StageObj_ZDrift19, 0) */  /* misc_unv_b3.c UNVERIFIED: unreachable by any recording (tiny object, never spawned) */
+/* HOOK(0x00427770, StageObj_ZDrift09, 0) */  /* misc_unv_b3.c UNVERIFIED: unreachable by any recording (tiny object, never spawned) */
