@@ -9,9 +9,7 @@
  *  - Stage objects: 25 x 0x858-byte records at 0x4dd160.  StageObj_SpawnBatch spawns the records of the current script entry,
  *    StageObj_RunAll is the per-tick driver, StageObj_DrawPartsAll / StageObj_Draw draw a body (matrix push, translate, rotate,
  *    parts 0x41bab0).
- *  Functions that call x87-heavy or stack-sensitive callees (0x4172b0, 0x41a910, 0x41aba0, 0x41ad60, 0x41ae40, 0x41aec0,
- *    0x41f550, 0x41f5a0) are verbatim naked ports (generated from the disassembly: the original frame depth is kept, so any
- *    stale stack the callees read is the same).  0x41aec0 leaves residue the draw callees read.
+ *  All are clean C except StageObj_SpawnBatch (0x41a910) and Obj_Init41f550, Obj_State41f5a0 and StageObj_RunAll, which stay a verbatim naked call skeleton (its callees read stack residue).
  * Float code keeps the original x87 order. */
 #pragma GCC optimize ("excess-precision=standard")
 #include <windows.h>
@@ -320,93 +318,38 @@ void __cdecl re_StageObj_SelectScript(void)
     MEM(uint32_t, 0x4ea1f8) = MEM(uint32_t, 0x473f88 + (int32_t)S16(STAGE_CUR, 0x18) * 4);
 }
 
-/* absolute call targets in the EXE (indirect calls keep every register untouched) */
+#define LEAF  __attribute__((optimize("omit-frame-pointer", "optimize-sibling-calls")))
+#define C0(a)            CALL(void, __cdecl, a, (void))()
+#define C1(a, x)         CALL(void, __cdecl, a, (uint32_t))(x)
+#define CP(a, x)         CALL(void, __cdecl, a, (void *))(x)
+
+/* 0x4172b0: draw the two stage HUD sprite groups (the second one only while 0x52b450 is in 0x47..0x4f). */
+LEAF void __cdecl re_Hud_DrawStageSprites(void)
+{
+    uint32_t v[4];
+    if (MEM(uint8_t, 0x52b452) < 4) return;
+    v[0] = 0x421c0000; v[1] = 0xc1400000; v[3] = 0x3f800000;
+    CALL(void, __cdecl, 0x4248b0, (void *, uint32_t, uint32_t, uint32_t))(v, 0x4c8ed8, 0x168, 0x9e);
+    v[0] = 0x43800000; v[1] = 0x431e0000; v[2] = 0x43fc0000; v[3] = 0x438e0000;
+    CALL(void, __cdecl, 0x4459d0, (void *, uint32_t, uint32_t))(v, 0x4c92c8, 0);
+    uint16_t t = MEM(uint16_t, 0x52b450);
+    if (t >= 0x50 || t <= 0x46) return;
+    v[0] = 0x439f0000; v[1] = 0x43250000; v[2] = 0x43b90000; v[3] = 0x43590000;
+    CALL(void, __cdecl, 0x4459d0, (void *, uint32_t, uint32_t))(v, 0x4c92d8, 0);
+}
+
 __asm__(".data\n\t"
-    ".align 4\n\tvc_404ea0: .long 0x404ea0\n\t"
-    ".align 4\n\tvc_4050b0: .long 0x4050b0\n\t"
-    ".align 4\n\tvc_40e9a0: .long 0x40e9a0\n\t"
-    ".align 4\n\tvc_410820: .long 0x410820\n\t"
-    ".align 4\n\tvc_410870: .long 0x410870\n\t"
-    ".align 4\n\tvc_4108b0: .long 0x4108b0\n\t"
-    ".align 4\n\tvc_41a910: .long 0x41a910\n\t"
     ".align 4\n\tvc_41a9d0: .long 0x41a9d0\n\t"
     ".align 4\n\tvc_41aae0: .long 0x41aae0\n\t"
     ".align 4\n\tvc_41ab40: .long 0x41ab40\n\t"
     ".align 4\n\tvc_41ac60: .long 0x41ac60\n\t"
     ".align 4\n\tvc_41ace0: .long 0x41ace0\n\t"
-    ".align 4\n\tvc_41aec0: .long 0x41aec0\n\t"
-    ".align 4\n\tvc_41b030: .long 0x41b030\n\t"
-    ".align 4\n\tvc_41b770: .long 0x41b770\n\t"
-    ".align 4\n\tvc_41bab0: .long 0x41bab0\n\t"
-    ".align 4\n\tvc_41bfa0: .long 0x41bfa0\n\t"
-    ".align 4\n\tvc_41f490: .long 0x41f490\n\t"
-    ".align 4\n\tvc_4248b0: .long 0x4248b0\n\t"
-    ".align 4\n\tvc_4417c0: .long 0x4417c0\n\t"
-    ".align 4\n\tvc_441840: .long 0x441840\n\t"
-    ".align 4\n\tvc_4418a0: .long 0x4418a0\n\t"
-    ".align 4\n\tvc_441a70: .long 0x441a70\n\t"
-    ".align 4\n\tvc_441a90: .long 0x441a90\n\t"
-    ".align 4\n\tvc_441ac0: .long 0x441ac0\n\t"
-    ".align 4\n\tvc_441af0: .long 0x441af0\n\t"
-    ".align 4\n\tvc_441c00: .long 0x441c00\n\t"
-    ".align 4\n\tvc_441d00: .long 0x441d00\n\t"
-    ".align 4\n\tvc_441e70: .long 0x441e70\n\t"
-    ".align 4\n\tvc_4421c0: .long 0x4421c0\n\t"
-    ".align 4\n\tvc_4459d0: .long 0x4459d0\n\t"
     ".text\n\t");
 
-/* verbatim port of the original at 0x004172b0 */
-__attribute__((naked)) void re_Hud_DrawStageSprites(void)
-{
-    __asm__ volatile(
-        "sub    $0x10,%esp\n\t"
-        "mov    0x52b452,%al\n\t"
-        "cmp    $0x4,%al\n\t"
-        "jb .L41736e\n\t"
-        "lea    0x0(%esp),%eax\n\t"
-        "push   $0x9e\n\t"
-        "movl   $0x421c0000,0x4(%esp)\n\t"
-        "movl   $0xc1400000,0x8(%esp)\n\t"
-        "movl   $0x3f800000,0x10(%esp)\n\t"
-        "push   $0x168\n\t"
-        "push   $0x4c8ed8\n\t"
-        "push   %eax\n\t"
-        "call *vc_4248b0\n\t"
-        "movl $0x4172f1,-4(%esp)\n\t"
-        "movl   $0x43800000,0x10(%esp)\n\t"
-        "movl   $0x431e0000,0x14(%esp)\n\t"
-        "movl   $0x43fc0000,0x18(%esp)\n\t"
-        "movl   $0x438e0000,0x1c(%esp)\n\t"
-        "lea    0x10(%esp),%eax\n\t"
-        "add    $0x10,%esp\n\t"
-        "push   $0x0\n\t"
-        "push   $0x4c92c8\n\t"
-        "push   %eax\n\t"
-        "call *vc_4459d0\n\t"
-        "movl $0x417325,-4(%esp)\n\t"
-        "mov    0x52b450,%ax\n\t"
-        "add    $0xc,%esp\n\t"
-        "cmp    $0x50,%ax\n\t"
-        "jae .L41736e\n\t"
-        "cmp    $0x46,%ax\n\t"
-        "jbe .L41736e\n\t"
-        "movl   $0x439f0000,0x0(%esp)\n\t"
-        "lea    0x0(%esp),%eax\n\t"
-        "push   $0x0\n\t"
-        "movl   $0x43250000,0x8(%esp)\n\t"
-        "movl   $0x43b90000,0xc(%esp)\n\t"
-        "movl   $0x43590000,0x10(%esp)\n\t"
-        "push   $0x4c92d8\n\t"
-        "push   %eax\n\t"
-        "call *vc_4459d0\n\t"
-        "movl $0x41736b,-4(%esp)\n\t"
-        "add    $0xc,%esp\n\t"
-        ".L41736e:\n\tadd    $0x10,%esp\n\t"
-        "ret\n\t"
-    );
-}
-
-/* verbatim port of the original at 0x0041a910 */
+/* 0x41a910: spawn the stage objects of the current script entry (records of 0x18 bytes: -3 = clear the slot, -2 = skip).
+ * Stays a verbatim naked call skeleton: the five callees (0x41a9d0, 0x41aae0, 0x41ab40, 0x41ac60, 0x41ace0) read stack residue, so the
+ * original frame depth and the dead return-address slot after each call are kept; a C version (3 pushes + outgoing area) diverged at
+ * arcade-stage1 t1023. */
 __attribute__((naked)) void re_StageObj_SpawnBatch(void)
 {
     __asm__ volatile(
@@ -480,73 +423,39 @@ __attribute__((naked)) void re_StageObj_SpawnBatch(void)
     );
 }
 
-/* verbatim port of the original at 0x0041aba0 */
-__attribute__((naked)) void re_StageObj_ApplyPartOffsets(void)
+/* 0x41aba0(obj, first, last): rotate offsets of parts first..last by the object's matrix and add the object's angles. */
+LEAF void __cdecl re_StageObj_ApplyPartOffsets(uint8_t *obj, uint8_t first, uint8_t last)
 {
-    __asm__ volatile(
-        "sub    $0x8,%esp\n\t"
-        "xor    %ecx,%ecx\n\t"
-        "mov    0x10(%esp),%cl\n\t"
-        "push   %ebx\n\t"
-        "mov    0x10(%esp),%ebx\n\t"
-        "push   %esi\n\t"
-        "push   %edi\n\t"
-        "lea    (%ecx,%ecx,2),%eax\n\t"
-        "mov    0x27c(%ebx),%cx\n\t"
-        "push   %ebp\n\t"
-        "mov    0x278(%ebx),%bp\n\t"
-        "lea    0x8c(%ebx,%eax,4),%esi\n\t"
-        "mov    %cx,0x14(%esp)\n\t"
-        "lea    0x278(%ebx,%eax,2),%edi\n\t"
-        "mov    0x27a(%ebx),%ax\n\t"
-        "add    $0x370,%ebx\n\t"
-        "mov    %ax,0x12(%esp)\n\t"
-        "call *vc_441a90\n\t"
-        "movl $0x41abec,-4(%esp)\n\t"
-        "push   $0x4db940\n\t"
-        "call *vc_441840\n\t"
-        "movl $0x41abf6,-4(%esp)\n\t"
-        "add    $0x4,%esp\n\t"
-        "push   %ebx\n\t"
-        "call *vc_4418a0\n\t"
-        "movl $0x41abff,-4(%esp)\n\t"
-        "mov    0x28(%esp),%bl\n\t"
-        "mov    0x24(%esp),%al\n\t"
-        "add    $0x4,%esp\n\t"
-        "cmp    %al,%bl\n\t"
-        "jb .L41ac46\n\t"
-        "sub    %al,%bl\n\t"
-        "inc    %bl\n\t"
-        ".L41ac12:\n\tpush   %esi\n\t"
-        "mov    0x8(%esi),%eax\n\t"
-        "mov    0x4(%esi),%ecx\n\t"
-        "mov    (%esi),%edx\n\t"
-        "push   %eax\n\t"
-        "add    $0xc,%esi\n\t"
-        "push   %ecx\n\t"
-        "add    $0x6,%edi\n\t"
-        "push   %edx\n\t"
-        "call *vc_404ea0\n\t"
-        "movl $0x41ac29,-4(%esp)\n\t"
-        "mov    0x22(%esp),%cx\n\t"
-        "add    $0x10,%esp\n\t"
-        "mov    0x14(%esp),%dx\n\t"
-        "add    %bp,-0x6(%edi)\n\t"
-        "add    %cx,-0x4(%edi)\n\t"
-        "add    %dx,-0x2(%edi)\n\t"
-        "dec    %bl\n\t"
-        "jne .L41ac12\n\t"
-        ".L41ac46:\n\tcall *vc_441a70\n\t"
-        "movl $0x41ac4b,-4(%esp)\n\t"
-        "pop    %ebp\n\t"
-        "pop    %edi\n\t"
-        "pop    %esi\n\t"
-        "pop    %ebx\n\t"
-        "add    $0x8,%esp\n\t"
-        "ret\n\t"
-    );
+    uint16_t a0 = U16(obj, 0x278), a1 = U16(obj, 0x27a), a2 = U16(obj, 0x27c);
+    uint8_t *p = obj + 0x8c + first * 12;
+    uint8_t *q = obj + 0x278 + first * 6;
+    C0(0x441a90);
+    CP(0x441840, (void *)0x4db940);
+    CP(0x4418a0, obj + 0x370);
+    if (last >= first) {
+        uint8_t n = (uint8_t)(last - first + 1);
+        do {
+            CALL(void, __cdecl, 0x404ea0, (uint32_t, uint32_t, uint32_t, void *))(U32(p, 0), U32(p, 4), U32(p, 8), p);
+            p += 12; q += 6;
+            *(uint16_t *)(q - 6) += a0;
+            *(uint16_t *)(q - 4) += a1;
+            *(uint16_t *)(q - 2) += a2;
+        } while (--n);
+    }
+    C0(0x441a70);
 }
 
+/* 0x41ad60 StageObj_RunAll: stays a verbatim naked port (the original leaves Rng_Next16's address in esi etc.; a C version diverged on freeplay-all t32460 / rec7-b). */
+__asm__(".data\n\t"
+    ".align 4\n\tvc_404ea0: .long 0x404ea0\n\t"
+    ".align 4\n\tvc_4050b0: .long 0x4050b0\n\t"
+    ".align 4\n\tvc_41a910: .long 0x41a910\n\t"
+    ".align 4\n\tvc_441a70: .long 0x441a70\n\t"
+    ".align 4\n\tvc_441ac0: .long 0x441ac0\n\t"
+    ".align 4\n\tvc_441af0: .long 0x441af0\n\t"
+    ".align 4\n\tvc_441c00: .long 0x441c00\n\t"
+    ".align 4\n\tvc_441d00: .long 0x441d00\n\t"
+    ".text\n\t");
 /* verbatim port of the original at 0x0041ad60 */
 __attribute__((naked)) void re_StageObj_RunAll(void)
 {
@@ -623,131 +532,50 @@ __attribute__((naked)) void re_StageObj_RunAll(void)
     );
 }
 
-/* verbatim port of the original at 0x0041ae40 */
-__attribute__((naked)) void re_StageObj_DrawPartsAll(void)
+/* 0x41ae40: draw each enabled (mask +0x18) part-matrix of a body: push, set the part matrix, optional model, pop. */
+LEAF void __cdecl re_StageObj_DrawPartsAll(uint8_t *o)
 {
-    __asm__ volatile(
-        "mov    0x4(%esp),%ecx\n\t"
-        "sub    $0x4,%esp\n\t"
-        "push   %ebx\n\t"
-        "push   %esi\n\t"
-        "push   %edi\n\t"
-        "xor    %bl,%bl\n\t"
-        "push   %ebp\n\t"
-        "lea    0x370(%ecx),%esi\n\t"
-        "lea    0x3c(%ecx),%edi\n\t"
-        "mov    0x6(%ecx),%al\n\t"
-        "mov    0x18(%ecx),%ebp\n\t"
-        "mov    (%ecx),%edx\n\t"
-        "test   $0x40,%dl\n\t"
-        "mov    %al,0x13(%esp)\n\t"
-        "jne .L41aeab\n\t"
-        "test   %al,%al\n\t"
-        "je .L41aeab\n\t"
-        ".L41ae6b:\n\tmov    $0x1,%eax\n\t"
-        "mov    %bl,%cl\n\t"
-        "shl    %cl,%eax\n\t"
-        "test   %eax,%ebp\n\t"
-        "je .L41ae9b\n\t"
-        "call *vc_441a90\n\t"
-        "movl $0x41ae7d,-4(%esp)\n\t"
-        "push   %esi\n\t"
-        "call *vc_441840\n\t"
-        "movl $0x41ae83,-4(%esp)\n\t"
-        "add    $0x4,%esp\n\t"
-        "mov    (%edi),%eax\n\t"
-        "cmp    $0x1,%eax\n\t"
-        "je .L41ae96\n\t"
-        "push   %eax\n\t"
-        "call *vc_4421c0\n\t"
-        "movl $0x41ae93,-4(%esp)\n\t"
-        "add    $0x4,%esp\n\t"
-        ".L41ae96:\n\tcall *vc_441a70\n\t"
-        "movl $0x41ae9b,-4(%esp)\n\t"
-        ".L41ae9b:\n\tadd    $0x30,%esi\n\t"
-        "add    $0x4,%edi\n\t"
-        "inc    %bl\n\t"
-        "mov    0x13(%esp),%al\n\t"
-        "cmp    %bl,%al\n\t"
-        "ja .L41ae6b\n\t"
-        ".L41aeab:\n\tpop    %ebp\n\t"
-        "pop    %edi\n\t"
-        "pop    %esi\n\t"
-        "pop    %ebx\n\t"
-        "add    $0x4,%esp\n\t"
-        "ret\n\t"
-    );
+    uint8_t cnt = U8(o, 6);
+    uint8_t *m = o + 0x370;
+    uint8_t *mdl = o + 0x3c;
+    uint32_t mask = U32(o, 0x18);
+    if (!(U32(o, 0) & 0x40) && cnt) {
+        uint8_t i = 0;
+        do {
+            if (mask & (1u << (i & 31))) {
+                C0(0x441a90);
+                CP(0x441840, m);
+                if (U32(mdl, 0) != 1) C1(0x4421c0, U32(mdl, 0));
+                C0(0x441a70);
+            }
+            m += 0x30; mdl += 4; i++;
+        } while (cnt > i);
+    }
 }
 
-/* verbatim port of the original at 0x0041aec0 */
-__attribute__((naked)) void re_StageObj_Draw(void)
+/* 0x41aec0: draw one stage object: facing flag, matrix push, translate/rotate, parts. */
+LEAF void __cdecl re_StageObj_Draw(uint8_t *o)
 {
-    __asm__ volatile(
-        "push   %esi\n\t"
-        "mov    0x8(%esp),%esi\n\t"
-        "push   %esi\n\t"
-        "call *vc_41b030\n\t"
-        "movl $0x41aecb,-4(%esp)\n\t"
-        "add    $0x4,%esp\n\t"
-        "call *vc_441a90\n\t"
-        "movl $0x41aed3,-4(%esp)\n\t"
-        "mov    0x94(%esi),%eax\n\t"
-        "mov    0x90(%esi),%ecx\n\t"
-        "push   %eax\n\t"
-        "mov    0x8c(%esi),%edx\n\t"
-        "push   %ecx\n\t"
-        "push   %edx\n\t"
-        "call *vc_441e70\n\t"
-        "movl $0x41aeed,-4(%esp)\n\t"
-        "mov    0x27c(%esi),%cx\n\t"
-        "add    $0xc,%esp\n\t"
-        "push   %ecx\n\t"
-        "call *vc_441d00\n\t"
-        "movl $0x41aefd,-4(%esp)\n\t"
-        "mov    0x27a(%esi),%cx\n\t"
-        "add    $0x4,%esp\n\t"
-        "push   %ecx\n\t"
-        "call *vc_441c00\n\t"
-        "movl $0x41af0d,-4(%esp)\n\t"
-        "mov    0x278(%esi),%cx\n\t"
-        "add    $0x4,%esp\n\t"
-        "push   %ecx\n\t"
-        "call *vc_441af0\n\t"
-        "movl $0x41af1d,-4(%esp)\n\t"
-        "add    $0x4,%esp\n\t"
-        "lea    0x370(%esi),%ecx\n\t"
-        "push   %ecx\n\t"
-        "call *vc_4417c0\n\t"
-        "movl $0x41af2c,-4(%esp)\n\t"
-        "add    $0x4,%esp\n\t"
-        "mov    (%esi),%ecx\n\t"
-        "test   $0x40,%cl\n\t"
-        "jne .L41af5a\n\t"
-        "mov    0x18(%esi),%eax\n\t"
-        "test   $0x1,%al\n\t"
-        "je .L41af49\n\t"
-        "mov    0x3c(%esi),%eax\n\t"
-        "push   %eax\n\t"
-        "call *vc_4421c0\n\t"
-        "movl $0x41af46,-4(%esp)\n\t"
-        "add    $0x4,%esp\n\t"
-        ".L41af49:\n\tmov    0x6(%esi),%al\n\t"
-        "dec    %al\n\t"
-        "push   %eax\n\t"
-        "push   $0x1\n\t"
-        "push   %esi\n\t"
-        "call *vc_41bab0\n\t"
-        "movl $0x41af57,-4(%esp)\n\t"
-        "add    $0xc,%esp\n\t"
-        ".L41af5a:\n\tcall *vc_441a70\n\t"
-        "movl $0x41af5f,-4(%esp)\n\t"
-        "pop    %esi\n\t"
-        "ret\n\t"
-        "int3\n\t"
-    );
+    CP(0x41b030, o);
+    C0(0x441a90);
+    CALL(void, __cdecl, 0x441e70, (uint32_t, uint32_t, uint32_t))(U32(o, 0x8c), U32(o, 0x90), U32(o, 0x94));
+    C1(0x441d00, U16(o, 0x27c));
+    C1(0x441c00, U16(o, 0x27a));
+    C1(0x441af0, U16(o, 0x278));
+    CP(0x4417c0, o + 0x370);
+    if (!(U32(o, 0) & 0x40)) {
+        if (U32(o, 0x18) & 1) C1(0x4421c0, U32(o, 0x3c));
+        CALL(void, __cdecl, 0x41bab0, (void *, uint32_t, uint32_t))(o, 1, (uint8_t)(U8(o, 6) - 1));
+    }
+    C0(0x441a70);
 }
 
-/* verbatim port of the original at 0x0041f550 */
+/* 0x41f550: part-object init: scale/offset block at +0x730, then state 0x41f490.  Stays a naked skeleton: the local vec3 leaves v[1]
+ * uninitialised and 0x410820 copies it into the object (stack residue; a C version diverged freeplay-all t31672). */
+__asm__(".data\n\t"
+    ".align 4\n\tvc_410820: .long 0x410820\n\t"
+    ".align 4\n\tvc_41f490: .long 0x41f490\n\t"
+    ".text\n\t");
 __attribute__((naked)) void re_Obj_Init41f550(void)
 {
     __asm__ volatile(
@@ -775,6 +603,15 @@ __attribute__((naked)) void re_Obj_Init41f550(void)
     );
 }
 
+/* 0x41f5a0 Obj_State41f5a0: stays a verbatim naked port (C diverged freeplay-all t32460, bisected). */
+__asm__(".data\n\t"
+    ".align 4\n\tvc_40e9a0: .long 0x40e9a0\n\t"
+    ".align 4\n\tvc_410870: .long 0x410870\n\t"
+    ".align 4\n\tvc_4108b0: .long 0x4108b0\n\t"
+    ".align 4\n\tvc_41aec0: .long 0x41aec0\n\t"
+    ".align 4\n\tvc_41b770: .long 0x41b770\n\t"
+    ".align 4\n\tvc_41bfa0: .long 0x41bfa0\n\t"
+    ".text\n\t");
 /* verbatim port of the original at 0x0041f5a0 */
 __attribute__((naked)) void re_Obj_State41f5a0(void)
 {

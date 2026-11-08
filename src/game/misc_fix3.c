@@ -1,11 +1,17 @@
-/* Lane MISC fix-b3: verbatim naked-asm ports of functions that misc-b42 / misc-b25 / act_obj parked.
- * The stale-stack number printer 0x429c30 (SprCache_PrintNumber) reads uninitialised stack residue, so these keep the original frame
- * size and stack writes exactly, including the dead return-address slot after every call (movl $retaddr,-4(%esp)).
- * Generated from the disassembly (extract/tmp/fix3/gen.py, objdump -M att, absolute callees through `call *fx3_ADDR` slots in .data so
- * no register is touched).  The C versions stay in misc_b42.c / misc_b25.c / act_obj.c under #if 0 as documentation. */
+/* Lane MISC fix-b3 / asm2c-b2: clean C ports of Config_LoadIni, Config_ReadBookKeep, Result_*, Hud_AllUpdate, Obj_ClampPos_A, Obj_Init41f090/1e0
+ * (Config_*, Obj_ClampPos_A, Obj_Init41f1e0 are C; Obj_Init41f090 stays naked (C diverged freeplay-all t27311); Result_DrawPlayerStats414160, Result_Update and Hud_AllUpdate stay verbatim naked because they feed stack residue to the number printer 0x429c30; formerly all naked; the older C versions stay under #if 0 in misc_b42.c / misc_b25.c / act_obj.c). */
 #include <windows.h>
+#include <string.h>
 #include "sys.h"
 #include "act.h"
+
+#define U32(p, o)  (*(uint32_t *)((uint8_t *)(p) + (o)))
+#define U16(p, o)  (*(uint16_t *)((uint8_t *)(p) + (o)))
+#define F32(p, o)  (*(float *)((uint8_t *)(p) + (o)))
+#define KF(a)      (*(float *)(uintptr_t)(a))
+#define LEAF  __attribute__((optimize("omit-frame-pointer", "optimize-sibling-calls")))
+#define C0(a)      CALL(void, __cdecl, a, (void))()
+#define C1(a, x)   CALL(void, __cdecl, a, (uint32_t))(x)
 
 /* absolute call targets in the EXE (indirect calls keep every register untouched) */
 __asm__(".data\n\t"
@@ -29,1109 +35,224 @@ __asm__(".data\n\t"
     ".align 4\n\tfx3_437bc0: .long 0x437bc0\n\t"
     ".text\n\t");
 
-/* verbatim port of the original at 0x00406090 */
-__attribute__((naked)) void re_Config_LoadIni(void)
+#define PTR(a)     (MEM(uint8_t *, a))
+#define S(a)             ((const char *)(uintptr_t)(a))
+#define G8(a)            MEM(uint8_t, a)
+#define INI_PATH         MEM(uint32_t, 0x786a48)                           /* g_iniPath */
+#define INI(sec, key, d) GetPrivateProfileIntA(S(sec), S(key), (d), (LPCSTR)(uintptr_t)INI_PATH)
+/* 0x406090 Config_LoadIni(): fills the configuration globals from vcop2.ini (window, keyboard / mouse / pad
+ * mappings, game settings pointed to by 0x786aa8 / 0x786aac / 0x7869f0 / 0x786aa0, book-keeping, VC1/VC2 tables).  Returns 1. */
+void __cdecl re_Config_ReadBookKeep(uint8_t *dest, LPCSTR ini, LPCSTR section, uint32_t key, int32_t count);
+LEAF uint32_t __cdecl re_Config_LoadIni(void)
 {
-    __asm__ volatile(
-        "sub    $0x210,%esp\n\t"
-        "mov    0x52b8d8,%eax\n\t"
-        "add    $0x41,%eax\n\t"
-        "nop\n\t"
-        "push   %ebx\n\t"
-        "push   %esi\n\t"
-        "push   %edi\n\t"
-        "push   %ebp\n\t"
-        "push   %eax\n\t"
-        "mov    0x807458,%edi\n\t"
-        "push   $0x455db4\n\t"
-        "push   $0x455648\n\t"
-        "call   *%edi\n\t"
-        "movl $0x4060b6,-4(%esp)\n\t"
-        "add    $0xc,%esp\n\t"
-        "mov    0x52b8c0,%ecx\n\t"
-        "push   $0x455da8\n\t"
-        "push   %ecx\n\t"
-        "call *fx3_405fc0\n\t"
-        "movl $0x4060ca,-4(%esp)\n\t"
-        "add    $0x8,%esp\n\t"
-        "mov    0x8072f8,%ebx\n\t"
-        "mov    %eax,0x786a48\n\t"
-        "nop\n\t"
-        "push   %eax\n\t"
-        "push   $0x1\n\t"
-        "push   $0x455d9c\n\t"
-        "push   $0x455d94\n\t"
-        "call   *%ebx\n\t"
-        "movl $0x4060e8,-4(%esp)\n\t"
-        "mov    0x786a48,%ecx\n\t"
-        "mov    %eax,0x459618\n\t"
-        "push   %ecx\n\t"
-        "push   $0x0\n\t"
-        "push   $0x455d8c\n\t"
-        "push   $0x455d94\n\t"
-        "call   *%ebx\n\t"
-        "movl $0x406102,-4(%esp)\n\t"
-        "lea    0x120(%esp),%ecx\n\t"
-        "mov    %eax,0x459614\n\t"
-        "mov    0x786a48,%eax\n\t"
-        "mov    0x807338,%esi\n\t"
-        "push   %eax\n\t"
-        "push   $0x100\n\t"
-        "push   %ecx\n\t"
-        "push   $0x455d88\n\t"
-        "push   $0x455d7c\n\t"
-        "push   $0x455d74\n\t"
-        "call   *%esi\n\t"
-        "movl $0x406131,-4(%esp)\n\t"
-        "lea    0x120(%esp),%ecx\n\t"
-        "push   $0x455d70\n\t"
-        "push   %ecx\n\t"
-        "call   *0x80733c\n\t"
-        "movl $0x406144,-4(%esp)\n\t"
-        "mov    0x786a48,%ecx\n\t"
-        "cmp    $0x1,%eax\n\t"
-        "sbb    %eax,%eax\n\t"
-        "push   %ecx\n\t"
-        "neg    %eax\n\t"
-        "push   $0x40\n\t"
-        "mov    %eax,0x459610\n\t"
-        "push   $0x786a50\n\t"
-        "push   $0x455d64\n\t"
-        "push   $0x455d5c\n\t"
-        "push   $0x455d4c\n\t"
-        "call   *%esi\n\t"
-        "movl $0x40616f,-4(%esp)\n\t"
-        "mov    0x786a48,%ecx\n\t"
-        "push   %ecx\n\t"
-        "push   $0x40\n\t"
-        "push   $0x786a00\n\t"
-        "push   $0x455d44\n\t"
-        "push   $0x455d38\n\t"
-        "push   $0x455d4c\n\t"
-        "call   *%esi\n\t"
-        "movl $0x40618e,-4(%esp)\n\t"
-        "mov    0x786a48,%ecx\n\t"
-        "push   %ecx\n\t"
-        "push   $0x0\n\t"
-        "push   $0x455d30\n\t"
-        "push   $0x455d4c\n\t"
-        "call   *%ebx\n\t"
-        "movl $0x4061a3,-4(%esp)\n\t"
-        "mov    0x786a48,%ecx\n\t"
-        "mov    %eax,0x786a44\n\t"
-        "push   %ecx\n\t"
-        "push   $0x0\n\t"
-        "push   $0x455d28\n\t"
-        "push   $0x455d4c\n\t"
-        "call   *%ebx\n\t"
-        "movl $0x4061bd,-4(%esp)\n\t"
-        "mov    %eax,0x786a40\n\t"
-        "cmp    $0xf0,%eax\n\t"
-        "jl .L4061e3\n\t"
-        "cmp    $0x1e0,%eax\n\t"
-        "jg .L4061e3\n\t"
-        "mov    0x786a44,%eax\n\t"
-        "cmp    $0x140,%eax\n\t"
-        "jl .L4061e3\n\t"
-        "cmp    $0x280,%eax\n\t"
-        "jle .L4061f7\n\t"
-        ".L4061e3:\n\tmovl   $0x280,0x786a44\n\t"
-        "movl   $0x1e0,0x786a40\n\t"
-        ".L4061f7:\n\tmov    0x786a48,%eax\n\t"
-        "push   %eax\n\t"
-        "push   $0x10\n\t"
-        "push   $0x455d20\n\t"
-        "push   $0x455d4c\n\t"
-        "call   *%ebx\n\t"
-        "movl $0x40620b,-4(%esp)\n\t"
-        "mov    %eax,0x786a9c\n\t"
-        "cmp    $0x8,%eax\n\t"
-        "je .L40622e\n\t"
-        "cmp    $0x10,%eax\n\t"
-        "je .L40622e\n\t"
-        "cmp    $0x18,%eax\n\t"
-        "je .L40622e\n\t"
-        "cmp    $0x20,%eax\n\t"
-        "je .L40622e\n\t"
-        "movl   $0x10,0x786a9c\n\t"
-        ".L40622e:\n\tmov    0x786a48,%eax\n\t"
-        "push   %eax\n\t"
-        "push   $0x1\n\t"
-        "push   $0x455d18\n\t"
-        "push   $0x455d4c\n\t"
-        "call   *%ebx\n\t"
-        "movl $0x406242,-4(%esp)\n\t"
-        "mov    %eax,0x786ab0\n\t"
-        "test   %eax,%eax\n\t"
-        "jne .L406269\n\t"
-        "movl   $0x280,0x786a44\n\t"
-        "movl   $0x1e0,0x786a40\n\t"
-        "movl   $0x10,0x786a9c\n\t"
-        ".L406269:\n\tmov    0x786a48,%eax\n\t"
-        "push   %eax\n\t"
-        "push   $0x0\n\t"
-        "push   $0x455d14\n\t"
-        "push   $0x455d04\n\t"
-        "call   *%ebx\n\t"
-        "movl $0x40627d,-4(%esp)\n\t"
-        "mov    %eax,0x48f8b8\n\t"
-        "mov    0x786a48,%eax\n\t"
-        "push   %eax\n\t"
-        "push   $0x2\n\t"
-        "push   $0x455d00\n\t"
-        "push   $0x455d04\n\t"
-        "call   *%ebx\n\t"
-        "movl $0x406296,-4(%esp)\n\t"
-        "mov    %eax,0x48f8bc\n\t"
-        "mov    0x786a48,%eax\n\t"
-        "push   %eax\n\t"
-        "push   $0x11\n\t"
-        "push   $0x455cf8\n\t"
-        "push   $0x455cec\n\t"
-        "call   *%ebx\n\t"
-        "movl $0x4062af,-4(%esp)\n\t"
-        "mov    %al,0x4d4290\n\t"
-        "mov    0x786a48,%eax\n\t"
-        "push   %eax\n\t"
-        "push   $0x1f\n\t"
-        "push   $0x455ce4\n\t"
-        "push   $0x455cec\n\t"
-        "call   *%ebx\n\t"
-        "movl $0x4062c8,-4(%esp)\n\t"
-        "mov    %al,0x4d4291\n\t"
-        "mov    0x786a48,%eax\n\t"
-        "push   %eax\n\t"
-        "push   $0x1e\n\t"
-        "push   $0x455cdc\n\t"
-        "push   $0x455cec\n\t"
-        "call   *%ebx\n\t"
-        "movl $0x4062e1,-4(%esp)\n\t"
-        "mov    %al,0x4d4292\n\t"
-        "mov    0x786a48,%eax\n\t"
-        "push   %eax\n\t"
-        "push   $0x20\n\t"
-        "push   $0x455cd4\n\t"
-        "push   $0x455cec\n\t"
-        "call   *%ebx\n\t"
-        "movl $0x4062fa,-4(%esp)\n\t"
-        "mov    %al,0x4d4293\n\t"
-        "mov    0x786a48,%eax\n\t"
-        "push   %eax\n\t"
-        "push   $0x2f\n\t"
-        "push   $0x455ccc\n\t"
-        "push   $0x455cec\n\t"
-        "call   *%ebx\n\t"
-        "movl $0x406313,-4(%esp)\n\t"
-        "mov    %al,0x4d4294\n\t"
-        "mov    0x786a48,%eax\n\t"
-        "push   %eax\n\t"
-        "push   $0x22\n\t"
-        "push   $0x455cc0\n\t"
-        "push   $0x455cec\n\t"
-        "call   *%ebx\n\t"
-        "movl $0x40632c,-4(%esp)\n\t"
-        "mov    %al,0x4d4295\n\t"
-        "mov    0x786a48,%eax\n\t"
-        "push   %eax\n\t"
-        "push   $0x23\n\t"
-        "push   $0x455cb4\n\t"
-        "push   $0x455cec\n\t"
-        "call   *%ebx\n\t"
-        "movl $0x406345,-4(%esp)\n\t"
-        "mov    %al,0x4d4296\n\t"
-        "mov    0x786a48,%eax\n\t"
-        "push   %eax\n\t"
-        "push   $0x39\n\t"
-        "push   $0x455cac\n\t"
-        "push   $0x455cec\n\t"
-        "call   *%ebx\n\t"
-        "movl $0x40635e,-4(%esp)\n\t"
-        "mov    %al,0x4d4297\n\t"
-        "mov    0x786a48,%eax\n\t"
-        "push   %eax\n\t"
-        "push   $0xc8\n\t"
-        "push   $0x455ca4\n\t"
-        "push   $0x455cec\n\t"
-        "call   *%ebx\n\t"
-        "movl $0x40637a,-4(%esp)\n\t"
-        "mov    %al,0x4d4298\n\t"
-        "mov    0x786a48,%eax\n\t"
-        "push   %eax\n\t"
-        "push   $0xd0\n\t"
-        "push   $0x455c9c\n\t"
-        "push   $0x455cec\n\t"
-        "call   *%ebx\n\t"
-        "movl $0x406396,-4(%esp)\n\t"
-        "mov    %al,0x4d4299\n\t"
-        "mov    0x786a48,%eax\n\t"
-        "push   %eax\n\t"
-        "push   $0xcb\n\t"
-        "push   $0x455c94\n\t"
-        "push   $0x455cec\n\t"
-        "call   *%ebx\n\t"
-        "movl $0x4063b2,-4(%esp)\n\t"
-        "mov    %al,0x4d429a\n\t"
-        "mov    0x786a48,%eax\n\t"
-        "push   %eax\n\t"
-        "push   $0xcd\n\t"
-        "push   $0x455c8c\n\t"
-        "push   $0x455cec\n\t"
-        "call   *%ebx\n\t"
-        "movl $0x4063ce,-4(%esp)\n\t"
-        "mov    %al,0x4d429b\n\t"
-        "mov    0x786a48,%eax\n\t"
-        "push   %eax\n\t"
-        "push   $0x52\n\t"
-        "push   $0x455c84\n\t"
-        "push   $0x455cec\n\t"
-        "call   *%ebx\n\t"
-        "movl $0x4063e7,-4(%esp)\n\t"
-        "mov    %al,0x4d429c\n\t"
-        "mov    0x786a48,%eax\n\t"
-        "push   %eax\n\t"
-        "push   $0x50\n\t"
-        "push   $0x455c78\n\t"
-        "push   $0x455cec\n\t"
-        "call   *%ebx\n\t"
-        "movl $0x406400,-4(%esp)\n\t"
-        "mov    %al,0x4d429d\n\t"
-        "mov    0x786a48,%eax\n\t"
-        "push   %eax\n\t"
-        "push   $0x51\n\t"
-        "push   $0x455c6c\n\t"
-        "push   $0x455cec\n\t"
-        "call   *%ebx\n\t"
-        "movl $0x406419,-4(%esp)\n\t"
-        "mov    %al,0x4d429e\n\t"
-        "mov    0x786a48,%eax\n\t"
-        "push   %eax\n\t"
-        "push   $0x1c\n\t"
-        "push   $0x455c64\n\t"
-        "push   $0x455cec\n\t"
-        "call   *%ebx\n\t"
-        "movl $0x406432,-4(%esp)\n\t"
-        "mov    %al,0x4d429f\n\t"
-        "mov    0x786a48,%eax\n\t"
-        "push   %eax\n\t"
-        "push   $0x0\n\t"
-        "push   $0x455c5c\n\t"
-        "push   $0x455c50\n\t"
-        "call   *%ebx\n\t"
-        "movl $0x40644b,-4(%esp)\n\t"
-        "mov    %al,0x4d4268\n\t"
-        "mov    0x786a48,%eax\n\t"
-        "push   %eax\n\t"
-        "push   $0x1\n\t"
-        "push   $0x455c48\n\t"
-        "push   $0x455c50\n\t"
-        "call   *%ebx\n\t"
-        "movl $0x406464,-4(%esp)\n\t"
-        "mov    %al,0x4d4269\n\t"
-        "mov    0x786a48,%eax\n\t"
-        "push   %eax\n\t"
-        "push   $0x2\n\t"
-        "push   $0x455c40\n\t"
-        "push   $0x455c50\n\t"
-        "call   *%ebx\n\t"
-        "movl $0x40647d,-4(%esp)\n\t"
-        "mov    %al,0x4d426a\n\t"
-        "mov    0x786a48,%eax\n\t"
-        "push   %eax\n\t"
-        "push   $0x0\n\t"
-        "push   $0x455c38\n\t"
-        "push   $0x455c2c\n\t"
-        "call   *%ebx\n\t"
-        "movl $0x406496,-4(%esp)\n\t"
-        "mov    %al,0x4d4278\n\t"
-        "mov    0x786a48,%eax\n\t"
-        "push   %eax\n\t"
-        "push   $0x2\n\t"
-        "push   $0x455cb4\n\t"
-        "push   $0x455c2c\n\t"
-        "call   *%ebx\n\t"
-        "movl $0x4064af,-4(%esp)\n\t"
-        "mov    %al,0x4d4279\n\t"
-        "mov    0x786a48,%eax\n\t"
-        "push   %eax\n\t"
-        "push   $0x1\n\t"
-        "push   $0x455cc0\n\t"
-        "push   $0x455c2c\n\t"
-        "call   *%ebx\n\t"
-        "movl $0x4064c8,-4(%esp)\n\t"
-        "mov    %al,0x4d427a\n\t"
-        "mov    0x786a48,%eax\n\t"
-        "push   %eax\n\t"
-        "push   $0x8\n\t"
-        "push   $0x455cac\n\t"
-        "push   $0x455c2c\n\t"
-        "call   *%ebx\n\t"
-        "movl $0x4064e1,-4(%esp)\n\t"
-        "mov    %al,0x4d427b\n\t"
-        "mov    0x786a48,%eax\n\t"
-        "push   %eax\n\t"
-        "push   $0x0\n\t"
-        "push   $0x455c24\n\t"
-        "push   $0x455c2c\n\t"
-        "call   *%ebx\n\t"
-        "movl $0x4064fa,-4(%esp)\n\t"
-        "mov    %al,0x4d427c\n\t"
-        "mov    0x786a48,%eax\n\t"
-        "push   %eax\n\t"
-        "push   $0x2\n\t"
-        "push   $0x455c6c\n\t"
-        "push   $0x455c2c\n\t"
-        "call   *%ebx\n\t"
-        "movl $0x406513,-4(%esp)\n\t"
-        "mov    %al,0x4d427d\n\t"
-        "mov    0x786a48,%eax\n\t"
-        "push   %eax\n\t"
-        "push   $0x1\n\t"
-        "push   $0x455c78\n\t"
-        "push   $0x455c2c\n\t"
-        "call   *%ebx\n\t"
-        "movl $0x40652c,-4(%esp)\n\t"
-        "mov    %al,0x4d427e\n\t"
-        "mov    0x786a48,%eax\n\t"
-        "push   %eax\n\t"
-        "push   $0x8\n\t"
-        "push   $0x455c64\n\t"
-        "push   $0x455c2c\n\t"
-        "call   *%ebx\n\t"
-        "movl $0x406545,-4(%esp)\n\t"
-        "mov    %al,0x4d427f\n\t"
-        "mov    0x786a48,%eax\n\t"
-        "push   %eax\n\t"
-        "push   $0x0\n\t"
-        "push   $0x455c38\n\t"
-        "push   $0x455c18\n\t"
-        "call   *%ebx\n\t"
-        "movl $0x40655e,-4(%esp)\n\t"
-        "mov    %al,0x4d4280\n\t"
-        "mov    0x786a48,%eax\n\t"
-        "push   %eax\n\t"
-        "push   $0x1\n\t"
-        "push   $0x455cb4\n\t"
-        "push   $0x455c18\n\t"
-        "call   *%ebx\n\t"
-        "movl $0x406577,-4(%esp)\n\t"
-        "mov    %al,0x4d4281\n\t"
-        "mov    0x786a48,%eax\n\t"
-        "push   %eax\n\t"
-        "push   $0x2\n\t"
-        "push   $0x455c10\n\t"
-        "push   $0x455c18\n\t"
-        "call   *%ebx\n\t"
-        "movl $0x406590,-4(%esp)\n\t"
-        "mov    %al,0x4d4282\n\t"
-        "mov    0x786a48,%eax\n\t"
-        "push   %eax\n\t"
-        "push   $0x8\n\t"
-        "push   $0x455cac\n\t"
-        "push   $0x455c18\n\t"
-        "call   *%ebx\n\t"
-        "movl $0x4065a9,-4(%esp)\n\t"
-        "mov    %al,0x4d4283\n\t"
-        "mov    0x786a48,%eax\n\t"
-        "push   %eax\n\t"
-        "push   $0x0\n\t"
-        "push   $0x455c24\n\t"
-        "push   $0x455c18\n\t"
-        "call   *%ebx\n\t"
-        "movl $0x4065c2,-4(%esp)\n\t"
-        "mov    %al,0x4d4284\n\t"
-        "mov    0x786a48,%eax\n\t"
-        "push   %eax\n\t"
-        "push   $0x1\n\t"
-        "push   $0x455c6c\n\t"
-        "push   $0x455c18\n\t"
-        "call   *%ebx\n\t"
-        "movl $0x4065db,-4(%esp)\n\t"
-        "mov    %al,0x4d4285\n\t"
-        "mov    0x786a48,%eax\n\t"
-        "push   %eax\n\t"
-        "push   $0x2\n\t"
-        "push   $0x455c08\n\t"
-        "push   $0x455c18\n\t"
-        "call   *%ebx\n\t"
-        "movl $0x4065f4,-4(%esp)\n\t"
-        "mov    %al,0x4d4286\n\t"
-        "mov    0x786a48,%eax\n\t"
-        "push   %eax\n\t"
-        "push   $0x8\n\t"
-        "push   $0x455c64\n\t"
-        "push   $0x455c18\n\t"
-        "call   *%ebx\n\t"
-        "movl $0x40660d,-4(%esp)\n\t"
-        "mov    %al,0x4d4287\n\t"
-        "mov    0x786a48,%eax\n\t"
-        "push   %eax\n\t"
-        "push   $0x0\n\t"
-        "push   $0x455c38\n\t"
-        "push   $0x455bf8\n\t"
-        "call   *%ebx\n\t"
-        "movl $0x406626,-4(%esp)\n\t"
-        "mov    %al,0x4d4270\n\t"
-        "mov    0x786a48,%eax\n\t"
-        "push   %eax\n\t"
-        "push   $0x1\n\t"
-        "push   $0x455cb4\n\t"
-        "push   $0x455bf8\n\t"
-        "call   *%ebx\n\t"
-        "movl $0x40663f,-4(%esp)\n\t"
-        "mov    %al,0x4d4271\n\t"
-        "mov    0x786a48,%eax\n\t"
-        "push   %eax\n\t"
-        "push   $0x2\n\t"
-        "push   $0x455c10\n\t"
-        "push   $0x455bf8\n\t"
-        "call   *%ebx\n\t"
-        "movl $0x406658,-4(%esp)\n\t"
-        "mov    %al,0x4d4272\n\t"
-        "mov    0x786a48,%eax\n\t"
-        "push   %eax\n\t"
-        "push   $0x0\n\t"
-        "push   $0x455c24\n\t"
-        "push   $0x455bf8\n\t"
-        "call   *%ebx\n\t"
-        "movl $0x406671,-4(%esp)\n\t"
-        "mov    %al,0x4d4273\n\t"
-        "mov    0x786a48,%eax\n\t"
-        "push   %eax\n\t"
-        "push   $0x1\n\t"
-        "push   $0x455c6c\n\t"
-        "push   $0x455bf8\n\t"
-        "call   *%ebx\n\t"
-        "movl $0x40668a,-4(%esp)\n\t"
-        "mov    %al,0x4d4274\n\t"
-        "mov    0x786a48,%eax\n\t"
-        "push   %eax\n\t"
-        "push   $0x2\n\t"
-        "push   $0x455c08\n\t"
-        "push   $0x455bf8\n\t"
-        "call   *%ebx\n\t"
-        "movl $0x4066a3,-4(%esp)\n\t"
-        "mov    %al,0x4d4275\n\t"
-        "mov    0x786a48,%eax\n\t"
-        "push   %eax\n\t"
-        "push   $0x0\n\t"
-        "push   $0x455c38\n\t"
-        "push   $0x455be8\n\t"
-        "call   *%ebx\n\t"
-        "movl $0x4066bc,-4(%esp)\n\t"
-        "mov    %al,0x4d4260\n\t"
-        "mov    0x786a48,%eax\n\t"
-        "push   %eax\n\t"
-        "push   $0x2\n\t"
-        "push   $0x455cb4\n\t"
-        "push   $0x455be8\n\t"
-        "call   *%ebx\n\t"
-        "movl $0x4066d5,-4(%esp)\n\t"
-        "mov    %al,0x4d4261\n\t"
-        "mov    0x786a48,%eax\n\t"
-        "push   %eax\n\t"
-        "push   $0x1\n\t"
-        "push   $0x455cc0\n\t"
-        "push   $0x455be8\n\t"
-        "call   *%ebx\n\t"
-        "movl $0x4066ee,-4(%esp)\n\t"
-        "mov    %al,0x4d4262\n\t"
-        "mov    0x786a48,%eax\n\t"
-        "push   %eax\n\t"
-        "push   $0x2\n\t"
-        "push   $0x455c10\n\t"
-        "push   $0x455be8\n\t"
-        "call   *%ebx\n\t"
-        "movl $0x406707,-4(%esp)\n\t"
-        "mov    %al,0x4d4263\n\t"
-        "mov    0x786a48,%eax\n\t"
-        "push   %eax\n\t"
-        "push   $0x0\n\t"
-        "push   $0x455c24\n\t"
-        "push   $0x455be8\n\t"
-        "call   *%ebx\n\t"
-        "movl $0x406720,-4(%esp)\n\t"
-        "mov    %al,0x4d4264\n\t"
-        "mov    0x786a48,%eax\n\t"
-        "push   %eax\n\t"
-        "push   $0x2\n\t"
-        "push   $0x455c6c\n\t"
-        "push   $0x455be8\n\t"
-        "call   *%ebx\n\t"
-        "movl $0x406739,-4(%esp)\n\t"
-        "mov    %al,0x4d4265\n\t"
-        "mov    0x786a48,%eax\n\t"
-        "push   %eax\n\t"
-        "push   $0x1\n\t"
-        "push   $0x455c78\n\t"
-        "push   $0x455be8\n\t"
-        "call   *%ebx\n\t"
-        "movl $0x406752,-4(%esp)\n\t"
-        "mov    %al,0x4d4266\n\t"
-        "mov    0x786a48,%eax\n\t"
-        "push   %eax\n\t"
-        "push   $0x2\n\t"
-        "push   $0x455c08\n\t"
-        "push   $0x455be8\n\t"
-        "call   *%ebx\n\t"
-        "movl $0x40676b,-4(%esp)\n\t"
-        "mov    %al,0x4d4267\n\t"
-        "mov    0x786a48,%eax\n\t"
-        "push   %eax\n\t"
-        "push   $0x9\n\t"
-        "push   $0x455bdc\n\t"
-        "push   $0x455bd0\n\t"
-        "call   *%ebx\n\t"
-        "movl $0x406784,-4(%esp)\n\t"
-        "mov    0x786aa8,%ecx\n\t"
-        "mov    %al,0x2(%ecx)\n\t"
-        "mov    0x786aa8,%ecx\n\t"
-        "lea    0x2(%ecx),%eax\n\t"
-        "mov    0x2(%ecx),%cl\n\t"
-        "cmp    $0x1e,%cl\n\t"
-        "jbe .L4067a1\n\t"
-        "movb   $0x9,(%eax)\n\t"
-        ".L4067a1:\n\tmov    0x786a48,%eax\n\t"
-        "push   %eax\n\t"
-        "push   $0x9\n\t"
-        "push   $0x455bc4\n\t"
-        "push   $0x455bd0\n\t"
-        "call   *%ebx\n\t"
-        "movl $0x4067b5,-4(%esp)\n\t"
-        "mov    0x786aac,%ecx\n\t"
-        "mov    %al,0x2(%ecx)\n\t"
-        "mov    0x786aac,%ecx\n\t"
-        "lea    0x2(%ecx),%eax\n\t"
-        "mov    0x2(%ecx),%cl\n\t"
-        "cmp    $0x1e,%cl\n\t"
-        "jbe .L4067d2\n\t"
-        "movb   $0x9,(%eax)\n\t"
-        ".L4067d2:\n\tmov    0x786a48,%eax\n\t"
-        "push   %eax\n\t"
-        "push   $0x1\n\t"
-        "push   $0x455bb8\n\t"
-        "push   $0x455bd0\n\t"
-        "call   *%ebx\n\t"
-        "movl $0x4067e6,-4(%esp)\n\t"
-        "mov    0x7869f0,%ecx\n\t"
-        "mov    %al,(%ecx)\n\t"
-        "mov    0x7869f0,%ecx\n\t"
-        "mov    (%ecx),%al\n\t"
-        "cmp    $0x2,%al\n\t"
-        "jg .L4067fe\n\t"
-        "cmp    $0x1,%al\n\t"
-        "jge .L406806\n\t"
-        ".L4067fe:\n\tmov    0x7869f0,%eax\n\t"
-        "movb   $0x1,(%eax)\n\t"
-        ".L406806:\n\tmov    0x786a48,%eax\n\t"
-        "push   %eax\n\t"
-        "push   $0x5\n\t"
-        "push   $0x455bac\n\t"
-        "push   $0x455bd0\n\t"
-        "call   *%ebx\n\t"
-        "movl $0x40681a,-4(%esp)\n\t"
-        "mov    0x7869f0,%ecx\n\t"
-        "mov    %al,0x1(%ecx)\n\t"
-        "mov    0x7869f0,%ecx\n\t"
-        "lea    0x1(%ecx),%eax\n\t"
-        "mov    0x1(%ecx),%cl\n\t"
-        "cmp    $0xa,%cl\n\t"
-        "jg .L406838\n\t"
-        "test   %cl,%cl\n\t"
-        "jge .L40683b\n\t"
-        ".L406838:\n\tmovb   $0x5,(%eax)\n\t"
-        ".L40683b:\n\tmov    0x7869f0,%eax\n\t"
-        "mov    0x1(%eax),%cl\n\t"
-        "inc    %eax\n\t"
-        "cmp    $0xa,%cl\n\t"
-        "jne .L40684c\n\t"
-        "movb   $0xff,(%eax)\n\t"
-        ".L40684c:\n\tmov    0x786a48,%eax\n\t"
-        "push   %eax\n\t"
-        "push   $0x0\n\t"
-        "push   $0x455ba0\n\t"
-        "push   $0x455bd0\n\t"
-        "call   *%ebx\n\t"
-        "movl $0x406860,-4(%esp)\n\t"
-        "mov    0x7869f0,%ecx\n\t"
-        "mov    %al,0x2(%ecx)\n\t"
-        "mov    0x7869f0,%eax\n\t"
-        "mov    0x2(%eax),%dl\n\t"
-        "add    $0x2,%eax\n\t"
-        "cmp    $0x1,%dl\n\t"
-        "jle .L40687c\n\t"
-        "movb   $0x0,(%eax)\n\t"
-        ".L40687c:\n\tmov    0x7869f0,%eax\n\t"
-        "mov    $0x1,%ecx\n\t"
-        "movb   $0x0,0x3(%eax)\n\t"
-        "mov    0x786aa0,%edx\n\t"
-        "mov    %cl,0x1(%edx)\n\t"
-        "mov    0x786aa0,%edx\n\t"
-        "mov    %cl,0x2(%edx)\n\t"
-        "mov    0x786a48,%eax\n\t"
-        "push   %eax\n\t"
-        "push   $0x0\n\t"
-        "push   $0x455b98\n\t"
-        "push   $0x455bd0\n\t"
-        "call   *%ebx\n\t"
-        "movl $0x4068b0,-4(%esp)\n\t"
-        "mov    0x786aa0,%ecx\n\t"
-        "mov    %al,(%ecx)\n\t"
-        "mov    0x786aa0,%ecx\n\t"
-        "mov    (%ecx),%al\n\t"
-        "test   %al,%al\n\t"
-        "jl .L4068c8\n\t"
-        "cmp    $0x2,%al\n\t"
-        "jle .L4068d0\n\t"
-        ".L4068c8:\n\tmov    0x786aa0,%eax\n\t"
-        "movb   $0x0,(%eax)\n\t"
-        ".L4068d0:\n\tmov    0x786aa0,%eax\n\t"
-        "movb   $0x0,0x4(%eax)\n\t"
-        "mov    0x786a48,%ecx\n\t"
-        "push   %ecx\n\t"
-        "push   $0x0\n\t"
-        "push   $0x455b90\n\t"
-        "push   $0x455bd0\n\t"
-        "call   *%ebx\n\t"
-        "movl $0x4068ee,-4(%esp)\n\t"
-        "mov    0x786aa0,%ecx\n\t"
-        "mov    %al,0x7(%ecx)\n\t"
-        "mov    0x786aa0,%ecx\n\t"
-        "lea    0x7(%ecx),%eax\n\t"
-        "mov    0x7(%ecx),%cl\n\t"
-        "test   %cl,%cl\n\t"
-        "jl .L40690c\n\t"
-        "cmp    $0x1,%cl\n\t"
-        "jle .L40690f\n\t"
-        ".L40690c:\n\tmovb   $0x0,(%eax)\n\t"
-        ".L40690f:\n\tmov    0x786a48,%eax\n\t"
-        "push   %eax\n\t"
-        "push   $0x0\n\t"
-        "push   $0x455b84\n\t"
-        "push   $0x455bd0\n\t"
-        "call   *%ebx\n\t"
-        "movl $0x406923,-4(%esp)\n\t"
-        "mov    0x786aa0,%ecx\n\t"
-        "mov    %al,0x9(%ecx)\n\t"
-        "mov    0x786aa0,%ecx\n\t"
-        "cmpb   $0x0,(%ecx)\n\t"
-        "je .L4069f7\n\t"
-        "mov    0x786a48,%eax\n\t"
-        "push   %eax\n\t"
-        "push   $0x0\n\t"
-        "push   $0x455b7c\n\t"
-        "push   $0x455928\n\t"
-        "call   *%ebx\n\t"
-        "movl $0x40694f,-4(%esp)\n\t"
-        "mov    0x786aa0,%ecx\n\t"
-        "mov    %al,0x3(%ecx)\n\t"
-        "mov    0x786aa0,%ecx\n\t"
-        "lea    0x3(%ecx),%eax\n\t"
-        "mov    0x3(%ecx),%cl\n\t"
-        "test   %cl,%cl\n\t"
-        "jl .L40696d\n\t"
-        "cmp    $0x1,%cl\n\t"
-        "jle .L406970\n\t"
-        ".L40696d:\n\tmovb   $0x0,(%eax)\n\t"
-        ".L406970:\n\tmov    0x786a48,%eax\n\t"
-        "push   %eax\n\t"
-        "push   $0x0\n\t"
-        "push   $0x455b74\n\t"
-        "push   $0x455928\n\t"
-        "call   *%ebx\n\t"
-        "movl $0x406984,-4(%esp)\n\t"
-        "mov    0x786aa0,%ecx\n\t"
-        "mov    %al,0x8(%ecx)\n\t"
-        "mov    0x786aa0,%ecx\n\t"
-        "lea    0x8(%ecx),%eax\n\t"
-        "mov    0x8(%ecx),%cl\n\t"
-        "test   %cl,%cl\n\t"
-        "jl .L4069a2\n\t"
-        "cmp    $0x1,%cl\n\t"
-        "jle .L4069a5\n\t"
-        ".L4069a2:\n\tmovb   $0x0,(%eax)\n\t"
-        ".L4069a5:\n\tmov    0x786a48,%eax\n\t"
-        "push   %eax\n\t"
-        "push   $0x0\n\t"
-        "push   $0x455b6c\n\t"
-        "push   $0x455928\n\t"
-        "call   *%ebx\n\t"
-        "movl $0x4069b9,-4(%esp)\n\t"
-        "mov    %al,0x52b483\n\t"
-        "cmp    $0x1,%al\n\t"
-        "jbe .L4069c9\n\t"
-        "movb   $0x0,0x52b483\n\t"
-        ".L4069c9:\n\tmov    0x786a48,%eax\n\t"
-        "push   %eax\n\t"
-        "push   $0x0\n\t"
-        "push   $0x455b64\n\t"
-        "push   $0x455928\n\t"
-        "call   *%ebx\n\t"
-        "movl $0x4069dd,-4(%esp)\n\t"
-        "mov    %eax,0x455758\n\t"
-        "test   %eax,%eax\n\t"
-        "jl .L4069eb\n\t"
-        "cmp    $0x1,%eax\n\t"
-        "jle .L406a15\n\t"
-        ".L4069eb:\n\tmovl   $0x0,0x455758\n\t"
-        "jmp .L406a15\n\t"
-        ".L4069f7:\n\tmov    0x786aa0,%eax\n\t"
-        "xor    %ecx,%ecx\n\t"
-        "mov    %cl,0x3(%eax)\n\t"
-        "mov    0x786aa0,%eax\n\t"
-        "mov    %cl,0x8(%eax)\n\t"
-        "mov    %cl,0x52b483\n\t"
-        "mov    %ecx,0x455758\n\t"
-        ".L406a15:\n\tmov    0x786aa0,%eax\n\t"
-        "cmpb   $0x2,(%eax)\n\t"
-        "jne .L406ad5\n\t"
-        "mov    0x786a48,%eax\n\t"
-        "push   %eax\n\t"
-        "push   $0x1\n\t"
-        "push   $0x455b60\n\t"
-        "push   $0x4558fc\n\t"
-        "call   *%ebx\n\t"
-        "movl $0x406a37,-4(%esp)\n\t"
-        "mov    %eax,0x455760\n\t"
-        "test   %eax,%eax\n\t"
-        "jl .L406a45\n\t"
-        "cmp    $0x1,%eax\n\t"
-        "jle .L406a4f\n\t"
-        ".L406a45:\n\tmovl   $0x1,0x455760\n\t"
-        ".L406a4f:\n\tmov    0x786a48,%eax\n\t"
-        "push   %eax\n\t"
-        "push   $0x0\n\t"
-        "push   $0x455b54\n\t"
-        "push   $0x4558fc\n\t"
-        "call   *%ebx\n\t"
-        "movl $0x406a63,-4(%esp)\n\t"
-        "mov    %eax,0x455750\n\t"
-        "test   %eax,%eax\n\t"
-        "jl .L406a71\n\t"
-        "cmp    $0x1,%eax\n\t"
-        "jle .L406a7b\n\t"
-        ".L406a71:\n\tmovl   $0x0,0x455750\n\t"
-        ".L406a7b:\n\tmov    0x786a48,%eax\n\t"
-        "push   %eax\n\t"
-        "push   $0x0\n\t"
-        "push   $0x455b48\n\t"
-        "push   $0x4558fc\n\t"
-        "call   *%ebx\n\t"
-        "movl $0x406a8f,-4(%esp)\n\t"
-        "mov    %eax,0x45574c\n\t"
-        "test   %eax,%eax\n\t"
-        "jl .L406a9d\n\t"
-        "cmp    $0x1,%eax\n\t"
-        "jle .L406aa7\n\t"
-        ".L406a9d:\n\tmovl   $0x0,0x45574c\n\t"
-        ".L406aa7:\n\tmov    0x786a48,%eax\n\t"
-        "push   %eax\n\t"
-        "push   $0x1\n\t"
-        "push   $0x455b3c\n\t"
-        "push   $0x4558fc\n\t"
-        "call   *%ebx\n\t"
-        "movl $0x406abb,-4(%esp)\n\t"
-        "mov    %eax,0x455754\n\t"
-        "test   %eax,%eax\n\t"
-        "jl .L406ac9\n\t"
-        "cmp    $0x1,%eax\n\t"
-        "jle .L406af2\n\t"
-        ".L406ac9:\n\tmovl   $0x1,0x455754\n\t"
-        "jmp .L406af2\n\t"
-        ".L406ad5:\n\tmov    $0x1,%ecx\n\t"
-        "xor    %eax,%eax\n\t"
-        "mov    %ecx,0x455760\n\t"
-        "mov    %eax,0x455750\n\t"
-        "mov    %eax,0x45574c\n\t"
-        "mov    %ecx,0x455754\n\t"
-        ".L406af2:\n\tmov    0x455760,%eax\n\t"
-        "test   %eax,%eax\n\t"
-        "jne .L406b2b\n\t"
-        "mov    0x45574c,%ecx\n\t"
-        "mov    0x786aa0,%eax\n\t"
-        "xor    $0x1,%cl\n\t"
-        "mov    %cl,0x6(%eax)\n\t"
-        "mov    0x455750,%ecx\n\t"
-        "xor    $0x1,%cl\n\t"
-        "mov    0x786aa0,%eax\n\t"
-        "mov    %cl,0x5(%eax)\n\t"
-        "mov    0x455754,%edx\n\t"
-        "mov    %edx,0x45575c\n\t"
-        "jmp .L406b47\n\t"
-        ".L406b2b:\n\tmov    0x786aa0,%eax\n\t"
-        "xor    %ecx,%ecx\n\t"
-        "mov    %cl,0x6(%eax)\n\t"
-        "mov    0x786aa0,%eax\n\t"
-        "mov    %cl,0x5(%eax)\n\t"
-        "movl   $0x1,0x45575c\n\t"
-        ".L406b47:\n\tmov    0x786a48,%eax\n\t"
-        "push   %eax\n\t"
-        "push   $0x4\n\t"
-        "push   $0x455b34\n\t"
-        "push   $0x455bd0\n\t"
-        "call   *%ebx\n\t"
-        "movl $0x406b5b,-4(%esp)\n\t"
-        "mov    0x786aa8,%ecx\n\t"
-        "mov    %al,0x1(%ecx)\n\t"
-        "mov    0x786aa8,%eax\n\t"
-        "mov    0x1(%eax),%dl\n\t"
-        "inc    %eax\n\t"
-        "cmp    $0x9,%dl\n\t"
-        "jbe .L406b75\n\t"
-        "movb   $0x4,(%eax)\n\t"
-        ".L406b75:\n\tmov    0x786a48,%eax\n\t"
-        "push   %eax\n\t"
-        "push   $0x4\n\t"
-        "push   $0x455b2c\n\t"
-        "push   $0x455bd0\n\t"
-        "call   *%ebx\n\t"
-        "movl $0x406b89,-4(%esp)\n\t"
-        "mov    0x786aac,%ecx\n\t"
-        "mov    %al,0x1(%ecx)\n\t"
-        "mov    0x786aac,%eax\n\t"
-        "mov    0x1(%eax),%dl\n\t"
-        "inc    %eax\n\t"
-        "cmp    $0x9,%dl\n\t"
-        "jbe .L406ba3\n\t"
-        "movb   $0x4,(%eax)\n\t"
-        ".L406ba3:\n\tmov    0x786aac,%eax\n\t"
-        "movb   $0x3,0x3(%eax)\n\t"
-        "mov    0x786aac,%eax\n\t"
-        "mov    0x786aa8,%edx\n\t"
-        "mov    0x3(%eax),%cl\n\t"
-        "mov    %cl,0x3(%edx)\n\t"
-        "mov    0x786aac,%eax\n\t"
-        "movw   $0x400,0x4(%eax)\n\t"
-        "mov    0x786aac,%eax\n\t"
-        "mov    0x786aa8,%edx\n\t"
-        "mov    0x4(%eax),%ax\n\t"
-        "mov    %ax,0x4(%edx)\n\t"
-        "mov    0x786aac,%ecx\n\t"
-        "movw   $0x100,0x8(%ecx)\n\t"
-        "mov    0x786aac,%ecx\n\t"
-        "mov    0x786aa8,%edx\n\t"
-        "mov    0x8(%ecx),%ax\n\t"
-        "mov    %ax,0x8(%edx)\n\t"
-        "mov    0x786aac,%ecx\n\t"
-        "movw   $0x200,0x6(%ecx)\n\t"
-        "mov    0x786aac,%ecx\n\t"
-        "mov    0x786aa8,%edx\n\t"
-        "mov    0x6(%ecx),%ax\n\t"
-        "mov    %ax,0x6(%edx)\n\t"
-        "mov    0x786aac,%ecx\n\t"
-        "movw   $0x2d,0xa(%ecx)\n\t"
-        "mov    0x786aac,%ecx\n\t"
-        "mov    0x786aa8,%edx\n\t"
-        "mov    0xa(%ecx),%ax\n\t"
-        "mov    %ax,0xa(%edx)\n\t"
-        "push   $0x4\n\t"
-        "mov    0x786aac,%ecx\n\t"
-        "push   $0x455b1c\n\t"
-        "movw   $0x7,0xc(%ecx)\n\t"
-        "mov    0x786aac,%ecx\n\t"
-        "mov    0x786aa8,%edx\n\t"
-        "mov    0xc(%ecx),%ax\n\t"
-        "push   $0x455b10\n\t"
-        "mov    %ax,0xc(%edx)\n\t"
-        "mov    0x786a98,%eax\n\t"
-        "mov    0x786a48,%ecx\n\t"
-        "push   %ecx\n\t"
-        "push   %eax\n\t"
-        "call *fx3_406e40\n\t"
-        "movl $0x406c79,-4(%esp)\n\t"
-        "add    $0x14,%esp\n\t"
-        "mov    0x786a48,%ecx\n\t"
-        "mov    0x786a98,%eax\n\t"
-        "add    $0x4,%eax\n\t"
-        "push   $0x4\n\t"
-        "push   $0x455b00\n\t"
-        "push   $0x455b10\n\t"
-        "push   %ecx\n\t"
-        "push   %eax\n\t"
-        "call *fx3_406e40\n\t"
-        "movl $0x406c9d,-4(%esp)\n\t"
-        "add    $0x14,%esp\n\t"
-        "mov    0x786a48,%ecx\n\t"
-        "push   $0x4\n\t"
-        "push   $0x455af0\n\t"
-        "push   $0x455b10\n\t"
-        "push   %ecx\n\t"
-        "mov    0x786a98,%eax\n\t"
-        "add    $0xc,%eax\n\t"
-        "push   %eax\n\t"
-        "call *fx3_406e40\n\t"
-        "movl $0x406cc1,-4(%esp)\n\t"
-        "add    $0x14,%esp\n\t"
-        "mov    0x786a48,%ecx\n\t"
-        "mov    0x786a98,%eax\n\t"
-        "add    $0x10,%eax\n\t"
-        "push   $0x4\n\t"
-        "push   $0x455adc\n\t"
-        "push   $0x455b10\n\t"
-        "push   %ecx\n\t"
-        "push   %eax\n\t"
-        "call *fx3_406e40\n\t"
-        "movl $0x406ce5,-4(%esp)\n\t"
-        "add    $0x14,%esp\n\t"
-        "mov    0x786a48,%ecx\n\t"
-        "mov    0x786a98,%eax\n\t"
-        "add    $0x14,%eax\n\t"
-        "push   $0x4\n\t"
-        "push   $0x455ad4\n\t"
-        "push   $0x455b10\n\t"
-        "push   %ecx\n\t"
-        "xor    %esi,%esi\n\t"
-        "push   %eax\n\t"
-        "call *fx3_406e40\n\t"
-        "movl $0x406d0b,-4(%esp)\n\t"
-        "add    $0x14,%esp\n\t"
-        "mov    0x786a98,%ecx\n\t"
-        "mov    %si,0x18(%ecx)\n\t"
-        "mov    0x786a98,%ecx\n\t"
-        "mov    %si,0x1a(%ecx)\n\t"
-        "mov    0x786a98,%ecx\n\t"
-        "mov    %esi,0x8(%ecx)\n\t"
-        "mov    0x786a48,%eax\n\t"
-        "push   %eax\n\t"
-        "push   %esi\n\t"
-        "push   $0x455acc\n\t"
-        "push   $0x455ac4\n\t"
-        "call   *%ebx\n\t"
-        "movl $0x406d3e,-4(%esp)\n\t"
-        "xor    %ecx,%ecx\n\t"
-        "mov    %al,%cl\n\t"
-        "test   %ecx,%ecx\n\t"
-        "jne .L406d8a\n\t"
-        ".L406d46:\n\tmov    0x455890(%esi),%edx\n\t"
-        "mov    0x455894(%esi),%ebx\n\t"
-        "lea    0x455890(%esi),%eax\n\t"
-        "mov    0x786a90,%ecx\n\t"
-        "add    %esi,%ecx\n\t"
-        "lea    0x455840(%esi),%eax\n\t"
-        "mov    %edx,(%ecx)\n\t"
-        "mov    %ebx,0x4(%ecx)\n\t"
-        "mov    0x4(%eax),%ebx\n\t"
-        "mov    (%eax),%edx\n\t"
-        "mov    0x786a94,%ecx\n\t"
-        "add    %esi,%ecx\n\t"
-        "add    $0x8,%esi\n\t"
-        "cmp    $0x50,%esi\n\t"
-        "mov    %edx,(%ecx)\n\t"
-        "mov    %ebx,0x4(%ecx)\n\t"
-        "jl .L406d46\n\t"
-        "jmp .L406e28\n\t"
-        ".L406d8a:\n\txor    %esi,%esi\n\t"
-        ".L406d8c:\n\txor    %ebp,%ebp\n\t"
-        ".L406d8e:\n\tlea    0x20(%esp),%eax\n\t"
-        "push   %ebp\n\t"
-        "push   %esi\n\t"
-        "push   $0x455ab8\n\t"
-        "push   %eax\n\t"
-        "call   *%edi\n\t"
-        "movl $0x406d9c,-4(%esp)\n\t"
-        "lea    0x30(%esp),%ecx\n\t"
-        "add    $0x10,%esp\n\t"
-        "mov    0x786a48,%eax\n\t"
-        "push   %eax\n\t"
-        "push   $0x0\n\t"
-        "push   %ecx\n\t"
-        "push   $0x455ac4\n\t"
-        "call   *%ebx\n\t"
-        "movl $0x406db3,-4(%esp)\n\t"
-        "lea    0x20(%esp),%ecx\n\t"
-        "push   %ebp\n\t"
-        "mov    %al,0x14(%esp,%ebp,1)\n\t"
-        "push   %esi\n\t"
-        "push   $0x455aac\n\t"
-        "inc    %ebp\n\t"
-        "push   %ecx\n\t"
-        "call   *%edi\n\t"
-        "movl $0x406dc6,-4(%esp)\n\t"
-        "lea    0x30(%esp),%edx\n\t"
-        "add    $0x10,%esp\n\t"
-        "mov    0x786a48,%ecx\n\t"
-        "push   %ecx\n\t"
-        "push   $0x0\n\t"
-        "push   %edx\n\t"
-        "push   $0x455ac4\n\t"
-        "call   *%ebx\n\t"
-        "movl $0x406dde,-4(%esp)\n\t"
-        "mov    %al,0x17(%esp,%ebp,1)\n\t"
-        "cmp    $0x8,%ebp\n\t"
-        "jb .L406d8e\n\t"
-        "mov    0x10(%esp),%ebp\n\t"
-        "lea    0x0(,%esi,8),%ecx\n\t"
-        "mov    0x786a94,%edx\n\t"
-        "lea    0x10(%esp),%eax\n\t"
-        "add    %ecx,%edx\n\t"
-        "nop\n\t"
-        "mov    0x4(%eax),%eax\n\t"
-        "mov    %ebp,(%edx)\n\t"
-        "mov    %eax,0x4(%edx)\n\t"
-        "mov    0x786a90,%eax\n\t"
-        "add    %eax,%ecx\n\t"
-        "inc    %esi\n\t"
-        "mov    0x18(%esp),%edx\n\t"
-        "lea    0x18(%esp),%eax\n\t"
-        "mov    %edx,(%ecx)\n\t"
-        "cmp    $0xa,%esi\n\t"
-        "mov    0x4(%eax),%eax\n\t"
-        "mov    %eax,0x4(%ecx)\n\t"
-        "jl .L406d8c\n\t"
-        ".L406e28:\n\tmov    $0x1,%eax\n\t"
-        "pop    %ebp\n\t"
-        "pop    %edi\n\t"
-        "pop    %esi\n\t"
-        "pop    %ebx\n\t"
-        "add    $0x210,%esp\n\t"
-        "ret\n\t"
-    );
+    char buf[256];
+    int32_t r;
+    uint8_t *p1, *p2, *opt, *gs;
+
+    wsprintfA((char *)(uintptr_t)0x455648, S(0x455db4), MEM(int32_t, 0x52b8d8) + 0x41);          /* g_cdRoot */
+    INI_PATH = CALL(uint32_t, __cdecl, 0x405fc0, (uint32_t, uint32_t))(MEM(uint32_t, 0x52b8c0), 0x455da8);   /* Config_GetIniPath */
+    MEM(int32_t, 0x459618) = INI(0x455d94, 0x455d9c, 1);                                           /* FrameSkip */
+    MEM(int32_t, 0x459614) = INI(0x455d94, 0x455d8c, 0);                                           /* Shading */
+    GetPrivateProfileStringA(S(0x455d74), S(0x455d7c), S(0x455d88), buf, 0x100, (LPCSTR)(uintptr_t)INI_PATH);
+    MEM(int32_t, 0x459610) = (lstrcmpiA(buf, S(0x455d70)) == 0);                                    /* g_debugString */
+    GetPrivateProfileStringA(S(0x455d4c), S(0x455d5c), S(0x455d64), (LPSTR)(uintptr_t)0x786a50, 0x40, (LPCSTR)(uintptr_t)INI_PATH);
+    GetPrivateProfileStringA(S(0x455d4c), S(0x455d38), S(0x455d44), (LPSTR)(uintptr_t)0x786a00, 0x40, (LPCSTR)(uintptr_t)INI_PATH);
+    MEM(int32_t, 0x786a44) = INI(0x455d4c, 0x455d30, 0);                                           /* width  */
+    MEM(int32_t, 0x786a40) = INI(0x455d4c, 0x455d28, 0);                                           /* height */
+    if (MEM(int32_t, 0x786a40) < 0xf0 || MEM(int32_t, 0x786a40) > 0x1e0 || MEM(int32_t, 0x786a44) < 0x140 || MEM(int32_t, 0x786a44) > 0x280) {
+        MEM(int32_t, 0x786a44) = 0x280;
+        MEM(int32_t, 0x786a40) = 0x1e0;
+    }
+    MEM(int32_t, 0x786a9c) = INI(0x455d4c, 0x455d20, 0x10);                                        /* colour bits */
+    r = MEM(int32_t, 0x786a9c);
+    if (r != 8 && r != 0x10 && r != 0x18 && r != 0x20) MEM(int32_t, 0x786a9c) = 0x10;
+    MEM(int32_t, 0x786ab0) = INI(0x455d4c, 0x455d18, 1);                                           /* display mode */
+    if (MEM(int32_t, 0x786ab0) == 0) {
+        MEM(int32_t, 0x786a44) = 0x280;
+        MEM(int32_t, 0x786a40) = 0x1e0;
+        MEM(int32_t, 0x786a9c) = 0x10;
+    }
+    MEM(int32_t, 0x48f8b8) = INI(0x455d04, 0x455d14, 0);                                           /* g_padDevice[0] */
+    MEM(int32_t, 0x48f8bc) = INI(0x455d04, 0x455d00, 2);                                           /* g_padDevice[1] */
+
+    /* [KeyConfig] / [MouseConfig] / [PadConfig] / [StickConfig] / [SSMouseConfig] / [SSDeviceConfig] button maps (byte globals) */
+    G8(0x4d4290) = (uint8_t)INI(0x455cec, 0x455cf8, 17);
+    G8(0x4d4291) = (uint8_t)INI(0x455cec, 0x455ce4, 31);
+    G8(0x4d4292) = (uint8_t)INI(0x455cec, 0x455cdc, 30);
+    G8(0x4d4293) = (uint8_t)INI(0x455cec, 0x455cd4, 32);
+    G8(0x4d4294) = (uint8_t)INI(0x455cec, 0x455ccc, 47);
+    G8(0x4d4295) = (uint8_t)INI(0x455cec, 0x455cc0, 34);
+    G8(0x4d4296) = (uint8_t)INI(0x455cec, 0x455cb4, 35);
+    G8(0x4d4297) = (uint8_t)INI(0x455cec, 0x455cac, 57);
+    G8(0x4d4298) = (uint8_t)INI(0x455cec, 0x455ca4, 200);
+    G8(0x4d4299) = (uint8_t)INI(0x455cec, 0x455c9c, 208);
+    G8(0x4d429a) = (uint8_t)INI(0x455cec, 0x455c94, 203);
+    G8(0x4d429b) = (uint8_t)INI(0x455cec, 0x455c8c, 205);
+    G8(0x4d429c) = (uint8_t)INI(0x455cec, 0x455c84, 82);
+    G8(0x4d429d) = (uint8_t)INI(0x455cec, 0x455c78, 80);
+    G8(0x4d429e) = (uint8_t)INI(0x455cec, 0x455c6c, 81);
+    G8(0x4d429f) = (uint8_t)INI(0x455cec, 0x455c64, 28);
+    G8(0x4d4268) = (uint8_t)INI(0x455c50, 0x455c5c, 0);
+    G8(0x4d4269) = (uint8_t)INI(0x455c50, 0x455c48, 1);
+    G8(0x4d426a) = (uint8_t)INI(0x455c50, 0x455c40, 2);
+    G8(0x4d4278) = (uint8_t)INI(0x455c2c, 0x455c38, 0);
+    G8(0x4d4279) = (uint8_t)INI(0x455c2c, 0x455cb4, 2);
+    G8(0x4d427a) = (uint8_t)INI(0x455c2c, 0x455cc0, 1);
+    G8(0x4d427b) = (uint8_t)INI(0x455c2c, 0x455cac, 8);
+    G8(0x4d427c) = (uint8_t)INI(0x455c2c, 0x455c24, 0);
+    G8(0x4d427d) = (uint8_t)INI(0x455c2c, 0x455c6c, 2);
+    G8(0x4d427e) = (uint8_t)INI(0x455c2c, 0x455c78, 1);
+    G8(0x4d427f) = (uint8_t)INI(0x455c2c, 0x455c64, 8);
+    G8(0x4d4280) = (uint8_t)INI(0x455c18, 0x455c38, 0);
+    G8(0x4d4281) = (uint8_t)INI(0x455c18, 0x455cb4, 1);
+    G8(0x4d4282) = (uint8_t)INI(0x455c18, 0x455c10, 2);
+    G8(0x4d4283) = (uint8_t)INI(0x455c18, 0x455cac, 8);
+    G8(0x4d4284) = (uint8_t)INI(0x455c18, 0x455c24, 0);
+    G8(0x4d4285) = (uint8_t)INI(0x455c18, 0x455c6c, 1);
+    G8(0x4d4286) = (uint8_t)INI(0x455c18, 0x455c08, 2);
+    G8(0x4d4287) = (uint8_t)INI(0x455c18, 0x455c64, 8);
+    G8(0x4d4270) = (uint8_t)INI(0x455bf8, 0x455c38, 0);
+    G8(0x4d4271) = (uint8_t)INI(0x455bf8, 0x455cb4, 1);
+    G8(0x4d4272) = (uint8_t)INI(0x455bf8, 0x455c10, 2);
+    G8(0x4d4273) = (uint8_t)INI(0x455bf8, 0x455c24, 0);
+    G8(0x4d4274) = (uint8_t)INI(0x455bf8, 0x455c6c, 1);
+    G8(0x4d4275) = (uint8_t)INI(0x455bf8, 0x455c08, 2);
+    G8(0x4d4260) = (uint8_t)INI(0x455be8, 0x455c38, 0);
+    G8(0x4d4261) = (uint8_t)INI(0x455be8, 0x455cb4, 2);
+    G8(0x4d4262) = (uint8_t)INI(0x455be8, 0x455cc0, 1);
+    G8(0x4d4263) = (uint8_t)INI(0x455be8, 0x455c10, 2);
+    G8(0x4d4264) = (uint8_t)INI(0x455be8, 0x455c24, 0);
+    G8(0x4d4265) = (uint8_t)INI(0x455be8, 0x455c6c, 2);
+    G8(0x4d4266) = (uint8_t)INI(0x455be8, 0x455c78, 1);
+    G8(0x4d4267) = (uint8_t)INI(0x455be8, 0x455c08, 2);
+    /* [GameSetting] */
+    p1 = PTR(0x786aa8);
+    p2 = PTR(0x786aac);
+    p1[2] = (uint8_t)INI(0x455bd0, 0x455bdc, 9);                                                   /* 1PGunExt */
+    if (p1[2] > 0x1e) p1[2] = 9;
+    p2[2] = (uint8_t)INI(0x455bd0, 0x455bc4, 9);                                                   /* 2PGunExt */
+    if (p2[2] > 0x1e) p2[2] = 9;
+    gs = PTR(0x7869f0);
+    gs[0] = (uint8_t)INI(0x455bd0, 0x455bb8, 1);                                                   /* Difficulty 1..2 */
+    if ((int8_t)gs[0] > 2 || (int8_t)gs[0] < 1) gs[0] = 1;
+    gs[1] = (uint8_t)INI(0x455bd0, 0x455bac, 5);                                                   /* Continue 0..10 (10 = infinite = -1) */
+    if ((int8_t)gs[1] > 10 || (int8_t)gs[1] < 0) gs[1] = 5;
+    if (gs[1] == 10) gs[1] = 0xff;
+    gs[2] = (uint8_t)INI(0x455bd0, 0x455ba0, 0);                                                   /* SightOff */
+    if ((int8_t)gs[2] > 1) gs[2] = 0;
+    gs[3] = 0;
+    opt = PTR(0x786aa0);
+    opt[1] = 1;
+    opt[2] = 1;
+    opt[0] = (uint8_t)INI(0x455bd0, 0x455b98, 0);                                                  /* Extra 0..2 */
+    if ((int8_t)opt[0] < 0 || (int8_t)opt[0] > 2) opt[0] = 0;
+    opt[4] = 0;
+    opt[7] = (uint8_t)INI(0x455bd0, 0x455b90, 0);                                                  /* VC1Mode */
+    if ((int8_t)opt[7] < 0 || (int8_t)opt[7] > 1) opt[7] = 0;
+    opt[9] = (uint8_t)INI(0x455bd0, 0x455b84, 0);                                                  /* ClearCnt */
+    if (opt[0] == 0) {
+        opt[3] = 0;
+        opt[8] = 0;
+        MEM(uint8_t, 0x52b483) = 0;
+        MEM(int32_t, 0x455758) = 0;
+    } else {
+        opt[3] = (uint8_t)INI(0x455928, 0x455b7c, 0);                                              /* [Special] Mirror */
+        if ((int8_t)opt[3] < 0 || (int8_t)opt[3] > 1) opt[3] = 0;
+        opt[8] = (uint8_t)INI(0x455928, 0x455b74, 0);                                              /* BigHead */
+        if ((int8_t)opt[8] < 0 || (int8_t)opt[8] > 1) opt[8] = 0;
+        MEM(uint8_t, 0x52b483) = (uint8_t)INI(0x455928, 0x455b6c, 0);                              /* Random */
+        if (MEM(uint8_t, 0x52b483) > 1) MEM(uint8_t, 0x52b483) = 0;
+        MEM(int32_t, 0x455758) = INI(0x455928, 0x455b64, 0);                                       /* Single */
+        if (MEM(int32_t, 0x455758) < 0 || MEM(int32_t, 0x455758) > 1) MEM(int32_t, 0x455758) = 0;
+    }
+    if ((int8_t)opt[0] == 2) {                                                                     /* [Cheat] */
+        MEM(int32_t, 0x455760) = INI(0x4558fc, 0x455b60, 1);
+        if (MEM(int32_t, 0x455760) < 0 || MEM(int32_t, 0x455760) > 1) MEM(int32_t, 0x455760) = 1;
+        MEM(int32_t, 0x455750) = INI(0x4558fc, 0x455b54, 0);                                       /* GunSelect */
+        if (MEM(int32_t, 0x455750) < 0 || MEM(int32_t, 0x455750) > 1) MEM(int32_t, 0x455750) = 0;
+        MEM(int32_t, 0x45574c) = INI(0x4558fc, 0x455b48, 0);                                       /* ReloadType */
+        if (MEM(int32_t, 0x45574c) < 0 || MEM(int32_t, 0x45574c) > 1) MEM(int32_t, 0x45574c) = 0;
+        MEM(int32_t, 0x455754) = INI(0x4558fc, 0x455b3c, 1);                                       /* GunSpecial */
+        if (MEM(int32_t, 0x455754) < 0 || MEM(int32_t, 0x455754) > 1) MEM(int32_t, 0x455754) = 1;
+    } else {
+        MEM(int32_t, 0x455760) = 1;
+        MEM(int32_t, 0x455750) = 0;
+        MEM(int32_t, 0x45574c) = 0;
+        MEM(int32_t, 0x455754) = 1;
+    }
+    if (MEM(int32_t, 0x455760) == 0) {
+        opt[6] = (uint8_t)MEM(int32_t, 0x45574c) ^ 1;
+        opt[5] = (uint8_t)MEM(int32_t, 0x455750) ^ 1;
+        MEM(int32_t, 0x45575c) = MEM(int32_t, 0x455754);
+    } else {
+        opt[6] = 0;
+        opt[5] = 0;
+        MEM(int32_t, 0x45575c) = 1;
+    }
+    p1[1] = (uint8_t)INI(0x455bd0, 0x455b34, 4);                                                   /* 1PLife */
+    if (p1[1] > 9) p1[1] = 4;
+    p2[1] = (uint8_t)INI(0x455bd0, 0x455b2c, 4);                                                   /* 2PLife */
+    if (p2[1] > 9) p2[1] = 4;
+    /* defaults shared by both players */
+    p2[3] = 3;           p1[3] = p2[3];
+    U16(p2, 4) = 0x400;  U16(p1, 4) = U16(p2, 4);
+    U16(p2, 8) = 0x100;  U16(p1, 8) = U16(p2, 8);
+    U16(p2, 6) = 0x200;  U16(p1, 6) = U16(p2, 6);
+    U16(p2, 10) = 0x2d;  U16(p1, 10) = U16(p2, 10);
+    U16(p2, 12) = 7;     U16(p1, 12) = U16(p2, 12);
+
+    /* [BookKeep] */
+    re_Config_ReadBookKeep(PTR(0x786a98), (LPCSTR)(uintptr_t)INI_PATH, S(0x455b10), 0x455b1c, 4);        /* NumberOfGame */
+    re_Config_ReadBookKeep(PTR(0x786a98) + 4, (LPCSTR)(uintptr_t)INI_PATH, S(0x455b10), 0x455b00, 4);    /* TotalGameTime */
+    re_Config_ReadBookKeep(PTR(0x786a98) + 0xc, (LPCSTR)(uintptr_t)INI_PATH, S(0x455b10), 0x455af0, 4);  /* LongestGameTime */
+    re_Config_ReadBookKeep(PTR(0x786a98) + 0x10, (LPCSTR)(uintptr_t)INI_PATH, S(0x455b10), 0x455adc, 4); /* ShortestGameTime */
+    re_Config_ReadBookKeep(PTR(0x786a98) + 0x14, (LPCSTR)(uintptr_t)INI_PATH, S(0x455b10), 0x455ad4, 4); /* Games */
+    U16(PTR(0x786a98), 0x18) = 0;
+    U16(PTR(0x786a98), 0x1a) = 0;
+    U32(PTR(0x786a98), 8) = 0;
+
+    /* [VC1/VC2 tables]: 10 rows of 8 bytes for each of the two games; built-in defaults unless "VC10_4" is set */
+    if ((INI(0x455ac4, 0x455acc, 0) & 0xff) == 0) {
+        int off = 0;
+        do {                                       /* two 8-byte copies per step: 0x455890 -> *0x786a90, 0x455840 -> *0x786a94 */
+            memcpy(PTR(0x786a90) + off, (const void *)(uintptr_t)(0x455890 + off), 8);
+            memcpy(PTR(0x786a94) + off, (const void *)(uintptr_t)(0x455840 + off), 8);
+            off += 8;
+        } while (off < 0x50);
+    } else {
+        int row = 0;
+        do {
+            uint8_t v1[8], v2[8];
+            uint32_t col = 0;
+            do {
+                wsprintfA(buf, S(0x455ab8), row, col);                                             /* "VC1_%d_%d" */
+                v1[col] = (uint8_t)GetPrivateProfileIntA(S(0x455ac4), buf, 0, (LPCSTR)(uintptr_t)INI_PATH);
+                wsprintfA(buf, S(0x455aac), row, col);                                             /* "VC2_%d_%d" */
+                v2[col] = (uint8_t)GetPrivateProfileIntA(S(0x455ac4), buf, 0, (LPCSTR)(uintptr_t)INI_PATH);
+                col++;
+            } while (col < 8);
+            memcpy(PTR(0x786a94) + row * 8, v1, 8);
+            memcpy(PTR(0x786a90) + row * 8, v2, 8);
+            row++;
+        } while (row < 10);
+    }
+    return 1;
 }
 
-/* verbatim port of the original at 0x00406e40 */
-__attribute__((naked)) void re_Config_ReadBookKeep(void)
+/* 0x406e40 Config_ReadBookKeep(dest, ini, section, key, count): dest[i] = GetPrivateProfileInt(section, wsprintf(fmt 0x455dc0, key, i), 0, ini). */
+LEAF void __cdecl re_Config_ReadBookKeep(uint8_t *dest, LPCSTR ini, LPCSTR section, uint32_t key, int32_t count)
 {
-    __asm__ volatile(
-        "mov    0x14(%esp),%eax\n\t"
-        "sub    $0x100,%esp\n\t"
-        "push   %ebx\n\t"
-        "push   %esi\n\t"
-        "push   %edi\n\t"
-        "push   %ebp\n\t"
-        "xor    %ebp,%ebp\n\t"
-        "cmp    %ebp,%eax\n\t"
-        "jle .L406ea4\n\t"
-        "mov    0x114(%esp),%esi\n\t"
-        "mov    0x118(%esp),%edi\n\t"
-        "mov    0x11c(%esp),%ebx\n\t"
-        ".L406e69:\n\tmov    0x120(%esp),%eax\n\t"
-        "push   %ebp\n\t"
-        "lea    0x14(%esp),%ecx\n\t"
-        "push   %eax\n\t"
-        "push   $0x455dc0\n\t"
-        "inc    %ebp\n\t"
-        "push   %ecx\n\t"
-        "call   *0x807458\n\t"
-        "movl $0x406e83,-4(%esp)\n\t"
-        "lea    0x20(%esp),%ecx\n\t"
-        "add    $0x10,%esp\n\t"
-        "push   %edi\n\t"
-        "push   $0x0\n\t"
-        "push   %ecx\n\t"
-        "push   %ebx\n\t"
-        "call   *0x8072f8\n\t"
-        "movl $0x406e95,-4(%esp)\n\t"
-        "mov    0x124(%esp),%ecx\n\t"
-        "mov    %al,-0x1(%esi,%ebp,1)\n\t"
-        "cmp    %ecx,%ebp\n\t"
-        "jl .L406e69\n\t"
-        ".L406ea4:\n\tpop    %ebp\n\t"
-        "pop    %edi\n\t"
-        "pop    %esi\n\t"
-        "pop    %ebx\n\t"
-        "add    $0x100,%esp\n\t"
-        "ret\n\t"
-    );
+    char buf[0x100];
+    for (int32_t i = 0; i < count; i++) {
+        wsprintfA(buf, (LPCSTR)0x455dc0, key, i);
+        dest[i] = (uint8_t)GetPrivateProfileIntA(section, buf, 0, ini);
+    }
 }
+
+#define CURSOR(x, y, c)  CALL(void, __cdecl, 0x429900, (int32_t, int32_t, int32_t))(x, y, c)
+#define SHOW(a, n)       CALL(void, __cdecl, 0x429a20, (uint32_t, int32_t))(a, n)
+#define CLEAR()          C0(0x429ac0)
+#define PRINT(v)         CALL(void, __cdecl, 0x429c30, (uint32_t, uint32_t, uint32_t))(0x4578f0, (uint32_t)(v), 0x46cbf0)
 
 /* verbatim port of the original at 0x00414160 */
 __attribute__((naked)) void re_Result_DrawPlayerStats414160(void)
@@ -1454,81 +575,30 @@ __attribute__((naked)) void re_Hud_AllUpdate(void)
     );
 }
 
-/* verbatim port of the original at 0x00421a10 */
-__attribute__((naked)) void re_Obj_ClampPos_A(void)
+/* 0x421a10 Obj_ClampPos_A(e): keep the object's x/z near its anchor.  Stage 7: x clamped to anchor(+0x98) +- K608 and z to
+ * anchor(+0xa0) +- K608 (compares in extended precision, stores rounded).  Otherwise x is clamped by raw float bits to
+ * [0x4059999a, 0x40933333], and +0x24 is set to -2.67 when t = z + K688 (negated when t <= K604, as a float) has bits > 2.0f. */
+LEAF void __cdecl re_Obj_ClampPos_A(uint8_t *e)
 {
-    __asm__ volatile(
-        "mov    0x4(%esp),%ecx\n\t"
-        "sub    $0x4,%esp\n\t"
-        "mov    0x4cf164,%eax\n\t"
-        "cmpw   $0x7,0x18(%eax)\n\t"
-        "jne .L421ac7\n\t"
-        "flds   0x98(%ecx)\n\t"
-        "fadds  0x44d608\n\t"
-        "fcoms  0x8c(%ecx)\n\t"
-        "fstps  0x0(%esp)\n\t"
-        "fnstsw %ax\n\t"
-        "test   $0x1,%ah\n\t"
-        "je .L421a4e\n\t"
-        "mov    0x0(%esp),%eax\n\t"
-        "mov    %eax,0x8c(%ecx)\n\t"
-        ".L421a4e:\n\tflds   0x98(%ecx)\n\t"
-        "fsubs  0x44d608\n\t"
-        "fcoms  0x8c(%ecx)\n\t"
-        "fstps  0x0(%esp)\n\t"
-        "fnstsw %ax\n\t"
-        "test   $0x41,%ah\n\t"
-        "jne .L421a75\n\t"
-        "mov    0x0(%esp),%eax\n\t"
-        "mov    %eax,0x8c(%ecx)\n\t"
-        ".L421a75:\n\tflds   0xa0(%ecx)\n\t"
-        "fadds  0x44d608\n\t"
-        "fcoms  0x94(%ecx)\n\t"
-        "fstps  0x0(%esp)\n\t"
-        "fnstsw %ax\n\t"
-        "test   $0x1,%ah\n\t"
-        "je .L421a9c\n\t"
-        "mov    0x0(%esp),%eax\n\t"
-        "mov    %eax,0x94(%ecx)\n\t"
-        ".L421a9c:\n\tflds   0xa0(%ecx)\n\t"
-        "fsubs  0x44d608\n\t"
-        "fcoms  0x94(%ecx)\n\t"
-        "fstps  0x0(%esp)\n\t"
-        "fnstsw %ax\n\t"
-        "test   $0x41,%ah\n\t"
-        "jne .L421b38\n\t"
-        "mov    0x0(%esp),%eax\n\t"
-        "mov    %eax,0x94(%ecx)\n\t"
-        "add    $0x4,%esp\n\t"
-        "ret\n\t"
-        ".L421ac7:\n\tmov    0x8c(%ecx),%eax\n\t"
-        "cmp    $0x4059999a,%eax\n\t"
-        "jge .L421ade\n\t"
-        "movl   $0x4059999a,0x8c(%ecx)\n\t"
-        ".L421ade:\n\tmov    0x8c(%ecx),%eax\n\t"
-        "cmp    $0x40933333,%eax\n\t"
-        "jle .L421af5\n\t"
-        "movl   $0x40933333,0x8c(%ecx)\n\t"
-        ".L421af5:\n\tflds   0x94(%ecx)\n\t"
-        "fadds  0x44d688\n\t"
-        "fcoms  0x44d604\n\t"
-        "fstps  0x0(%esp)\n\t"
-        "fnstsw %ax\n\t"
-        "test   $0x41,%ah\n\t"
-        "jne .L421b1c\n\t"
-        "mov    0x0(%esp),%eax\n\t"
-        "mov    %eax,0x0(%esp)\n\t"
-        "jmp .L421b26\n\t"
-        ".L421b1c:\n\tflds   0x0(%esp)\n\t"
-        "fchs\n\t"
-        "fstps  0x0(%esp)\n\t"
-        ".L421b26:\n\tmov    0x0(%esp),%eax\n\t"
-        "cmp    $0x40000000,%eax\n\t"
-        "jle .L421b38\n\t"
-        "movl   $0xc02ae148,0x24(%ecx)\n\t"
-        ".L421b38:\n\tadd    $0x4,%esp\n\t"
-        "ret\n\t"
-    );
+    if (U16(MEM(uint8_t *, 0x4cf164), 0x18) == 7) {
+        long double t, k = KF(0x44d608);
+        t = (long double)F32(e, 0x98) + k;
+        if (t < (long double)F32(e, 0x8c)) F32(e, 0x8c) = (float)t;
+        t = (long double)F32(e, 0x98) - k;
+        if (t > (long double)F32(e, 0x8c)) F32(e, 0x8c) = (float)t;
+        t = (long double)F32(e, 0xa0) + k;
+        if (t < (long double)F32(e, 0x94)) F32(e, 0x94) = (float)t;
+        t = (long double)F32(e, 0xa0) - k;
+        if (t > (long double)F32(e, 0x94)) F32(e, 0x94) = (float)t;
+    } else {
+        if ((int32_t)U32(e, 0x8c) < 0x4059999a) U32(e, 0x8c) = 0x4059999a;
+        if ((int32_t)U32(e, 0x8c) > 0x40933333) U32(e, 0x8c) = 0x40933333;
+        long double t = (long double)F32(e, 0x94) + (long double)KF(0x44d688);
+        float r = (float)t;
+        if (t <= (long double)KF(0x44d604)) r = -r;
+        union { float f; int32_t i; } u = { r };
+        if (u.i > 0x40000000) U32(e, 0x24) = 0xc02ae148;
+    }
 }
 
 /* verbatim port of the original at 0x0041f090 */
@@ -1554,21 +624,9 @@ __attribute__((naked)) void re_Obj_Init41f090(void)
     );
 }
 
-/* verbatim port of the original at 0x0041f1e0 */
-__attribute__((naked)) void re_Obj_Init41f1e0(void)
+/* 0x41f1e0: body 0x46a2e8 -> state 0x41f210. */
+LEAF void __cdecl re_Obj_Init41f1e0(uint8_t *o)
 {
-    __asm__ volatile(
-        "push   %esi\n\t"
-        "push   $0x46a2e8\n\t"
-        "mov    0xc(%esp),%esi\n\t"
-        "lea    0x730(%esi),%eax\n\t"
-        "push   %eax\n\t"
-        "push   %esi\n\t"
-        "call *fx3_404560\n\t"
-        "movl $0x41f1f7,-4(%esp)\n\t"
-        "add    $0xc,%esp\n\t"
-        "movl   $0x41f210,0x38(%esi)\n\t"
-        "pop    %esi\n\t"
-        "ret\n\t"
-    );
+    CALL(void, __cdecl, 0x404560, (void *, void *, uint32_t))(o, o + 0x730, 0x46a2e8);
+    U32(o, 0x38) = 0x41f210;
 }
