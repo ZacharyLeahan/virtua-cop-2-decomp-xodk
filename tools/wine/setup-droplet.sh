@@ -5,6 +5,8 @@ set -e
 GAME=${GAME:-/work/game}
 export WINEPREFIX=${WINEPREFIX:-/work/wine/prefix} WINEARCH=win32 WINEDEBUG=-all
 dpkg --add-architecture i386 2>/dev/null || true
+apt-get update >/dev/null   # needed after adding i386, or wine32:i386 is "not found"
+apt-get install -y mingw-w64 cmake ninja-build python3 rsync >/dev/null
 apt-get install -y wine wine32:i386 xvfb xdotool ffmpeg imagemagick x11-apps >/dev/null
 mkdir -p "$(dirname "$WINEPREFIX")"
 xvfb-run -a wineboot -i
@@ -17,5 +19,6 @@ xvfb-run -a wine reg add 'HKCU\Software\Wine\Drives' /v 'd:' /d cdrom /f
 rm -rf "$WINEPREFIX/drive_c/vcop2"; cp -r "$GAME/VCOP2" "$WINEPREFIX/drive_c/vcop2"
 chmod -R u+w "$WINEPREFIX/drive_c/vcop2"
 # --- install the helper scripts next to the prefix; run.sh writes/edits vcop2.ini (it lives in C:\vcop2\PROJECT, created by the game on first run)
+WINEPREFIX=$WINEPREFIX wineserver -w   # let wine flush the registry before the prefix is copied (setup-lanes.sh)
 mkdir -p /work/wine; cp "$(dirname "$0")"/{run,play,click,keys,fps}.sh /work/wine/; chmod +x /work/wine/*.sh
 echo "setup done. Run: /work/wine/run.sh [dd|d3d] [shot.png]   or   /work/wine/play.sh dd /work/wine/out"
