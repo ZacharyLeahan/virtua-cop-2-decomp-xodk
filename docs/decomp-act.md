@@ -296,3 +296,4 @@ states 0x41e9c0, 0x41edc0 (stale k.y slot, naked entry), 0x42edf0, 0x42f160, 0x4
 
 - unv-b4: Ghidra's decompile of netplay waiters 0x42cf50/0x42d020 is wrong (it shows a bare loop); the disassembly returns 1/0 for msg type 0x23/0x24 (0x42cf50) or buf[2] for type 0x22 (0x42d020), and the recv buffer is the same stack buffer as the sent message.
 - unv-b4: 0x427841 is a jump-table case body of 0x427810 (Ghidra "unaff_ESI" split), not an entry. 0x42c5d0 and 0x42cdf0 end in tail jumps (0x418ad0, 0x42d240).
+- unv-b5 (UNVERIFIED): 0x433270/0x4332c0 are replaced by the harness' own input.c in record/replay, so the C bodies are named `*Native` (hook name must not clash). Script commands read `ctx+4` as a live cursor; "started" is ctx+0x44 bit 7. In 0x43a140 the 3rd arg of 0x41bab0 keeps the upper 3 bytes of the object flag word (eax after `dec al`).

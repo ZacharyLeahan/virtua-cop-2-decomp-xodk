@@ -1702,3 +1702,28 @@ address,kind,name,comment,module
 0x004302a0,func,StageObj_PickupFade,"U: unv-b4 UNVERIFIED pickup object never spawned",ppj2dd
 0x004302d0,func,StageObj_PopEffect,"U: unv-b4 UNVERIFIED pickup pop effect, never reached",ppj2dd
 0x00431410,func,StageObj_SpawnDebris,"U: unv-b4 UNVERIFIED debris spawn on hit, never reached",ppj2dd
+0x00433270,func,DInput_PollKeyboardNative,"U: unv-b5 UNVERIFIED DirectInput keyboard poll (portable body; harness replaces it), no recording reaches it",ppj2dd
+0x004332c0,func,DInput_PollMouseNative,"U: unv-b5 UNVERIFIED DirectInput mouse poll, no recording reaches it",ppj2dd
+0x004354e0,func,DevChoice_FindN,"U: unv-b5 UNVERIFIED is device byte among first n of 0x4ced90, no recording reaches it",ppj2dd
+0x00435bd0,func,DevChoice_FindN2,"U: unv-b5 UNVERIFIED same as DevChoice_FindN, no recording reaches it",ppj2dd
+0x00436040,func,DevChoice_Find2,"U: unv-b5 UNVERIFIED device byte among first 2 choices, no recording reaches it",ppj2dd
+0x004364f0,func,DevChoice_Find3,"U: unv-b5 UNVERIFIED device byte among first 3 choices, no recording reaches it",ppj2dd
+0x00436b20,func,ScriptCmd_SetWord36c,"U: unv-b5 UNVERIFIED track-script: obj word 0x36c = cmd dword 8, no recording reaches it",ppj2dd
+0x00436b40,func,ScriptCmd_SetVelFromAngles,"U: unv-b5 UNVERIFIED track-script: xz velocity from object angles, no recording reaches it",ppj2dd
+0x00436bd0,func,ScriptCmd_MoveDirUntilDist,"U: unv-b5 UNVERIFIED track-script: move in dir until xz distance, no recording reaches it",ppj2dd
+0x00436ce0,func,ScriptCmd_WaitFrames,"U: unv-b5 UNVERIFIED track-script: wait n frames, no recording reaches it",ppj2dd
+0x00436d20,func,ScriptCmd_WaitDist,"U: unv-b5 UNVERIFIED track-script: wait until moved distance, no recording reaches it",ppj2dd
+0x00436da0,func,ScriptCmd_WaitStageTimer,"U: unv-b5 UNVERIFIED track-script: wait for stage timer, no recording reaches it",ppj2dd
+0x00436e20,func,Flag_ClearBit7,"U: unv-b5 UNVERIFIED clear bit 7 of dword, no recording reaches it",ppj2dd
+0x00437b20,func,Misc_SetWord4d01fc,"U: unv-b5 UNVERIFIED store word to 0x4d01fc, no recording reaches it",ppj2dd
+0x004389f0,func,Snd_PlayDupByCode,"U: unv-b5 UNVERIFIED DirectSound duplicate-buffer play by code, no recording reaches it",ppj2dd
+0x00438b60,func,Snd_ReleaseSlot,"U: unv-b5 UNVERIFIED stop+release DirectSound slot, no recording reaches it",ppj2dd
+0x00438c20,func,Snd_ReleaseSlotsByTag,"U: unv-b5 UNVERIFIED release slots with tag, no recording reaches it",ppj2dd
+0x00438c60,func,Snd_ReleaseSlotsByGroup,"U: unv-b5 UNVERIFIED release slots with group, no recording reaches it",ppj2dd
+0x0043a0b0,func,StageObj_TimedFall_Init,"U: unv-b5 UNVERIFIED timed stage object init, no recording reaches it",ppj2dd
+0x0043a140,func,StageObj_TimedFall_Run,"U: unv-b5 UNVERIFIED timed stage object state machine, no recording reaches it",ppj2dd
+0x0043a570,func,Menu_SlideA_Start,"U: unv-b5 UNVERIFIED menu sprite slide start, no recording reaches it",ppj2dd
+0x0043a5a0,func,Menu_SlideA_Step,"U: unv-b5 UNVERIFIED menu sprite slide step, no recording reaches it",ppj2dd
+0x0043a670,func,Menu_SlideB_Start,"U: unv-b5 UNVERIFIED menu sprite slide-out start, no recording reaches it",ppj2dd
+0x0043a6a0,func,Menu_SlideB_Step,"U: unv-b5 UNVERIFIED menu sprite slide-out step, no recording reaches it",ppj2dd
+0x0043a7c0,func,Pad_ButtonsToBits,"U: unv-b5 UNVERIFIED pad word to direction/button bits, no recording reaches it",ppj2dd

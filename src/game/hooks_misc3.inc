@@ -359,3 +359,28 @@ HOOK(0x0043f160, Obj_Init43f160, 0)             /* misc_b56.c */
 /* HOOK(0x004302a0, StageObj_PickupFade, 0) */  /* misc_unv_b4.c UNVERIFIED: unreachable by any recording (pickup object never spawned) */
 /* HOOK(0x004302d0, StageObj_PopEffect, 0) */  /* misc_unv_b4.c UNVERIFIED: unreachable by any recording (pickup pop effect, never reached) */
 /* HOOK(0x00431410, StageObj_SpawnDebris, 0) */  /* misc_unv_b4.c UNVERIFIED: unreachable by any recording (debris spawn on hit, never reached) */
+/* HOOK(0x00433270, DInput_PollKeyboardNative, 0) */  /* misc_unv_b5.c UNVERIFIED: unreachable by any recording (harness input.c replaces the poll in record/replay) */
+/* HOOK(0x004332c0, DInput_PollMouseNative, 0) */  /* misc_unv_b5.c UNVERIFIED: unreachable by any recording (harness input.c replaces the poll in record/replay) */
+/* HOOK(0x004354e0, DevChoice_FindN, 0) */  /* misc_unv_b5.c UNVERIFIED: unreachable by any recording (Device Select path never taken) */
+/* HOOK(0x00435bd0, DevChoice_FindN2, 0) */  /* misc_unv_b5.c UNVERIFIED: unreachable by any recording (Device Select path never taken) */
+/* HOOK(0x00436040, DevChoice_Find2, 0) */  /* misc_unv_b5.c UNVERIFIED: unreachable by any recording (Device Select path never taken) */
+/* HOOK(0x004364f0, DevChoice_Find3, 0) */  /* misc_unv_b5.c UNVERIFIED: unreachable by any recording (Device Select path never taken) */
+/* HOOK(0x00436b20, ScriptCmd_SetWord36c, 0) */  /* misc_unv_b5.c UNVERIFIED: unreachable by any recording (track-script command never run) */
+/* HOOK(0x00436b40, ScriptCmd_SetVelFromAngles, 0) */  /* misc_unv_b5.c UNVERIFIED: unreachable by any recording (track-script command never run) */
+/* HOOK(0x00436bd0, ScriptCmd_MoveDirUntilDist, 0) */  /* misc_unv_b5.c UNVERIFIED: unreachable by any recording (track-script command never run) */
+/* HOOK(0x00436ce0, ScriptCmd_WaitFrames, 0) */  /* misc_unv_b5.c UNVERIFIED: unreachable by any recording (track-script command never run) */
+/* HOOK(0x00436d20, ScriptCmd_WaitDist, 0) */  /* misc_unv_b5.c UNVERIFIED: unreachable by any recording (track-script command never run) */
+/* HOOK(0x00436da0, ScriptCmd_WaitStageTimer, 0) */  /* misc_unv_b5.c UNVERIFIED: unreachable by any recording (track-script command never run) */
+/* HOOK(0x00436e20, Flag_ClearBit7, 0) */  /* misc_unv_b5.c UNVERIFIED: unreachable by any recording (never called) */
+/* HOOK(0x00437b20, Misc_SetWord4d01fc, 0) */  /* misc_unv_b5.c UNVERIFIED: unreachable by any recording (never called) */
+/* HOOK(0x004389f0, Snd_PlayDupByCode, 0) */  /* misc_unv_b5.c UNVERIFIED: unreachable by any recording (no DirectSound in the Wine runs) */
+/* HOOK(0x00438b60, Snd_ReleaseSlot, 0) */  /* misc_unv_b5.c UNVERIFIED: unreachable by any recording (no DirectSound in the Wine runs) */
+/* HOOK(0x00438c20, Snd_ReleaseSlotsByTag, 0) */  /* misc_unv_b5.c UNVERIFIED: unreachable by any recording (no DirectSound in the Wine runs) */
+/* HOOK(0x00438c60, Snd_ReleaseSlotsByGroup, 0) */  /* misc_unv_b5.c UNVERIFIED: unreachable by any recording (no DirectSound in the Wine runs) */
+/* HOOK(0x0043a0b0, StageObj_TimedFall_Init, 0) */  /* misc_unv_b5.c UNVERIFIED: unreachable by any recording (object never spawned) */
+/* HOOK(0x0043a140, StageObj_TimedFall_Run, 0) */  /* misc_unv_b5.c UNVERIFIED: unreachable by any recording (object never spawned) */
+/* HOOK(0x0043a570, Menu_SlideA_Start, 0) */  /* misc_unv_b5.c UNVERIFIED: unreachable by any recording (menu slide never started) */
+/* HOOK(0x0043a5a0, Menu_SlideA_Step, 0) */  /* misc_unv_b5.c UNVERIFIED: unreachable by any recording (menu slide never started) */
+/* HOOK(0x0043a670, Menu_SlideB_Start, 0) */  /* misc_unv_b5.c UNVERIFIED: unreachable by any recording (menu slide never started) */
+/* HOOK(0x0043a6a0, Menu_SlideB_Step, 0) */  /* misc_unv_b5.c UNVERIFIED: unreachable by any recording (menu slide never started) */
+/* HOOK(0x0043a7c0, Pad_ButtonsToBits, 0) */  /* misc_unv_b5.c UNVERIFIED: unreachable by any recording (pad record decode never reached) */
