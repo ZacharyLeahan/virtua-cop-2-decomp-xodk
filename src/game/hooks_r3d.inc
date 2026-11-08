@@ -87,11 +87,6 @@ HOOK(0x00446270, Game_ResetStageCtx, 0)             /* frame.c */
 HOOK(0x00446290, Game_FrameCallback, 0)             /* frame.c */
 HOOK(0x004462b0, Game_CopyBlock4929f0, 0)           /* frame.c */
 HOOK(0x004462d0, Game_ClearTable4cf170, 0)          /* frame.c */
-#if 0
-HOOK(0x00404090, Hud_DrawTableSprite, 0)            /* r3d_sprite.c */
-HOOK(0x004040c0, Hud_DrawPortIcon, 0)               /* r3d_sprite.c */
-HOOK(0x00404100, Hud_DrawSpritePair, 0)             /* r3d_sprite.c */
-HOOK(0x00404140, Hud_DrawSpriteAt, 0)               /* r3d_sprite.c */
 HOOK(0x00429020, Actor_FaceCamera, 0)               /* camera.c */
 HOOK(0x00429790, Camera_UpdateNoRail, 0)            /* camera.c */
 HOOK(0x004297e0, Camera_Refresh, 0)                 /* camera.c */
@@ -100,6 +95,11 @@ HOOK(0x004422b0, R3d_DrawObjectAlt, 0)              /* r3d_proj.c */
 HOOK(0x00444310, R3d_PolyShade, 0)                  /* r3d_model.c */
 HOOK(0x00445d00, R3d_ProjectToSaturn, 0)            /* r3d_sprite.c */
 HOOK(0x00445dd0, R3d_DrawModelAlt, 0)               /* r3d_model.c */
+#if 0
+HOOK(0x00404090, Hud_DrawTableSprite, 0)            /* r3d_sprite.c */
+HOOK(0x004040c0, Hud_DrawPortIcon, 0)               /* r3d_sprite.c */
+HOOK(0x00404100, Hud_DrawSpritePair, 0)             /* r3d_sprite.c */
+HOOK(0x00404140, Hud_DrawSpriteAt, 0)               /* r3d_sprite.c */
 HOOK(0x004059f0, Opt_InitRadios3, 0)                /* math_misc.c */
 HOOK(0x00405ca0, Dlg_FillCombo, 0)                  /* math_misc.c */
 HOOK(0x00405e30, Opt_InitRadios2, 0)                /* math_misc.c */

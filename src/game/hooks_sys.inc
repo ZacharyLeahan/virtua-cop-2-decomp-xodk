@@ -110,9 +110,9 @@ HOOK(0x00424750, Arc_NameEntrySetup, 0)            /* mode_arcade.c */
 HOOK(0x004247b0, Arc_NameEntryTick, 0)             /* mode_arcade.c */
 HOOK(0x00417db0, Arc_RankInit, 0)                  /* mode_arcade.c */
 HOOK(0x00417f50, Arc_RankTick, 0)                  /* mode_arcade.c */
-// HOOK(0x00446e70, File_MapWhole, 0)                  /* loaders_mids.c */
-// HOOK(0x00446fd0, Mids_Parse, 0)                     /* loaders_mids.c */
+HOOK(0x00446e70, File_MapWhole, 0)                  /* loaders_mids.c */
+HOOK(0x00446fd0, Mids_Parse, 0)                     /* loaders_mids.c */
 // HOOK(0x004471d0, Mids_ConvertBlock, 0)              /* loaders_mids.c */
-// HOOK(0x004472d0, Mids_Free, 0)                      /* loaders_mids.c */
+HOOK(0x004472d0, Mids_Free, 0)                      /* loaders_mids.c */
 // HOOK(0x00437ff0, Snd_LoadWvp, 0)                    /* loaders_wvp.c (UNVERIFIED beyond the no-DirectSound early-out) */
 HOOK(0x0040c8c0, Input_PortAttract, 0)              /* input_decode.c */
