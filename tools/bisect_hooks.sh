@@ -8,7 +8,7 @@ REC=$1; MAX=$2
 : "${M1_ROOT:=/work/lane-sys}" "${M1_DISPLAY:=:94}"; export M1_ROOT M1_DISPLAY
 . "$(dirname "$0")/m1/env.sh"
 G=$REPO/src/game
-hooklist() { awk '/^#if 0/{skip=1} /^#endif/{skip=0} !skip && /^HOOK\(0x[0-9a-fA-F]*, *[A-Za-z0-9_]*, *0\)/{sub(/^HOOK\(0x[0-9a-fA-F]*, */,""); sub(/,.*/,""); print}' "$@"; }
+hooklist() { awk '/^#if 0/{skip=1} /^#endif/{skip=0} !skip && /^HOOK\(0x[0-9a-fA-F]*, *[A-Za-z0-9_]* *, *0\)/{sub(/^HOOK\(0x[0-9a-fA-F]*, */,""); sub(/ *,.*/,""); print}' "$@"; }
 ALL=$(if [ $# -ge 3 ]; then cat "$3"; else hooklist "$G/hooks.inc" "$G"/hooks_*.inc; fi)
 IN=$M1_ROOT/recordings/$REC/input.vc2i
 B=$M1_ROOT/bisect/base-$REC-$MAX; mkdir -p "$M1_ROOT/bisect"

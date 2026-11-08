@@ -12,7 +12,7 @@
 export M1_ROOT M1_DISPLAY
 . "$(dirname "$0")/../m1/env.sh"
 HOOKS=$1; shift
-hooklist() { awk '/^#if 0/{skip=1} /^#endif/{skip=0} !skip && /^HOOK\(0x[0-9a-fA-F]*, *[A-Za-z0-9_]*, *0\)/{sub(/^HOOK\(0x[0-9a-fA-F]*, */,""); sub(/,.*/,""); print}' "$@" | paste -sd,; }
+hooklist() { awk '/^#if 0/{skip=1} /^#endif/{skip=0} !skip && /^HOOK\(0x[0-9a-fA-F]*, *[A-Za-z0-9_]* *, *0\)/{sub(/^HOOK\(0x[0-9a-fA-F]*, */,""); sub(/ *,.*/,""); print}' "$@" | paste -sd,; }
 G=$REPO/src/game
 [ "$HOOKS" = ACT ] && HOOKS=$(hooklist "$G/hooks_act.inc")
 [ "$HOOKS" = all ] && HOOKS=$(hooklist "$G/hooks.inc" "$G"/hooks_*.inc)   # every lane file, incl. hooks_misc.inc
