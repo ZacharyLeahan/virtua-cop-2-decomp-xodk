@@ -8,6 +8,8 @@
 #include <string.h>
 
 Vc2Config g_re;
+void re_wmcmd_init(void);   /* wmcmd.c: window-message injection (replay only) */
+void re_wmcmd_tick(void);
 uint32_t g_reTick;
 
 static HANDLE g_logFile = INVALID_HANDLE_VALUE;
@@ -107,6 +109,7 @@ static void load_config(void)
         for (char *q = buf; *q; q++) if (*q == '\r' || *q == '\n') *q = ',';
         memcpy(g_re.hooks, buf, got + 1);
     }
+    cfg_str("POKES", "", g_re.pokes, sizeof g_re.pokes);
     cfg_str("OUT", exe, g_re.out_dir, sizeof g_re.out_dir);
     char def[MAX_PATH];
     snprintf(def, sizeof def, "%s\\input.vc2i", g_re.out_dir);
@@ -149,6 +152,8 @@ static void init(void)
     if (g_re.det_heap) re_arena_init();
     if (g_re.fixed_step) re_clock_init();
     if (g_re.mode != MODE_OFF) re_input_init();
+    re_wmcmd_init();
+    re_poke_init();
     if (g_re.hash) re_hash_init();
     if (g_re.draw_hash) re_draw_init();
     else if (g_re.hash) {
@@ -174,6 +179,7 @@ void re_on_tick_end(void)
     if (g_re.hash) re_hash_tick();
     if (g_re.draw_hash) re_draw_tick();
     re_cov_tick();
+    re_wmcmd_tick();   /* replay-only; no wmcmd.txt = no-op */
     {   /* live mode timeline in vc2re.log (handy while recording) */
         static int lastMode = -1;
         if (g_gameMode != lastMode) { lastMode = g_gameMode; re_log("game mode %#x at tick %u", g_gameMode, g_reTick); }

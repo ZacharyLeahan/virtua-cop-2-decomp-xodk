@@ -65,6 +65,7 @@ Keys in `vc2re.ini` `[vc2re]` next to the exe, or the env var `VC2RE_<KEY>`, whi
 | `MAXTICKS` | 0 | exit after N ticks (replay also exits when the input runs out) |
 | (crash) | | in record/replay an unhandled exception is logged as `CRASH ... during tick N` and the process exits 4; `replay_diff.py` reports the early end as a divergence |
 | `DUMPTICK` | 0 | write the full state `dump_N.bin` after tick N |
+| `POKES` | (side file) | memory pokes file (see "Memory pokes"); default `pokes.txt` beside the input file, `none` = off |
 | `OUT`, `INPUT`, `EXCLUDE` | | output dir, input file (`OUT\input.vc2i`), exclusion list (`vc2re_exclude.txt` beside the exe) |
 
 **Use the ini, not env vars, for any runs you compare.** `launch.sh` does this for you; see §4.
@@ -96,6 +97,52 @@ functions in record and replay mode:
 Everything above that layer runs as original code: `Input_ReadPort`, the Saturn-pad conversion,
 `Input_DecodePort`, and the gun cursor. The file is about 46 bytes/tick, because only non-zero keys
 are stored. Joysticks (`joyGetPosEx`) are not recorded, since there is none under Wine.
+
+### Window-message injection (wmcmd.c, optional `wmcmd.txt`)
+`input.vc2i` cannot reach code behind `MainWndProc` (0x40d950) menu commands: Settings, Device, Book Keeping, Ranking, Mode
+dialogs. A replay can therefore carry an optional side file `wmcmd.txt` in the recording directory (beside `input.vc2i`).
+**No file = nothing happens** (replay only; record mode ignores it), so all other recordings replay unchanged.
+
+```
+# TICK CMD id [action ...]                send WM_COMMAND(id,0) to the main window
+# TICK MSG msg wparam lparam [action ...] any message; wparam token hmenu = GetMenu(main), lparam token wndpos = a WINDOWPOS
+800 CMD 0x9c46 click:1130 ok sel:1039:5:8 ok      # Device menu: Next, OK the P1 page, change a key combo, OK
+```
+- **When:** `TICK` = number of completed ticks. The message goes out at the end of `re_on_tick_end`, after the tick's state hash
+  and before the next tick, from the main thread via `SendMessage`, so `MainWndProc` runs synchronously. Same-tick lines run in
+  file order (e.g. WM_ACTIVATEAPP 0 then 1 in one tick; a lone deactivate would make the game spin forever).
+- **Modal dialogs:** `DialogBoxParamA` runs its own message loop inside the SendMessage. The tick counter and the virtual clock
+  only move on `timeGetTime` calls from the game loop, so the dialog is "between ticks" and costs no ticks. A 50 ms thread timer,
+  dispatched by that modal loop, runs the actions one per pump against the active window. Wall time only decides how long a
+  dialog stays open, never the state. Actions: `<id>` (WM_COMMAND), `ok`, `cancel`, `close`, `click:ID` (BM_CLICK), `sel:ID:N[:CODE]`
+  (combo/list select + notification, default CBN_SELCHANGE, 8 = CLOSEUP), `text:ID:str`, `tab:ID:N` (TCM_SETCURSEL + TCN_SELCHANGE), `wait`.
+  When the list is used up it presses Cancel, OK, close in turn until the dialog ends, so every command terminates (400 pumps = fatal).
+  Several dialogs in a row (Device Select -> P1 page -> P2 page) are just the next actions.
+- **Authoring:** every new dialog is logged in `vc2re.log` (`WMCMD dialog ...` with title and every control id/class/text), so run a
+  command with no actions first, read the log, then write the actions.
+- **Exit (0x9c44):** the destroy path (`Hgl_Shutdown`, `Config_SaveIni`, ...) would otherwise run inside the game loop and crash. If the
+  main window is gone after a command, the harness hashes the post-shutdown state as one extra tick and exits with code 0.
+- **Menu command ids** (WM_COMMAND, `MainWndProc`): 0x9c41 plug-in config dialog (`g_hgl_ConfigDialog`, Display Settings), 0x9c42 sets flag
+  0x459624, 0x9c44 exit, 0x9c46 Device Select (0x4336e0), 0x9c48 Mode Settings (0x405130; only outside modes 7/0xb/0xc and network),
+  0x9c49 WinHelp (sets `g_appActive`=0: do not use), 0x9c4c frame-skip toggle, 0x9c4e Book Keeping (0x407c50), 0x9c4f Display Ranking (0x408090),
+  0x9c50 network New Game (0x42c860, Cancel it), 0x9c51 sets flag 0x459620, 0x9c52 FPS toggle, 0x9c53 shading toggle, 0x9c54 network only,
+  0xc351 network, other ids >= 0x9c43 = HGL plug-in select. Dialog ids are in the `WMCMD dialog` log lines. 0x9c4e/0x9c4f/0x9c50 return
+  immediately in mode 7 while `DAT_004cf120` == 0x11.
+- Pitfall: a Device Select change (P1 keyboard) changes how later recorded mouse input is read; put device swaps at the end.
+- Other message cases of `MainWndProc` worth sending: 0x116 WM_INITMENU (`hmenu`), 0x11f WM_MENUSELECT (0xffff0000 0), 0x211, 0x1c, 0x113, 0x46 (`wndpos`), 0x112.
+- `tools/m1/vc2i_trunc.py IN OUT TICKS` cuts a recording to its first TICKS ticks (the base of the `menus` recording).
+
+### Memory pokes (poke.c, optional `pokes.txt`)
+Reaches code the shipped game never enters (mode 8/9 menu pages, other pointer-device cursor styles) without changing `input.vc2i`.
+- **File:** one poke per line, `TICK ADDR SIZE VALUE` (`0x` hex or decimal, SIZE 1/2/4, `#` comments). Looked up as `vc2re.ini POKES=name`
+  (relative to the exe dir, like `HOOKS=@name`) or, by default, `pokes.txt` **in the directory of the INPUT file**, i.e. a recording's own side
+  file (`recordings/<rec>/pokes.txt`); nothing to deploy and `vc2re.ini` stays byte-identical. `POKES=none` disables. Replay mode only.
+- **When:** at the top of the replayed `DInput_PollKeyboard` (same place as the input injection, once per tick, before the game reads input);
+  `TICK` is `g_reTick` there, the tick number of that tick's input record. The value is stored with a plain write of the given size.
+- **Inert when unused:** no file means no handle is opened (a handle would shift Win32 handle values stored in `.data`, see the HOOKS=@ note);
+  existing recordings replay bit-identically. Baseline and hooked replays apply the same pokes, so state and draw hashes compare as usual.
+- **Synthetic:** a poke-driven path is code the shipped game may never run; the recordings `menu8` and `padhud` (docs/recordings.md) are for
+  verifying the port, not representative play.
 
 ### State hash (statehash.c) and the diff tool
 After every tick the harness hashes the EXE's `.data` section (0x44f000–0x807000, 3.7 MB, which includes .bss)

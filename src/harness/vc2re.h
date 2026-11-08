@@ -22,6 +22,7 @@ typedef struct {
     char hooks[65536];     /* HOOKS: none | all | comma list of names, '-name' removes, '+name' adds */
     char out_dir[MAX_PATH];/* OUT: directory for hashes.bin / dump / log (Windows path) */
     char input[MAX_PATH];  /* INPUT: input file to write (record) or read (replay) */
+    char pokes[MAX_PATH];  /* POKES: pokes file (poke.c), default pokes.txt beside the input file; none = off */
     char exclude[MAX_PATH];/* EXCLUDE: exclusion list (addr size reason), default <exe dir>\vc2re_exclude.txt */
 } Vc2Config;
 
@@ -48,6 +49,10 @@ extern DWORD (WINAPI *re_real_timeGetTime)(void);
 void re_input_init(void);
 int re_input_exhausted(void);
 void re_input_close(void);
+
+/* ---- memory pokes (poke.c) ---- */
+void re_poke_init(void);
+void re_poke_apply(void);   /* once per tick from the input poll, replay only */
 
 /* ---- heap arenas ---- */
 void re_arena_init(void);

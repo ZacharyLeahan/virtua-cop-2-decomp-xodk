@@ -2,19 +2,28 @@
  *
  *  - 0x401000..0x4014f0: HUD helpers drawn through Gfx_DrawSprite (0x4459d0, (rect*, attr*, 2)) / Gfx_DrawSaturnRect (0x445820):
  *    life icons, life gauges, the mm:ss style digit counter, flash overlay, target marker and the corner frame.
- *  - 0x409500, 0x416a40, 0x416bb0, 0x417a20, 0x417a50: Proving Ground mode / setup code. 0x417a50 increments an uninitialised stack slot
- *    ([esp+0x1c] of its frame) and passes it to 0x42c470, and all of these call into code whose own frames read stale stack, so
- *    they are verbatim naked-asm ports (calls through a memory table so no register is disturbed); 0x409500 and 0x416bb0 end
- *    with a tail `jmp 0x418ad0` which is kept as such.
+ *  - 0x409500, 0x416a40, 0x416bb0, 0x417a20, 0x417a50: Proving Ground mode / setup code, plain C built with LEAF (no frame pointer, tail
+ *    `jmp 0x418ad0` kept as a sibling call). 0x416a40 is a small asm call skeleton around two C helpers (see there).
  *  - x87: 0x401420 and 0x4110b0 keep the intermediate sums in long double (the originals never round them before the store). */
 #pragma GCC optimize ("excess-precision=standard")
 #include <windows.h>
+#include <string.h>
 #include "sys.h"
 
 #define MEM32(a)  MEM(int32_t, a)
 #define SPR(d, s) Gfx_DrawSprite((const float *)(uintptr_t)(d), (const uint16_t *)(uintptr_t)(s), 2)
 #define KF(a)     MEM(float, a)
 #define TICK      MEM(uint32_t, 0x4dcdb4)
+
+#define LEAF  __attribute__((optimize("omit-frame-pointer", "optimize-sibling-calls")))   /* no frame pointer: the callees read stale stack */
+#define V0(a) CALL(void, __cdecl, (a), (void))()
+#define SETLIGHT(a, b, c) CALL(void, __cdecl, 0x437bc0, (int32_t, int32_t, int32_t))((a), (b), (c))
+#define SNDCODE(c) CALL(void, __cdecl, 0x431ee0, (uint32_t))(c)
+#define W16(a) MEM(uint16_t, a)
+#define G32(a) MEM(uint32_t, a)
+#define GI(a)  MEM(int32_t, a)
+#define GF(a)  MEM(float, a)
+#define RAND() CALL(int32_t, __cdecl, 0x4050b0, (void))()
 
 /* 0x401000 Pg_DrawLivesIcons: up to 5 life icons per player (0x44f020.. for player 1 from 0x4d4564, 0x44f130.. for player 2 from
  * 0x4d458c), 16 bytes apart. Player 1's icon blinks (0x4861b0 / 0x4861c0 every other tick) in mode 0xb when 0x4d45e4 is set. */
@@ -252,502 +261,200 @@ uint32_t __cdecl re_Net_SyncWord(uint32_t a)
 }
 
 
-/* 0x417a50 Pg_SpawnTargets(n): verbatim naked port (see header): shuffles the target slot order with rand (0x4050b0), picks per-slot sprites, sorts by distance (sqrt 0x4050f0) and fills the 0x52b330 target table (8 bytes/entry) and 0x52b1a0 records, then 0x42c470 / 0x42c480. */
-uint32_t re_b43_a50_tbl[] = { 0x4050b0, 0x4050f0, 0x42c470, 0x42c480 };
-__attribute__((naked)) void __cdecl re_Pg_SpawnTargets(void)
+
+/* 0x417a50 Pg_SpawnTargets(n): lay out the Proving Ground targets for the stage. Shuffles the candidate slot list (rand, 0x4050b0), takes
+ * 60% of the slots at random (one of them the "special" target at +0x6c when n > 1, the rest a random one of three 36-byte variants), adds
+ * the fixed record at stage list +0x2c, sorts everything by distance (sqrt 0x4050f0) from the camera position 0x4d4600[0x4d45b8] and fills
+ * the 0x52b330 table (8 bytes/entry) and the 0x52b1a0 records (36 bytes), then 0x42c470 / 0x42c480 with the two kinds' counts. */
+LEAF void __cdecl re_Pg_SpawnTargets(int32_t n)
 {
-    __asm__ volatile (
-            ".intel_syntax noprefix\n"
-            "sub esp,0x88\n"
-            "xor ecx,ecx\n"
-            "mov WORD PTR [esp+0x2],cx\n"
-            "push ebx\n"
-            "mov DWORD PTR [esp+0x10],ecx\n"
-            "push esi\n"
-            "push edi\n"
-            "mov esi,DWORD PTR ds:0x4d460c\n"
-            "push ebp\n"
-            "dec esi\n"
-            "mov eax,ds:0x4d460c\n"
-            "mov edi,0x64\n"
-            "shl eax,0x2\n"
-            "mov DWORD PTR [esp+0x20],ecx\n"
-            "lea edx,[eax+eax*2]\n"
-            "lea eax,[edx+edx*4]\n"
-            "cdq\n"
-            "idiv edi\n"
-            "xor di,di\n"
-            "mov ebp,eax\n"
-            "mov eax,ds:0x4d45b4\n"
-            "mov edx,DWORD PTR ds:0x4d4654\n"
-            "mov ebx,DWORD PTR [edx+eax*4]\n"
-            "mov eax,ds:0x4d460c\n"
-            "mov DWORD PTR [esp+0x24],ebx\n"
-            "cmp eax,ecx\n"
-            "jle .Lb43_a50_417ac9\n"
-            ".Lb43_a50_417aa6:\n"
-            "movsx eax,di\n"
-            "cmp DWORD PTR ds:0x4d4540,eax\n"
-            "je .Lb43_a50_417aba\n"
-            "movsx edx,cx\n"
-            "inc cx\n"
-            "mov DWORD PTR [esp+edx*4+0x5c],eax\n"
-            ".Lb43_a50_417aba:\n"
-            "inc di\n"
-            "mov edx,DWORD PTR ds:0x4d460c\n"
-            "movsx eax,di\n"
-            "cmp eax,edx\n"
-            "jl .Lb43_a50_417aa6\n"
-            ".Lb43_a50_417ac9:\n"
-            "xor di,di\n"
-            "test esi,esi\n"
-            "jle .Lb43_a50_417af8\n"
-            ".Lb43_a50_417ad0:\n"
-            "call dword ptr [_re_b43_a50_tbl+0]\n"
-            "cdq\n"
-            "idiv esi\n"
-            "movsx eax,di\n"
-            "inc di\n"
-            "mov ebx,DWORD PTR [esp+edx*4+0x5c]\n"
-            "mov ecx,DWORD PTR [esp+eax*4+0x5c]\n"
-            "mov DWORD PTR [esp+eax*4+0x5c],ebx\n"
-            "lea eax,[esp+eax*4+0x5c]\n"
-            "movsx eax,di\n"
-            "mov DWORD PTR [esp+edx*4+0x5c],ecx\n"
-            "cmp eax,esi\n"
-            "jl .Lb43_a50_417ad0\n"
-            ".Lb43_a50_417af8:\n"
-            "mov ecx,DWORD PTR ds:0x4d45b8\n"
-            "mov eax,ds:0x4d4600\n"
-            "lea ecx,[ecx+ecx*2]\n"
-            "mov edx,DWORD PTR [eax+ecx*4]\n"
-            "lea ecx,[eax+ecx*4]\n"
-            "mov DWORD PTR [esp+0x14],edx\n"
-            "nop\n"
-            "mov eax,DWORD PTR [ecx+0x4]\n"
-            "mov ecx,DWORD PTR [ecx+0x8]\n"
-            "xor si,si\n"
-            "mov DWORD PTR [esp+0x28],eax\n"
-            "mov DWORD PTR [esp+0x2c],ecx\n"
-            "call dword ptr [_re_b43_a50_tbl+0]\n"
-            "cdq\n"
-            "idiv ebp\n"
-            "mov DWORD PTR [esp+0x18],edx\n"
-            "test ebp,ebp\n"
-            "jle .Lb43_a50_417b91\n"
-            ".Lb43_a50_417b32:\n"
-            "mov edx,DWORD PTR [esp+0x24]\n"
-            "mov ecx,DWORD PTR [esp+0x18]\n"
-            "movsx edi,si\n"
-            "cmp ecx,edi\n"
-            "mov eax,DWORD PTR [esp+edi*4+0x5c]\n"
-            "mov ebx,DWORD PTR [edx+eax*4]\n"
-            "jne .Lb43_a50_417b66\n"
-            "mov eax,DWORD PTR [esp+0x9c]\n"
-            "cmp eax,0x1\n"
-            "jle .Lb43_a50_417b66\n"
-            "add ebx,0x6c\n"
-            "mov eax,DWORD PTR [esp+0x20]\n"
-            "inc eax\n"
-            "mov DWORD PTR [esp+edi*4+0x30],ebx\n"
-            "mov DWORD PTR [esp+0x20],eax\n"
-            "jmp .Lb43_a50_417b88\n"
-            ".Lb43_a50_417b66:\n"
-            "call dword ptr [_re_b43_a50_tbl+0]\n"
-            "cdq\n"
-            "mov ecx,0x3\n"
-            "idiv ecx\n"
-            "shl edx,0x2\n"
-            "mov ecx,DWORD PTR [esp+0x1c]\n"
-            "inc ecx\n"
-            "mov DWORD PTR [esp+0x1c],ecx\n"
-            "lea eax,[edx+edx*8]\n"
-            "add eax,ebx\n"
-            "mov DWORD PTR [esp+edi*4+0x30],eax\n"
-            ".Lb43_a50_417b88:\n"
-            "inc si\n"
-            "movsx eax,si\n"
-            "cmp eax,ebp\n"
-            "jl .Lb43_a50_417b32\n"
-            ".Lb43_a50_417b91:\n"
-            "mov edx,DWORD PTR [esp+0x24]\n"
-            "mov ecx,DWORD PTR ds:0x4d4540\n"
-            "shl ecx,0x2\n"
-            "movsx eax,si\n"
-            "xor si,si\n"
-            "lea ecx,[ecx+ecx*8]\n"
-            "add ecx,DWORD PTR [edx+0x2c]\n"
-            "inc ebp\n"
-            "mov DWORD PTR [esp+eax*4+0x30],ecx\n"
-            "xor eax,eax\n"
-            "mov al,BYTE PTR [ecx+0x4]\n"
-            "test ebp,ebp\n"
-            "mov DWORD PTR [esp+0x18],eax\n"
-            "jle .Lb43_a50_417c0c\n"
-            ".Lb43_a50_417bbc:\n"
-            "fld DWORD PTR [esp+0x14]\n"
-            "fld DWORD PTR [esp+0x28]\n"
-            "fld DWORD PTR [esp+0x2c]\n"
-            "movsx eax,si\n"
-            "inc si\n"
-            "sub esp,0x4\n"
-            "lea edi,[eax*4+0x0]\n"
-            "mov eax,DWORD PTR [esp+eax*4+0x34]\n"
-            "fsub DWORD PTR [eax+0x14]\n"
-            "fxch st(2)\n"
-            "fsub DWORD PTR [eax+0xc]\n"
-            "fxch st(1)\n"
-            "fsub DWORD PTR [eax+0x10]\n"
-            "fxch st(2)\n"
-            "fmul st(0),st\n"
-            "fxch st(2)\n"
-            "fmul st(0),st\n"
-            "faddp st(2),st\n"
-            "fmul st(0),st\n"
-            "faddp st(1),st\n"
-            "fstp DWORD PTR [esp]\n"
-            "call dword ptr [_re_b43_a50_tbl+4]\n"
-            "fstp DWORD PTR [esp+edi*1+0x60]\n"
-            "movsx eax,si\n"
-            "add esp,0x4\n"
-            "cmp eax,ebp\n"
-            "jl .Lb43_a50_417bbc\n"
-            ".Lb43_a50_417c0c:\n"
-            "mov WORD PTR [esp+0x14],0x0\n"
-            "test ebp,ebp\n"
-            "jle .Lb43_a50_417c73\n"
-            ".Lb43_a50_417c17:\n"
-            "mov cx,WORD PTR [esp+0x14]\n"
-            "movsx edx,cx\n"
-            "cmp edx,ebp\n"
-            "jge .Lb43_a50_417c65\n"
-            ".Lb43_a50_417c23:\n"
-            "movsx eax,cx\n"
-            "fld DWORD PTR [esp+eax*4+0x5c]\n"
-            "fcomp DWORD PTR [esp+edx*4+0x5c]\n"
-            "lea edi,[eax*4+0x0]\n"
-            "fnstsw ax\n"
-            "test ah,0x1\n"
-            "je .Lb43_a50_417c5c\n"
-            "mov eax,DWORD PTR [esp+edx*4+0x30]\n"
-            "mov ebx,DWORD PTR [esp+edx*4+0x5c]\n"
-            "mov esi,DWORD PTR [esp+edi*1+0x30]\n"
-            "mov DWORD PTR [esp+edx*4+0x30],esi\n"
-            "mov esi,DWORD PTR [esp+edi*1+0x5c]\n"
-            "mov DWORD PTR [esp+edx*4+0x5c],esi\n"
-            "mov DWORD PTR [esp+edi*1+0x30],eax\n"
-            "mov DWORD PTR [esp+edi*1+0x5c],ebx\n"
-            ".Lb43_a50_417c5c:\n"
-            "inc cx\n"
-            "movsx eax,cx\n"
-            "cmp eax,ebp\n"
-            "jl .Lb43_a50_417c23\n"
-            ".Lb43_a50_417c65:\n"
-            "inc WORD PTR [esp+0x14]\n"
-            "movsx eax,WORD PTR [esp+0x14]\n"
-            "cmp eax,ebp\n"
-            "jl .Lb43_a50_417c17\n"
-            ".Lb43_a50_417c73:\n"
-            "xor dx,dx\n"
-            "mov eax,0x52b330\n"
-            "test ebp,ebp\n"
-            "jle .Lb43_a50_417cf5\n"
-            ".Lb43_a50_417c7f:\n"
-            "movsx esi,dx\n"
-            "mov BYTE PTR [eax],0x1\n"
-            "mov BYTE PTR [eax+0x1],0xff\n"
-            "lea ecx,[esi*4+0x0]\n"
-            "mov esi,DWORD PTR [esp+esi*4+0x30]\n"
-            "mov BYTE PTR [eax+0x2],0x0\n"
-            "lea edi,[ecx+ecx*8+0x52b1a0]\n"
-            "lea ebx,[ecx+ecx*8]\n"
-            "mov ecx,0x9\n"
-            "rep movsd\n"
-            "mov esi,DWORD PTR ds:0x489d8c\n"
-            "test esi,esi\n"
-            "je .Lb43_a50_417cdb\n"
-            "xor ecx,ecx\n"
-            "mov esi,DWORD PTR [esp+0x18]\n"
-            "mov cl,BYTE PTR [ebx+0x52b1a4]\n"
-            "cmp ecx,esi\n"
-            "jne .Lb43_a50_417cdb\n"
-            "mov BYTE PTR [ebx+0x52b1a4],0x35\n"
-            "mov ecx,DWORD PTR ds:0x489d88\n"
-            "test ecx,ecx\n"
-            "jne .Lb43_a50_417cdb\n"
-            "mov BYTE PTR [ebx+0x52b1a4],0x34\n"
-            ".Lb43_a50_417cdb:\n"
-            "inc dx\n"
-            "add ebx,0x52b1a0\n"
-            "inc WORD PTR [esp+0x12]\n"
-            "mov DWORD PTR [eax+0x4],ebx\n"
-            "movsx ecx,dx\n"
-            "add eax,0x8\n"
-            "cmp ecx,ebp\n"
-            "jl .Lb43_a50_417c7f\n"
-            ".Lb43_a50_417cf5:\n"
-            "mov BYTE PTR ds:0x52b1a3,0x14\n"
-            "mov eax,DWORD PTR [esp+0x1c]\n"
-            "push eax\n"
-            "call dword ptr [_re_b43_a50_tbl+8]\n"
-            "mov eax,DWORD PTR [esp+0x24]\n"
-            "add esp,0x4\n"
-            "push eax\n"
-            "call dword ptr [_re_b43_a50_tbl+12]\n"
-            "mov ax,WORD PTR [esp+0x16]\n"
-            "add esp,0x4\n"
-            "mov ds:0x52b43e,ax\n"
-            "mov edx,DWORD PTR ds:0x4cf164\n"
-            "xor ecx,ecx\n"
-            "mov BYTE PTR [edx],cl\n"
-            "mov edx,DWORD PTR ds:0x4cf164\n"
-            "mov ax,0xa\n"
-            "mov WORD PTR [edx+0x12],cx\n"
-            "mov edx,DWORD PTR ds:0x4cf164\n"
-            "mov WORD PTR [edx+0x14],cx\n"
-            "mov edx,DWORD PTR ds:0x4cf164\n"
-            "mov WORD PTR [edx+0x10],cx\n"
-            "mov ecx,0x52bbe0\n"
-            ".Lb43_a50_417d52:\n"
-            "mov BYTE PTR [ecx],0x0\n"
-            "add ecx,0x5d0\n"
-            "dec ax\n"
-            "jne .Lb43_a50_417d52\n"
-            "pop ebp\n"
-            "pop edi\n"
-            "pop esi\n"
-            "pop ebx\n"
-            "add esp,0x88\n"
-            "ret\n"
-            ".att_syntax prefix");
+    int32_t I[16];                           /* candidate indices, later reused for the float distances (as the original's frame did) */
+    uint32_t P[16];                          /* chosen records */
+    float *D = (float *)I;
+    uint32_t cnt1 = 0, cnt2 = 0, L, q0, q1, q2, bsel;
+    int32_t N = GI(0x4d460c), m = N - 1, pickn = (N * 60) / 100, pick, i, j, k, cnt;
+
+    L = G32(G32(0x4d4654) + G32(0x4d45b4) * 4);
+    for (i = 0, k = 0; i < N; i++)
+        if (GI(0x4d4540) != i) I[k++] = i;
+    for (i = 0; i < m; i++) {
+        j = RAND() % m;
+        { int32_t a = I[j], b = I[i]; I[i] = a; I[j] = b; }
+    }
+    { uint32_t qb = G32(0x4d4600) + G32(0x4d45b8) * 12; q0 = G32(qb); q1 = G32(qb + 4); q2 = G32(qb + 8); }
+    pick = RAND() % pickn;
+    for (k = 0; k < pickn; k++) {
+        uint32_t b = G32(L + I[k] * 4);
+        if (pick == k && n > 1) {
+            P[k] = b + 0x6c;
+            cnt2++;
+        } else {
+            j = RAND() % 3;
+            cnt1++;
+            P[k] = b + j * 36;
+        }
+    }
+    P[pickn] = G32(L + 0x2c) + G32(0x4d4540) * 36;
+    bsel = MEM(uint8_t, P[pickn] + 4);
+    cnt = pickn + 1;
+    for (k = 0; k < cnt; k++) {
+        uint32_t r = P[k];
+        long double dz = (long double)*(float *)&q2 - GF(r + 0x14);
+        long double dx = (long double)*(float *)&q0 - GF(r + 0xc);
+        long double dy = (long double)*(float *)&q1 - GF(r + 0x10);
+        long double sum = (dz * dz + dy * dy) + dx * dx;
+        D[k] = (float)CALL(long double, __cdecl, 0x4050f0, (float))((float)sum);
+    }
+    for (i = 0; i < cnt; i++)
+        for (j = i; j < cnt; j++)
+            if (D[j] < D[i]) {
+                uint32_t tp = P[i]; float td = D[i];
+                P[i] = P[j]; D[i] = D[j];
+                P[j] = tp; D[j] = td;
+            }
+    for (k = 0; k < cnt; k++) {
+        uint8_t *e = (uint8_t *)(uintptr_t)(0x52b330 + k * 8);
+        e[0] = 1; e[1] = 0xff; e[2] = 0;
+        memcpy((void *)(uintptr_t)(0x52b1a0 + k * 36), (const void *)(uintptr_t)P[k], 36);
+        if (G32(0x489d8c) != 0 && MEM(uint8_t, 0x52b1a4 + k * 36) == bsel) {
+            MEM(uint8_t, 0x52b1a4 + k * 36) = 0x35;
+            if (G32(0x489d88) == 0) MEM(uint8_t, 0x52b1a4 + k * 36) = 0x34;
+        }
+        *(uint32_t *)(e + 4) = 0x52b1a0 + k * 36;
+    }
+    MEM(uint8_t, 0x52b1a3) = 0x14;
+    CALL(void, __cdecl, 0x42c470, (uint32_t))(cnt1);
+    CALL(void, __cdecl, 0x42c480, (uint32_t))(cnt2);
+    MEM(uint16_t, 0x52b43e) = (uint16_t)(cnt > 0 ? cnt : 0);      /* number of target entries filled in */
+    { uint32_t ctx = G32(0x4cf164); MEM(uint8_t, ctx) = 0; MEM(uint16_t, ctx + 0x12) = 0; MEM(uint16_t, ctx + 0x14) = 0; MEM(uint16_t, ctx + 0x10) = 0; }
+    for (k = 0; k < 10; k++) MEM(uint8_t, 0x52bbe0 + k * 0x5d0) = 0;
 }
+
+
 
 /* 0x417a20 Pg_StageSetup2(n): Pg_SpawnTargets(n), then stage ctx +0x1e = 0, +0x10 = 0xa, clears bytes 0x52b32c / 0x52b199 */
-uint32_t re_b43_a20_tbl[] = { 0x417a50 };
-__attribute__((naked)) void __cdecl re_Pg_StageSetup2(void)
+LEAF void __cdecl re_Pg_StageSetup2(int32_t n)
 {
-    __asm__ volatile (
-            ".intel_syntax noprefix\n"
-            "mov eax,DWORD PTR [esp+0x4]\n"
-            "push eax\n"
-            "call dword ptr [_re_b43_a20_tbl+0]\n"
-            "add esp,0x4\n"
-            "mov eax,ds:0x4cf164\n"
-            "xor ecx,ecx\n"
-            "mov WORD PTR [eax+0x1e],cx\n"
-            "mov eax,ds:0x4cf164\n"
-            "mov WORD PTR [eax+0x10],0xa\n"
-            "mov BYTE PTR ds:0x52b32c,cl\n"
-            "mov BYTE PTR ds:0x52b199,cl\n"
-            "ret\n"
-            ".att_syntax prefix");
+    uint32_t ctx;
+    CALL(void, __cdecl, 0x417a50, (int32_t))(n);
+    ctx = G32(0x4cf164);
+    MEM(uint16_t, ctx + 0x1e) = 0;
+    ctx = G32(0x4cf164);
+    MEM(uint16_t, ctx + 0x10) = 0xa;
+    MEM(uint8_t, 0x52b32c) = 0;
+    MEM(uint8_t, 0x52b199) = 0;
 }
 
-/* 0x409500 (mode handler, verbatim naked, tail-jumps to Game_FrameEndHook 0x418ad0) */
-uint32_t re_b43_m500_tbl[] = { 0x437bc0, 0x410720, 0x431ee0, 0x40c7d0, 0x42c190, 0x4013b0, 0x41e410, 0x410770, 0x418ad0 };
-__attribute__((naked)) void __cdecl re_Pg_Mode_Countdown(void)
+
+
+/* 0x409500 Pg_Mode_Countdown (mode handler, ends with a tail jump to Game_FrameEndHook 0x418ad0): camera angles from the saved
+ * pose, 0x32 ticks of replay words from 0x489c50 into 0x4db8b2, then mode 0x12 (0x14 with 0x4d4648 set). */
+LEAF void __cdecl re_Pg_Mode_Countdown(void)
 {
-    __asm__ volatile (
-            ".intel_syntax noprefix\n"
-            "push 0xffffffe0\n"
-            "push 0xffffffe0\n"
-            "push 0x20\n"
-            "call dword ptr [_re_b43_m500_tbl+0]\n"
-            "mov ax,ds:0x4db8dc\n"
-            "add esp,0xc\n"
-            "mov DWORD PTR ds:0x4d4640,0x32\n"
-            "mov DWORD PTR ds:0x4d4548,0x0\n"
-            "mov DWORD PTR ds:0x4d4610,0x489c50\n"
-            "mov cx,WORD PTR ds:0x4db8de\n"
-            "mov dx,WORD PTR ds:0x4db8c6\n"
-            "mov ds:0x4db8b2,ax\n"
-            "mov WORD PTR ds:0x4db8b4,cx\n"
-            "mov WORD PTR ds:0x4db8c4,dx\n"
-            "call dword ptr [_re_b43_m500_tbl+4]\n"
-            "mov WORD PTR ds:0x4cf120,0x11\n"
-            "mov ecx,DWORD PTR ds:0x489d8c\n"
-            "test ecx,ecx\n"
-            "je .Lb43_m500_409599\n"
-            "mov eax,ds:0x489d88\n"
-            "test eax,eax\n"
-            "je .Lb43_m500_409587\n"
-            "push 0xa02901ff\n"
-            "call dword ptr [_re_b43_m500_tbl+8]\n"
-            "add esp,0x4\n"
-            "jmp .Lb43_m500_4095b0\n"
-            ".Lb43_m500_409587:\n"
-            "push 0xa02903ff\n"
-            "call dword ptr [_re_b43_m500_tbl+8]\n"
-            "add esp,0x4\n"
-            "jmp .Lb43_m500_4095b0\n"
-            ".Lb43_m500_409599:\n"
-            "push 0xa02901ff\n"
-            "call dword ptr [_re_b43_m500_tbl+8]\n"
-            "add esp,0x4\n"
-            "jmp .Lb43_m500_4095b0\n"
-            ".Lb43_m500_4095b0:\n"
-            "inc DWORD PTR ds:0x4dcdb4\n"
-            "call dword ptr [_re_b43_m500_tbl+12]\n"
-            "mov eax,ds:0x4d4648\n"
-            "test eax,eax\n"
-            "je .Lb43_m500_4095cd\n"
-            "mov eax,ds:0x4dcdb4\n"
-            "test al,0x1\n"
-            "je .Lb43_m500_4095f7\n"
-            ".Lb43_m500_4095cd:\n"
-            "mov eax,ds:0x4d4610\n"
-            "mov ecx,DWORD PTR ds:0x4d4610\n"
-            "mov ax,WORD PTR [eax]\n"
-            "add ecx,0x2\n"
-            "mov ds:0x4db8b2,ax\n"
-            "mov edx,DWORD PTR ds:0x4d4640\n"
-            "dec edx\n"
-            "mov DWORD PTR ds:0x4d4610,ecx\n"
-            "mov DWORD PTR ds:0x4d4640,edx\n"
-            ".Lb43_m500_4095f7:\n"
-            "call dword ptr [_re_b43_m500_tbl+16]\n"
-            "call dword ptr [_re_b43_m500_tbl+20]\n"
-            "call dword ptr [_re_b43_m500_tbl+24]\n"
-            "mov eax,ds:0x4d4640\n"
-            "test eax,eax\n"
-            "jg .Lb43_m500_409644\n"
-            "mov WORD PTR ds:0x4db8b2,0xc0b7\n"
-            "call dword ptr [_re_b43_m500_tbl+28]\n"
-            "mov BYTE PTR ds:0x4cf90f,0x0\n"
-            "mov eax,ds:0x4d4648\n"
-            "test eax,eax\n"
-            "je .Lb43_m500_40963b\n"
-            "mov WORD PTR ds:0x4cf120,0x14\n"
-            "jmp dword ptr [_re_b43_m500_tbl+32]\n"
-            ".Lb43_m500_40963b:\n"
-            "mov WORD PTR ds:0x4cf120,0x12\n"
-            ".Lb43_m500_409644:\n"
-            "jmp dword ptr [_re_b43_m500_tbl+32]\n"
-            ".att_syntax prefix");
+    uint16_t ax, cx, dx;
+    SETLIGHT(0x20, -0x20, -0x20);
+    ax = W16(0x4db8dc);
+    G32(0x4d4640) = 0x32;
+    GI(0x4d4548) = 0;
+    G32(0x4d4610) = 0x489c50;
+    cx = W16(0x4db8de);
+    dx = W16(0x4db8c6);
+    W16(0x4db8b2) = ax;
+    W16(0x4db8b4) = cx;
+    W16(0x4db8c4) = dx;
+    V0(0x410720);
+    W16(0x4cf120) = 0x11;
+    if (G32(0x489d8c) == 0) SNDCODE(0xa02901ff);
+    else if (G32(0x489d88) != 0) SNDCODE(0xa02901ff);
+    else SNDCODE(0xa02903ff);
+    G32(0x4dcdb4)++;
+    V0(0x40c7d0);
+    if (G32(0x4d4648) == 0 || (G32(0x4dcdb4) & 1) != 0) {
+        uint32_t p = G32(0x4d4610);
+        W16(0x4db8b2) = W16(p);
+        G32(0x4d4610) = p + 2;
+        GI(0x4d4640) = GI(0x4d4640) - 1;
+    }
+    V0(0x42c190); V0(0x4013b0); V0(0x41e410);
+    if (GI(0x4d4640) <= 0) {
+        W16(0x4db8b2) = 0xc0b7;
+        V0(0x410770);
+        MEM(uint8_t, 0x4cf90f) = 0;
+        W16(0x4cf120) = (G32(0x4d4648) != 0) ? 0x14 : 0x12;
+    }
+    V0(0x418ad0);
 }
 
-/* 0x416a40 Pg_Start: Proving Ground start-up (verbatim naked) */
+
+
+/* 0x416a40 Pg_Start: Proving Ground start-up: reset lights, options, camera, input and the arcade player/stage state, load the camera pose
+ * of the chosen course (0x4d4604[0x4d45b4]), copy the timer state, set the lives / credits counters and queue the intro (mode 5).
+ * The call sequence stays in a small asm skeleton at the original frame (push ebx, push esi): Pg_SetPage (0x42a9b0) is called with no
+ * argument and takes whatever the earlier callees left in the word on top of that frame (0x04a3a680 in the recording), which is
+ * stored in 0x4d5098. The two data blocks between the calls are C. */
+__attribute__((used)) LEAF void re_b43_pg_start_pose(void)
+{
+    uint32_t p, edx;
+    uint16_t ax, bx, cx;
+    MEM(uint16_t, G32(0x4cf164) + 0x18) = 7;
+    p = G32(G32(0x4d4604) + G32(0x4d45b4) * 4);
+    edx = p + 0xc;
+    G32(0x4db8b8) = G32(p);
+    G32(0x4db8bc) = G32(p + 4);
+    G32(0x4db8c0) = G32(p + 8);
+    ax = W16(edx); W16(0x4db8b4) = ax;
+    bx = W16(edx + 2); W16(0x4db8b2) = bx;
+    cx = W16(edx + 4); W16(0x4db8c4) = cx;
+    W16(0x4db8de) = ax; W16(0x4db8dc) = bx; W16(0x4db8c6) = cx;
+}
+
+__attribute__((used)) LEAF void re_b43_pg_start_counters(void)
+{
+    G32(0x4d4558) = 0; G32(0x4d45cc) = 0;
+    GI(0x4d45c0) = GI(0x4d45c0) + 1;
+    GI(0x4d4564) = 5; GI(0x4d4568) = 9; GI(0x4d456c) = 5;
+    GI(0x4d458c) = 5; GI(0x4d4590) = 9;
+    GI(0x4d4570) = 1; GI(0x4d4594) = 3; GI(0x4d4598) = 2;
+    GI(0x4d4548) = 0;
+    W16(0x4dcdb2) = 0;
+    GI(0x52b458) = 0x1e;
+    MEM(uint8_t, 0x4cf90f) = 0;
+}
+
 uint32_t re_b43_s40_tbl[] = { 0x437bc0, 0x43cd40, 0x429180, 0x40c700, 0x4252e0, 0x425350, 0x425450, 0x4254b0, 0x4253d0, 0x440f70, 0x41bfd0, 0x42a9b0, 0x431ee0, 0x412690, 0x416bb0 };
+#define PS_CALL(i) "call *_re_b43_s40_tbl+" #i "\n\t"
 __attribute__((naked)) void __cdecl re_Pg_Start(void)
 {
     __asm__ volatile (
-            ".intel_syntax noprefix\n"
-            "push ebx\n"
-            "push esi\n"
-            "push 0xff\n"
-            "push 0xff\n"
-            "push 0xff\n"
-            "call dword ptr [_re_b43_s40_tbl+0]\n"
-            "add esp,0xc\n"
-            "call dword ptr [_re_b43_s40_tbl+4]\n"
-            "call dword ptr [_re_b43_s40_tbl+8]\n"
-            "call dword ptr [_re_b43_s40_tbl+12]\n"
-            "call dword ptr [_re_b43_s40_tbl+16]\n"
-            "call dword ptr [_re_b43_s40_tbl+20]\n"
-            "call dword ptr [_re_b43_s40_tbl+24]\n"
-            "call dword ptr [_re_b43_s40_tbl+28]\n"
-            "call dword ptr [_re_b43_s40_tbl+32]\n"
-            "mov eax,ds:0x4cf164\n"
-            "mov WORD PTR [eax+0x18],0x7\n"
-            "mov ecx,DWORD PTR ds:0x4d45b4\n"
-            "mov edx,DWORD PTR ds:0x4d4604\n"
-            "mov ecx,DWORD PTR [edx+ecx*4]\n"
-            "lea edx,[ecx+0xc]\n"
-            "mov eax,DWORD PTR [ecx]\n"
-            "mov ds:0x4db8b8,eax\n"
-            "mov ebx,DWORD PTR [ecx+0x4]\n"
-            "mov DWORD PTR ds:0x4db8bc,ebx\n"
-            "mov ecx,DWORD PTR [ecx+0x8]\n"
-            "mov DWORD PTR ds:0x4db8c0,ecx\n"
-            "mov ax,WORD PTR [edx]\n"
-            "mov ds:0x4db8b4,ax\n"
-            "mov bx,WORD PTR [edx+0x2]\n"
-            "mov WORD PTR ds:0x4db8b2,bx\n"
-            "mov cx,WORD PTR [edx+0x4]\n"
-            "mov WORD PTR ds:0x4db8c4,cx\n"
-            "mov ds:0x4db8de,ax\n"
-            "mov WORD PTR ds:0x4db8dc,bx\n"
-            "mov WORD PTR ds:0x4db8c6,cx\n"
-            "call dword ptr [_re_b43_s40_tbl+36]\n"
-            "call dword ptr [_re_b43_s40_tbl+40]\n"
-            "mov ecx,DWORD PTR ds:0x4d45b4\n"
-            "mov eax,ds:0x4d454c\n"
-            "mov edx,DWORD PTR [eax+ecx*4]\n"
-            "push edx\n"
-            "call dword ptr [_re_b43_s40_tbl+44]\n"
-            "add esp,0x4\n"
-            "xor ecx,ecx\n"
-            "mov eax,ds:0x4d45c0\n"
-            "mov esi,0x5\n"
-            "inc eax\n"
-            "mov DWORD PTR ds:0x4d4558,ecx\n"
-            "mov DWORD PTR ds:0x4d45cc,ecx\n"
-            "mov ds:0x4d45c0,eax\n"
-            "mov eax,0x9\n"
-            "mov DWORD PTR ds:0x4d4564,esi\n"
-            "mov ds:0x4d4568,eax\n"
-            "mov DWORD PTR ds:0x4d456c,esi\n"
-            "mov DWORD PTR ds:0x4d458c,esi\n"
-            "mov ds:0x4d4590,eax\n"
-            "mov DWORD PTR ds:0x4d4570,0x1\n"
-            "mov DWORD PTR ds:0x4d4594,0x3\n"
-            "mov DWORD PTR ds:0x4d4598,0x2\n"
-            "mov DWORD PTR ds:0x4d4548,ecx\n"
-            "mov WORD PTR ds:0x4dcdb2,cx\n"
-            "push 0xa00003ff\n"
-            "mov DWORD PTR ds:0x52b458,0x1e\n"
-            "mov BYTE PTR ds:0x4cf90f,cl\n"
-            "call dword ptr [_re_b43_s40_tbl+48]\n"
-            "add esp,0x4\n"
-            "push 0xf\n"
-            "push 0x2d\n"
-            "call dword ptr [_re_b43_s40_tbl+52]\n"
-            "mov WORD PTR ds:0x4cf120,si\n"
-            "add esp,0x8\n"
-            "call dword ptr [_re_b43_s40_tbl+56]\n"
-            "pop esi\n"
-            "pop ebx\n"
-            "ret\n"
-            ".att_syntax prefix");
+        "push %ebx\n\tpush %esi\n\t"
+        "push $0xff\n\tpush $0xff\n\tpush $0xff\n\t" PS_CALL(0) "add $0xc,%esp\n\t"
+        PS_CALL(4) PS_CALL(8) PS_CALL(12) PS_CALL(16) PS_CALL(20) PS_CALL(24) PS_CALL(28) PS_CALL(32)
+        "call _re_b43_pg_start_pose\n\t"
+        PS_CALL(36) PS_CALL(40)
+        "mov 0x4d45b4,%ecx\n\tmov 0x4d454c,%eax\n\tmov (%eax,%ecx,4),%edx\n\tpush %edx\n\t" PS_CALL(44) "add $0x4,%esp\n\t"
+        "call _re_b43_pg_start_counters\n\t"
+        "push $0xa00003ff\n\t" PS_CALL(48) "add $0x4,%esp\n\t"
+        "push $0xf\n\tpush $0x2d\n\t" PS_CALL(52) "add $0x8,%esp\n\t"
+        "movw $5,0x4cf120\n\t"
+        PS_CALL(56)
+        "pop %esi\n\tpop %ebx\n\tret\n\t");
 }
 
-/* 0x416bb0 Pg_Mode_Intro: fade-in countdown (0x52b458), tail-jumps to 0x418ad0 (verbatim naked) */
-uint32_t re_b43_s20_tbl[] = { 0x41e230, 0x437bc0, 0x442060, 0x4084b0, 0x440cd0, 0x41ad60, 0x41af70, 0x401f10, 0x418ad0 };
-__attribute__((naked)) void __cdecl re_Pg_Mode_Intro(void)
+
+/* 0x416bb0 Pg_Mode_Intro: fade-in countdown 0x52b458 (30 -> 0): light level (count << 8) / 30, then the stage chain; mode 6 at 0. Ends with
+ * a tail jump to Game_FrameEndHook 0x418ad0. */
+LEAF void __cdecl re_Pg_Mode_Intro(void)
 {
-    __asm__ volatile (
-            ".intel_syntax noprefix\n"
-            "push 0x0\n"
-            "call dword ptr [_re_b43_s20_tbl+0]\n"
-            "add esp,0x4\n"
-            "mov eax,ds:0x52b458\n"
-            "shl eax,0x8\n"
-            "mov ecx,0x1e\n"
-            "cdq\n"
-            "idiv ecx\n"
-            "push eax\n"
-            "push eax\n"
-            "push eax\n"
-            "call dword ptr [_re_b43_s20_tbl+4]\n"
-            "mov cx,WORD PTR ds:0x4db8c4\n"
-            "add esp,0xc\n"
-            "push ecx\n"
-            "call dword ptr [_re_b43_s20_tbl+8]\n"
-            "add esp,0x4\n"
-            "push 0x4db8b0\n"
-            "call dword ptr [_re_b43_s20_tbl+12]\n"
-            "add esp,0x4\n"
-            "call dword ptr [_re_b43_s20_tbl+16]\n"
-            "call dword ptr [_re_b43_s20_tbl+20]\n"
-            "call dword ptr [_re_b43_s20_tbl+24]\n"
-            "call dword ptr [_re_b43_s20_tbl+28]\n"
-            "mov eax,ds:0x52b458\n"
-            "dec eax\n"
-            "mov ds:0x52b458,eax\n"
-            "test eax,eax\n"
-            "jg .Lb43_s20_416c1e\n"
-            "mov WORD PTR ds:0x4cf120,0x6\n"
-            ".Lb43_s20_416c1e:\n"
-            "jmp dword ptr [_re_b43_s20_tbl+32]\n"
-            ".att_syntax prefix");
+    int32_t v;
+    CALL(void, __cdecl, 0x41e230, (uint32_t))(0);
+    v = (GI(0x52b458) << 8) / 0x1e;
+    SETLIGHT(v, v, v);
+    CALL(void, __cdecl, 0x442060, (uint32_t))(W16(0x4db8c4));
+    CALL(void, __cdecl, 0x4084b0, (uint32_t))(0x4db8b0);
+    V0(0x440cd0); V0(0x41ad60); V0(0x41af70); V0(0x401f10);
+    v = GI(0x52b458) - 1;
+    GI(0x52b458) = v;
+    if (v <= 0) W16(0x4cf120) = 6;
+    V0(0x418ad0);
 }
+

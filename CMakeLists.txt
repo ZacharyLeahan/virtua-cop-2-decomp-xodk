@@ -40,6 +40,8 @@ add_library(vc2re SHARED
   src/harness/patch.c
   src/harness/clock.c
   src/harness/input.c
+  src/harness/wmcmd.c
+  src/harness/poke.c
   src/harness/arena.c
   src/harness/statehash.c
   src/harness/drawhash.c

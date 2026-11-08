@@ -265,3 +265,53 @@ to the plain one. Coverage: 68 (f2) / 67 (f3) listed functions run, **0 newly co
 Hook verification (`tools/act/verify.sh all`, 1164 hooks): `proving-ground-f3` identical (9501 ticks, draw identical); `proving-ground-f2` **diverges at
 tick 5290** (state only; draw stream identical; `.data` 0x4e4000 page, `g_stageObjs+0x6ea0`). `tools/bisect_hooks.sh proving-ground-f2 5400` (MATCH='TICK: 5290')
 -> single culprit **Obj_MultiPart_Update (0x421c70, misc_b25.c)**, a multi-part scenery object only field 2 spawns. Not fixed (reported to the coordinator).
+
+
+### `menu8` and `padhud` (poke recordings, `harness-poke`; synthetic paths)
+
+Both use the new **memory pokes** (docs/harness.md "Memory pokes"): the recording dir holds `input.vc2i` plus `pokes.txt`
+(`/work/lane-act/recordings/<name>/`, also `extract/recordings/<name>/`). Everything they reach is code the shipped PC build never runs by itself.
+
+**`menu8`** (5601 ticks). Input: `legacy-play-route` up to tick 500 (boot, attract, title), then an open-loop menu bot (`mkmenu.py`:
+mouse nudges dx/dy +-10 for one tick = pad right/left/down/up, and 4-tick clicks, one action per 14 ticks, seed 2). Poke 1 at tick 500:
+`g_gameMode` (0x4cf1b4, byte) = 8, so `Game_ModeDispatch` runs `Mode_MenuInit`, which sets mode 9 and page `DAT_004cf120` = 0
+(the arcade-machine service/options menu: difficulty, 1P/2P, sight, ...). Mode 9 then dispatches `tbl_ModeDispatch_Menus` (0x4b6420) on
+`DAT_004cf120` (a short). Pages 1..12 are forced by poking `DAT_004cf120` (and the cursor `DAT_004cfb8c` = 0) every 400 ticks
+(tick 900, 1300, ... 5300); the bot's clicks also walk some pages by themselves (page 4 at 2962, 9 and 10 via items). All 13 table entries run.
+Game mode stays 9 for the whole run, no crash. Determinism (`HOOKS=none`, `DRAWHASH=1`, two sequential replays): `RESULT identical ticks=5601 draw=identical`;
+COVERAGE replay identical to the plain one. `tools/act/verify.sh all menu8 padhud`: 1164 hooks, both identical (state + draw). With poke.c in the build the standard set was still identical: arcade-stage1/2/3, freeplay-beginner, proving-ground, proving-ground-f3 (freeplay-all not re-run; f2 diverges at 5290 as before).
+
+**`padhud`** (2476 ticks, `legacy-play-route` input unchanged). Pokes the pointer-style fields of the port record (`g_port1` 0x52b8f0, `g_port2`
+0x52b940; `+0x3a` style byte, `+0x3c` handler pointer, set normally by `FUN_0040d200` from the style table) to the cursor styles of other
+devices: style 2 (`FUN_0040cf10`, tick 1500), 3 (`FUN_0040cde0`, 1700), 6 (`FUN_0040d0f0`, 1900), plus `0x4dcdb9` = 1 (alternate HUD
+flag, makes style 0 call `FUN_0040f870`) at 2050-2200 and 2350-2450, and port 2 style 3 at 2250. Determinism and hook verification as above: identical.
+(Style 2..6 are normally chosen from the device dialog or a button cycle in `FUN_0040c8c0`; the handlers' stage-play state is not re-initialised by the pokes.)
+Not reached: 0x40ec60 and 0x40e520 (Win32 dialog procs), 0x410bf0.
+
+Coverage (`COVERAGE=1`): **60 newly covered todo functions, 11359 bytes** (menu8 54 / 9384 bytes, padhud 6 / 1975 bytes; list in `extract/tmp/poke_todo.txt`).
+Columns `menu8`, `padhud` in `re/coverage.csv`.
+
+
+### `menus` (`harness-cmd`, menu commands and dialogs via `wmcmd.txt`)
+
+`extract/recordings/menus/` (on the droplet `/work/lane-rec/recordings/menus/`): `input.vc2i` is the first **1000 ticks of `arcade-stage1`** (cut with
+`tools/m1/vc2i_trunc.py`; mode 2 attract, 6, 4 title, mode 7 from tick 727) plus `wmcmd.txt`, which the harness reads
+(docs/harness.md, "Window-message injection"). It replays 991 ticks: the last command (tick 990, File > Exit 0x9c44) destroys the main window
+and the replay ends one tick later, with the post-shutdown state hashed. Nothing in `input.vc2i` is special; the whole recording is the
+command script:
+
+| Tick | Command | What runs |
+|---|---|---|
+| 100, 600 | 0x9c48 (modes 2 / 4 only) | Mode Settings dialog (0x405130 -> proc 0x405250, tabs) |
+| 800, 950 | 0x9c46 | Device Select (0x4336e0) -> P1 page -> P2 page (mouse 0x434780 / keyboard 0x434350 incl. OK and a key-combo change); at 950 P1=keyboard, P2=mouse |
+| 820 | 0x9c41 | HGL plug-in "Display Settings" (cancelled; plug-in code, no EXE function) |
+| 840 / 860 | 0x9c4e / 0x9c4f | Book Keeping / Display Ranking (tab switches) |
+| 880 | 0x9c50 | network New Game dialog, cancelled |
+| 900-907 | WM_INITMENU, WM_MENUSELECT, WM_ENTERMENULOOP, WM_ACTIVATEAPP 0+1, WM_TIMER 1, WM_WINDOWPOSCHANGING, WM_SYSCOMMAND | MainWndProc cases |
+| 990 | 0x9c44 | Exit: `Config_SaveIni`, `Hgl_Shutdown`, `DInput_Shutdown`, `Snd_Shutdown` |
+
+Determinism (`HOOKS=none`, `DRAWHASH=1`, two sequential replays): `RESULT identical ticks=991 draw=identical`; a `COVERAGE=1` replay is identical to the plain one.
+Regression: with no `wmcmd.txt` the harness is inert; replays of arcade-stage1/3, freeplay-beginner, proving-ground, proving-ground-f2 with the new `vc2re.dll`
+vs a build with the two call sites removed are identical (state + draw).
+Coverage: **49 newly covered todo functions, 13543 bytes** (list `extract/tmp/menus_todo.txt`, column `menus` in `re/coverage.csv`). Dialog proc
+HWND values and `.data` are the same in both runs; the dialogs only run between ticks, so wall-clock time never enters the game state.

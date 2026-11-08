@@ -4,9 +4,8 @@
  *  - 0x4dd150/0x4dd154 are the two received sync words, 0x4dd158 the word we send; bits 0..7 = player id (word 0x4cf120 low byte), 8..11 =
  *    packet kind (2, 3, 4, 5), 12.. = payload, bit 31 = valid. 0x489d8c != 0 means a real link, 0x489d88 picks which word is the source.
  *  - 0x4459d0 is the screen-rect draw: (float rect[4], text, 2/3) cdecl. The rects are 4 floats {x0,y0,x1,y1}.
- *  - Functions that call a chain of mode helpers and draw routines (0x4270e0, 0x427180, 0x4271f0, 0x42a9b0, 0x42a9e0, 0x42b350) are
- *    verbatim naked ports at the original frame depth (generated from the disassembly, extract/tmp/b44/gen.py): the callees read
- *    stale stack, as in misc_fix3.c. The rest are plain C.
+ *  - The mode chains and result init (0x4270e0, 0x427180, 0x4271f0, 0x4272d0, 0x42a9b0, 0x42a9e0, 0x42b350) are plain C built with LEAF
+ *    (no frame pointer, tail jumps kept); the rest are ordinary C.
  */
 #pragma GCC optimize ("excess-precision=standard")
 #include <windows.h>
@@ -158,10 +157,6 @@ uint32_t __cdecl re_Net_SyncKind5(void)
 /* proving-ground camera + draw helpers                                                                               */
 /* ================================================================================================================== */
 
-/* 0x4272d0 Pg_SetView(float a, b, c, s16 p4, p5, p6) is a verbatim naked port below: a C version pushes ebx into the dead slot under
- * its return address and diverged the draw stream (2 polys missing, state identical) at proving-ground t1004. The original sets
- * 0x4db910 = (b - 0x4db8bc) * k, 0x4db914 = (a - 0x4db8b8) * k, 0x4db918 = (c - 0x4db8c0) * k (k = 0x44d7a4) and the 16-bit angle
- * deltas p5/p4/p6 against 0x4db8b2 / 0x4db8b4 / 0x4db8c4, /30, into 0x4db8e2 / 0x4db8e4 / 0x4db8c8. */
 
 /* 0x427370: draw the proving-ground label for the countdown 0x4d45e0: the rect {0x43870000,0x430c0000,0x43b90000,0x43820000}
  * with text 0x4860a0 (<10), 0x4860b0 (<20) or 0x4860c0. */
@@ -277,452 +272,176 @@ void __cdecl re_Pg_DrawBlinkText(void)
 }
 
 /* ================================================================================================================== */
-/* verbatim naked ports (stale-stack callees)                                                                         */
+/* mode entry / result init chains, clean C. The callees read stale stack, so every function here is built without a frame  */
+/* pointer or callee-saved registers (no push of ebx/esi/edi/ebp: those would write dead slots the callees read), and the    */
+/* original's tail `jmp` is kept as a sibling call.                                                                          */
 /* ================================================================================================================== */
-/* absolute call targets in the EXE (indirect calls keep every register untouched) */
-__asm__(".data\n\t"
-    ".align 4\n\tb44_401000: .long 0x401000\n\t"
-    ".align 4\n\tb44_401f10: .long 0x401f10\n\t"
-    ".align 4\n\tb44_404ea0: .long 0x404ea0\n\t"
-    ".align 4\n\tb44_404f20: .long 0x404f20\n\t"
-    ".align 4\n\tb44_4050c0: .long 0x4050c0\n\t"
-    ".align 4\n\tb44_40a990: .long 0x40a990\n\t"
-    ".align 4\n\tb44_40c7d0: .long 0x40c7d0\n\t"
-    ".align 4\n\tb44_40d300: .long 0x40d300\n\t"
-    ".align 4\n\tb44_410720: .long 0x410720\n\t"
-    ".align 4\n\tb44_410770: .long 0x410770\n\t"
-    ".align 4\n\tb44_412690: .long 0x412690\n\t"
-    ".align 4\n\tb44_412a40: .long 0x412a40\n\t"
-    ".align 4\n\tb44_418ad0: .long 0x418ad0\n\t"
-    ".align 4\n\tb44_41ad60: .long 0x41ad60\n\t"
-    ".align 4\n\tb44_41af70: .long 0x41af70\n\t"
-    ".align 4\n\tb44_41e410: .long 0x41e410\n\t"
-    ".align 4\n\tb44_427180: .long 0x427180\n\t"
-    ".align 4\n\tb44_4272d0: .long 0x4272d0\n\t"
-    ".align 4\n\tb44_427370: .long 0x427370\n\t"
-    ".align 4\n\tb44_429180: .long 0x429180\n\t"
-    ".align 4\n\tb44_429810: .long 0x429810\n\t"
-    ".align 4\n\tb44_429b20: .long 0x429b20\n\t"
-    ".align 4\n\tb44_42a6f0: .long 0x42a6f0\n\t"
-    ".align 4\n\tb44_42aad0: .long 0x42aad0\n\t"
-    ".align 4\n\tb44_42b4d0: .long 0x42b4d0\n\t"
-    ".align 4\n\tb44_431920: .long 0x431920\n\t"
-    ".align 4\n\tb44_431ee0: .long 0x431ee0\n\t"
-    ".align 4\n\tb44_437bc0: .long 0x437bc0\n\t"
-    ".align 4\n\tb44_440cd0: .long 0x440cd0\n\t"
-    ".align 4\n\tb44_440df0: .long 0x440df0\n\t"
-    ".align 4\n\tb44_441a70: .long 0x441a70\n\t"
-    ".align 4\n\tb44_441ac0: .long 0x441ac0\n\t"
-    ".align 4\n\tb44_441af0: .long 0x441af0\n\t"
-    ".align 4\n\tb44_441c00: .long 0x441c00\n\t"
-    ".align 4\n\tb44_441d00: .long 0x441d00\n\t"
-    ".align 4\n\tb44_445cd0: .long 0x445cd0\n\t"
-    ".text\n\t");
+#define LEAF  __attribute__((optimize("omit-frame-pointer", "optimize-sibling-calls")))
+#define V0(a) CALL(void, __cdecl, (a), (void))()
+#define SETLIGHT(a, b, c) CALL(void, __cdecl, 0x437bc0, (int32_t, int32_t, int32_t))((a), (b), (c))
+#define SNDCODE(c) CALL(void, __cdecl, 0x431ee0, (uint32_t))(c)
+#define W16(a) MEM(uint16_t, a)
 
-/* verbatim port of the original at 0x004272d0 */
-__attribute__((naked)) void re_Pg_SetView(void)
+/* 0x4272d0 Pg_SetView(float a, b, c, s16 p4, p5, p6): 0x4db910 = (a - 0x4db8b8) * k, 0x4db914 = (b - 0x4db8bc) * k, 0x4db918 = (c -
+ * 0x4db8c0) * k (k = 0x44d7a4) with the sub/mul kept in extended precision, and the 16-bit angle deltas p5/p4/p6 against 0x4db8b2 /
+ * 0x4db8b4 / 0x4db8c4, /30, into 0x4db8e2 / 0x4db8e4 / 0x4db8c8. */
+/* out = (int16)(v - g) / 30 as the original does it: sub ax, cwd, idiv cx. Only ax/cx/dx are used (memory operands), so GCC needs no
+ * callee-saved register and pushes nothing under the return address. */
+#define ANGLE_DELTA30(out, v, g) \
+    __asm__("movw $30,%%cx\n\tmovw %1,%%ax\n\tsubw %2,%%ax\n\tcwtd\n\tidivw %%cx\n\tmovw %%ax,%0" : "=m"(out) : "m"(v), "m"(g) : "eax", "ecx", "edx", "cc")
+
+LEAF void __cdecl re_Pg_SetView(float a, float b, float c, int32_t p4, int32_t p5, int32_t p6)
 {
-    __asm__ volatile(
-        "flds   0x4(%esp)\n\t"
-        "fsubs  0x4db8b8\n\t"
-        "flds   0x8(%esp)\n\t"
-        "fsubs  0x4db8bc\n\t"
-        "fxch   %st(1)\n\t"
-        "fmuls  0x44d7a4\n\t"
-        "flds   0xc(%esp)\n\t"
-        "fsubs  0x4db8c0\n\t"
-        "fxch   %st(2)\n\t"
-        "fmuls  0x44d7a4\n\t"
-        "fxch   %st(1)\n\t"
-        "fstps  0x4db910\n\t"
-        "fstps  0x4db914\n\t"
-        "fmuls  0x44d7a4\n\t"
-        "mov    0x14(%esp),%ax\n\t"
-        "fstps  0x4db918\n\t"
-        "sub    0x4db8b2,%ax\n\t"
-        "mov    $0x1e,%cx\n\t"
-        "cwtd\n\t"
-        "idiv   %cx\n\t"
-        "mov    %ax,0x4db8e2\n\t"
-        "mov    0x10(%esp),%ax\n\t"
-        "sub    0x4db8b4,%ax\n\t"
-        "cwtd\n\t"
-        "idiv   %cx\n\t"
-        "mov    %ax,0x4db8e4\n\t"
-        "mov    0x18(%esp),%ax\n\t"
-        "sub    0x4db8c4,%ax\n\t"
-        "cwtd\n\t"
-        "idiv   %cx\n\t"
-        "mov    %ax,0x4db8c8\n\t"
-        "ret\n\t"
-    );
+    long double k = GF(0x44d7a4);
+    GF(0x4db910) = (float)(((long double)a - GF(0x4db8b8)) * k);
+    GF(0x4db914) = (float)(((long double)b - GF(0x4db8bc)) * k);
+    GF(0x4db918) = (float)(((long double)c - GF(0x4db8c0)) * k);
+    ANGLE_DELTA30(MEM(int16_t, 0x4db8e2), *(int16_t *)&p5, MEM(int16_t, 0x4db8b2));
+    ANGLE_DELTA30(MEM(int16_t, 0x4db8e4), *(int16_t *)&p4, MEM(int16_t, 0x4db8b4));
+    ANGLE_DELTA30(MEM(int16_t, 0x4db8c8), *(int16_t *)&p6, MEM(int16_t, 0x4db8c4));
 }
 
-/* verbatim port of the original at 0x004270e0 */
-__attribute__((naked)) void re_Pg_EnterModeA(void)
+/* 0x427180 Pg_ModeTickA: the per-tick chain; when the countdown 0x4d45e0 runs out, back to mode 0xa */
+LEAF void __cdecl re_Pg_ModeTickA(void)
 {
-    __asm__ volatile(
-        "push   %ebx\n\t"
-        "push   %esi\n\t"
-        "xor    %esi,%esi\n\t"
-        "push   %esi\n\t"
-        "push   %esi\n\t"
-        "push   %esi\n\t"
-        "call *b44_437bc0\n\t"
-        "movl $0x4270ec,-4(%esp)\n\t"
-        "add    $0xc,%esp\n\t"
-        "mov    0x4d45b8,%edx\n\t"
-        "mov    0x4d4518,%eax\n\t"
-        "mov    0x4d45b8,%ecx\n\t"
-        "mov    0x4d4600,%ebx\n\t"
-        "nop\n\t"
-        "lea    (%ecx,%ecx,2),%ecx\n\t"
-        "lea    (%eax,%edx,8),%edx\n\t"
-        "mov    0x4(%edx),%ax\n\t"
-        "lea    (%ebx,%ecx,4),%ecx\n\t"
-        "mov    0x2(%edx),%bx\n\t"
-        "push   %eax\n\t"
-        "mov    (%edx),%dx\n\t"
-        "push   %ebx\n\t"
-        "push   %edx\n\t"
-        "mov    0x8(%ecx),%eax\n\t"
-        "push   %eax\n\t"
-        "mov    0x4(%ecx),%ebx\n\t"
-        "push   %ebx\n\t"
-        "mov    (%ecx),%ecx\n\t"
-        "push   %ecx\n\t"
-        "call *b44_4272d0\n\t"
-        "movl $0x42712e,-4(%esp)\n\t"
-        "add    $0x18,%esp\n\t"
-        "mov    %esi,0x4d4548\n\t"
-        "movl   $0x1d,0x4d45e0\n\t"
-        "call *b44_410720\n\t"
-        "movl $0x427146,-4(%esp)\n\t"
-        "mov    %esi,0x4d4644\n\t"
-        "mov    %esi,0x4d4510\n\t"
-        "mov    %esi,0x4d4548\n\t"
-        "mov    %esi,0x4d45bc\n\t"
-        "mov    %esi,0x4d45c8\n\t"
-        "mov    %esi,0x4d4544\n\t"
-        "movw   $0x9,0x4cf120\n\t"
-        "call *b44_427180\n\t"
-        "movl $0x427178,-4(%esp)\n\t"
-        "pop    %esi\n\t"
-        "pop    %ebx\n\t"
-        "ret\n\t"
-    );
+    int32_t t;
+    V0(0x40c7d0); V0(0x429810); V0(0x440cd0); V0(0x41ad60); V0(0x41af70); V0(0x440df0);
+    V0(0x401f10); V0(0x431920); V0(0x401000); V0(0x40d300); V0(0x427370); V0(0x41e410);
+    t = GI(0x4d45e0);
+    GI(0x4d45e0) = t - 1;
+    if (t <= 0) {
+        V0(0x410770);
+        MEM(uint8_t, 0x4cf90f) = 0;
+        W16(0x4cf120) = 0xa;
+    }
+    V0(0x418ad0);
 }
 
-/* verbatim port of the original at 0x00427180 */
-__attribute__((naked)) void re_Pg_ModeTickA(void)
+/* 0x4270e0 Pg_EnterModeA */
+LEAF void __cdecl re_Pg_EnterModeA(void)
 {
-    __asm__ volatile(
-        "call *b44_40c7d0\n\t"
-        "movl $0x427185,-4(%esp)\n\t"
-        "call *b44_429810\n\t"
-        "movl $0x42718a,-4(%esp)\n\t"
-        "call *b44_440cd0\n\t"
-        "movl $0x42718f,-4(%esp)\n\t"
-        "call *b44_41ad60\n\t"
-        "movl $0x427194,-4(%esp)\n\t"
-        "call *b44_41af70\n\t"
-        "movl $0x427199,-4(%esp)\n\t"
-        "call *b44_440df0\n\t"
-        "movl $0x42719e,-4(%esp)\n\t"
-        "call *b44_401f10\n\t"
-        "movl $0x4271a3,-4(%esp)\n\t"
-        "call *b44_431920\n\t"
-        "movl $0x4271a8,-4(%esp)\n\t"
-        "call *b44_401000\n\t"
-        "movl $0x4271ad,-4(%esp)\n\t"
-        "call *b44_40d300\n\t"
-        "movl $0x4271b2,-4(%esp)\n\t"
-        "call *b44_427370\n\t"
-        "movl $0x4271b7,-4(%esp)\n\t"
-        "call *b44_41e410\n\t"
-        "movl $0x4271bc,-4(%esp)\n\t"
-        "mov    0x4d45e0,%ecx\n\t"
-        "mov    %ecx,%eax\n\t"
-        "dec    %ecx\n\t"
-        "mov    %ecx,0x4d45e0\n\t"
-        "test   %eax,%eax\n\t"
-        "jg .L4271e4\n\t"
-        "call *b44_410770\n\t"
-        "movl $0x4271d4,-4(%esp)\n\t"
-        "movb   $0x0,0x4cf90f\n\t"
-        "movw   $0xa,0x4cf120\n\t"
-        ".L4271e4:\n\tjmp *b44_418ad0\n\t"
-    );
+    const uint16_t *p;
+    const uint32_t *q;
+    SETLIGHT(0, 0, 0);
+    p = (const uint16_t *)(uintptr_t)(G32(0x4d4518) + G32(0x4d45b8) * 8);
+    q = (const uint32_t *)(uintptr_t)(G32(0x4d4600) + G32(0x4d45b8) * 12);
+    CALL(void, __cdecl, 0x4272d0, (uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t))(q[0], q[1], q[2], p[0], p[1], p[2]);
+    GI(0x4d4548) = 0;
+    GI(0x4d45e0) = 0x1d;
+    V0(0x410720);
+    GI(0x4d4644) = 0; GI(0x4d4510) = 0; GI(0x4d4548) = 0; GI(0x4d45bc) = 0; GI(0x4d45c8) = 0; GI(0x4d4544) = 0;
+    W16(0x4cf120) = 9;
+    V0(0x427180);
 }
 
-/* verbatim port of the original at 0x004271f0 */
-__attribute__((naked)) void re_Pg_EnterModeB(void)
+/* 0x4271f0 Pg_EnterModeB: as A with the camera from 0x4d45f4 / 0x4d45c4, then the tick chain inline (mode word 6 at the end) */
+LEAF void __cdecl re_Pg_EnterModeB(void)
 {
-    __asm__ volatile(
-        "call *b44_40a990\n\t"
-        "movl $0x4271f5,-4(%esp)\n\t"
-        "push   $0x0\n\t"
-        "push   $0x0\n\t"
-        "push   $0x0\n\t"
-        "call *b44_437bc0\n\t"
-        "movl $0x427200,-4(%esp)\n\t"
-        "add    $0xc,%esp\n\t"
-        "mov    0x4d45f4,%eax\n\t"
-        "mov    0x4(%eax),%ax\n\t"
-        "mov    0x4d45f4,%ecx\n\t"
-        "mov    0x2(%ecx),%dx\n\t"
-        "push   %eax\n\t"
-        "mov    (%ecx),%ax\n\t"
-        "push   %edx\n\t"
-        "push   %eax\n\t"
-        "mov    0x4d45c4,%edx\n\t"
-        "mov    0x8(%edx),%ecx\n\t"
-        "mov    0x4(%edx),%eax\n\t"
-        "push   %ecx\n\t"
-        "push   %eax\n\t"
-        "mov    (%edx),%ecx\n\t"
-        "push   %ecx\n\t"
-        "call *b44_4272d0\n\t"
-        "movl $0x427232,-4(%esp)\n\t"
-        "movl   $0x1d,0x4d45e0\n\t"
-        "movl   $0x0,0x4d4548\n\t"
-        "movw   $0x13,0x4cf120\n\t"
-        "add    $0x18,%esp\n\t"
-        "call *b44_410720\n\t"
-        "movl $0x427257,-4(%esp)\n\t"
-        "jmp .L427260\n\t"
-        "int3\n\t"
-        "int3\n\t"
-        "int3\n\t"
-        "int3\n\t"
-        ".L427260:\n\tcall *b44_40c7d0\n\t"
-        "movl $0x427265,-4(%esp)\n\t"
-        "call *b44_429810\n\t"
-        "movl $0x42726a,-4(%esp)\n\t"
-        "call *b44_440cd0\n\t"
-        "movl $0x42726f,-4(%esp)\n\t"
-        "call *b44_41ad60\n\t"
-        "movl $0x427274,-4(%esp)\n\t"
-        "call *b44_41af70\n\t"
-        "movl $0x427279,-4(%esp)\n\t"
-        "call *b44_440df0\n\t"
-        "movl $0x42727e,-4(%esp)\n\t"
-        "call *b44_401f10\n\t"
-        "movl $0x427283,-4(%esp)\n\t"
-        "call *b44_431920\n\t"
-        "movl $0x427288,-4(%esp)\n\t"
-        "call *b44_401000\n\t"
-        "movl $0x42728d,-4(%esp)\n\t"
-        "call *b44_40d300\n\t"
-        "movl $0x427292,-4(%esp)\n\t"
-        "call *b44_41e410\n\t"
-        "movl $0x427297,-4(%esp)\n\t"
-        "mov    0x4d45e0,%ecx\n\t"
-        "mov    %ecx,%eax\n\t"
-        "dec    %ecx\n\t"
-        "mov    %ecx,0x4d45e0\n\t"
-        "test   %eax,%eax\n\t"
-        "jg .L4272bf\n\t"
-        "call *b44_410770\n\t"
-        "movl $0x4272af,-4(%esp)\n\t"
-        "movb   $0x0,0x4cf90f\n\t"
-        "movw   $0x6,0x4cf120\n\t"
-        ".L4272bf:\n\tjmp *b44_418ad0\n\t"
-    );
+    const uint16_t *p;
+    const uint32_t *q;
+    int32_t t;
+    V0(0x40a990);
+    SETLIGHT(0, 0, 0);
+    p = (const uint16_t *)(uintptr_t)G32(0x4d45f4);
+    q = (const uint32_t *)(uintptr_t)G32(0x4d45c4);
+    CALL(void, __cdecl, 0x4272d0, (uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t))(q[0], q[1], q[2], p[0], p[1], p[2]);
+    GI(0x4d45e0) = 0x1d;
+    GI(0x4d4548) = 0;
+    W16(0x4cf120) = 0x13;
+    V0(0x410720);
+    V0(0x40c7d0); V0(0x429810); V0(0x440cd0); V0(0x41ad60); V0(0x41af70); V0(0x440df0);
+    V0(0x401f10); V0(0x431920); V0(0x401000); V0(0x40d300); V0(0x41e410);
+    t = GI(0x4d45e0);
+    GI(0x4d45e0) = t - 1;
+    if (t <= 0) {
+        V0(0x410770);
+        MEM(uint8_t, 0x4cf90f) = 0;
+        W16(0x4cf120) = 6;
+    }
+    V0(0x418ad0);
 }
 
-/* verbatim port of the original at 0x0042a9b0 */
-__attribute__((naked)) void re_Pg_SetPage(void)
+/* 0x42a9b0 Pg_SetPage(page): arm the result page and tail-jump to 0x42a6f0 with the same argument */
+LEAF void __cdecl re_Pg_SetPage(uint32_t page)
 {
-    __asm__ volatile(
-        "movl   $0x0,0x4d509c\n\t"
-        "movl   $0x4f000000,0x4d48c8\n\t"
-        "mov    0x4(%esp),%eax\n\t"
-        "mov    %eax,0x4d5098\n\t"
-        "jmp *b44_42a6f0\n\t"
-    );
+    GI(0x4d509c) = 0;
+    G32(0x4d48c8) = 0x4f000000;
+    G32(0x4d5098) = page;
+    CALL(void, __cdecl, 0x42a6f0, (uint32_t))(page);
 }
 
-/* verbatim port of the original at 0x0042a9e0 */
-__attribute__((naked)) void re_Pg_ResultInit(void)
+/* 0x42a9e0 Pg_ResultInit: award the result sound / message for each player that still has lives, then tail-jump to 0x42aad0 */
+LEAF void __cdecl re_Pg_ResultInit(void)
 {
-    __asm__ volatile(
-        "push   $0x0\n\t"
-        "push   $0x0\n\t"
-        "push   $0x0\n\t"
-        "call *b44_437bc0\n\t"
-        "movl $0x42a9eb,-4(%esp)\n\t"
-        "add    $0xc,%esp\n\t"
-        "push   $0x0\n\t"
-        "push   $0x0\n\t"
-        "push   $0x0\n\t"
-        "call *b44_445cd0\n\t"
-        "movl $0x42a9f9,-4(%esp)\n\t"
-        "add    $0xc,%esp\n\t"
-        "call *b44_429b20\n\t"
-        "movl $0x42aa01,-4(%esp)\n\t"
-        "movl   $0x0,0x4d48c4\n\t"
-        "mov    0x4d4564,%ecx\n\t"
-        "test   %ecx,%ecx\n\t"
-        "jle .L42aa41\n\t"
-        "mov    0x4d4560,%eax\n\t"
-        "push   $0xa02904ff\n\t"
-        "movl   $0x486290,0x4d48c4\n\t"
-        "movl   $0x489978,0x4d48c0\n\t"
-        "inc    %eax\n\t"
-        "mov    %eax,0x4d4560\n\t"
-        "call *b44_431ee0\n\t"
-        "movl $0x42aa3e,-4(%esp)\n\t"
-        "add    $0x4,%esp\n\t"
-        ".L42aa41:\n\tmov    0x4d458c,%eax\n\t"
-        "test   %eax,%eax\n\t"
-        "jle .L42aa76\n\t"
-        "mov    0x4d4588,%eax\n\t"
-        "push   $0xa02900ff\n\t"
-        "movl   $0x4862a0,0x4d48c4\n\t"
-        "movl   $0x489988,0x4d48c0\n\t"
-        "inc    %eax\n\t"
-        "mov    %eax,0x4d4588\n\t"
-        "call *b44_431ee0\n\t"
-        "movl $0x42aa73,-4(%esp)\n\t"
-        "add    $0x4,%esp\n\t"
-        ".L42aa76:\n\tmov    0x4d4564,%eax\n\t"
-        "test   %eax,%eax\n\t"
-        "jg .L42aa9c\n\t"
-        "mov    0x4d458c,%eax\n\t"
-        "test   %eax,%eax\n\t"
-        "jg .L42aa9c\n\t"
-        "movl   $0x4862b0,0x4d48c4\n\t"
-        "movl   $0x489998,0x4d48c0\n\t"
-        ".L42aa9c:\n\tmovl   $0x1e,0x4d48bc\n\t"
-        "xor    %eax,%eax\n\t"
-        "mov    %eax,0x4d48b8\n\t"
-        "mov    %eax,0x4d48b4\n\t"
-        "call *b44_412a40\n\t"
-        "movl $0x42aab7,-4(%esp)\n\t"
-        "movw   $0x15,0x4cf120\n\t"
-        "jmp *b44_42aad0\n\t"
-    );
+    SETLIGHT(0, 0, 0);
+    CALL(void, __cdecl, 0x445cd0, (uint32_t, uint32_t, uint32_t))(0, 0, 0);
+    V0(0x429b20);
+    G32(0x4d48c4) = 0;
+    if (GI(0x4d4564) > 0) {
+        G32(0x4d48c4) = 0x486290;
+        G32(0x4d48c0) = 0x489978;
+        GI(0x4d4560)++;
+        SNDCODE(0xa02904ff);
+    }
+    if (GI(0x4d458c) > 0) {
+        G32(0x4d48c4) = 0x4862a0;
+        G32(0x4d48c0) = 0x489988;
+        GI(0x4d4588)++;
+        SNDCODE(0xa02900ff);
+    }
+    if (GI(0x4d4564) <= 0 && GI(0x4d458c) <= 0) {
+        G32(0x4d48c4) = 0x4862b0;
+        G32(0x4d48c0) = 0x489998;
+    }
+    GI(0x4d48bc) = 0x1e;
+    GI(0x4d48b8) = 0;
+    GI(0x4d48b4) = 0;
+    V0(0x412a40);
+    W16(0x4cf120) = 0x15;
+    V0(0x42aad0);
 }
 
-/* verbatim port of the original at 0x0042b350 */
-__attribute__((naked)) void re_Pg_Init(void)
+/* 0x42b350 Pg_Init: Proving Ground one-time setup: a 31-entry sin/cos ring (0x4d46a0.., 12 bytes each: cos*k1, 0, sin*k2), the target
+ * pointer tables, the default camera, then mode 3. */
+LEAF void __cdecl re_Pg_Init(void)
 {
-    __asm__ volatile(
-        "push   %ebx\n\t"
-        "mov    0x4cfbb0,%al\n\t"
-        "push   %esi\n\t"
-        "test   %al,%al\n\t"
-        "push   %edi\n\t"
-        "push   %ebp\n\t"
-        "jne .L42b369\n\t"
-        "push   $0xf\n\t"
-        "push   $0x2e\n\t"
-        "call *b44_412690\n\t"
-        "movl $0x42b366,-4(%esp)\n\t"
-        "add    $0x8,%esp\n\t"
-        ".L42b369:\n\txor    %ebx,%ebx\n\t"
-        "push   %ebx\n\t"
-        "mov    %bl,0x4cfbb0\n\t"
-        "push   %ebx\n\t"
-        "push   %ebx\n\t"
-        "call *b44_437bc0\n\t"
-        "movl $0x42b379,-4(%esp)\n\t"
-        "add    $0xc,%esp\n\t"
-        "mov    $0x4d46a0,%esi\n\t"
-        "xor    %edi,%edi\n\t"
-        "nop\n\t"
-        "push   %ebx\n\t"
-        "push   %ebx\n\t"
-        "push   %ebx\n\t"
-        "call *b44_445cd0\n\t"
-        "movl $0x42b38c,-4(%esp)\n\t"
-        "add    $0xc,%esp\n\t"
-        "call *b44_429180\n\t"
-        "movl $0x42b394,-4(%esp)\n\t"
-        "jmp .L42b399\n\t"
-        ".L42b396:\n\tfstps  -0x4(%esi)\n\t"
-        ".L42b399:\n\tmov    $0x1e,%ecx\n\t"
-        "mov    %ebx,%eax\n\t"
-        "cltd\n\t"
-        "idiv   %ecx\n\t"
-        "mov    %ax,%bp\n\t"
-        "push   %ebp\n\t"
-        "call *b44_404f20\n\t"
-        "movl $0x42b3ac,-4(%esp)\n\t"
-        "fmuls  0x44d89c\n\t"
-        "add    $0x4,%esp\n\t"
-        "add    $0xc,%esi\n\t"
-        "add    $0x8000,%ebx\n\t"
-        "push   %ebp\n\t"
-        "fstps  -0xc(%esi)\n\t"
-        "mov    %edi,-0x8(%esi)\n\t"
-        "call *b44_4050c0\n\t"
-        "movl $0x42b3ca,-4(%esp)\n\t"
-        "fmuls  0x44d8a4\n\t"
-        "add    $0x4,%esp\n\t"
-        "cmp    $0xf8000,%ebx\n\t"
-        "jl .L42b396\n\t"
-        "fstps  -0x4(%esi)\n\t"
-        "mov    0x4d4688,%eax\n\t"
-        "test   %eax,%eax\n\t"
-        "jle .L42b409\n\t"
-        "xor    %edx,%edx\n\t"
-        "mov    %eax,%ecx\n\t"
-        ".L42b3eb:\n\tmov    0x535700(%edx),%eax\n\t"
-        "add    $0x4,%edx\n\t"
-        "mov    0x4(%eax),%esi\n\t"
-        "add    $0x48,%eax\n\t"
-        "dec    %ecx\n\t"
-        "mov    %esi,0x4d487c(%edx)\n\t"
-        "mov    %eax,0x4d465c(%edx)\n\t"
-        "jne .L42b3eb\n\t"
-        ".L42b409:\n\tmovl   $0x42200000,0x4db8bc\n\t"
-        "xor    %esi,%esi\n\t"
-        "mov    $0x2aaa,%eax\n\t"
-        "mov    %ax,0x4db8c4\n\t"
-        "mov    %esi,0x4db8b8\n\t"
-        "movl   $0x43a00000,0x4db8c0\n\t"
-        "movw   $0xccc,0x4db8b2\n\t"
-        "movw   $0x8000,0x4db8b4\n\t"
-        "mov    %ax,0x4db8c6\n\t"
-        "mov    %si,0x4d464c\n\t"
-        "call *b44_441ac0\n\t"
-        "movl $0x42b454,-4(%esp)\n\t"
-        "mov    0x4db8b2,%ax\n\t"
-        "push   %eax\n\t"
-        "call *b44_441af0\n\t"
-        "movl $0x42b460,-4(%esp)\n\t"
-        "mov    0x4db8b4,%ax\n\t"
-        "add    $0x4,%esp\n\t"
-        "push   %eax\n\t"
-        "call *b44_441c00\n\t"
-        "movl $0x42b46f,-4(%esp)\n\t"
-        "mov    0x4db8b6,%ax\n\t"
-        "add    $0x4,%esp\n\t"
-        "push   %eax\n\t"
-        "call *b44_441d00\n\t"
-        "movl $0x42b47e,-4(%esp)\n\t"
-        "add    $0x4,%esp\n\t"
-        "push   $0x4cf270\n\t"
-        "push   %esi\n\t"
-        "push   $0xbf3504f3\n\t"
-        "push   $0xbf3504f3\n\t"
-        "call *b44_404ea0\n\t"
-        "movl $0x42b496,-4(%esp)\n\t"
-        "add    $0x10,%esp\n\t"
-        "call *b44_441a70\n\t"
-        "movl $0x42b49e,-4(%esp)\n\t"
-        "mov    %esi,0x4d4650\n\t"
-        "mov    %esi,0x4d4690\n\t"
-        "movw   $0x3,0x4cf120\n\t"
-        "mov    %esi,0x4d48a8\n\t"
-        "call *b44_42b4d0\n\t"
-        "movl $0x42b4be,-4(%esp)\n\t"
-        "pop    %ebp\n\t"
-        "pop    %edi\n\t"
-        "pop    %esi\n\t"
-        "pop    %ebx\n\t"
-        "ret\n\t"
-    );
+    int32_t i, n;
+    if (MEM(uint8_t, 0x4cfbb0) == 0) CALL(void, __cdecl, 0x412690, (uint32_t, uint32_t))(0x2e, 0xf);
+    MEM(uint8_t, 0x4cfbb0) = 0;
+    SETLIGHT(0, 0, 0);
+    CALL(void, __cdecl, 0x445cd0, (uint32_t, uint32_t, uint32_t))(0, 0, 0);
+    V0(0x429180);
+    for (i = 0; i < 31; i++) {
+        int16_t ang = (int16_t)((i * 0x8000) / 0x1e);
+        float *r = (float *)(uintptr_t)(0x4d46a0 + i * 12);
+        r[0] = (float)(Math_CosLut(ang) * GF(0x44d89c));
+        G32(0x4d46a4 + i * 12) = 0;
+        r[2] = (float)(Math_SinLut(ang) * GF(0x44d8a4));
+    }
+    n = GI(0x4d4688);
+    for (i = 0; i < n; i++) {
+        uint32_t p = G32(0x535700 + i * 4);
+        G32(0x4d4880 + i * 4) = *(uint32_t *)(uintptr_t)(p + 4);
+        G32(0x4d4660 + i * 4) = p + 0x48;
+    }
+    G32(0x4db8bc) = 0x42200000;
+    W16(0x4db8c4) = 0x2aaa;
+    G32(0x4db8b8) = 0;
+    G32(0x4db8c0) = 0x43a00000;
+    W16(0x4db8b2) = 0xccc;
+    W16(0x4db8b4) = 0x8000;
+    W16(0x4db8c6) = 0x2aaa;
+    W16(0x4d464c) = 0;
+    V0(0x441ac0);
+    CALL(void, __cdecl, 0x441af0, (uint32_t))(W16(0x4db8b2));
+    CALL(void, __cdecl, 0x441c00, (uint32_t))(W16(0x4db8b4));
+    CALL(void, __cdecl, 0x441d00, (uint32_t))(W16(0x4db8b6));
+    CALL(void, __cdecl, 0x404ea0, (uint32_t, uint32_t, uint32_t, uint32_t))(0xbf3504f3, 0xbf3504f3, 0, 0x4cf270);
+    V0(0x441a70);
+    G32(0x4d4650) = 0;
+    G32(0x4d4690) = 0;
+    W16(0x4cf120) = 3;
+    G32(0x4d48a8) = 0;
+    V0(0x42b4d0);
 }
+

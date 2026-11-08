@@ -55,6 +55,7 @@ static void __cdecl re_DInput_PollKeyboard(void)
 {
     RecHdr h = { g_reTick, 1, 0, 0 };
     if (g_re.mode == MODE_REPLAY) {
+        re_poke_apply();
         uint8_t *p = take(1, &h);
         if (!p) { memset(g_keyState, 0, 256); return; }
         int32_t f1, f2; uint16_t n;

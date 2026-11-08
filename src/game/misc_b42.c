@@ -271,25 +271,12 @@ uint32_t __cdecl re_Config_LoadIni(void)
 /* HUD / player score                                                                                                 */
 /* ================================================================================================================== */
 
-/* 0x40eed0: clear sprite-cache layer 3 (the first argument is ignored by 0x4366a0). */
-#if 0
+/* 0x40eed0: clear sprite-cache layer 3 (the first argument is ignored by 0x4366a0). Plain C: the divergence that once made this a
+ * naked port was caused by other functions (fix-b3). */
 void __cdecl re_Hud_ClearLayer3(void)
 {
     C2(0x4366a0, MEM(uint8_t, 0x44f2d4), 3);
 }
-#endif
-/* Verbatim naked port: the original pushes eax with stale upper bits and leaves its return address 0x40eedd in a dead
- * stack slot; later stale-stack readers see both (arcade game over diverged at t4032-4892 with the C version). */
-__asm__(".data\n\t.align 4\n\tvc_b42_4366a0: .long 0x4366a0\n\t.text\n\t"
-        ".globl _re_Hud_ClearLayer3\n_re_Hud_ClearLayer3:\n\t"
-        "pushl $3\n\t"
-        "movb 0x44f2d4,%al\n\t"
-        "pushl %eax\n\t"
-        "call *vc_b42_4366a0\n\t"
-        "movl $0x40eedd,-4(%esp)\n\t"
-        "addl $8,%esp\n\t"
-        "ret\n\t");
-void __cdecl re_Hud_ClearLayer3(void);
 
 /* 0x413950: clear the flag byte at 0x52b468. */
 void __cdecl re_Hud_ClearFlag52b468(void)

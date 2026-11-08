@@ -1444,3 +1444,103 @@ address,kind,name,comment,module
 0x00440f70,func,Pg_CopyTimerState,"V: misc-b47 copy timer words and clear shorts",ppj2dd
 0x00447560,func,Midi_StreamProc,"V: misc-b47 midiStream MOM_DONE callback",ppj2dd
 0x00447670,func,Midi_PauseCurrent,"V: misc-b47 pause current song stream",ppj2dd
+0x00403980,func,M8_Init,"V: misc-b51 mode 8/9 menu page init (jump-table case 0 of 0x4519e0)",ppj2dd
+0x00403a60,func,M8_Tick,"V: misc-b51 menu page frame (case 1): cursor frame + trail + per-side state fns (table 0x451930)",ppj2dd
+0x00403b40,func,M8_State0,"V: misc-b51 per-side menu state 0 (idle)",ppj2dd
+0x00403f30,func,M8_DrawFrame,"V: misc-b51 cycling cursor-frame sprite",ppj2dd
+0x00403fd0,func,M8_DrawTrail,"V: misc-b51 cursor trail ring buffer draw",ppj2dd
+0x00404080,func,M8_Dispatch,"V: misc-b51 mode 8/9 menu dispatcher (jmp table 0x4519e0)",ppj2dd
+0x004040c0,func,M8_DrawPlayerMark,"V: misc-b51 pointer pad marker sprite",ppj2dd
+0x00404100,func,M8_DrawBanner,"V: misc-b51 two banner sprites at x-200/x+200",ppj2dd
+0x00404140,func,M8_DrawSprite,"V: misc-b51 menu sprite via Gfx_DrawSpriteRot (x,y short, sprite)",ppj2dd
+0x00408b80,func,M8_PadsRun,"V: misc-b51 pad page for side 0 and (if 0x4cf120) side 1",ppj2dd
+0x00408ba0,func,M8_PadPage,"V: misc-b51 per-side pad config page (verbatim naked: stale locals)",ppj2dd
+0x00409160,func,M8_PadMove,"V: misc-b51 store pressed pad bit into binding slot 0/1/2, swapping",ppj2dd
+0x004092a0,func,M8_PadsOff,"V: misc-b51 pad page off",ppj2dd
+0x004093a0,func,M8_RowCursorA,"V: misc-b51 row cursor (identical to 4093d0)",ppj2dd
+0x004093d0,func,M8_RowCursorB,"V: misc-b51 row cursor (identical to 4093a0)",ppj2dd
+0x00409400,func,M8_DrawPadIcon,"V: misc-b51 pad icon + extras per kind",ppj2dd
+0x0040cde0,func,Cur_StyleA,"V: misc-b51 pointer-device cursor/HUD style A",ppj2dd
+0x0040cf10,func,Cur_StyleB,"V: misc-b51 cursor/HUD style B",ppj2dd
+0x0040d0f0,func,Cur_StyleC,"V: misc-b51 cursor/HUD style C",ppj2dd
+0x0040f870,func,Cur_DrawStateAnim,"V: misc-b51 state-byte animation draw",ppj2dd
+0x00405130,func,Cfg_RunSettingsDlg,"V: misc-b48 opens the settings dialog",ppj2dd
+0x00405170,func,Cfg_ShowTabControls,"V: misc-b48 show controls of tab n",ppj2dd
+0x00405250,func,Cfg_SettingsDlgProc,"V: misc-b48 settings dialog proc (stdcall)",ppj2dd
+0x004059f0,func,Cfg_CheckRadiosA,"V: misc-b48 radio groups 438/434/436",ppj2dd
+0x00405bc0,func,Cfg_FillCombos,"V: misc-b48 fill the six combos",ppj2dd
+0x00405ca0,func,Cfg_FillCombo,"V: misc-b48 reset+add strings to a combo",ppj2dd
+0x00405cf0,func,Cfg_SelectCombos,"V: misc-b48 select current combo values",ppj2dd
+0x00405e30,func,Cfg_CheckRadiosB,"V: misc-b48 radio groups 42f/43e/43c/43a",ppj2dd
+0x00405f50,func,Cfg_CheckRadiosC,"V: misc-b48 radio groups 429/42b/42d/431",ppj2dd
+0x004079e0,func,Cfg_SaveBytes,"V: misc-b48 write bytes as key_i ini values",ppj2dd
+0x00407b30,func,Cfg_UpdateMenu,"V: misc-b48 main menu check/enable states",ppj2dd
+0x00407c50,func,Dlg_StatsShow,"V: misc-b49 suspend + DialogBoxParamA statistics dialog",ppj2dd
+0x00407c90,func,Dlg_FmtTime,"V: misc-b49 frames -> DDDdHHHhMMMmSSSs (30/s, days capped 999)",ppj2dd
+0x00407d50,func,Dlg_StatsProc,"V: misc-b49 stdcall dialog proc",ppj2dd
+0x00407ee0,func,Dlg_StatsFill,"V: misc-b49 WM_INITDIALOG fill from [0x786a98]",ppj2dd
+0x00408090,func,Dlg_ScoreShow,"V: misc-b49 suspend + high-score dialog",ppj2dd
+0x004080d0,func,Dlg_ScoreFill,"V: misc-b49 10 rows rank/name/score; 0x4080dd is its body",ppj2dd
+0x004081f0,func,Dlg_ScoreProc,"V: misc-b49 stdcall proc with VC2/VC1 tab control",ppj2dd
+0x0040ec60,func,Gfx_DrawMarkBox,"V: misc-b49 16x16 box at x+2,y+2 via 0x445820, sprite tick%8",ppj2dd
+0x00412c60,func,Cd_Play,"V: misc-b49 MCI_PLAY track range + poll timer",ppj2dd
+0x0042c860,func,Net_StartLobby,"V: misc-b49 lobby session start/leave; 0x42c86c is its body",ppj2dd
+0x0040fbc0,func,Hud_GaugeA,"V: misc-b52 pointer-device score gauge A",ppj2dd
+0x0040fd80,func,Hud_GaugeB,"V: misc-b52 pointer-device score gauge B",ppj2dd
+0x004125f0,func,Nop_4125f0,"V: misc-b52 one-byte ret stub",ppj2dd
+0x0043add0,func,Mn_TextCur3A,"V: misc-b52 compiled-out text printer, cursor layer 3",ppj2dd
+0x0043adf0,func,Mn_TextCur3B,"V: misc-b52 compiled-out text printer, cursor layer 3",ppj2dd
+0x0043ae10,func,Mn_TextCur2A,"V: misc-b52 compiled-out text printer, cursor layer 2",ppj2dd
+0x0043ae30,func,Mn_TextCur2B,"V: misc-b52 compiled-out text printer, cursor layer 2",ppj2dd
+0x0043afa0,func,Mn_ResetPadsAB,"V: misc-b52 reset pad states 2 and 3",ppj2dd
+0x0043afc0,func,Mn_ResetPads0,"V: misc-b52 reset pad state 0 then AB",ppj2dd
+0x0043afe0,func,Mn_ResetPadsAll,"V: misc-b52 reset all then cursor origin",ppj2dd
+0x0043b080,func,Mn_SetCurRow,"V: misc-b52 three cursor positions",ppj2dd
+0x0043b0b0,func,Mn_TextCycle,"V: misc-b52 animated text label cursor",ppj2dd
+0x0043b100,func,Mn_DrawOptionsPage,"V: misc-b52 mode 8/9 options page draw",ppj2dd
+0x0043b3e0,func,Mn_OptionsSelect,"V: misc-b52 options page fire handler",ppj2dd
+0x0043b5d0,func,Mn_DrawSightPage,"V: misc-b52 sight page draw",ppj2dd
+0x0043b7e0,func,Mn_SightSelect,"V: misc-b52 sight page fire handler",ppj2dd
+0x0043b920,func,Mn_DrawMirrorPage,"V: misc-b52 mirror page draw",ppj2dd
+0x0043ba90,func,Mn_MirrorSelect,"V: misc-b52 mirror page fire handler",ppj2dd
+0x0043bb50,func,Mn_DrawPlayTime,"V: misc-b52 play-time line (also covers 0x43bb5b fall-through body)",ppj2dd
+0x004336e0,func,Dev_Run,"V: misc-b50 device-select dialog then key/pad/other config dialogs by mode pair",ppj2dd
+0x00433a70,func,Dev_DlgProc,"V: misc-b50 device-select dialog proc (radio groups 0x3fb.. / 0x401..)",ppj2dd
+0x00433fa0,func,Dev_EnableCtrls,"V: misc-b50 enable pad/2-player radios",ppj2dd
+0x004340b0,func,Dev_ModeToRadio,"V: misc-b50 modes 48f8b8/bc -> radio ids",ppj2dd
+0x004341b0,func,Dev_CheckRadios,"V: misc-b50 CheckRadioButton x2",ppj2dd
+0x004341f0,func,Dev_RadioToMode,"V: misc-b50 radio ids -> modes",ppj2dd
+0x00434310,func,Key_DisablePlayer,"V: misc-b50 disable 8 controls of player idx",ppj2dd
+0x00434350,func,Key_DlgProc,"V: misc-b50 keyboard config dialog proc (16 combos, unique keys)",ppj2dd
+0x00434640,func,Key_Index,"V: misc-b50 key code -> table index",ppj2dd
+0x00434670,func,Key_Load,"V: misc-b50 load 16 key indices from 4d4290",ppj2dd
+0x00434690,func,Key_Store,"V: misc-b50 store 16 key codes to 4d4290",ppj2dd
+0x004346b0,func,Key_Code,"V: misc-b50 table index -> key code",ppj2dd
+0x004346c0,func,Key_FillAll,"V: misc-b50 fill the 16 key combos",ppj2dd
+0x00434710,func,Key_FillCombo,"V: misc-b50 fill one key combo, sets count 4cee0c",ppj2dd
+0x00434760,func,Key_Used,"V: misc-b50 key index already assigned?",ppj2dd
+0x00434780,func,Pad_DlgProc,"V: misc-b50 two-combo (0x41e/0x41f) mouse/pad settings dialog proc",ppj2dd
+0x00434a90,func,Pad_Load,"V: misc-b50",ppj2dd
+0x00434ab0,func,Pad_FillBoth,"V: misc-b50",ppj2dd
+0x00434b40,func,Pad_FillCombo,"V: misc-b50",ppj2dd
+0x00438ca0,func,Snd_PauseToggle,"V: misc-b50 DirectSound buffers pause/resume (4b4104 state)",ppj2dd
+0x0043bc70,func,Mn_StatsPage,"V: misc-b53 statistics page (page 1)",ppj2dd
+0x0043be20,func,Nop_43be20,"V: misc-b53 one-byte ret (deferred task target)",ppj2dd
+0x0043be30,func,Mn_Page8Head,"V: misc-b53 page-8 header cursors + pad input",ppj2dd
+0x0043bef0,func,Mn_EnterSub,"V: misc-b53 enter list sub-page from page-8 row",ppj2dd
+0x0043bfa0,func,Mn_DrawList,"V: misc-b53 ten-row list page cursors",ppj2dd
+0x0043c060,func,Mn_ScrollDraw,"V: misc-b53 list scroll bar + prompt + scroll input",ppj2dd
+0x0043c0f0,func,Mn_StepCursor,"V: misc-b53 step cursor row by pad dy, OK calls cb(pad)",ppj2dd
+0x0043c1a0,func,Mn_PadAction,"V: misc-b53 per-pad state 8/0x80 sets cursor and calls cb",ppj2dd
+0x0043c210,func,Mn_ClickRow,"V: misc-b53 pad left/right moves cursor onto/off row; returns moved",ppj2dd
+0x0043c2a0,func,Mn_Page8Input,"V: misc-b53 page-8 pad input, 3-row cursor",ppj2dd
+0x0043c380,func,Mn_ScrollInput,"V: misc-b53 list scroll target +-32 / leave to page 8",ppj2dd
+0x0043c470,func,Mn_ScrollAnimate,"V: misc-b53 scroll position toward target by 4",ppj2dd
+0x0043c4d0,func,Mn_OptMarkers,"V: misc-b53 two fixed layer-2 markers of option pages",ppj2dd
+0x0043c530,func,Mn_RowLabel,"V: misc-b53 option row label (cursor only)",ppj2dd
+0x0043c5e0,func,Mn_OptPage5,"V: misc-b53 option page 5, 11 rows",ppj2dd
+0x0043c6f0,func,Mn_OptOk,"V: misc-b53 OK on option row: next page/pause/play",ppj2dd
+0x0043c730,func,Mn_OptPage6,"V: misc-b53 option page 6, 12 rows",ppj2dd
+0x0043c920,func,Mn_OptPage7,"V: misc-b53 option page 7, 8 rows",ppj2dd
+0x0043ca10,func,Mn_PlayEntry,"V: misc-b53 play/pause entry sub*9+3+cursor",ppj2dd
+0x0043cb40,func,Mn_FourFrames,"V: misc-b53 4x Game_FrameEndHook",ppj2dd
