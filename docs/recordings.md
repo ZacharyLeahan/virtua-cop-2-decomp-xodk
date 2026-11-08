@@ -247,3 +247,21 @@ the 3500-tick prefix already covers 88 of the 104; the remainder comes from late
 
 The earlier statement "no repeatable route to Proving Ground" is superseded: the menu cursor is moved by a relative mouse `dy`
 (positive = down), see `docs/coverage-gaps.md`.
+
+
+### `proving-ground-f2` / `proving-ground-f3` (`rec-b6`, Proving Ground fields 2 and 3)
+
+`/work/recordings/proving-ground-f2|f3/input.vc2i` (also `extract/recordings/proving-ground-f2|f3/`, generator `mk6.py`, usage
+`python3 mk6.py out.vc2i 9500 <field>`; 9100 ticks replayed, no ini). Same prefix and open-loop bot as `proving-ground`, but on the field
+select screen (mode 0xc sub 3) the mouse is nudged **right** (`dx=+10` for one tick, at ticks 745 and, for field 3, 775) before the confirm click
+(820-833). Why: `Pk_ReadPad` (0x43a780) decodes the mouse as pad type 0x16: `dx>3` = bit 4 (right), `dx<-3` = bit 8 (left), `dy>3` = 1, `dy<-3` = 2;
+`Pk_ModeSelect` (0x42b510) takes 0x404 as next stage / 0x808 as previous stage (wraps; `PG_COUNT` = 3 stages), 0x1010 (button) = confirm. A slide
+animation of 15 ticks follows each change; a click picks the shown field. Checked by memory snapshot: `PG_SEL` (0x4d4690) = 1 / 2 at tick 830/1000.
+No match is won (the AI still wins every set), so sub 26 (end card) is still not reached.
+Determinism (`HOOKS=none`, `DRAWHASH=1`, two sequential replays): `RESULT identical ticks=9100 draw=identical` for both; a COVERAGE replay is also identical
+to the plain one. Coverage: 68 (f2) / 67 (f3) listed functions run, **0 newly covered todo functions**: everything they reach is already covered by
+`proving-ground`. Fields 2/3 only change the scene, not the enemy/stage-object types, so the ~75 fn-pointer state functions in
+`docs/coverage-gaps.md` are NOT Proving-Ground-field-only. Columns `proving-ground-f2`, `proving-ground-f3` in `re/coverage.csv`.
+Hook verification (`tools/act/verify.sh all`, 1164 hooks): `proving-ground-f3` identical (9501 ticks, draw identical); `proving-ground-f2` **diverges at
+tick 5290** (state only; draw stream identical; `.data` 0x4e4000 page, `g_stageObjs+0x6ea0`). `tools/bisect_hooks.sh proving-ground-f2 5400` (MATCH='TICK: 5290')
+-> single culprit **Obj_MultiPart_Update (0x421c70, misc_b25.c)**, a multi-part scenery object only field 2 spawns. Not fixed (reported to the coordinator).

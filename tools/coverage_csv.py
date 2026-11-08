@@ -66,11 +66,25 @@ def main():
         cols.append((rec, load_coverage(runs / (run or rec) / "coverage.txt")))
     names = load_progress()
     out = ROOT / "re/coverage.csv"
+    # merge: keep existing recording columns that are not being regenerated now (new specs replace same-named ones)
+    old_cols, old_hits = [], {}
+    if out.exists():
+        with out.open() as f:
+            rd = csv.DictReader(f)
+            old_cols = [c for c in (rd.fieldnames or [])[2:] if c not in {c2 for c2, _ in cols}]
+            for r in rd:
+                a = int(r["address"], 16)
+                names.setdefault(a, r["name"])          # keep rows of functions that are done by now
+                for c in old_cols:
+                    if r.get(c):
+                        old_hits.setdefault(c, {})[a] = int(r[c])
+    allcols = [(c, old_hits.get(c, {})) for c in old_cols] + cols
     with out.open("w", newline="") as f:
         w = csv.writer(f)
-        w.writerow(["address", "name"] + [c for c, _ in cols])
+        w.writerow(["address", "name"] + [c for c, _ in allcols])
         for a in sorted(names):
-            w.writerow([f"0x{a:08x}", names[a]] + [h.get(a, "") for _, h in cols])
+            w.writerow([f"0x{a:08x}", names[a]] + [h.get(a, "") for _, h in allcols])
+    cols = allcols
     print(f"wrote {out}: {len(names)} functions, {len(cols)} recordings")
 
 
