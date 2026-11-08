@@ -38,3 +38,59 @@ HOOK(0x0042ae70, Pg_DrawRankBoxes, 0)           /* misc_b44.c */
 HOOK(0x0042af10, Pg_DrawBlinkText, 0)           /* misc_b44.c */
 HOOK(0x0042b350, Pg_Init, 0)                    /* misc_b44.c verbatim naked */
 /* misc-b45 (Proving Ground select/stage, verbatim naked ports) */
+HOOK(0x0042b4d0, Pk_ModeTick42b4d0, 0)          /* misc_b45.c verbatim naked */
+HOOK(0x0042b510, Pk_ModeSelect, 0)          /* misc_b45.c verbatim naked */
+HOOK(0x0042b6f0, Pk_SlideOutStart, 0)          /* misc_b45.c verbatim naked */
+HOOK(0x0042b730, Pk_SlideOutTick, 0)          /* misc_b45.c verbatim naked */
+HOOK(0x0042b880, Pk_SlideInStart, 0)          /* misc_b45.c verbatim naked */
+HOOK(0x0042b8c0, Pk_SlideInTick, 0)          /* misc_b45.c verbatim naked */
+HOOK(0x0042ba10, Pk_ZoomStart, 0)          /* misc_b45.c verbatim naked */
+HOOK(0x0042ba40, Pk_ZoomTick, 0)          /* misc_b45.c verbatim naked */
+HOOK(0x0042bc90, Pk_DrawBackground, 0)          /* misc_b45.c verbatim naked */
+HOOK(0x0042bcd0, Pk_DrawCenteredText, 0)          /* misc_b45.c verbatim naked */
+HOOK(0x0042be00, Pk_StageStart, 0)          /* misc_b45.c verbatim naked */
+HOOK(0x0042bee0, Pk_StageTick, 0)          /* misc_b45.c verbatim naked */
+HOOK(0x0042bfd0, Pk_StageEndCheck, 0)          /* misc_b45.c verbatim naked */
+HOOK(0x0042c0e0, Pk_FinishStart, 0)          /* misc_b45.c verbatim naked */
+HOOK(0x0042c100, Pk_FinishTick, 0)          /* misc_b45.c verbatim naked */
+HOOK(0x0042c110, Pk_UpdateFinish, 0)          /* misc_b45.c verbatim naked */
+HOOK(0x0042c190, Pk_UpdateIdle, 0)          /* misc_b45.c verbatim naked */
+HOOK(0x0042c210, Pk_CheckEnd, 0)          /* misc_b45.c verbatim naked */
+HOOK(0x0042c470, Pk_SetDual, 0)          /* misc_b45.c verbatim naked */
+HOOK(0x0043a810, Pk_PadDirBits, 0)          /* misc_b47.c */
+HOOK(0x0043a870, Pk_DrawPadHelp, 0)          /* misc_b47.c */
+HOOK(0x0043ce20, Pk_ResultsInit, 0)          /* misc_b47.c */
+HOOK(0x0043cee0, Pk_ResultsFrame, 0)          /* misc_b47.c */
+HOOK(0x0043cf30, Pk_ResultsState0, 0)          /* misc_b47.c */
+HOOK(0x0043d0a0, Pk_ResultsState1, 0)          /* misc_b47.c */
+HOOK(0x0043d0f0, Pk_DrawResultsBack, 0)          /* misc_b47.c */
+HOOK(0x0043d140, Pk_DrawResultsBoxes, 0)          /* misc_b47.c */
+HOOK(0x0043d240, Pk_DrawResultsTitle, 0)          /* misc_b47.c */
+HOOK(0x0043d280, Pk_DrawWinCounts, 0)          /* misc_b47.c */
+HOOK(0x0043d450, Pk_DrawStatTable, 0)          /* misc_b47.c */
+HOOK(0x0043d520, Pk_DrawBlinkPrompt, 0)          /* misc_b47.c */
+HOOK(0x0043d550, Pk_DrawNumberRtl, 0)          /* misc_b47.c */
+HOOK(0x00440f70, Pg_CopyTimerState, 0)          /* misc_b47.c */
+HOOK(0x00447330, Midi_StreamPlay, 0)          /* misc_b47.c */
+HOOK(0x004474c0, Midi_StreamClose, 0)          /* misc_b47.c */
+HOOK(0x00447560, Midi_StreamProc, 0)          /* misc_b47.c */
+HOOK(0x004475a0, Song_Play, 0)          /* misc_b47.c */
+HOOK(0x00447670, Midi_PauseCurrent, 0)          /* misc_b47.c */
+HOOK(0x0042c480, Pk_SetActiveFlag, 0)          /* misc_b46.c */
+HOOK(0x0042c4d0, Pk_DrawHudRect, 0)          /* misc_b46.c */
+HOOK(0x0042c520, Pk_ToggleModeOnPad, 0)          /* misc_b46.c */
+HOOK(0x0042ce10, Pk_NetPollTimeout, 0)          /* misc_b46.c */
+HOOK(0x0042d370, Pk_StageInit, 0)          /* misc_b46.c */
+HOOK(0x0042d500, Pk_StageTick42d500, 0)          /* misc_b46.c */
+HOOK(0x0042d550, Pk_DrawStageMarkers, 0)          /* misc_b46.c */
+HOOK(0x0042d710, Pk_DrawStageMarkers2, 0)          /* misc_b46.c */
+HOOK(0x0042d870, Pk_StageCursorHit, 0)          /* misc_b46.c */
+HOOK(0x0042d910, Pk_MarkerSelectTick, 0)          /* misc_b46.c */
+HOOK(0x0042d990, Pk_MarkerBlinkTick, 0)          /* misc_b46.c */
+HOOK(0x0042d9e0, Pk_DrawTimeHud, 0)          /* misc_b46.c */
+HOOK(0x0042da10, Pk_DrawProjectedMark, 0)          /* misc_b46.c */
+HOOK(0x00436510, Pk_ContinueScreen, 0)          /* misc_b46.c */
+HOOK(0x0043a3c0, Pk_MenuStart, 0)          /* misc_b46.c */
+HOOK(0x0043a420, Pk_MenuTick, 0)          /* misc_b46.c */
+HOOK(0x0043a460, Pk_MenuState, 0)          /* misc_b46.c */
+HOOK(0x0043a780, Pk_ReadPad, 0)          /* misc_b46.c */
