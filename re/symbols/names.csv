@@ -1564,3 +1564,23 @@ address,kind,name,comment,module
 0x00420eb0,func,Obj_InitBody420eb0,"V: misc-b54 Body_Init(0x46b8a0) tick 0x420ee0",ppj2dd
 0x00420ee0,func,Obj_KickBody,"V: misc-b54 wait player phase 9; sound + one Body_AddForce by variant; Body_Update + draw",ppj2dd
 0x00421040,func,Obj_InitBody421040,"V: misc-b54 Body_Init(0x46b968) tick 0x421070",ppj2dd
+0x00421070,func,Obj_KickBodyTick,"V: misc-b55 kicked body: hit -> one Body force, 300-tick counter, Body_Update + draw",ppj2dd
+0x00422740,func,Obj_GateInit,"V: misc-b55 model from 0x46be70[variant], tick 0x422770",ppj2dd
+0x00422770,func,Obj_GateTick,"V: misc-b55 gate: ready -> broken model + debris 0x413000 + sounds -> slide; model flips on frame bit",ppj2dd
+0x004228e0,func,Obj_SpinTick,"V: misc-b55 random spin kick (+0x2f4) decaying 0x80 per tick into angle +0x27c",ppj2dd
+0x00424450,func,Table_Flip,"V: misc-b55 words at 0x4dd3e4 step 6 += +-0xc000",ppj2dd
+0x004274e0,func,Obj_Init4274e0,"V: misc-b55 visible, tick 0x427500",ppj2dd
+0x00427500,func,Obj_Tick427500,"V: misc-b55 wait 0x30 ticks, anim table 0x48b18c, move until mask<=1",ppj2dd
+0x00427590,func,Obj_Init427590,"V: misc-b55 angles 0x4000/0xd81b then 0x427c10",ppj2dd
+0x004275b0,func,Obj_Init4275b0,"V: misc-b55 angles 0x3fff/0xd82d then 0x427c10",ppj2dd
+0x00427610,func,Obj_Init427610,"V: misc-b55 mask 0x3ffff, tick 0x427630, sound",ppj2dd
+0x00427630,func,Obj_Tick427630,"V: misc-b55 after counter 0x4db984>0x13f: Table_Flip, x -= 2.0",ppj2dd
+0x00427670,func,Obj_Init427670,"V: misc-b55 pole wobble init: 0x536010 step, 0x536014 x0, tick 0x4276b0",ppj2dd
+0x004276b0,func,Obj_Tick4276b0,"V: misc-b55 pole wobble: x=x0+sin(t*0x5b0), z+=0.9, roll step, 0x5b ticks then 0x427770",ppj2dd
+0x00427960,func,Obj_Init427960,"V: misc-b55 rig parent = g_stageObjs[+4 + s8 +7], tick 0x4279a0",ppj2dd
+0x004279a0,func,Obj_Tick4279a0,"V: misc-b55 multi-part rig: publish bit in 0x4dd178, place 9 sub-parts from table 0x48affc, draw 13 parts",ppj2dd
+0x00427c10,func,Obj_Tick427c10,"V: misc-b55 after per-variant ticks snap x/z to 0x52be30/38 if beyond; hide below 85.0",ppj2dd
+0x0042ff70,func,Obj_Init42ff70,"V: misc-b55 angles, parent 0x4e3580, tick 0x42ffb0",ppj2dd
+0x0042ffb0,func,Obj_Tick42ffb0,"V: misc-b55 state fn from table 0x48ae08, draw rotated z,x,y, 0x41bab0",ppj2dd
+0x00430070,func,Obj_Tick430070,"V: misc-b55 advance state when stage timer >= table 0x48adb8[variant]",ppj2dd
+0x00434b80,func,Dlg_DeviceAssignProc,"V: misc-b55 device assignment dialog proc (stdcall) Player n, combos 0x41e/41f/425/426",ppj2dd
