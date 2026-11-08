@@ -362,7 +362,10 @@ static void clamp_pos(uint8_t *e, int32_t lo, int32_t hi)
     }
 }
 
+#if 0 /* superseded by the verbatim naked port in misc_fix3.c */
 void __cdecl re_Obj_ClampPos_A(uint8_t *e) { clamp_pos(e, 0x4059999a, 0x40933333); }
+#endif
+
 
 /* 0x421b40 Obj_ClampPos_B: same with the x window [0x40eccccd, 0x4109999a]. */
 void __cdecl re_Obj_ClampPos_B(uint8_t *e) { clamp_pos(e, 0x40eccccd, 0x4109999a); }

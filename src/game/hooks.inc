@@ -23,3 +23,4 @@ HOOK(0x004411e0, Mot_SelectTable_LATE, HOOK_TEST)   /* broken.c: wrong copy coun
 HOOK(0x004050c0, Math_SinLut_BROKEN, HOOK_TEST)     /* broken.c: skips the interpolation for one angle */
 HOOK(0x00445cd0, Gfx_SetBackColor_DRAWONLY, HOOK_TEST) /* broken.c: wrong colour sent to the renderer only (draw-stream hash proof) */
 #include "hooks_misc2.inc"
+#include "hooks_misc3.inc"

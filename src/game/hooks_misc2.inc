@@ -305,3 +305,22 @@ HOOK(0x00411960, StageObj_State411960, 0)       /* misc_b40.c */
 HOOK(0x00411b40, StageObj_State411b40, 0)       /* misc_b40.c */
 HOOK(0x00411c00, StageObj_State411c00, 0)       /* misc_b40.c */
 HOOK(0x00411d00, StageObj_State411d00, 0)       /* misc_b40.c */
+HOOK(0x00406090, Config_LoadIni, 0)               /* misc_fix3.c verbatim naked port */
+HOOK(0x00406e40, Config_ReadBookKeep, 0)          /* misc_fix3.c verbatim naked port */
+HOOK(0x0040eed0, Hud_ClearLayer3, 0)            /* misc_b42.c */
+HOOK(0x00411f30, StageObj_State411f30, 0)       /* misc_b42.c */
+HOOK(0x004137f0, StageObj_Anim4137f0, 0)        /* misc_b42.c */
+HOOK(0x00413950, Hud_ClearFlag52b468, 0)        /* misc_b42.c */
+HOOK(0x00413a10, Player_ScoreUpdate, 0)         /* misc_b42.c */
+HOOK(0x00413d50, Player_AddScore, 0)            /* misc_b42.c */
+HOOK(0x00413d80, Hud_PlayerScoreDraw, 0)        /* misc_b42.c */
+HOOK(0x004140c0, Result_DrawPlayerFrame, 0)     /* misc_b42.c */
+HOOK(0x00414160, Result_DrawPlayerStats414160, 0)/* misc_fix3.c verbatim naked port */
+HOOK(0x004142d0, Result_ClearPlayer, 0)         /* misc_b42.c */
+HOOK(0x00414370, Result_Update, 0)                 /* misc_fix3.c verbatim naked port */
+HOOK(0x00414540, Hud_PlayerUpdate, 0)           /* misc_b42.c */
+HOOK(0x00414590, Hud_AllUpdate, 0)                 /* misc_fix3.c verbatim naked port */
+HOOK(0x004145d0, Hud_ClearBonusText, 0)         /* misc_b42.c */
+HOOK(0x00414600, Hud_BonusTextUpdate, 0)        /* misc_b42.c */
+HOOK(0x00414650, Player_AwardBonus, 0)          /* misc_b42.c */
+HOOK(0x00414b90, StageObj_ReleaseTarget, 0)     /* misc_b42.c */

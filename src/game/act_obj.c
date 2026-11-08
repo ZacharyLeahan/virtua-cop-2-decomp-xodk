@@ -56,14 +56,17 @@ void __cdecl re_Obj_Init41f760(StageObj *o)
 }
 
 /* 0x41f1e0: body 0x46a2e8 -> state 0x41f210 */
+#if 0 /* superseded by the verbatim naked port in misc_fix3.c */
 void __cdecl re_Obj_Init41f1e0(StageObj *o)
 {
     ACT_COV();
     Body_Init((uint8_t *)o, BODY(o), PARAMS(0x46a2e8));
     SETFN(o, 0x41f210);
 }
+#endif
 
 /* 0x41f090: body 0x46a128 -> state 0x41ef80, run once now */
+#if 0 /* superseded by the verbatim naked port in misc_fix3.c */
 void __cdecl re_Obj_Init41f090(StageObj *o)
 {
     ACT_COV();
@@ -71,6 +74,7 @@ void __cdecl re_Obj_Init41f090(StageObj *o)
     SETFN(o, 0x41ef80);
     CALLFN(0x41ef80, o);
 }
+#endif
 
 /* 0x41e950: own spring k = (6, 8, 10); damping 0.9922 for variant 0 (which also links to slot 0), 0.9 for variant 1.
  * Any other variant passes an uninitialised local (the original's [esp] slot), handed in by the naked entry below. */

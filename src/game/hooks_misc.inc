@@ -331,8 +331,7 @@ HOOK(0x00421490, Obj_Gate_C,                                   0)        /* misc
 HOOK(0x00421710, Obj_Scroll_421710,                            0)        /* misc_b25.c */
 HOOK(0x004217e0, Obj_Scroll_4217e0,                            0)        /* misc_b25.c */
 HOOK(0x004218c0, Obj_Scroll_4218c0,                            0)        /* misc_b25.c */
-/* UNVERIFIED: diverges freeplay-all tick 38356 (bisect: Obj_ClampPos_A alone); extended-precision clamp compare/store not matched */
-/* HOOK(0x00421a10, Obj_ClampPos_A,                               0) */
+HOOK(0x00421a10, Obj_ClampPos_A,                               0)        /* misc_fix3.c verbatim naked port */
 HOOK(0x00421b40, Obj_ClampPos_B,                               0)        /* misc_b25.c */
 HOOK(0x00421c70, Obj_MultiPart_Update,                         0)        /* misc_b25.c */
 HOOK(0x00422130, Obj_Debris_Update,                            0)        /* misc_b25.c */

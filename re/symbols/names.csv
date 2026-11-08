@@ -1293,6 +1293,25 @@ address,kind,name,comment,module
 0x00411b40,func,StageObj_State411b40,"V: misc-b40 stage prop state: drift",ppj2dd
 0x00411c00,func,StageObj_State411c00,"V: misc-b40 stage prop: rise and spin",ppj2dd
 0x00411d00,func,StageObj_State411d00,"V: misc-b40 stage prop: z slide, visibility windows",ppj2dd
+0x00406090,func,Config_LoadIni_Entry,"V: real entry of Config_LoadIni (0x40609f is mid-function; Ghidra split the 15-byte prologue); hooked as Config_LoadIni (misc-b42)",ppj2dd
+0x00406e40,func,Config_ReadBookKeep,"V: dest[i] = GetPrivateProfileInt(section, wsprintf(0x455dc0 key,i)) for i<count (misc-b42)",ppj2dd
+0x0040eed0,func,Hud_ClearLayer3,"V: 0x4366a0(.,3) clear sprite-cache layer 3 (misc-b42)",ppj2dd
+0x00411f30,func,StageObj_State411f30,"V: 4-state boss-stage prop (wait stage timer 0x1b56, slide in, effect 0x412de0, hide) (misc-b42)",ppj2dd
+0x004137f0,func,StageObj_Anim4137f0,"V: pop-up effect model: grow/shrink/finish + draw 16-frame model (misc-b42)",ppj2dd
+0x00413950,func,Hud_ClearFlag52b468,"V: byte 0x52b468 = 0 (misc-b42)",ppj2dd
+0x00413a10,func,Player_ScoreUpdate,"V: per-tick score award for a player whose gun fired (VC1 chain bonuses / original camera-ratio table) (misc-b42)",ppj2dd
+0x00413d50,func,Player_AddScore,"V: score += points (state 2 only, cap 99999999), +0x2c = last award (misc-b42)",ppj2dd
+0x00413d80,func,Hud_PlayerScoreDraw,"V: multiplier marker (+0x2b) and award popup (+0x30) draw/clear (misc-b42)",ppj2dd
+0x004140c0,func,Result_DrawPlayerFrame,"V: result screen frame cells for player n (misc-b42)",ppj2dd
+0x00414160,func,Result_DrawPlayerStats,"V: result screen score/kills/.../accuracy % column (misc-b42)",ppj2dd
+0x004142d0,func,Result_ClearPlayer,"V: blank result frame cells and stats rows 9..19 for player n (misc-b42)",ppj2dd
+0x00414370,func,Result_Update,"V: result overlay timer 0x4dcdb2 countdown, draw/clear (misc-b42)",ppj2dd
+0x00414540,func,Hud_PlayerUpdate,"V: ScoreUpdate + 0x410560 + (VC1: 0x413fa0/0x414080) + PlayerScoreDraw (misc-b42)",ppj2dd
+0x00414590,func,Hud_AllUpdate,"V: HUD for both playing players then Result_Update (misc-b42)",ppj2dd
+0x004145d0,func,Hud_ClearBonusText,"V: blank bonus text rows (0x14,2),(0x14,3) (misc-b42)",ppj2dd
+0x00414600,func,Hud_BonusTextUpdate,"V: blinking bonus number 0x4cf910 with timer 0x4cf913 (misc-b42)",ppj2dd
+0x00414650,func,Player_AwardBonus,"V: add points*multiplier to each playing player, start bonus popup (misc-b42)",ppj2dd
+0x00414b90,func,StageObj_ReleaseTarget,"V: copy pos +0x70->+0x7c, or unlink lock-on target from stage ctx 0x4cf164 (misc-b42)",ppj2dd
 0x00414fd0,func,Player_StartHitReaction,"V: misc-b35 flags&0xc0: state 5, callback, anim byte, penalty",ppj2dd
 0x00415020,func,Player_ApplyHitPenalty,"V: misc-b35 drop ammo + penalty on shooter, counter 3, +0x4fe=0x5a",ppj2dd
 0x00415da0,func,Actor_NextScriptStep,"V: misc-b35 advance 4-short command list at +0x4bc",ppj2dd
@@ -1334,3 +1353,94 @@ address,kind,name,comment,module
 0x00446be0,func,StageObj_State446be0,"V: misc-b37 scripted fall-over (6 states, wreck model 0x657f10)",ppj2dd
 0x00446e40,func,StageObj_Init446e40,"V: misc-b37 init: save +0x18 in +0x1c, install 0x446be0 and run once",ppj2dd
 0x004476a0,func,Midi_CloseCurrent,"V: misc-b37 close+free current MIDI song object 0x4ccd34",ppj2dd
+0x00401000,func,Pg_DrawLivesIcons,"V: misc-b43 up to 5 life icons per player; P1 icon blinks in mode 0xb",ppj2dd
+0x004010d0,func,Pg_DrawLifeGauges,"V: misc-b43 life gauge cells for both players (full/empty/partial)",ppj2dd
+0x00401240,func,Pg_DrawTimeDigits,"V: misc-b43 t in hundredths -> digit sprites via table 0x44f2a0",ppj2dd
+0x00401340,func,Pg_DrawFlash,"V: misc-b43 flash rect + light dim while 0x4d4548 set",ppj2dd
+0x004013b0,func,Pg_DrawBackdrop,"V: misc-b43 fixed rect with attr 0x461f50",ppj2dd
+0x004013f0,func,Pg_DrawTimeFromTicks,"V: misc-b43 ticks*100/30 -> Pg_DrawTimeDigits",ppj2dd
+0x00401420,func,Pg_DrawTargetMarker,"V: misc-b43 box around first live object (state 7) on odd ticks",ppj2dd
+0x004014f0,func,Pg_DrawCornerFrame,"V: misc-b43 four corner sprites + cue every 16 calls",ppj2dd
+0x00409500,func,Pg_Mode_Countdown,"V: misc-b43 mode handler; verbatim naked; tail-jmp 0x418ad0",ppj2dd
+0x0040a8c0,func,Tex_UploadFromMemory,"V: misc-b43 free slot blocks; HGL upload slot 0x52b868; record args",ppj2dd
+0x004110b0,func,Menu_DrawCursorPair,"V: misc-b43 two cursor sprites from selection index 0x4cebc8",ppj2dd
+0x00411310,func,Mode_ExitToTitle,"V: misc-b43 player1 state 2; mode 0",ppj2dd
+0x00416a40,func,Pg_Start,"V: misc-b43 proving ground start-up; verbatim naked",ppj2dd
+0x00416bb0,func,Pg_Mode_Intro,"V: misc-b43 fade-in countdown; verbatim naked; tail-jmp 0x418ad0",ppj2dd
+0x00417a20,func,Pg_StageSetup2,"V: misc-b43 Pg_SpawnTargets then clear stage ctx fields",ppj2dd
+0x00417a50,func,Pg_SpawnTargets,"V: misc-b43 random target spawn/sort; verbatim naked (stale slot [esp+0x1c])",ppj2dd
+0x00417d70,func,Pg_CheckAllDone,"V: misc-b43 sets 0x4d4510 when no target entry live",ppj2dd
+0x0041bfd0,func,Stage_CopySeed,"V: misc-b43 0x4ea1f8 = 0x4d4554",ppj2dd
+0x0041e230,func,Net_SyncWord,"V: misc-b43 net-play stage sync word check",ppj2dd
+0x0041e2f0,func,Net_SyncKind2,"V: misc-b44 kind-2 sync word (stage select/ready), compares both link words",ppj2dd
+0x0041e410,func,Net_SyncKind3,"V: misc-b44 kind-3 sync word (setup flags), unpacks peer setup",ppj2dd
+0x0041e6f0,func,Net_SyncKind4,"V: misc-b44 kind-4 sync word (id only)",ppj2dd
+0x0041e750,func,Net_SyncKind5,"V: misc-b44 kind-5 sync word (timing ratios)",ppj2dd
+0x004270e0,func,Pg_EnterModeA,"V: misc-b44 proving-ground mode entry A",ppj2dd
+0x00427180,func,Pg_ModeTickA,"V: misc-b44 proving-ground mode tick A (tail jmp 0x418ad0)",ppj2dd
+0x004271f0,func,Pg_EnterModeB,"V: misc-b44 proving-ground mode entry B (+tick chunk at 0x427260)",ppj2dd
+0x004272d0,func,Pg_SetView,"V: misc-b44 view offset + angle deltas",ppj2dd
+0x00427370,func,Pg_DrawCountdown,"V: misc-b44 countdown label rect",ppj2dd
+0x0042a9b0,func,Pg_SetPage,"V: misc-b44 sets page arg, tail jmp 0x42a6f0",ppj2dd
+0x0042a9e0,func,Pg_ResultInit,"V: misc-b44 result screen init (sounds, state 0x15)",ppj2dd
+0x0042ab20,func,Pg_ResultTick1,"V: misc-b44 result page 1 tick",ppj2dd
+0x0042ac80,func,Pg_ResultTick2,"V: misc-b44 result page 2 tick",ppj2dd
+0x0042acf0,func,Pg_ResultBackdrop,"V: misc-b44 full-screen backdrop rect draw",ppj2dd
+0x0042ad30,func,Pg_DrawScoreBoxes,"V: misc-b44 score digit boxes",ppj2dd
+0x0042ae50,func,Pg_DrawMessage,"V: misc-b44 current message draw",ppj2dd
+0x0042ae70,func,Pg_DrawRankBoxes,"V: misc-b44 credit boxes",ppj2dd
+0x0042af10,func,Pg_DrawBlinkText,"V: misc-b44 blinking prompt",ppj2dd
+0x0042b350,func,Pg_Init,"V: misc-b44 proving-ground init (sin/cos table, camera, music)",ppj2dd
+0x0042b4d0,func,Pk_ModeTick42b4d0,"V: misc-b45 select-screen tick",ppj2dd
+0x0042b510,func,Pk_ModeSelect,"V: misc-b45 select state 0",ppj2dd
+0x0042b6f0,func,Pk_SlideOutStart,"V: misc-b45 proving-ground",ppj2dd
+0x0042b730,func,Pk_SlideOutTick,"V: misc-b45 proving-ground",ppj2dd
+0x0042b880,func,Pk_SlideInStart,"V: misc-b45 proving-ground",ppj2dd
+0x0042b8c0,func,Pk_SlideInTick,"V: misc-b45 proving-ground",ppj2dd
+0x0042ba10,func,Pk_ZoomStart,"V: misc-b45 proving-ground",ppj2dd
+0x0042ba40,func,Pk_ZoomTick,"V: misc-b45 loads chosen stage params",ppj2dd
+0x0042bc90,func,Pk_DrawBackground,"V: misc-b45 proving-ground",ppj2dd
+0x0042bcd0,func,Pk_DrawCenteredText,"V: misc-b45 proving-ground",ppj2dd
+0x0042be00,func,Pk_StageStart,"V: misc-b45 proving-ground",ppj2dd
+0x0042bee0,func,Pk_StageTick,"V: misc-b45 proving-ground",ppj2dd
+0x0042bfd0,func,Pk_StageEndCheck,"V: misc-b45 proving-ground",ppj2dd
+0x0042c0e0,func,Pk_FinishStart,"V: misc-b45 proving-ground",ppj2dd
+0x0042c100,func,Pk_FinishTick,"V: misc-b45 proving-ground",ppj2dd
+0x0042c110,func,Pk_UpdateFinish,"V: misc-b45 proving-ground",ppj2dd
+0x0042c190,func,Pk_UpdateIdle,"V: misc-b45 proving-ground",ppj2dd
+0x0042c210,func,Pk_CheckEnd,"V: misc-b45 lives/timeout/mode change",ppj2dd
+0x0042c470,func,Pk_SetDual,"V: misc-b45 proving-ground",ppj2dd
+0x0042c480,func,Pk_SetActiveFlag,"V: misc-b46 proving-ground",ppj2dd
+0x0042c4d0,func,Pk_DrawHudRect,"V: misc-b46 proving-ground",ppj2dd
+0x0042c520,func,Pk_ToggleModeOnPad,"V: misc-b46 proving-ground",ppj2dd
+0x0042ce10,func,Pk_NetPollTimeout,"V: misc-b46 proving-ground",ppj2dd
+0x0042d370,func,Pk_StageInit,"V: misc-b46 proving-ground",ppj2dd
+0x0042d500,func,Pk_StageTick42d500,"V: misc-b46 proving-ground",ppj2dd
+0x0042d550,func,Pk_DrawStageMarkers,"V: misc-b46 proving-ground",ppj2dd
+0x0042d710,func,Pk_DrawStageMarkers2,"V: misc-b46 proving-ground",ppj2dd
+0x0042d870,func,Pk_StageCursorHit,"V: misc-b46 proving-ground",ppj2dd
+0x0042d910,func,Pk_MarkerSelectTick,"V: misc-b46 proving-ground",ppj2dd
+0x0042d990,func,Pk_MarkerBlinkTick,"V: misc-b46 proving-ground",ppj2dd
+0x0042d9e0,func,Pk_DrawTimeHud,"V: misc-b46 proving-ground",ppj2dd
+0x0042da10,func,Pk_DrawProjectedMark,"V: misc-b46 proving-ground",ppj2dd
+0x00436510,func,Pk_ContinueScreen,"V: misc-b46 proving-ground",ppj2dd
+0x0043a3c0,func,Pk_MenuStart,"V: misc-b46 proving-ground",ppj2dd
+0x0043a420,func,Pk_MenuTick,"V: misc-b46 proving-ground",ppj2dd
+0x0043a460,func,Pk_MenuState,"V: misc-b46 proving-ground",ppj2dd
+0x0043a780,func,Pk_ReadPad,"V: misc-b46 proving-ground",ppj2dd
+0x0043a810,func,Pk_PadDirBits,"V: misc-b47 pad stick/buttons to direction bit mask",ppj2dd
+0x0043a870,func,Pk_DrawPadHelp,"V: misc-b47 four button-help sprites",ppj2dd
+0x0043ce20,func,Pk_ResultsInit,"V: misc-b47 results screen setup; tail-jumps to Pk_ResultsFrame",ppj2dd
+0x0043cee0,func,Pk_ResultsFrame,"V: misc-b47 results frame: net sync then state table dispatch",ppj2dd
+0x0043cf30,func,Pk_ResultsState0,"V: misc-b47 results state 0",ppj2dd
+0x0043d0a0,func,Pk_ResultsState1,"V: misc-b47 results state 1 (full page draw)",ppj2dd
+0x0043d0f0,func,Pk_DrawResultsBack,"V: misc-b47 640x480 backdrop sprite",ppj2dd
+0x0043d140,func,Pk_DrawResultsBoxes,"V: misc-b47 two stat frames",ppj2dd
+0x0043d240,func,Pk_DrawResultsTitle,"V: misc-b47 winner banner",ppj2dd
+0x0043d280,func,Pk_DrawWinCounts,"V: misc-b47 two win-count digit rows",ppj2dd
+0x0043d450,func,Pk_DrawStatTable,"V: misc-b47 four number rows per player",ppj2dd
+0x0043d520,func,Pk_DrawBlinkPrompt,"V: misc-b47 3-frame blink prompt",ppj2dd
+0x0043d550,func,Pk_DrawNumberRtl,"V: misc-b47 draw number right to left",ppj2dd
+0x00440f70,func,Pg_CopyTimerState,"V: misc-b47 copy timer words and clear shorts",ppj2dd
+0x00447560,func,Midi_StreamProc,"V: misc-b47 midiStream MOM_DONE callback",ppj2dd
+0x00447670,func,Midi_PauseCurrent,"V: misc-b47 pause current song stream",ppj2dd

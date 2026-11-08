@@ -73,8 +73,8 @@ HOOK(0x0043dee0, Enemy_RunAi, 0)         /* act_enemy.c */
 // ---- UNVERIFIED (act-b1): written and compiled, but no arcade-stage1/2/3 replay executes them (ACT_COVERAGE build).
 // Enable one only after a recording reaches it (stage 1 / stage 7 objects of table 46d858 / 475d70).
 HOOK(0x00411520, Obj_Init411520, 0)                 /* act_obj.c */
-// HOOK(0x0041f090, Obj_Init41f090, 0)                 /* act_obj.c */ UNVERIFIED: freeplay-all state diverges t27311 g_stageObjs+0x4ea0, first reached t27310; suspects (not bisected)
-// HOOK(0x0041f1e0, Obj_Init41f1e0, 0)                 /* act_obj.c */ UNVERIFIED: freeplay-all state diverges t27311 g_stageObjs+0x4ea0, first reached t27310; suspects (not bisected)
+HOOK(0x0041f090, Obj_Init41f090, 0)                  /* misc_fix3.c verbatim naked port */
+HOOK(0x0041f1e0, Obj_Init41f1e0, 0)                  /* misc_fix3.c verbatim naked port */
 HOOK(0x0041f760, Obj_Init41f760, 0)                 /* act_obj.c */
 HOOK(0x0041f9c0, Obj_Init41f9c0, 0)                 /* act_obj.c */
 HOOK(0x00421f70, Obj_Init421f70, 0)                 /* act_obj.c */
