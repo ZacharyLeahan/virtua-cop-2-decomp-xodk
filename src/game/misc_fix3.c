@@ -1,5 +1,5 @@
 /* Lane MISC fix-b3 / asm2c-b2: clean C ports of Config_LoadIni, Config_ReadBookKeep, Result_*, Hud_AllUpdate, Obj_ClampPos_A, Obj_Init41f090/1e0
- * (Config_*, Obj_ClampPos_A, Obj_Init41f1e0 are C; Obj_Init41f090 stays naked (C diverged freeplay-all t27311); Result_DrawPlayerStats414160, Result_Update and Hud_AllUpdate stay verbatim naked because they feed stack residue to the number printer 0x429c30; formerly all naked; the older C versions stay under #if 0 in misc_b42.c / misc_b25.c / act_obj.c). */
+ * (Config_*, Obj_ClampPos_A, Obj_Init41f1e0 are C; Obj_Init41f090 and Result_DrawPlayerStats414160 stay naked (C of 41f090 diverges freeplay-all t27311; 414160 depends on its frame depth for the number printer 0x429c30); Result_Update and Hud_AllUpdate are C; formerly all naked; the older C versions stay under #if 0 in misc_b42.c / misc_b25.c / act_obj.c). */
 #include <windows.h>
 #include <string.h>
 #include "sys.h"
@@ -390,189 +390,72 @@ __attribute__((naked)) void re_Result_DrawPlayerStats414160(void)
     );
 }
 
-/* verbatim port of the original at 0x00414370 */
-__attribute__((naked)) void re_Result_Update(void)
+/* 0x414370 Result_Update(): while the result overlay timer 0x4dcdb2 runs (<= 0x96 shows it) draws the player cells; at the end
+ * clears the player counters 0x4cf1d8.. and blanks everything.  Frameless like the original (it has no saved registers). */
+#define G16(a) MEM(int16_t, a)
+__attribute__((optimize("omit-frame-pointer"))) void re_Result_Update(void)
 {
-    __asm__ volatile(
-        "mov    0x4dcdb2,%ax\n\t"
-        "test   %ax,%ax\n\t"
-        "je .L414536\n\t"
-        "cmp    $0x96,%ax\n\t"
-        "jg .L414484\n\t"
-        "cmpw   $0x2,0x4cf14a\n\t"
-        "je .L4143c7\n\t"
-        "push   $0x1\n\t"
-        "push   $0x4\n\t"
-        "push   $0x11\n\t"
-        "call *fx3_429900\n\t"
-        "movl $0x41439e,-4(%esp)\n\t"
-        "add    $0xc,%esp\n\t"
-        "push   $0x1\n\t"
-        "push   $0x4578c8\n\t"
-        "call *fx3_429a20\n\t"
-        "movl $0x4143ad,-4(%esp)\n\t"
-        "add    $0x8,%esp\n\t"
-        "push   $0x1\n\t"
-        "push   $0x4\n\t"
-        "push   $0x1a\n\t"
-        "call *fx3_429900\n\t"
-        "movl $0x4143bb,-4(%esp)\n\t"
-        "movswl 0x4cf14a,%eax\n\t"
-        "add    $0xc,%esp\n\t"
-        "jmp .L41440b\n\t"
-        ".L4143c7:\n\tcmp    $0x96,%ax\n\t"
-        "jne .L4143d9\n\t"
-        "push   $0x0\n\t"
-        "push   $0x2\n\t"
-        "call *fx3_4366a0\n\t"
-        "movl $0x4143d6,-4(%esp)\n\t"
-        "add    $0x8,%esp\n\t"
-        ".L4143d9:\n\tpush   $0x1\n\t"
-        "push   $0x4\n\t"
-        "push   $0xf\n\t"
-        "call *fx3_429900\n\t"
-        "movl $0x4143e4,-4(%esp)\n\t"
-        "add    $0xc,%esp\n\t"
-        "push   $0x0\n\t"
-        "push   $0x4578c8\n\t"
-        "call *fx3_429a20\n\t"
-        "movl $0x4143f3,-4(%esp)\n\t"
-        "add    $0x8,%esp\n\t"
-        "push   $0x1\n\t"
-        "push   $0x4\n\t"
-        "push   $0x1b\n\t"
-        "call *fx3_429900\n\t"
-        "movl $0x414401,-4(%esp)\n\t"
-        "movswl 0x4cf148,%eax\n\t"
-        "add    $0xc,%esp\n\t"
-        ".L41440b:\n\tadd    $0x2,%eax\n\t"
-        "push   %eax\n\t"
-        "push   $0x4578c8\n\t"
-        "call *fx3_429a20\n\t"
-        "movl $0x414419,-4(%esp)\n\t"
-        "add    $0x8,%esp\n\t"
-        "mov    0x4cf1c1,%al\n\t"
-        "cmp    $0x2,%al\n\t"
-        "jne .L414446\n\t"
-        "push   $0x1\n\t"
-        "call *fx3_410230\n\t"
-        "movl $0x41442c,-4(%esp)\n\t"
-        "add    $0x4,%esp\n\t"
-        "push   $0x4cf1c0\n\t"
-        "call *fx3_414160\n\t"
-        "movl $0x414439,-4(%esp)\n\t"
-        "add    $0x4,%esp\n\t"
-        "push   $0x1\n\t"
-        "call *fx3_4140c0\n\t"
-        "movl $0x414443,-4(%esp)\n\t"
-        "add    $0x4,%esp\n\t"
-        ".L414446:\n\tmov    0x4cf205,%al\n\t"
-        "cmp    $0x2,%al\n\t"
-        "jne .L414470\n\t"
-        "push   $0x2\n\t"
-        "call *fx3_410230\n\t"
-        "movl $0x414456,-4(%esp)\n\t"
-        "add    $0x4,%esp\n\t"
-        "push   $0x4cf204\n\t"
-        "call *fx3_414160\n\t"
-        "movl $0x414463,-4(%esp)\n\t"
-        "add    $0x4,%esp\n\t"
-        "push   $0x2\n\t"
-        "call *fx3_4140c0\n\t"
-        "movl $0x41446d,-4(%esp)\n\t"
-        "add    $0x4,%esp\n\t"
-        ".L414470:\n\tpush   $0xffffffd0\n\t"
-        "push   $0xffffffd0\n\t"
-        "push   $0xffffffd0\n\t"
-        "call *fx3_437bc0\n\t"
-        "movl $0x41447b,-4(%esp)\n\t"
-        "mov    0x4dcdb2,%ax\n\t"
-        "add    $0xc,%esp\n\t"
-        ".L414484:\n\tdec    %ax\n\t"
-        "xor    %ecx,%ecx\n\t"
-        "mov    %ax,0x4dcdb2\n\t"
-        "test   %ax,%ax\n\t"
-        "jg .L414536\n\t"
-        "mov    %cx,0x4cf1f4\n\t"
-        "mov    %ecx,0x4cf1d8\n\t"
-        "mov    %cx,0x4cf1e6\n\t"
-        "mov    %ecx,0x4cf1e0\n\t"
-        "mov    %cx,0x4cf238\n\t"
-        "push   %ecx\n\t"
-        "mov    %cx,0x4cf22a\n\t"
-        "push   %ecx\n\t"
-        "push   %ecx\n\t"
-        "mov    %ecx,0x4cf21c\n\t"
-        "mov    %ecx,0x4cf224\n\t"
-        "call *fx3_437bc0\n\t"
-        "movl $0x4144d3,-4(%esp)\n\t"
-        "add    $0xc,%esp\n\t"
-        "push   $0x1\n\t"
-        "push   $0x4\n\t"
-        "push   $0xf\n\t"
-        "call *fx3_429900\n\t"
-        "movl $0x4144e1,-4(%esp)\n\t"
-        "add    $0xc,%esp\n\t"
-        "call *fx3_429ac0\n\t"
-        "movl $0x4144e9,-4(%esp)\n\t"
-        "push   $0x1\n\t"
-        "push   $0x4\n\t"
-        "push   $0x11\n\t"
-        "call *fx3_429900\n\t"
-        "movl $0x4144f4,-4(%esp)\n\t"
-        "add    $0xc,%esp\n\t"
-        "call *fx3_429ac0\n\t"
-        "movl $0x4144fc,-4(%esp)\n\t"
-        "push   $0x1\n\t"
-        "push   $0x4\n\t"
-        "push   $0x1b\n\t"
-        "call *fx3_429900\n\t"
-        "movl $0x414507,-4(%esp)\n\t"
-        "add    $0xc,%esp\n\t"
-        "call *fx3_429ac0\n\t"
-        "movl $0x41450f,-4(%esp)\n\t"
-        "push   $0x1\n\t"
-        "push   $0x4\n\t"
-        "push   $0x1a\n\t"
-        "call *fx3_429900\n\t"
-        "movl $0x41451a,-4(%esp)\n\t"
-        "add    $0xc,%esp\n\t"
-        "call *fx3_429ac0\n\t"
-        "movl $0x414522,-4(%esp)\n\t"
-        "push   $0x1\n\t"
-        "call *fx3_4142d0\n\t"
-        "movl $0x414529,-4(%esp)\n\t"
-        "add    $0x4,%esp\n\t"
-        "push   $0x2\n\t"
-        "call *fx3_4142d0\n\t"
-        "movl $0x414533,-4(%esp)\n\t"
-        "add    $0x4,%esp\n\t"
-        ".L414536:\n\tret\n\t"
-    );
+    int16_t t = G16(0x4dcdb2);
+    if (t == 0) return;
+    if (t <= 0x96) {
+        int32_t idx;
+        if (G16(0x4cf14a) == 2) {
+            if (t == 0x96) CALL(void, __cdecl, 0x4366a0, (uint32_t, uint32_t))(2, 0);
+            CURSOR(0xf, 4, 1);
+            SHOW(0x4578c8, 0);
+            CURSOR(0x1b, 4, 1);
+            idx = G16(0x4cf148);
+        } else {
+            CURSOR(0x11, 4, 1);
+            SHOW(0x4578c8, 1);
+            CURSOR(0x1a, 4, 1);
+            idx = G16(0x4cf14a);
+        }
+        SHOW(0x4578c8, idx + 2);
+        if (G8(0x4cf1c1) == 2) {
+            C1(0x410230, 1);
+            C1(0x414160, 0x4cf1c0);
+            C1(0x4140c0, 1);
+        }
+        if (G8(0x4cf205) == 2) {
+            C1(0x410230, 2);
+            C1(0x414160, 0x4cf204);
+            C1(0x4140c0, 2);
+        }
+        CALL(void, __cdecl, 0x437bc0, (uint32_t, uint32_t, uint32_t))(0xffffffd0, 0xffffffd0, 0xffffffd0);
+    }
+    t = (int16_t)(G16(0x4dcdb2) - 1);
+    G16(0x4dcdb2) = t;
+    if (t <= 0) {
+        G16(0x4cf1f4) = 0;
+        MEM(uint32_t, 0x4cf1d8) = 0;
+        G16(0x4cf1e6) = 0;
+        MEM(uint32_t, 0x4cf1e0) = 0;
+        G16(0x4cf238) = 0;
+        G16(0x4cf22a) = 0;
+        MEM(uint32_t, 0x4cf21c) = 0;
+        MEM(uint32_t, 0x4cf224) = 0;
+        CALL(void, __cdecl, 0x437bc0, (uint32_t, uint32_t, uint32_t))(0, 0, 0);
+        CURSOR(0xf, 4, 1);
+        CLEAR();
+        CURSOR(0x11, 4, 1);
+        CLEAR();
+        CURSOR(0x1b, 4, 1);
+        CLEAR();
+        CURSOR(0x1a, 4, 1);
+        CLEAR();
+        C1(0x4142d0, 1);
+        C1(0x4142d0, 2);
+    }
 }
 
-/* verbatim port of the original at 0x00414590 */
-__attribute__((naked)) void re_Hud_AllUpdate(void)
+/* 0x414590 Hud_AllUpdate(): per-tick HUD for both players that are playing, then the result overlay (tail call). */
+LEAF void re_Hud_AllUpdate(void)
 {
-    __asm__ volatile(
-        "call *fx3_413960\n\t"
-        "movl $0x414595,-4(%esp)\n\t"
-        "mov    0x4cf1c1,%al\n\t"
-        "cmp    $0x2,%al\n\t"
-        "jne .L4145ab\n\t"
-        "push   $0x4cf1c0\n\t"
-        "call *fx3_414540\n\t"
-        "movl $0x4145a8,-4(%esp)\n\t"
-        "add    $0x4,%esp\n\t"
-        ".L4145ab:\n\tmov    0x4cf205,%al\n\t"
-        "cmp    $0x2,%al\n\t"
-        "jne .L4145c1\n\t"
-        "push   $0x4cf204\n\t"
-        "call *fx3_414540\n\t"
-        "movl $0x4145be,-4(%esp)\n\t"
-        "add    $0x4,%esp\n\t"
-        ".L4145c1:\n\tjmp *fx3_414370\n\t"
-    );
+    C0(0x413960);
+    if (G8(0x4cf1c1) == 2) C1(0x414540, 0x4cf1c0);
+    if (G8(0x4cf205) == 2) C1(0x414540, 0x4cf204);
+    C0(0x414370);
 }
 
 /* 0x421a10 Obj_ClampPos_A(e): keep the object's x/z near its anchor.  Stage 7: x clamped to anchor(+0x98) +- K608 and z to
@@ -601,7 +484,8 @@ LEAF void __cdecl re_Obj_ClampPos_A(uint8_t *e)
     }
 }
 
-/* verbatim port of the original at 0x0041f090 */
+/* verbatim port of the original at 0x0041f090: stays naked, the C version (Body_Init + C state call) diverges freeplay-all t27311:
+ * 3 stale bytes at slot10+0x7c5 (body+0x95..0x97) take other residue (0x46a128.. instead of a stack address) */
 __attribute__((naked)) void re_Obj_Init41f090(void)
 {
     __asm__ volatile(

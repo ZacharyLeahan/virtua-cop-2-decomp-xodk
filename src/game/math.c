@@ -46,35 +46,15 @@ uint32_t __cdecl re_Rng_Next16(void)
     return (Rng_Next() >> 16) & 0xffff;
 }
 
-/* Binary angle of the vector (a, b): atan2(b, a) * 32767 / 3.1415925, rounded to nearest.
- * Verbatim naked port: the original keeps both constants in its own frame, stores the result with a 16-bit
- * fistp and returns it in ax only (upper eax untouched). The C version (below, #if 0) diverged on proving-ground
- * draw t2144 through that frame residue / upper-eax difference. */
-__asm__(".text\n\t.globl _re_Math_Atan2\n_re_Math_Atan2:\n\t"
-        "subl $0xc,%esp\n\t"
-        "movl $0x40490fdc,4(%esp)\n\t"
-        "movl $0x46fffe00,8(%esp)\n\t"
-        "flds 0x14(%esp)\n\t"
-        "flds 0x10(%esp)\n\t"
-        "fpatan\n\t"
-        "fmuls 8(%esp)\n\t"
-        "fdivs 4(%esp)\n\t"
-        "fistps 2(%esp)\n\t"
-        "movw 2(%esp),%ax\n\t"
-        "addl $0xc,%esp\n\t"
-        "ret\n\t");
-short __cdecl re_Math_Atan2(float a, float b);
-#if 0
+/* Binary angle of the vector (a, b): atan2(b, a) * 32767 / 3.1415925, rounded to nearest (16-bit fistp, as the original). */
 short __cdecl re_Math_Atan2(float a, float b)
 {
-    const float k32767 = 32767.0f;                      /* 0x46fffe00 */
-    const float kPi = r3d_bitsf(0x40490fdcu);           /* 3.1415930 (two ulps above the float pi) */
-    long double r;
-    __asm__ ("fpatan" : "=t"(r) : "0"((long double)a), "u"((long double)b) : "st(1)");
-    return (short)r3d_fistp(r * k32767 / kPi);
+    static const uint32_t kMulBits = 0x46fffe00u, kDivBits = 0x40490fdcu;   /* 32767.0f, 3.1415930f (not the nearest float pi) */
+    short out;
+    __asm__ ("flds %2\n\tflds %1\n\tfpatan\n\tfmuls %3\n\tfdivs %4\n\tfistps %0"
+             : "=m"(out) : "m"(a), "m"(b), "m"(kMulBits), "m"(kDivBits) : "st", "st(1)");
+    return out;
 }
-
-#endif
 
 /* out = (x, y, z) transformed by the current matrix (rotation + translation). Same result as the
  * loop in R3d_TransformVerts, but this asm-era helper groups the sums differently per component. */

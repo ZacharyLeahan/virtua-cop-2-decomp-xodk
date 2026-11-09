@@ -392,7 +392,7 @@ LEAF void __cdecl re_Pg_Mode_Countdown(void)
  * The call sequence stays in a small asm skeleton at the original frame (push ebx, push esi): Pg_SetPage (0x42a9b0) is called with no
  * argument and takes whatever the earlier callees left in the word on top of that frame (0x04a3a680 in the recording), which is
  * stored in 0x4d5098. The two data blocks between the calls are C. */
-__attribute__((used)) LEAF void re_b43_pg_start_pose(void)
+static LEAF void re_b43_pg_start_pose(void)
 {
     uint32_t p, edx;
     uint16_t ax, bx, cx;
@@ -408,7 +408,7 @@ __attribute__((used)) LEAF void re_b43_pg_start_pose(void)
     W16(0x4db8de) = ax; W16(0x4db8dc) = bx; W16(0x4db8c6) = cx;
 }
 
-__attribute__((used)) LEAF void re_b43_pg_start_counters(void)
+static LEAF void re_b43_pg_start_counters(void)
 {
     G32(0x4d4558) = 0; G32(0x4d45cc) = 0;
     GI(0x4d45c0) = GI(0x4d45c0) + 1;
@@ -421,25 +421,19 @@ __attribute__((used)) LEAF void re_b43_pg_start_counters(void)
     MEM(uint8_t, 0x4cf90f) = 0;
 }
 
-uint32_t re_b43_s40_tbl[] = { 0x437bc0, 0x43cd40, 0x429180, 0x40c700, 0x4252e0, 0x425350, 0x425450, 0x4254b0, 0x4253d0, 0x440f70, 0x41bfd0, 0x42a9b0, 0x431ee0, 0x412690, 0x416bb0 };
-#define PS_CALL(i) "call *_re_b43_s40_tbl+" #i "\n\t"
-__attribute__((naked)) void __cdecl re_Pg_Start(void)
+void __cdecl re_Pg_Start(void)
 {
-    __asm__ volatile (
-        "push %ebx\n\tpush %esi\n\t"
-        "push $0xff\n\tpush $0xff\n\tpush $0xff\n\t" PS_CALL(0) "add $0xc,%esp\n\t"
-        PS_CALL(4) PS_CALL(8) PS_CALL(12) PS_CALL(16) PS_CALL(20) PS_CALL(24) PS_CALL(28) PS_CALL(32)
-        "call _re_b43_pg_start_pose\n\t"
-        PS_CALL(36) PS_CALL(40)
-        "mov 0x4d45b4,%ecx\n\tmov 0x4d454c,%eax\n\tmov (%eax,%ecx,4),%edx\n\tpush %edx\n\t" PS_CALL(44) "add $0x4,%esp\n\t"
-        "call _re_b43_pg_start_counters\n\t"
-        "push $0xa00003ff\n\t" PS_CALL(48) "add $0x4,%esp\n\t"
-        "push $0xf\n\tpush $0x2d\n\t" PS_CALL(52) "add $0x8,%esp\n\t"
-        "movw $5,0x4cf120\n\t"
-        PS_CALL(56)
-        "pop %esi\n\tpop %ebx\n\tret\n\t");
+    CALL(void, __cdecl, 0x437bc0, (uint32_t, uint32_t, uint32_t))(0xff, 0xff, 0xff);
+    V0(0x43cd40); V0(0x429180); V0(0x40c700); V0(0x4252e0); V0(0x425350); V0(0x425450); V0(0x4254b0); V0(0x4253d0);
+    re_b43_pg_start_pose();
+    V0(0x440f70); V0(0x41bfd0);
+    CALL(void, __cdecl, 0x42a9b0, (uint32_t))(G32(G32(0x4d454c) + G32(0x4d45b4) * 4));
+    re_b43_pg_start_counters();
+    CALL(void, __cdecl, 0x431ee0, (uint32_t))(0xa00003ff);
+    CALL(void, __cdecl, 0x412690, (uint32_t, uint32_t))(0x2d, 0xf);
+    W16(0x4cf120) = 5;
+    V0(0x416bb0);
 }
-
 
 /* 0x416bb0 Pg_Mode_Intro: fade-in countdown 0x52b458 (30 -> 0): light level (count << 8) / 30, then the stage chain; mode 6 at 0. Ends with
  * a tail jump to Game_FrameEndHook 0x418ad0. */

@@ -9,7 +9,7 @@
  *  - Stage objects: 25 x 0x858-byte records at 0x4dd160.  StageObj_SpawnBatch spawns the records of the current script entry,
  *    StageObj_RunAll is the per-tick driver, StageObj_DrawPartsAll / StageObj_Draw draw a body (matrix push, translate, rotate,
  *    parts 0x41bab0).
- *  All are clean C except StageObj_SpawnBatch (0x41a910) and Obj_Init41f550, Obj_State41f5a0 and StageObj_RunAll, which stay a verbatim naked call skeleton (its callees read stack residue).
+ *  All are clean C except StageObj_SpawnBatch, Obj_Init41f550, StageObj_RunAll and Obj_State41f5a0 (verbatim naked, see each).
  * Float code keeps the original x87 order. */
 #pragma GCC optimize ("excess-precision=standard")
 #include <windows.h>
@@ -348,8 +348,7 @@ __asm__(".data\n\t"
 
 /* 0x41a910: spawn the stage objects of the current script entry (records of 0x18 bytes: -3 = clear the slot, -2 = skip).
  * Stays a verbatim naked call skeleton: the five callees (0x41a9d0, 0x41aae0, 0x41ab40, 0x41ac60, 0x41ace0) read stack residue, so the
- * original frame depth and the dead return-address slot after each call are kept; a C version (3 pushes + outgoing area) diverged at
- * arcade-stage1 t1023. */
+ * original frame depth and the dead return-address slot after each call are kept; a C version (explicit stale constant 0x41a93e for InitPartModels) passes freeplay-all/arcade but diverges rec7-b t2263: 3 padding bytes of a part object (obj7+0x7a8) take other callee-frame residue. */
 __attribute__((naked)) void re_StageObj_SpawnBatch(void)
 {
     __asm__ volatile(
@@ -445,7 +444,7 @@ LEAF void __cdecl re_StageObj_ApplyPartOffsets(uint8_t *obj, uint8_t first, uint
     C0(0x441a70);
 }
 
-/* 0x41ad60 StageObj_RunAll: stays a verbatim naked port (the original leaves Rng_Next16's address in esi etc.; a C version diverged on freeplay-all t32460 / rec7-b). */
+/* 0x41ad60 StageObj_RunAll: stays a verbatim naked port (the original leaves Rng_Next16's address in esi etc.; a C version (6 Rng_Next16 floats, spawn batch, state calls) diverged on freeplay-all t32460 / rec7-b: 3 padding bytes of a part object take other callee-frame residue). */
 __asm__(".data\n\t"
     ".align 4\n\tvc_404ea0: .long 0x404ea0\n\t"
     ".align 4\n\tvc_4050b0: .long 0x4050b0\n\t"
@@ -570,7 +569,7 @@ LEAF void __cdecl re_StageObj_Draw(uint8_t *o)
     C0(0x441a70);
 }
 
-/* 0x41f550: part-object init: scale/offset block at +0x730, then state 0x41f490.  Stays a naked skeleton: the local vec3 leaves v[1]
+/* 0x41f550: part-object init: scale/offset block at +0x730, then state 0x41f490.  Stays naked (a C body behind a stale-vec3.y stub also diverged freeplay-all t31672: 3 bytes of body+0x34 take a stack address instead of the params pointer 0x46ac30). Stays a naked skeleton: the local vec3 leaves v[1]
  * uninitialised and 0x410820 copies it into the object (stack residue; a C version diverged freeplay-all t31672). */
 __asm__(".data\n\t"
     ".align 4\n\tvc_410820: .long 0x410820\n\t"
@@ -603,7 +602,7 @@ __attribute__((naked)) void re_Obj_Init41f550(void)
     );
 }
 
-/* 0x41f5a0 Obj_State41f5a0: stays a verbatim naked port (C diverged freeplay-all t32460, bisected). */
+/* 0x41f5a0 Obj_State41f5a0: stays a verbatim naked port (a C body behind a stale-vec3.y stub diverges freeplay-all t32460 on its own, bisected). */
 __asm__(".data\n\t"
     ".align 4\n\tvc_40e9a0: .long 0x40e9a0\n\t"
     ".align 4\n\tvc_410870: .long 0x410870\n\t"
