@@ -453,21 +453,20 @@ __attribute__((naked)) void __cdecl re_Stage_OutroStep(void)
                      "2:\tret");
 }
 
-/* 0x40e990 Math_FloatToInt(f): __ftol of a float argument (tail jump). */
-__attribute__((naked)) void __cdecl re_Math_FloatToInt(void)
+/* 0x40e990 Math_FloatToInt(f): __ftol of a float argument (the original is fld + tail jump to __ftol 0x448808).
+ * __ftol truncates through a 64-bit fistp and keeps the low dword. */
+int32_t __cdecl re_Math_FloatToInt(float f)
 {
-    __asm__ volatile("flds 4(%esp)\n\t"
-                     "movl $0x448808, %edx\n\t"
-                     "jmp *%edx");
+    return (int32_t)(int64_t)(long double)f;
 }
 
-/* 0x40e9a0 Math_MulFtol(a, b): (int)(a * b) via __ftol (tail jump), as the original x87 sequence. */
-__attribute__((naked)) void __cdecl re_Math_MulFtol(void)
+/* 0x40e9a0 Math_MulFtol(a, b): (int)(a * b) via __ftol; the arguments are float bit patterns (callers pass them as dwords).
+ * The product of two floats is exact in extended precision, as in the original fld/fmul. */
+int32_t __cdecl re_Math_MulFtol(uint32_t a, uint32_t b)
 {
-    __asm__ volatile("flds 8(%esp)\n\t"
-                     "fmuls 4(%esp)\n\t"
-                     "movl $0x448808, %edx\n\t"
-                     "jmp *%edx");
+    float fa, fb;
+    memcpy(&fa, &a, 4); memcpy(&fb, &b, 4);
+    return (int32_t)(int64_t)((long double)fb * (long double)fa);
 }
 
 /* 0x40eb20 Cursor_Place(c): a cell cursor record (+0 kind 1/2, +0x10 column 0..41, +0x12 row 0..26, +0x18 / +0x1a pixel offsets) is converted
