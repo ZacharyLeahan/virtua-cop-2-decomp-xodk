@@ -1,0 +1,423 @@
+/* SDL2 platform layer of the portable build: window + GL 3.3 core context, event pump (-> plat_input and the Win32-style message
+ * queue), SDL audio device for the DirectSound mixer, ticks, and the built-in HGL plug-in ("HGL_GL.DLL" as the exe sees it).
+ * The 15 HGL slot functions are the ones of src/hgl_gl/hgl_gl.c, with WGL/Win32 replaced by SDL. The renderer core is
+ * src/render/render.c + rgl.c, unchanged. See docs/port-platform.md. */
+#define _GNU_SOURCE
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <stdarg.h>
+#include <unistd.h>
+#include <SDL2/SDL.h>
+#include "plat.h"
+#include "../render/render.h"
+#include "../render/rgl.h"
+
+PlatInput plat_input;
+
+/* ------------------------------------------------------------------ log + time */
+void plat_log(const char *fmt, ...)
+{
+    static int on = -1;
+    va_list ap;
+    if (on < 0) on = getenv("VC2_PLAT_LOG") != NULL;
+    if (!on) return;
+    fputs("[plat] ", stderr);
+    va_start(ap, fmt);
+    vfprintf(stderr, fmt, ap);
+    va_end(ap);
+    fputc('\n', stderr);
+}
+
+static uint32_t g_t0;
+static int g_inited;
+uint32_t plat_ticks_ms(void) { return SDL_GetTicks() - g_t0; }
+void plat_sleep_ms(uint32_t ms) { SDL_Delay(ms); }
+
+int plat_init(void)
+{
+    if (g_inited) return 0;
+    if (!SDL_WasInit(SDL_INIT_VIDEO)) {
+        if (SDL_Init(SDL_INIT_VIDEO | SDL_INIT_AUDIO | SDL_INIT_TIMER) != 0) {
+            /* audio may be unavailable (no device): retry video only, the game then runs silent */
+            if (SDL_Init(SDL_INIT_VIDEO | SDL_INIT_TIMER) != 0) { plat_log("SDL_Init: %s", SDL_GetError()); return 1; }
+        }
+    }
+    plat_game_dir();
+    g_t0 = SDL_GetTicks();
+    plat_input.active = 1;
+    g_inited = 1;
+    return 0;
+}
+
+/* ------------------------------------------------------------------ window + GL */
+static SDL_Window *g_win;
+static SDL_GLContext g_ctx;
+static int g_glok, g_fullscreen;
+static int g_win_w = 640, g_win_h = 480;
+
+void *plat_window_handle(void) { return g_win ? (void *)(uintptr_t)0x5000 : NULL; }
+void *plat_sdl_window(void) { return g_win; }
+
+int plat_window_create(int w, int h, const char *title)
+{
+    if (g_win) { SDL_SetWindowSize(g_win, w, h); return 0; }
+    if (plat_init() != 0) return 1;
+    SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION, 3);
+    SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION, 3);
+    SDL_GL_SetAttribute(SDL_GL_CONTEXT_PROFILE_MASK, SDL_GL_CONTEXT_PROFILE_CORE);
+    SDL_GL_SetAttribute(SDL_GL_DOUBLEBUFFER, 1);
+    SDL_GL_SetAttribute(SDL_GL_ALPHA_SIZE, 8);
+    g_win = SDL_CreateWindow(title ? title : "", SDL_WINDOWPOS_UNDEFINED, SDL_WINDOWPOS_UNDEFINED, w, h,
+                             SDL_WINDOW_OPENGL | SDL_WINDOW_RESIZABLE | SDL_WINDOW_HIDDEN);
+    if (!g_win) { plat_log("SDL_CreateWindow: %s", SDL_GetError()); return 1; }
+    g_win_w = w; g_win_h = h;
+    return 0;
+}
+void plat_window_destroy(void)
+{
+    plat_gl_destroy();
+    if (g_win) { SDL_DestroyWindow(g_win); g_win = NULL; }
+}
+void plat_set_title(const char *t) { if (g_win) SDL_SetWindowTitle(g_win, t ? t : ""); }
+void plat_show(int visible) { if (g_win) { if (visible) SDL_ShowWindow(g_win); else SDL_HideWindow(g_win); } }
+
+int plat_client_size(int *w, int *h)
+{
+    if (!g_win) return 0;
+    if (g_glok) SDL_GL_GetDrawableSize(g_win, w, h); else SDL_GetWindowSize(g_win, w, h);
+    return *w > 0 && *h > 0;
+}
+
+/* ------------------------------------------------------------------ HGL config (hgl_gl.ini [hgl_gl] next to the exe, same keys as the Windows plug-in) */
+typedef struct {
+    int  render_w, render_h, window_w, window_h, msaa, filter3d, filter2d, present_filter, keep_aspect, vsync;
+    char dump_frames[128];
+    ROptions r;
+} Cfg;
+static Cfg g_cfg;
+
+static int ini_int(const char *key, int def) { return (int)GetPrivateProfileIntA("hgl_gl", key, def, "hgl_gl.ini"); }
+static void ini_str(const char *key, const char *def, char *out, int n) { GetPrivateProfileStringA("hgl_gl", key, def, out, (DWORD)n, "hgl_gl.ini"); }
+static float ini_float(const char *key, float def)
+{
+    char b[64], d[64];
+    snprintf(d, sizeof d, "%g", def);
+    ini_str(key, d, b, sizeof b);
+    return (float)atof(b);
+}
+static int env_int(const char *name, int def) { const char *e = getenv(name); return e && *e ? atoi(e) : def; }
+
+static void load_config(void)
+{
+    char s[64];
+    memset(&g_cfg, 0, sizeof g_cfg);
+    r_default_options(&g_cfg.r);
+    g_cfg.render_w = ini_int("render_width", 0);          /* 0 = follow the window */
+    g_cfg.render_h = ini_int("render_height", 0);
+    g_cfg.window_w = ini_int("window_width", 640);
+    g_cfg.window_h = ini_int("window_height", 480);
+    g_cfg.msaa = ini_int("msaa", 0);
+    ini_str("filter", "linear", s, sizeof s);         g_cfg.filter3d = strcasecmp(s, "nearest") != 0;
+    ini_str("hud_filter", "nearest", s, sizeof s);    g_cfg.filter2d = strcasecmp(s, "nearest") != 0;
+    ini_str("present_filter", "linear", s, sizeof s); g_cfg.present_filter = strcasecmp(s, "nearest") != 0;
+    ini_str("aspect", "keep", s, sizeof s);           g_cfg.keep_aspect = strcasecmp(s, "stretch") != 0;
+    g_cfg.vsync = ini_int("vsync", 1);
+    ini_str("shading", "d3d", s, sizeof s);           g_cfg.r.shade = strcasecmp(s, "additive") == 0 ? R_SHADE_ADDITIVE : R_SHADE_D3D;
+    g_cfg.r.uv_inset = ini_float("uv_inset", g_cfg.r.uv_inset);
+    g_cfg.r.pixel_offset = ini_float("pixel_offset", g_cfg.r.pixel_offset);
+    ini_str("flip3", "h", s, sizeof s);               g_cfg.r.flip3_both = strcasecmp(s, "hv") == 0;
+    g_cfg.r.perspective = ini_int("perspective", 1);
+    g_cfg.r.hud_offset_x = ini_float("hud_offset_x", g_cfg.r.hud_offset_x);
+    g_cfg.r.hud_offset_y = ini_float("hud_offset_y", g_cfg.r.hud_offset_y);
+    g_cfg.r.hud_snap = ini_int("hud_snap", 1);
+    g_cfg.r.hud_phase = ini_int("hud_phase", 0);
+    g_cfg.r.dilate = ini_int("dilate", 1);
+    g_cfg.r.page_size = ini_int("page_size", 1024);
+    ini_str("game_viewport", "640x480", s, sizeof s);
+    if (sscanf(s, "%dx%d", &g_cfg.r.view_w, &g_cfg.r.view_h) != 2) { g_cfg.r.view_w = 640; g_cfg.r.view_h = 480; }
+    /* environment overrides (headless runs, tests) */
+    g_cfg.window_w = env_int("VC2_WINDOW_W", g_cfg.window_w);
+    g_cfg.window_h = env_int("VC2_WINDOW_H", g_cfg.window_h);
+    g_cfg.render_w = env_int("VC2_RENDER_W", g_cfg.render_w);
+    g_cfg.render_h = env_int("VC2_RENDER_H", g_cfg.render_h);
+    g_cfg.vsync = env_int("VC2_VSYNC", g_cfg.vsync);
+    {
+        const char *e = getenv("VC2_DUMP_FRAME");
+        snprintf(g_cfg.dump_frames, sizeof g_cfg.dump_frames, "%s", e ? e : "");
+    }
+}
+
+int plat_gl_create(void)
+{
+    RglConfig rc;
+    int cw = 640, ch = 480;
+    if (!g_win) { plat_log("plat_gl_create: no window"); return 1; }
+    if (g_glok) return 0;
+    g_ctx = SDL_GL_CreateContext(g_win);
+    if (!g_ctx) { plat_log("SDL_GL_CreateContext: %s", SDL_GetError()); return 1; }
+    SDL_GL_MakeCurrent(g_win, g_ctx);
+    rgl_log = (void (*)(const char *, ...))plat_log;
+    if (rgl_load((RglGetProc)SDL_GL_GetProcAddress)) { plat_log("GL functions missing"); return 1; }
+    SDL_GL_SetSwapInterval(g_cfg.vsync ? 1 : 0);
+    g_glok = 1;
+    plat_client_size(&cw, &ch);
+    rc.width = g_cfg.render_w > 0 ? g_cfg.render_w : cw;
+    rc.height = g_cfg.render_h > 0 ? g_cfg.render_h : ch;
+    rc.msaa = g_cfg.msaa; rc.filter3d = g_cfg.filter3d; rc.filter2d = g_cfg.filter2d;
+    rc.present_filter = g_cfg.present_filter; rc.keep_aspect = g_cfg.keep_aspect;
+    if (rgl_init(&rc)) { g_glok = 0; return 1; }
+    return 0;
+}
+void plat_gl_destroy(void)
+{
+    if (g_glok) rgl_shutdown();
+    if (g_ctx) SDL_GL_DeleteContext(g_ctx);
+    g_ctx = NULL; g_glok = 0;
+}
+
+void plat_present(void)
+{
+    int cw, ch;
+    if (!g_glok || !plat_client_size(&cw, &ch)) return;
+    rgl_present(cw, ch);
+    SDL_GL_SwapWindow(g_win);
+}
+
+/* ------------------------------------------------------------------ audio */
+extern void dsound_mix(int16_t *out, int frames);
+static SDL_AudioDeviceID g_adev;
+static uint64_t g_mixed;
+
+static void SDLCALL audio_cb(void *user, Uint8 *stream, int len)
+{
+    (void)user;
+    dsound_mix((int16_t *)stream, len / 4);
+    g_mixed += (uint64_t)(len / 4);
+}
+void plat_audio_lock(void) { if (g_adev) SDL_LockAudioDevice(g_adev); }
+void plat_audio_unlock(void) { if (g_adev) SDL_UnlockAudioDevice(g_adev); }
+uint64_t plat_audio_frames_mixed(void) { return g_mixed; }
+
+int plat_audio_open(void)
+{
+    SDL_AudioSpec want, have;
+    if (g_adev) return 0;
+    if (plat_init() != 0) return 1;
+    if (!SDL_WasInit(SDL_INIT_AUDIO) && SDL_InitSubSystem(SDL_INIT_AUDIO) != 0) { plat_log("audio: %s", SDL_GetError()); return 1; }
+    SDL_zero(want);
+    want.freq = 44100; want.format = AUDIO_S16SYS; want.channels = 2; want.samples = 1024; want.callback = audio_cb;
+    g_adev = SDL_OpenAudioDevice(NULL, 0, &want, &have, 0);
+    if (!g_adev) { plat_log("SDL_OpenAudioDevice: %s", SDL_GetError()); return 1; }
+    SDL_PauseAudioDevice(g_adev, 0);
+    plat_log("audio device open: %s", SDL_GetCurrentAudioDriver());
+    return 0;
+}
+void plat_audio_close(void)
+{
+    if (g_adev) { SDL_CloseAudioDevice(g_adev); g_adev = 0; }
+}
+
+/* ------------------------------------------------------------------ input */
+void plat_mouse_capture(int on)
+{
+    if (!g_win) return;
+    SDL_SetRelativeMouseMode(on ? SDL_TRUE : SDL_FALSE);   /* may fail on some headless servers: ignore */
+}
+
+/* SDL scancode -> DirectInput DIK_* (AT set 1 scancodes) */
+static int sdl_to_dik(SDL_Scancode sc)
+{
+    if (sc >= SDL_SCANCODE_A && sc <= SDL_SCANCODE_Z) {
+        static const uint8_t az[26] = { 30, 48, 46, 32, 18, 33, 34, 35, 23, 36, 37, 38, 50, 49, 24, 25, 16, 19, 31, 20, 22, 47, 17, 45, 21, 44 };
+        return az[sc - SDL_SCANCODE_A];
+    }
+    if (sc >= SDL_SCANCODE_1 && sc <= SDL_SCANCODE_9) return 2 + (sc - SDL_SCANCODE_1);
+    if (sc >= SDL_SCANCODE_F1 && sc <= SDL_SCANCODE_F10) return 59 + (sc - SDL_SCANCODE_F1);
+    switch (sc) {
+    case SDL_SCANCODE_0: return 11;  case SDL_SCANCODE_ESCAPE: return 1;  case SDL_SCANCODE_MINUS: return 12;  case SDL_SCANCODE_EQUALS: return 13;
+    case SDL_SCANCODE_BACKSPACE: return 14; case SDL_SCANCODE_TAB: return 15; case SDL_SCANCODE_LEFTBRACKET: return 26; case SDL_SCANCODE_RIGHTBRACKET: return 27;
+    case SDL_SCANCODE_RETURN: return 28; case SDL_SCANCODE_LCTRL: return 29; case SDL_SCANCODE_SEMICOLON: return 39; case SDL_SCANCODE_APOSTROPHE: return 40;
+    case SDL_SCANCODE_GRAVE: return 41; case SDL_SCANCODE_LSHIFT: return 42; case SDL_SCANCODE_BACKSLASH: return 43; case SDL_SCANCODE_COMMA: return 51;
+    case SDL_SCANCODE_PERIOD: return 52; case SDL_SCANCODE_SLASH: return 53; case SDL_SCANCODE_RSHIFT: return 54; case SDL_SCANCODE_KP_MULTIPLY: return 55;
+    case SDL_SCANCODE_LALT: return 56; case SDL_SCANCODE_SPACE: return 57; case SDL_SCANCODE_CAPSLOCK: return 58; case SDL_SCANCODE_NUMLOCKCLEAR: return 69;
+    case SDL_SCANCODE_SCROLLLOCK: return 70; case SDL_SCANCODE_KP_7: return 71; case SDL_SCANCODE_KP_8: return 72; case SDL_SCANCODE_KP_9: return 73;
+    case SDL_SCANCODE_KP_MINUS: return 74; case SDL_SCANCODE_KP_4: return 75; case SDL_SCANCODE_KP_5: return 76; case SDL_SCANCODE_KP_6: return 77;
+    case SDL_SCANCODE_KP_PLUS: return 78; case SDL_SCANCODE_KP_1: return 79; case SDL_SCANCODE_KP_2: return 80; case SDL_SCANCODE_KP_3: return 81;
+    case SDL_SCANCODE_KP_0: return 82; case SDL_SCANCODE_KP_PERIOD: return 83; case SDL_SCANCODE_F11: return 87; case SDL_SCANCODE_F12: return 88;
+    case SDL_SCANCODE_KP_ENTER: return 156; case SDL_SCANCODE_RCTRL: return 157; case SDL_SCANCODE_KP_DIVIDE: return 181; case SDL_SCANCODE_RALT: return 184;
+    case SDL_SCANCODE_HOME: return 199; case SDL_SCANCODE_UP: return 200; case SDL_SCANCODE_PAGEUP: return 201; case SDL_SCANCODE_LEFT: return 203;
+    case SDL_SCANCODE_RIGHT: return 205; case SDL_SCANCODE_END: return 207; case SDL_SCANCODE_DOWN: return 208; case SDL_SCANCODE_PAGEDOWN: return 209;
+    case SDL_SCANCODE_INSERT: return 210; case SDL_SCANCODE_DELETE: return 211;
+    default: return 0;
+    }
+}
+
+/* window pixel -> 640x480 game coordinates (letterboxed 4:3 inside the drawable) */
+static void to_game(int x, int y, int *gx, int *gy)
+{
+    int w = 640, h = 480;
+    float sc, ox, oy;
+    plat_client_size(&w, &h);
+    SDL_GetWindowSize(g_win, &w, &h);
+    if (w <= 0 || h <= 0) { *gx = *gy = 0; return; }
+    sc = (float)w / 640.f;
+    if (480.f * sc > (float)h) sc = (float)h / 480.f;
+    ox = ((float)w - 640.f * sc) * 0.5f; oy = ((float)h - 480.f * sc) * 0.5f;
+    *gx = (int)(((float)x - ox) / sc); *gy = (int)(((float)y - oy) / sc);
+    if (*gx < 0) *gx = 0; if (*gx > 639) *gx = 639;
+    if (*gy < 0) *gy = 0; if (*gy > 479) *gy = 479;
+}
+
+int plat_pump(void)
+{
+    SDL_Event e;
+    if (!g_inited) return plat_input.quit;
+    SDL_PumpEvents();
+    while (SDL_PollEvent(&e)) {
+        switch (e.type) {
+        case SDL_QUIT: plat_input.quit = 1; break;
+        case SDL_WINDOWEVENT:
+            if (e.window.event == SDL_WINDOWEVENT_CLOSE) plat_input.quit = 1;
+            else if (e.window.event == SDL_WINDOWEVENT_FOCUS_GAINED) { plat_input.active = 1; plat_post_message(WM_ACTIVATEAPP, 1, 0); }
+            else if (e.window.event == SDL_WINDOWEVENT_FOCUS_LOST) { plat_input.active = 0; memset(plat_input.keys, 0, sizeof plat_input.keys); plat_post_message(WM_ACTIVATEAPP, 0, 0); }
+            else if (e.window.event == SDL_WINDOWEVENT_EXPOSED) plat_post_message(WM_PAINT, 0, 0);
+            break;
+        case SDL_KEYDOWN: case SDL_KEYUP: {
+            int dik = sdl_to_dik(e.key.keysym.scancode), down = e.type == SDL_KEYDOWN;
+            if (dik) plat_input.keys[dik] = down ? 0x80 : 0;
+            if (down && !e.key.repeat && e.key.keysym.sym == SDLK_RETURN && (e.key.keysym.mod & KMOD_ALT))
+                plat_post_message(0x0104 /* WM_SYSKEYDOWN */, 0x0d, 1 << 29);     /* Alt+Enter: MainWndProc toggles the display mode */
+            break;
+        }
+        case SDL_MOUSEMOTION:
+            plat_input.mouse_dx += e.motion.xrel; plat_input.mouse_dy += e.motion.yrel;
+            to_game(e.motion.x, e.motion.y, &plat_input.mouse_x, &plat_input.mouse_y);
+            break;
+        case SDL_MOUSEBUTTONDOWN: case SDL_MOUSEBUTTONUP: {
+            int down = e.type == SDL_MOUSEBUTTONDOWN, b = e.button.button == SDL_BUTTON_LEFT ? 0 : e.button.button == SDL_BUTTON_RIGHT ? 1 : e.button.button == SDL_BUTTON_MIDDLE ? 2 : 3;
+            plat_input.buttons[b] = down ? 0x80 : 0;
+            if (b == 0) plat_post_message(down ? WM_LBUTTONDOWN : WM_LBUTTONUP, 0, 0);
+            break;
+        }
+        case SDL_MOUSEWHEEL: plat_input.mouse_dz += e.wheel.y * 120; break;
+        default: break;
+        }
+    }
+    return plat_input.quit;
+}
+
+void plat_shutdown(void)
+{
+    plat_audio_close();
+    plat_window_destroy();
+    if (g_inited) { SDL_Quit(); g_inited = 0; }
+}
+
+/* ================================================================== HGL slots (built-in plug-in) */
+static HglInfo *g_info;
+static HglInfo  g_initInfo;
+static unsigned g_frame;
+#define HG_LOG(...) plat_log("HGL_GL: " __VA_ARGS__)
+
+static int PSTD s_Init(void *inst, void *hwnd, const char **bmpNames, HglInfo *info)
+{
+    (void)inst; (void)hwnd; (void)bmpNames;
+    g_info = info;
+    if (info) g_initInfo = *info;
+    g_fullscreen = info ? info->fullscreen : 0;
+    if (!g_win && plat_window_create(g_cfg.window_w, g_cfg.window_h, "Virtua Cop 2") != 0) return 1;
+    if (plat_gl_create()) { HG_LOG("GL init failed"); plat_gl_destroy(); return 1; }
+    HG_LOG("Init %s", rgl_info());
+    return 0;
+}
+static int PSTD s_Shutdown(void)
+{
+    HG_LOG("Shutdown after %u frames", g_frame);
+    plat_gl_destroy();
+    r_shutdown();
+    return 0;
+}
+static int PSTD s_SetDisplayMode(int fullscreen)
+{
+    if (!g_win) return 1;
+    if (fullscreen) SDL_SetWindowFullscreen(g_win, SDL_WINDOW_FULLSCREEN_DESKTOP);
+    else { SDL_SetWindowFullscreen(g_win, 0); SDL_SetWindowSize(g_win, g_cfg.window_w, g_cfg.window_h); }
+    g_fullscreen = fullscreen != 0;
+    return 0;
+}
+static int PSTD s_Suspend(int n) { (void)n; return 0; }
+/* TODO: opening.bmp / please.bmp splash (Paint(n>=1)): needs a textured blit; for now black/last frame. */
+static int PSTD s_Paint(int n) { (void)n; plat_present(); return 0; }
+static int PSTD s_ConfigDialog(int x) { (void)x; return 0; }
+static int PSTD s_GetInfo(HglInfo *info)
+{
+    info->width = g_initInfo.width; info->height = g_initInfo.height; info->bpp = g_initInfo.bpp;
+    info->fullscreen = g_fullscreen;
+    info->view_w = g_cfg.r.view_w; info->view_h = g_cfg.r.view_h;
+    info->display_bpp = 32;
+    info->zero7 = 0; info->one8 = 1;
+    info->tex_table = (uint32_t)(uintptr_t)r_tex_table();
+    return 0;
+}
+static int PSTD s_DrawText(const char *s) { return strlen(s) > 255; }       /* debug text (FPS): not drawn */
+static int PSTD s_BeginFrame(void) { r_begin_frame(); return 0; }
+static int PSTD s_Flip(int showText)
+{
+    const RFrame *f;
+    int cw, ch;
+    (void)showText;
+    if (!g_glok) return 1;
+    g_frame++;
+    f = r_build_frame();
+    if (g_cfg.render_w <= 0 && plat_client_size(&cw, &ch)) rgl_resize(cw, ch);
+    rgl_draw(f);
+    if (g_cfg.dump_frames[0] && (unsigned)atoi(g_cfg.dump_frames) == g_frame) {
+        uint8_t *px; int w, h;
+        if (!rgl_read(&px, &w, &h)) {
+            FILE *o = fopen("vc2_frame.ppm", "wb");
+            if (o) {
+                int y, x;
+                fprintf(o, "P6\n%d %d\n255\n", w, h);
+                for (y = h - 1; y >= 0; y--) for (x = 0; x < w; x++) fwrite(px + ((size_t)y * w + x) * 4, 1, 3, o);
+                fclose(o);
+            }
+            HG_LOG("frame %u: %d quads (%d poly, %d sprite, %d overlay) -> vc2_frame.ppm", g_frame, f->nquads, f->n_poly, f->n_sprite, f->n_overlay);
+            free(px);
+        }
+    }
+    plat_present();
+    return 0;
+}
+static int PSTD s_UploadTexture(const uint8_t *pixels, const uint32_t *palette, const HglTexEntry *table, uint32_t firstId, uint32_t count, uint32_t bank)
+{
+    return r_upload_textures(pixels, palette, table, firstId, count, bank);
+}
+static int PSTD s_DrawPoly(const HglPoly *p) { return r_draw_poly(p); }
+static int PSTD s_DrawSprite(const HglSprite *s) { return r_draw_sprite(s); }
+static int PSTD s_SetBackColor(const int32_t *c) { r_set_back_color(c); return 0; }
+static int PSTD s_SetLight(const int32_t *c) { r_set_light(c); return 0; }
+
+/* exports looked up by the exe through GetProcAddress("hFunc") / ("hGetDLLName") */
+int PSTD plat_hFunc(void **slots, const char *device)
+{
+    (void)device;
+    plat_init();
+    load_config();
+    slots[0] = (void *)s_Init;          slots[1] = (void *)s_Shutdown;    slots[2] = (void *)s_SetDisplayMode;
+    slots[3] = (void *)s_Suspend;       slots[4] = (void *)s_Paint;       slots[5] = (void *)s_ConfigDialog;
+    slots[6] = (void *)s_GetInfo;       slots[7] = (void *)s_DrawText;    slots[8] = (void *)s_BeginFrame;
+    slots[9] = (void *)s_Flip;          slots[10] = (void *)s_UploadTexture;
+    slots[11] = (void *)s_DrawPoly;     slots[12] = (void *)s_DrawSprite;
+    slots[13] = (void *)s_SetBackColor; slots[14] = (void *)s_SetLight;
+    r_init(&g_cfg.r);
+    g_frame = 0;
+    return 0;
+}
+int PSTD plat_hGetDLLName(char *buf)
+{
+    strcpy(buf, "OpenGL");
+    *(int32_t *)(buf + 0x100) = 1;
+    buf[0x104] = 0;
+    return 0;
+}
