@@ -13,9 +13,18 @@
 #include <sys/mman.h>
 #include <unistd.h>
 #include <strings.h>
+#include <sys/stat.h>
+#ifndef VC2_WASM
 #include <sys/personality.h>
+#endif
 #include <fcntl.h>
 
+/* wasm-replay: the same file builds for wasm (docs/port.md "wasm-replay"): no ASLR re-exec, arenas inside the linear memory, no x87 / stack-transparency tricks */
+#ifdef VC2_WASM
+#define STDC
+#else
+#define STDC __attribute__((stdcall))
+#endif
 #define G32(va)  MEM(uint32_t, va)
 #define HGL0(slot)        ((int (__stdcall *)(void))G32(slot))
 #define HGL1(slot, a)     ((int (__stdcall *)(uintptr_t))G32(slot))((uintptr_t)(a))
@@ -33,6 +42,7 @@ static int g_draw_on = 1;
 
 /* Replay needs reproducible heap/stack/mmap addresses (libc and plat objects whose pointers end up in the exe's .data): disable ASLR and
  * re-exec ourselves once, before anything is mapped (the Wine harness gets this from a fixed Wine environment). */
+#ifndef VC2_WASM
 __attribute__((constructor)) static void rp_no_aslr(void)
 {
     if (!getenv("VC2_INPUT")) return;
@@ -47,6 +57,7 @@ __attribute__((constructor)) static void rp_no_aslr(void)
     av[ac] = NULL;
     execv("/proc/self/exe", av);
 }
+#endif
 
 /* ------------------------------------------------------------------ deterministic heap (arena.c) */
 typedef struct { uint32_t size, free, prev, magic; } Blk;
@@ -56,6 +67,24 @@ static Arena g_state = { "state", NULL, 32u << 20 };
 static Arena g_bulk = { "bulk", NULL, 192u << 20 };
 static const uint32_t g_cand[] = { 0x30000000, 0x32000000, 0x40000000, 0x50000000, 0x60000000, 0x20000000 };
 
+#ifdef VC2_WASM
+/* wasm-replay: the arenas must sit at the harness' addresses (0x30000000 / 0x32000000: pointers into them are hashed state). The linear memory is made to cover them
+ * by moving the sbrk break to 0x40000000 once (malloc then continues above it, nothing else allocates in the hole; PG_STG images also go into it, see imports_pe.c). */
+static void wasm_hole(void)
+{
+    static int done;
+    if (done) return;
+    done = 1;
+    uintptr_t cur = (uintptr_t)sbrk(0);
+    if (cur >= 0x4800000u) { fprintf(stderr, "port-replay: heap already at %p, cannot reserve the arena hole\n", (void *)cur); exit(5); }
+    if (sbrk((intptr_t)(0x40000000u - cur)) == (void *)-1) { fprintf(stderr, "port-replay: cannot grow the memory to 1 GB\n"); exit(5); }
+}
+static void arena_reserve(Arena *a)
+{
+    wasm_hole();
+    a->base = (uint8_t *)(uintptr_t)(a == &g_state ? 0x30000000u : 0x32000000u);
+}
+#else
 static void arena_reserve(Arena *a)
 {
     for (unsigned i = 0; i < sizeof g_cand / sizeof *g_cand && !a->base; i++) {
@@ -66,6 +95,7 @@ static void arena_reserve(Arena *a)
     }
     if (!a->base) { fprintf(stderr, "port-replay: %s arena not at a fixed address\n", a->name); exit(5); }
 }
+#endif
 
 static void *arena_alloc(Arena *a, uint32_t n)
 {
@@ -134,16 +164,16 @@ static int in_arena(const Arena *a, const void *p) { return a->base && (const ui
 static Arena *arena_of(const void *p) { return in_arena(&g_state, p) ? &g_state : in_arena(&g_bulk, p) ? &g_bulk : NULL; }
 
 /* The game's remaining IAT GlobalAlloc callers are the 'state' ones (Tex/Snd/File/MIDI bulk callers are C using re_bulk_alloc). */
-static void *__attribute__((stdcall)) rp_GlobalAlloc(unsigned flags, unsigned n) { (void)flags; return arena_alloc(&g_state, n); }
-static void *__attribute__((stdcall)) rp_GlobalFree(void *h)
+static void *STDC rp_GlobalAlloc(unsigned flags, unsigned n) { (void)flags; return arena_alloc(&g_state, n); }
+static void *STDC rp_GlobalFree(void *h)
 {
     Arena *a = arena_of(h);
     if (a) arena_free(a, h);
     return NULL;
 }
-static void *__attribute__((stdcall)) rp_GlobalLock(void *h) { return h; }
-static int __attribute__((stdcall)) rp_GlobalUnlock(void *h) { (void)h; return 0; }
-static void *__attribute__((stdcall)) rp_GlobalHandle(const void *p) { return (void *)p; }
+static void *STDC rp_GlobalLock(void *h) { return h; }
+static int STDC rp_GlobalUnlock(void *h) { (void)h; return 0; }
+static void *STDC rp_GlobalHandle(const void *p) { return (void *)p; }
 
 void *re_bulk_alloc_rp(uint32_t n) { return g_active ? arena_alloc(&g_bulk, n) : NULL; }
 void re_bulk_free_rp(void *p) { Arena *a = arena_of(p); if (a) arena_free(a, p); }
@@ -154,12 +184,12 @@ extern uint32_t plat_pe_hint;
 static uint32_t g_pg_bases[3] = { 0x4960000, 0x4e70000, 0x5320000 };   /* VC2_PGBASES=a,b,c overrides (they depend on the Wine run's heap, i.e. on its ini strings) */
 static struct { uint32_t base; void *plat; } g_pgmod[8];
 static int g_npg;
-extern void *__attribute__((stdcall)) __real_LoadLibraryA(const char *);
-extern void *__attribute__((stdcall)) __real_GetProcAddress(void *, const char *);
-extern int __attribute__((stdcall)) __real_FreeLibrary(void *);
+extern void *STDC __real_LoadLibraryA(const char *);
+extern void *STDC __real_GetProcAddress(void *, const char *);
+extern int STDC __real_FreeLibrary(void *);
 static void *xlat(void *h) { for (int i = 0; i < g_npg; i++) if ((uintptr_t)h == g_pgmod[i].base) return g_pgmod[i].plat; return h; }
 /* linked with -Wl,--wrap=LoadLibraryA,GetProcAddress,FreeLibrary (cmake/port.cmake): game C calls these directly, not through the IAT */
-void *__attribute__((stdcall)) __wrap_LoadLibraryA(const char *name)
+void *STDC __wrap_LoadLibraryA(const char *name)
 {
     const char *b = name, *s;
     if (!g_active) return __real_LoadLibraryA(name);
@@ -171,15 +201,15 @@ void *__attribute__((stdcall)) __wrap_LoadLibraryA(const char *name)
     if (h && pg) { g_pgmod[g_npg].base = g_pg_bases[g_npg]; g_pgmod[g_npg].plat = h; return (void *)(uintptr_t)g_pg_bases[g_npg++]; }
     return h;
 }
-void *__attribute__((stdcall)) __wrap_GetProcAddress(void *h, const char *n) { return __real_GetProcAddress(g_active ? xlat(h) : h, n); }
-int __attribute__((stdcall)) __wrap_FreeLibrary(void *h) { return __real_FreeLibrary(g_active ? xlat(h) : h); }
+void *STDC __wrap_GetProcAddress(void *h, const char *n) { return __real_GetProcAddress(g_active ? xlat(h) : h, n); }
+int STDC __wrap_FreeLibrary(void *h) { return __real_FreeLibrary(g_active ? xlat(h) : h); }
 
 /* Environment the Wine baselines have and the port lacks, reproduced where it reaches the game's state:
  *  - DirectSoundCreate fails under Wine on the droplets (no audio device): Snd_Init returns 0, g_dsound stays 0, nothing is allocated.
  *  - MCI "cdaudio" opens (device id 1) and every later MCI command fails (assumption, checked by the state diff). */
-static int __attribute__((stdcall)) rp_DirectSoundCreate(void *g, void *pp, void *o) { (void)g; (void)o; if (pp) *(void **)pp = 0; return (int)0x88780078; }
-extern uint32_t __attribute__((stdcall)) __real_mciSendCommandA(uint32_t, uint32_t, uint32_t, uint32_t);
-uint32_t __attribute__((stdcall)) __wrap_mciSendCommandA(uint32_t dev, uint32_t msg, uint32_t flags, uint32_t parm)
+static int STDC rp_DirectSoundCreate(void *g, void *pp, void *o) { (void)g; (void)o; if (pp) *(void **)pp = 0; return (int)0x88780078; }
+extern uint32_t STDC __real_mciSendCommandA(uint32_t, uint32_t, uint32_t, uint32_t);
+uint32_t STDC __wrap_mciSendCommandA(uint32_t dev, uint32_t msg, uint32_t flags, uint32_t parm)
 {
     if (!g_active) return __real_mciSendCommandA(dev, msg, flags, parm);
     if (msg == 0x803 /* MCI_OPEN */ && parm) { ((uint32_t *)(uintptr_t)parm)[1] = 1; return 0; }
@@ -188,15 +218,15 @@ uint32_t __attribute__((stdcall)) __wrap_mciSendCommandA(uint32_t dev, uint32_t 
 
 /* MIDI: under Wine on the droplets midiStreamOpen succeeds, so Song_Play keeps its song object; the port's plat refuses (no driver). Replay mode
  * accepts every call and never calls the stream callback (assumption: the state diff shows if Wine's callbacks mattered). */
-static uint32_t __attribute__((stdcall)) rp_midiStreamOpen(uint32_t *ph, uint32_t *pid, uint32_t n, uint32_t cb, uint32_t inst, uint32_t fl)
+static uint32_t STDC rp_midiStreamOpen(uint32_t *ph, uint32_t *pid, uint32_t n, uint32_t cb, uint32_t inst, uint32_t fl)
 { (void)pid; (void)n; (void)cb; (void)inst; (void)fl; if (ph) *ph = 0x1234; return 0; }
-static uint32_t __attribute__((stdcall)) rp_midi1(uint32_t h) { (void)h; return 0; }
-static uint32_t __attribute__((stdcall)) rp_midi3(uint32_t a, uint32_t b, uint32_t c) { (void)a; (void)b; (void)c; return 0; }
+static uint32_t STDC rp_midi1(uint32_t h) { (void)h; return 0; }
+static uint32_t STDC rp_midi3(uint32_t a, uint32_t b, uint32_t c) { (void)a; (void)b; (void)c; return 0; }
 
 /* ------------------------------------------------------------------ virtual clock (clock.c) */
 #define V_START 100000u
 static uint32_t V = V_START;
-static uint32_t __attribute__((stdcall)) rp_timeGetTime(void) { return V; }
+static uint32_t STDC rp_timeGetTime(void) { return V; }
 
 /* ------------------------------------------------------------------ input (input.c) */
 #pragma pack(push, 1)
@@ -317,6 +347,33 @@ void port_nc_residue(uint32_t *sub)
     uint32_t ord = g_ncOrd++, lo = 0, hi = g_nncres;
     while (lo < hi) { uint32_t m = (lo + hi) / 2; if (g_ncres[m].tick < g_reTick || (g_ncres[m].tick == g_reTick && g_ncres[m].ord < ord)) lo = m + 1; else hi = m; }
     if (lo < g_nncres && g_ncres[lo].tick == g_reTick && g_ncres[lo].ord == ord) { for (int i = 0; i < 12; i++) sub[i] = g_ncres[lo].w[i]; g_ncHit++; } else g_ncMiss++;
+}
+
+/* ------------------------------------------------------------------ stale-stack oracle (wasm-replay)
+ * Naked originals read stack dwords nobody wrote (return addresses of earlier calls). The native port reproduces them with its naked asm entries; the wasm build has no
+ * such stack and hands the C body 0. port_stale(site, v) lets a body ask for the value: a native run with VC2_STALETRACE=<file> appends "site value" (value = what the asm
+ * entry passed, i.e. what Wine has), a wasm run with VC2_STALEUSE=<file> takes the next recorded value of that site (call order is identical while the state is).
+ * Without either variable it returns v. Debug oracle for undefined behaviour of the original, like the near-clip residue; call sites are marked `port_stale` in src/game. */
+uint32_t port_stale(int site, uint32_t v)
+{
+    static FILE *tr; static int init; static uint32_t *q[64]; static uint32_t n[64], pos[64], cap[64];
+    if (!g_active || site < 0 || site >= 64) return v;
+    if (!init) {
+        init = 1;
+        const char *t = getenv("VC2_STALETRACE"), *u = getenv("VC2_STALEUSE");
+        if (t) tr = fopen(t, "w");
+        if (u) {
+            FILE *f = fopen(u, "r"); int si; unsigned val;
+            while (f && fscanf(f, "%d %x", &si, &val) == 2) if (si >= 0 && si < 64) {
+                if (n[si] == cap[si]) { cap[si] = cap[si] ? cap[si] * 2 : 1024; q[si] = realloc(q[si], cap[si] * 4); }
+                q[si][n[si]++] = val;
+            }
+            if (f) fclose(f);
+        }
+    }
+    if (tr) { fprintf(tr, "%d %x\n", site, v); fflush(tr); return v; }
+    if (pos[site] < n[site]) return q[site][pos[site]++];
+    return v;
 }
 
 /* ------------------------------------------------------------------ state hash (statehash.c) */
@@ -453,11 +510,16 @@ static void dend(void)
  * call-free, so they write nothing to the stack themselves. */
 #define STK_WORDS 2048
 static uint32_t g_stk[STK_WORDS];
+#ifdef VC2_WASM
+#define STK_SAVE()    do {} while (0)
+#define STK_RESTORE() do {} while (0)
+#else
 #define STK_SAVE()    uint32_t *sp_; __asm__ volatile("movl %%esp, %0" : "=r"(sp_)); \
                       for (int i_ = 0; i_ < STK_WORDS; i_++) g_stk[i_] = sp_[-1 - i_]; __asm__ volatile("" ::: "memory")
 #define STK_RESTORE() __asm__ volatile("" ::: "memory"); for (int i_ = 0; i_ < STK_WORDS; i_++) sp_[-1 - i_] = g_stk[i_]
+#endif
 #define REAL(F, slot, ...) ({ STK_SAVE(); uint32_t r_ = ((F)g_real[slot])(__VA_ARGS__); STK_RESTORE(); r_; })
-#define STD __attribute__((stdcall))
+#define STD STDC
 typedef uint32_t (STD *F0)(void);
 typedef uint32_t (STD *F1)(uintptr_t);
 typedef uint32_t (STD *F6)(uintptr_t, uintptr_t, uintptr_t, uintptr_t, uintptr_t, uintptr_t);
@@ -535,6 +597,9 @@ void port_replay_init(void)
 {
     const char *inp = getenv("VC2_INPUT");
     if (!inp) return;
+#ifdef VC2_WASM
+    wasm_hole();   /* before the first big malloc (input file, residue records): they must land above the arena hole */
+#endif
     FILE *f = fopen(inp, "rb");
     if (!f) { fprintf(stderr, "port-replay: cannot open %s\n", inp); exit(3); }
     fseek(f, 0, SEEK_END); long sz = ftell(f); fseek(f, 0, SEEK_SET);
@@ -545,8 +610,10 @@ void port_replay_init(void)
     const char *o = getenv("VC2_HASHOUT");
     snprintf(g_outdir, sizeof g_outdir, "%s", o ? o : "replay-out");
     char path[640];
-    snprintf(path, sizeof path, "mkdir -p '%s'", g_outdir);
-    if (system(path)) {}
+    {   /* mkdir -p */
+        snprintf(path, sizeof path, "%s", g_outdir);
+        for (char *q = path + 1; ; q++) { if (*q == '/' || !*q) { char c = *q; *q = 0; mkdir(path, 0777); *q = c; if (!c) break; } }
+    }
     g_maxticks = getenv("VC2_MAXTICKS") ? (uint32_t)atoi(getenv("VC2_MAXTICKS")) : 0;
     g_dumptick = getenv("VC2_DUMPTICK") ? (uint32_t)atoi(getenv("VC2_DUMPTICK")) : 0;
     g_drawdump = getenv("VC2_DRAWDUMP") ? (uint32_t)atoi(getenv("VC2_DRAWDUMP")) : 0;
@@ -598,7 +665,11 @@ void port_replay_init(void)
     g_port_poll_kb_hook = rp_poll_kb; g_port_poll_ms_hook = rp_poll_ms;
     {   /* Windows processes start with the x87 in 53-bit precision (control word 0x27f); Linux starts with 64-bit (0x37f). The game's float code depends on it. */
         uint16_t cw = getenv("VC2_FPUCW") ? (uint16_t)strtoul(getenv("VC2_FPUCW"), NULL, 0) : 0x27f;
+#ifndef VC2_WASM
         __asm__ volatile("fldcw %0" : : "m"(cw));
+#else
+        (void)cw;
+#endif
     }
     /* the exe CRT (never run here) stores the module file name at 0x4cefd0 (a 260-byte buffer; hashed state) */
     { static const char mod[] = "C:\\vcop2\\PROJECT\\PPJ2DD.EXE"; memcpy((void *)0x4cefd0, mod, sizeof mod); }
@@ -616,7 +687,7 @@ extern void port_dlg_script(DlgAct *acts, int n); extern void port_dlg_script_en
 typedef struct { uint32_t tick, msg, wp, lp; int special; int nact; DlgAct act[16]; } WmCmd;
 static WmCmd g_wm[256]; static int g_nwm, g_nextwm;
 extern int port_window_destroyed;
-extern intptr_t __attribute__((stdcall)) SendMessageA(void *, unsigned, uintptr_t, intptr_t);
+extern intptr_t STDC SendMessageA(void *, unsigned, uintptr_t, intptr_t);
 static void rp_wmcmd_load(const char *inp)
 {
     char path[640]; snprintf(path, sizeof path, "%s", inp);

@@ -59,7 +59,8 @@ void *plat_pe_load(const char *path)
     sh = (SecHdr *)((uint8_t *)oh + fh->optsz);
     /* port-replay: plat_pe_hint (set by core_replay.c in replay mode) asks for a fixed base, to reproduce Wine's PG_STG placement */
 #ifdef VC2_WASM
-    img = (uint8_t *)calloc(1, oh->imagesz);   /* wasm: plain heap block (relocations below fix the absolute addresses) */
+    if (plat_pe_hint) { img = (uint8_t *)(uintptr_t)plat_pe_hint; memset(img, 0, oh->imagesz); }   /* wasm-replay: Wine's PG_STG base inside the sbrk hole of core_replay.c */
+    else img = (uint8_t *)calloc(1, oh->imagesz);   /* wasm: plain heap block (relocations below fix the absolute addresses) */
     if (!img) { free(file); return NULL; }
 #else
     img = plat_pe_hint ? (uint8_t *)mmap((void *)(uintptr_t)plat_pe_hint, oh->imagesz, PROT_READ | PROT_WRITE | PROT_EXEC, MAP_PRIVATE | MAP_ANONYMOUS | MAP_FIXED_NOREPLACE, -1, 0) : MAP_FAILED;

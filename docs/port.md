@@ -192,3 +192,55 @@ Env vars reach the C side through `Module.vc2env` / NODEFS (`src/port/wasm_pre.j
   loads `?auto=auto.txt` into MEMFS `/auto.txt` (VC2_AUTOPLAY) and `VC2_SHOT_DIR=/shots`; PNGs written by the game are read back from MEMFS, plus Page.captureScreenshot and the console log. Script used:
   middle-click START at flips 1300, 1500, 1700, 1900, 2100 (title -> menu -> Arcade -> stage select -> stage 1). `VC2_DRAWSTAT=1` prints polys/quads/notex every 15 flips (rgl.c/render.c, debug only).
 * **Perf** (Chrome headless/SwiftShader on a loaded 4-core droplet): Game_Frame 6-9 ms/tick in attract and stage 1 (budget 33 ms), Flip build+draw 0.2-0.7 ms, ~30 flips/s sustained. `long double` / fpcast cost not isolated (headroom is 4x).
+
+### wasm-replay (batch 5): replay proof for the WASM build
+`core_replay.c` now builds for wasm (cmake no longer filters it; the stubs in `core_wasm.c` are gone), so the wasm build replays `.vc2i` recordings and writes `hashes.bin`/`draw.bin` in the native format, under node (NODEFS) or in the browser page.
+* **Options** are the native env vars (`VC2_INPUT VC2_HASHOUT VC2_EXCLUDE VC2_PGBASES VC2_NCRESIDUE VC2_MAXTICKS VC2_DUMPTICK VC2_DRAWDUMP VC2_DRAWHASH VC2_POKES VC2_FPUCW`; wmcmd.txt/pokes.txt/nc_residue.txt are read beside the input).
+  Node: `wasm_pre.js` forwards `VC2_*` from `process.env` and mounts the whole host fs read-write at `/host` (NODEFS), so paths are `/host/work/recordings/x/input.vc2i`, output `VC2_HASHOUT=/host/...`. Browser: `index.html?src=/gamedata/&rec=/recs/<rec>/&recfiles=input.vc2i,wmcmd.txt&env=VC2_INPUT=/rec/input.vc2i,VC2_HASHOUT=/out,VC2_HEADLESS=1`
+  (files go to MEMFS `/rec`, output to `/out`; console lines carry `[+ms]` timestamps; `EXTRAQ=... tools/port/run_wasm_cdp.sh` drives it).
+* **Headless / null HGL backend** (`VC2_HEADLESS=1`, `plat_headless()` in plat_sdl.c, all marked `wasm-replay`): no SDL video/audio, fake window handle, no GL context; the HGL slots still run the renderer core's CPU side (texture upload table, draw lists) so GetInfo/return values are the real ones,
+  `Flip` only counts. The draw hash wraps slots 7..14 exactly as natively, so it never needs GL. Works natively too (`VC2_HEADLESS=1 vc2port`: no X server needed; native default build replays identical to Wine headless, checked on arcade-stage1).
+* **Fixed addresses without mmap**: `wasm_hole()` moves the sbrk break to 0x40000000 once (before the first big malloc): memory grows to 1 GB, the state/bulk arenas sit at the harness' 0x30000000/0x32000000 inside the hole, and `plat_pe_hint` places PG_STG*.DLL images at Wine's bases (imports_pe.c wasm branch)
+  in the same hole; malloc continues above 1 GB. No ASLR re-exec, no x87 `fldcw`, no stack-transparent HGL wrapper (`STK_SAVE/RESTORE` are no-ops; wasm has no machine stack residue). `--wrap=LoadLibraryA/GetProcAddress/FreeLibrary/mciSendCommandA` added to the wasm link like native.
+* **Stale-stack oracle** (`port_stale(site, v)` in core_replay.c, `tools/port/wasm_stale_sites.sh <repo copy>` instruments site 1 = `re_StageObj_InitPartModels_body`, NOT applied to the shared tree): a native run with `VC2_STALETRACE=f` records the stale dwords the naked asm passes, a wasm/PORTC run with `VC2_STALEUSE=f` consumes them.
+  arcade-stage1: 33 calls, all 0x41a93e (a return address inside the exe: the dword at [esp-4]).
+* **Tools**: `tools/port/verify_wasm.sh REC...` (per-run install with the recording's vcop2.ini, node replay, `replay_diff.py` vs the Wine baseline with `port_exclude.txt`; env `W BUILD BASES NCRES M1_ROOT MAXTICKS EXTRAENV NOBUILD`). Baselines and nc_residue for arcade-stage1, menus, freeplay-beginner copied from vc2-re-4 to `/work/port-wasm/base/{runs,nc}`.
+
+#### Results (vc2-re-3, node 24, emsdk 3.1.74)
+| recording | ticks | state | draw |
+|---|---|---|---|
+| menus (wmcmd, dialogs, window destroy) | 991 | **identical** (all 991 ticks) | first divergence t962 call 2 (DrawPoly) |
+| arcade-stage1 | 6212 | identical to t1300 with the stale oracle (t1023 without) | t962 call 2 |
+| freeplay-beginner | 32522 | t1010 (no oracle; same InitPartModels class) | t949 call 2 |
+First-divergence diagnosis (all found by byte-diffing `dump_N.bin` against the native default port, which is identical to Wine, and gdb watchpoints on the PORTC+PORTNC native build):
+1. **t242 (state + draw)**: `re_Math_Atan2` wasm branch computed `atan2l(a, b)`; the asm (`flds b; flds a; fpatan`) is atan2(b, a). One-line fix in src/game/math.c (`__builtin_atan2l(b, a)`); applied only on the droplet copy, wasm-render owns the file. It made `g_focalHalfW+0xe` (view half angle, 0x4cf83a) and `g_camera+0x1a` wrong, so every tick and every poly differed after the first camera setup.
+2. **t1023 (state)**: `StageObj_InitPartModels_body` gets `stale = 0` in the wasm wrapper; the original's value is the return address 0x41a93e, ORed into `obj->mode` bits 8..31 (`g_stageObjs+0x19..0x1b`, one per stage object). Class: stale stack. Oracle above passes it; a constant wrapper value 0x41a93e would also do for this recording (unproven for the others).
+3. **t1301 (state)**: `re_SprCache_PrintNumber` (misc_b5.c, the wasm/PORTC rewrite from the asm): `SprCache_Add/Show` called from `Hud_PlayerScoreDraw` store different entries (0x4d6122 area: bytes shifted by one, 0x4d9b30..: float 43.64 vs 29.09 = 1.5x, entries then shift by 8 bytes). Reproduces with native `-DVC2_PORTC -DVC2_PORTNC`, so it is portable C, not a wasm numeric problem.
+4. **t962 (draw only, state identical)**: wasm emits 402 draw calls vs 389; call 2 is a polygon whose vertex words are pointer-like junk (0x00702bb8, 0x00185a70...). Also reproduces with native PORTC+PORTNC, near-clip residue substitutions differ (3845 vs 3877 in 965 ticks): R3d near-clip/DrawModel C path (wasm-render's area).
+
+#### Measurements
+* Node, headless, arcade-stage1 (6212 ticks): 58-68 s = ~100 ticks/s with both state hash and draw hash (freeplay-beginner 32522 ticks in 319 s). Real time is 30 ticks/s, so the replay runs ~3.3x real time.
+* Chrome (headless-new, SwiftShader, `VC2_HEADLESS=1`, `VC2_DRAWHASH=0`, state hash on): ~8.8 ms/tick (1800 vs 300 ticks: 14.7 s vs 1.5 s, same as node). The normal play path (wasm-b2) is 6-9 ms/tick including the GL flip.
+* Profile (`node --cpu-prof`, 1500 ticks, `--profiling-funcs` names): 51% `hash_words` (the per-tick 3.9 MB state hash, replay only), `long double` soft-float (`__multf3 __addtf3 __divtf3 __trunctfsf2 __extendsftf2`) 25% of all samples = about half of the game-logic time (~1.9 ms of ~3.6 ms/tick), fpcast-emu thunks 1.4%, rest (R3d transform/project, upload, GC) the remainder.
+  So long double soft-float dominates the game, not EMULATE_FUNCTION_POINTER_CASTS. Replacing `long double` with double where the result is rounded to float immediately (Mat_*/R3d_* dot products, Sinlut) would roughly halve logic time but must keep the draw hash; not done.
+* `-sEMULATE_FUNCTION_POINTER_CASTS=0` (relinked from the same objects, 2.56 MB vs 2.89 MB wasm): traps at the first `CALL()` in `safe_call` (null function or signature mismatch): the call sites cast table entries to other types (`CALL(R, conv, va, (args))`). It needs typed `CALL` sites (or generated trampolines), and the measured gain is at most the 1.4% above; not worth it.
+
+## wasm-render (batch 5): why the WASM build lacked most 3D, found natively
+
+> Status (coordinator, 2026-11-10): the portable-C bar is NOT met yet. With -DVC2_PORTC -DVC2_PORTNC the native port still diverges: arcade-stage1 state t1301 (re_SprCache_PrintNumber, suspected stale-stack read), proving-ground t2144, freeplay-beginner t1075 (not investigated). The missing-3D cause (Math_Atan2 wasm branch args swapped) is fixed; poly counts match native on arcade-stage1.
+Method: the portable C of the wasm build compiles natively (`-DCMAKE_C_FLAGS="-DVC2_PORTC -DVC2_PORTNC -DVC2_PORTM"`; `VC2_PORTM` = math.c portable `long double` C, `VC2_PORTNC1/2/3` = the three near-clip
+pieces separately: plain `r3d_call_at_sp`, the frame wrapper of `re_R3d_NearClipSubdivide`, Q1 own corners). cmake/port.cmake drops the `re_R3d_NearClipSubdivide` link alias when PORTNC/PORTNC2 is set.
+Bisect by file: a `#include` of a selector header in each `#if defined(VC2_PORTC)` site (removed again), so one flag change rebuilds only 10 files. A wasm build also runs in node (`tools/port/verify_wasm.sh`, build on vc2-re-4 in /work/port-render/wb).
+Wrong portable C, in order found:
+1. **`re_Math_Atan2` (math.c), the missing 3D.** `fpatan` with ST0=a, ST1=b is atan(b/a) = `atan2l(b, a)`; the wasm branch had `atan2l(a, b)`. Result: the half view angle `g_camera+0x1a` / `0x4cf83a`
+   (atan2(focal, winHalfH)) was wrong from tick 242 on and the frustum culling (Cam_ObjCulled) dropped most polygons (wasm 223 vs 675 DrawPoly at t242, ~0.2-0.3 of native per 250 ticks). After the fix wasm node replay of arcade-stage1
+   has the same poly counts as native (ratio 1.000 per 250 ticks) and the same first divergences as native PORTC+PORTNC.
+2. **`re_StageObj_InitPartModels` (misc_b2.c):** stale dword at entry esp-4 is the dead return-address slot of SpawnBatch's skeleton, constant 0x41a93e; the portable wrapper passed 0 (t1023, `g_stageObjs` mask high bits). Now 0x41a93e under WASM/PORTC.
+3. **Near-clip wrapper (r3d_model.c):** a fresh zeroed 0x210 frame per call gave a junk/NaN polygon and 402 vs 389 draw calls at t962. One persistent frame per recursion level (not cleared) reproduces the original's
+   "slots keep the previous call's values"; with it native PORTNC (plain calls + residue file) replays arcade-stage1 draw-identical. Q1 still gets its own corners when no residue exists (wasm), the evident intent.
+4. `re_SprCache_PrintNumber` (misc_b5.c): the C was checked instruction by instruction against the asm (pad, step sign test, both digit loops, x restore): equivalent. The t1301 difference (one SprCache entry shifted)
+   is the stale-stack class (a later draw call reads the locals the asm leaves below esp); not reproducible without the original frame, harmless for play. Left as is.
+Width audit (grep, nothing to fix): no `long double` in structs/unions/statics, no int64 in structs, no va_list, no sizeof(long/void*) in src/game; `long double` is only used as expression temporary (x87 emulation; on wasm
+it is fp128, results can differ in the last float bit from 64-bit-mantissa x87). Remaining risks to keep in mind: float->int casts saturate on wasm while x87 `fistp`/`__ftol` wrap (r3d_ftol goes through int64, fine up to 2^63),
+`(uint32_t)float` and `(short)(int)rintl` out-of-range cases, uninitialised locals (port_stale sites).
+Shared files edited (hook build text unchanged; all guarded): src/game/math.c (Atan2 fix + PORTM guard on 3 sites), src/game/misc_b2.c, src/game/r3d.h, src/game/r3d_model.c, cmake/port.cmake.

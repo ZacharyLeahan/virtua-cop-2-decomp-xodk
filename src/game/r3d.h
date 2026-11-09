@@ -123,7 +123,7 @@ typedef struct RigidBody {
  * c->fn with c->args (pushed right to left) on a stack whose pointer is `sp` before the pushes, and
  * returns eax. Nothing between sp and our own frame may be live during the call. */
 typedef struct R3dFrameCall { void *fn; uint32_t nargs; uint32_t args[5]; } R3dFrameCall;
-#if defined(VC2_WASM) || defined(VC2_PORTNC)
+#if defined(VC2_WASM) || defined(VC2_PORTNC) || defined(VC2_PORTNC1)
 /* wasm: there is no machine stack to place; call with the arguments in the normal way (stale-stack residue is not reproduced). */
 static inline uint32_t r3d_call_at_sp(void *sp, const R3dFrameCall *c)
 {

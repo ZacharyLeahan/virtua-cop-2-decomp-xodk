@@ -7,6 +7,8 @@ Module['preRun'].push(function () {
   if (typeof process !== 'undefined' && process.versions && process.versions.node) {
     FS.mkdir('/game');
     FS.mount(NODEFS, { root: process.env.VC2_GAMEDIR_HOST || '/work/game/VCOP2' }, '/game');
+    FS.mkdir('/host');   /* wasm-replay: the whole host fs at /host (recording, per-run install, output dir, e.g. VC2_INPUT=/host/work/recordings/x/input.vc2i) */
+    FS.mount(NODEFS, { root: '/' }, '/host');
     for (const k of Object.keys(process.env)) if (/^(VC2_|SDL_)/.test(k) && k !== 'VC2_GAMEDIR_HOST') ENV[k] = process.env[k];
   }
 });

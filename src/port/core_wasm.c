@@ -17,16 +17,7 @@ int __wrap_SDL_GL_SetAttribute(SDL_GLattr attr, int value)
     return __real_SDL_GL_SetAttribute(attr, value);
 }
 
-uint32_t g_port_spr_ra;                  /* r3d_sprite.c shims: draw-hash builder id (replay only) */
-void (*g_port_poll_kb_hook)(void);       /* misc_unv_b5.c: replay input hooks (unused here) */
-void (*g_port_poll_ms_hook)(void);
-void *re_bulk_alloc_rp(uint32_t n) { (void)n; return NULL; }
-void re_bulk_free_rp(void *p) { (void)p; }
-int  port_replay_active(void) { return 0; }
-void port_nc_residue(uint32_t *sub12) { (void)sub12; }   /* port-fix added the hook in core_replay.c (replay residue substitution): no-op here, r3d_model.c fills Q1's corners itself */
-void port_replay_init(void) {}
-int  port_replay_loop(void) { return 0; }
-void port_replay_wrap_hgl(void) {}
+/* wasm-replay: replay mode (g_port_spr_ra, poll hooks, arenas, port_replay_*, port_nc_residue) now lives in core_replay.c, built for wasm too. */
 
 /* A naked-asm function (docs/asm-debt.md) that has no portable C body yet: log the first call by name and return 0. */
 void port_naked_todo(const char *name)

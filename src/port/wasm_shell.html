@@ -16,7 +16,8 @@
 <script>
 // Test mode (droplet only): ?src=<url prefix>/ with manifest.json next to this page = ["PROJECT/PPJ2DD.EXE", ...]; ?env=A=1,B=2 sets environment variables (VC2_MAXTICKS=...).
 const q = new URLSearchParams(location.search), logEl = document.getElementById('log');
-function log(s){ console.log(s); logEl.textContent += s + '\n'; logEl.scrollTop = logEl.scrollHeight; }
+const T0 = performance.now();
+function log(s){ s = '[+' + Math.round(performance.now() - T0) + 'ms] ' + s; console.log(s); logEl.textContent += s + '\n'; logEl.scrollTop = logEl.scrollHeight; }
 var Module = {
   noInitialRun: true, canvas: document.getElementById('canvas'),
   print: log, printErr: log,
@@ -39,6 +40,14 @@ async function fromServer(prefix){
   // test mode: ?auto=<url> is an autoplay script (plat_autoplay.c) written to /auto.txt; shots land in /shots (read back by tools/port/wasm_cdp.js)
   if (q.get('auto')) Module.FS.writeFile('/auto.txt', new Uint8Array(await (await fetch(q.get('auto'))).arrayBuffer()));
   Module.FS.mkdirTree('/shots');
+  // wasm-replay (test mode): ?rec=<url prefix>/ [&recfiles=input.vc2i,wmcmd.txt,...] fetches a recording into MEMFS /rec (use with env=VC2_INPUT=/rec/input.vc2i,VC2_HASHOUT=/out,VC2_HEADLESS=1,VC2_EXCLUDE=/rec/port_exclude.txt);
+  // the hashes land in MEMFS /out (read back by tools/port/wasm_cdp.js when WASM_OUT is set)
+  if (q.get('rec')) {
+    Module.FS.mkdirTree('/rec'); Module.FS.mkdirTree('/out');
+    for (const f of (q.get('recfiles') || 'input.vc2i').split(',')) {
+      const r = await fetch(q.get('rec') + f); if (r.ok) Module.FS.writeFile('/rec/' + f, new Uint8Array(await r.arrayBuffer()));
+    }
+  }
   log('loaded ' + m.length + ' files'); window.vc2_loaded = true; start();
 }
 const dir = document.getElementById('dir'), go = document.getElementById('go');

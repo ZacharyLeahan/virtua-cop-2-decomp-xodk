@@ -247,15 +247,21 @@ void __cdecl re_R3d_DrawModelNearClip(const void *objp, int depthBias)
 void __cdecl r3d_nc_body(uint8_t *F);
 static uint8_t r3d_nc_stack[0x10000] __attribute__((aligned(16)));
 uint8_t *r3d_nc_top = r3d_nc_stack + sizeof r3d_nc_stack;      /* 4 KB of private stack per level */
-#if defined(VC2_WASM) || defined(VC2_PORTNC)
+#if defined(VC2_WASM) || defined(VC2_PORTNC) || defined(VC2_PORTNC2)
 /* wasm: no machine stack to rebuild; the body gets a zeroed 0x210-byte frame with the five arguments at the original offsets (+0x1f4..). */
 void __cdecl re_R3d_NearClipSubdivide(const float *cn, const void *poly, const void *attr, int32_t depth, int32_t bias)
 {
-    uint8_t frame[0x210] __attribute__((aligned(16)));
-    memset(frame, 0, sizeof frame);
+    /* wasm-render: one persistent frame per recursion level, not cleared between calls (the original's stack slots keep the previous call's
+     * values: Q1's corner array holds the previous call's Q4 corners, hp/scr words their old values). A fresh zeroed frame per call made the
+     * recursion differ from the original (junk/NaN polygons at tick 962). */
+    static uint8_t frames[48][0x210] __attribute__((aligned(16)));
+    static int level;
+    uint8_t *frame = frames[level < 47 ? level : 47];
+    level++;
     *(const float **)(frame + 0x1f4) = cn; *(const void **)(frame + 0x1f8) = poly; *(const void **)(frame + 0x1fc) = attr;
     *(int32_t *)(frame + 0x200) = depth; *(int32_t *)(frame + 0x204) = bias;
     r3d_nc_body(frame);
+    level--;
 }
 #else
 __asm__(
@@ -334,7 +340,7 @@ void __cdecl r3d_nc_body(uint8_t *F)
                 shade = (int16_t)r3d_call_at_sp(F, &c);
             }
         }
-#if defined(VC2_WASM) || defined(VC2_PORTNC)
+#if defined(VC2_WASM) || defined(VC2_PORTNC) || defined(VC2_PORTNC3)
         /* wasm-b2: no persistent private stack to reproduce the original bug (Q1's recursion reading stale stack): give Q1 its own corners
          * too (the evident intent). The zeroed frame made every Q1 recursion degenerate and dropped most near-plane ground polygons. */
         if (1)

@@ -7,7 +7,8 @@ NODE=${NODE:-$(ls /work/emsdk/node/*/bin/node | head -1)}
 mkdir -p $W/www $OUT && cd $W/www && ln -sfn $W/build/vc2port.js vc2port.js && ln -sfn $W/build/vc2port.wasm vc2port.wasm && cp -f $W/repo/src/port/wasm_shell.html index.html
 ln -sfn ${VC2_GAMEDIR_HOST:-/work/game/VCOP2} gamedata
 (cd gamedata/ && find . -type f | sed 's|^\./||' | python3 -c 'import sys,json;print(json.dumps(sorted(l.strip() for l in sys.stdin)))') > $W/www/manifest.json
-Q="src=/gamedata/"
+ln -sfn ${VC2_RECS:-/work/recordings} $W/www/recs   # wasm-replay: EXTRAQ="rec=/recs/<rec>/&recfiles=input.vc2i,wmcmd.txt" + env VC2_INPUT=/rec/input.vc2i,VC2_HASHOUT=/out,VC2_HEADLESS=1 replays a recording in the browser
+Q="src=/gamedata/${EXTRAQ:+&$EXTRAQ}"
 if [ -n "$AUTO" ]; then cp -f "$AUTO" $W/www/auto.txt; Q="$Q&auto=auto.txt"; ENVQ="$ENVQ,VC2_AUTOPLAY=/auto.txt,VC2_SHOT_DIR=/shots"; fi
 python3 -m http.server $PORT --bind 127.0.0.1 >/dev/null 2>&1 & SRV=$!
 PROF=$(mktemp -d /tmp/vc2chrome.XXXXXX)

@@ -211,10 +211,12 @@ void __cdecl re_StageObj_InitPartModels_body(StageObj *obj, uint32_t stale)
     obj->mode = mask;
 }
 
-#ifdef VC2_WASM
+#if defined(VC2_WASM) || defined(VC2_PORTC)
 void re_StageObj_InitPartModels(void *a0)
 {
-    re_StageObj_InitPartModels_body(a0, 0);
+    /* wasm-render: the stale dword at entry esp-4 is the dead return-address slot that StageObj_SpawnBatch's skeleton leaves ($0x41a93e after the
+     * 0x41a9d0 call); Wine has that constant (wasm-replay oracle), 0 gave other high mask bits. */
+    re_StageObj_InitPartModels_body(a0, 0x41a93e);
 }
 #else
 __attribute__((naked)) void re_StageObj_InitPartModels(void)

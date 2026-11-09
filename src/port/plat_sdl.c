@@ -34,12 +34,17 @@ void plat_log(const char *fmt, ...)
 
 static uint32_t g_t0;
 static int g_inited;
+/* wasm-replay: VC2_HEADLESS=1 = null HGL backend: no SDL video/audio, no window, no GL; the HGL slot calls only update the renderer core's CPU state
+ * (texture table, draw lists), Flip does not build/draw/present. The replay draw hash wraps the slots, so it is unaffected. Works natively and under node. */
+static int g_hl = -1;
+int plat_headless(void) { if (g_hl < 0) g_hl = getenv("VC2_HEADLESS") != NULL && atoi(getenv("VC2_HEADLESS")) != 0; return g_hl; }
 uint32_t plat_ticks_ms(void) { return SDL_GetTicks() - g_t0; }
 void plat_sleep_ms(uint32_t ms) { SDL_Delay(ms); }
 
 int plat_init(void)
 {
     if (g_inited) return 0;
+    if (plat_headless()) { plat_game_dir(); g_t0 = 0; plat_input.active = 1; g_inited = 1; return 0; }   /* wasm-replay */
     if (!SDL_WasInit(SDL_INIT_VIDEO)) {
         if (SDL_Init(SDL_INIT_VIDEO | SDL_INIT_AUDIO | SDL_INIT_TIMER) != 0) {
             /* audio may be unavailable (no device): retry video only, the game then runs silent */
@@ -64,8 +69,10 @@ void *plat_sdl_window(void) { return g_win; }
 
 int plat_window_create(int w, int h, const char *title)
 {
+    if (g_win && plat_headless()) return 0;   /* wasm-replay */
     if (g_win) { SDL_SetWindowSize(g_win, w, h); return 0; }
     if (plat_init() != 0) return 1;
+    if (plat_headless()) { g_win = (SDL_Window *)(uintptr_t)0x5000; g_win_w = w; g_win_h = h; return 0; }   /* wasm-replay: fake window, no SDL */
     SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION, 3);
     SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION, 3);
     SDL_GL_SetAttribute(SDL_GL_CONTEXT_PROFILE_MASK, SDL_GL_CONTEXT_PROFILE_CORE);
@@ -80,14 +87,16 @@ int plat_window_create(int w, int h, const char *title)
 void plat_window_destroy(void)
 {
     plat_gl_destroy();
+    if (g_win && plat_headless()) { g_win = NULL; return; }   /* wasm-replay */
     if (g_win) { SDL_DestroyWindow(g_win); g_win = NULL; }
 }
-void plat_set_title(const char *t) { if (g_win) SDL_SetWindowTitle(g_win, t ? t : ""); }
-void plat_show(int visible) { if (g_win) { if (visible) SDL_ShowWindow(g_win); else SDL_HideWindow(g_win); } }
+void plat_set_title(const char *t) { if (g_win && !plat_headless()) SDL_SetWindowTitle(g_win, t ? t : ""); }
+void plat_show(int visible) { if (g_win && !plat_headless()) { if (visible) SDL_ShowWindow(g_win); else SDL_HideWindow(g_win); } }
 
 int plat_client_size(int *w, int *h)
 {
     if (!g_win) return 0;
+    if (plat_headless()) { *w = g_win_w; *h = g_win_h; return 1; }   /* wasm-replay */
     if (g_glok) SDL_GL_GetDrawableSize(g_win, w, h); else SDL_GetWindowSize(g_win, w, h);
     return *w > 0 && *h > 0;
 }
@@ -156,6 +165,7 @@ int plat_gl_create(void)
     RglConfig rc;
     int cw = 640, ch = 480;
     if (!g_win) { plat_log("plat_gl_create: no window"); return 1; }
+    if (plat_headless()) return 0;   /* wasm-replay: no GL context (g_glok stays 0) */
     if (g_glok) return 0;
     g_ctx = SDL_GL_CreateContext(g_win);
     if (!g_ctx) { plat_log("SDL_GL_CreateContext: %s", SDL_GetError()); return 1; }
@@ -236,6 +246,7 @@ int plat_audio_open(void)
 {
     SDL_AudioSpec want, have;
     if (g_adev) return 0;
+    if (plat_headless()) return 1;   /* wasm-replay */
     if (plat_init() != 0) return 1;
     if (!SDL_WasInit(SDL_INIT_AUDIO) && SDL_InitSubSystem(SDL_INIT_AUDIO) != 0) { plat_log("audio: %s", SDL_GetError()); return 1; }
     SDL_zero(want);
@@ -254,7 +265,7 @@ void plat_audio_close(void)
 /* ------------------------------------------------------------------ input */
 void plat_mouse_capture(int on)
 {
-    if (!g_win) return;
+    if (!g_win || plat_headless()) return;
     SDL_SetRelativeMouseMode(on ? SDL_TRUE : SDL_FALSE);   /* may fail on some headless servers: ignore */
 }
 
@@ -315,6 +326,7 @@ int plat_pump(void)
 {
     SDL_Event e;
     if (!g_inited) return plat_input.quit;
+    if (plat_headless()) return plat_input.quit;   /* wasm-replay */
     plat_autoplay_step();
     music_pump();
     if (g_splash_active) {                          /* no frames are flipped while the PAUSE bitmap is up: serve scripted screenshots here */
@@ -365,7 +377,7 @@ void plat_shutdown(void)
     music_report();
     plat_audio_close();
     plat_window_destroy();
-    if (g_inited) { SDL_Quit(); g_inited = 0; }
+    if (g_inited) { if (!plat_headless()) SDL_Quit(); g_inited = 0; }
 }
 
 /* ================================================================== HGL slots (built-in plug-in) */
@@ -389,7 +401,8 @@ static int PSTD s_Init(void *inst, void *hwnd, const char **bmpNames, HglInfo *i
     if (info) g_initInfo = *info;
     g_fullscreen = info ? info->fullscreen : 0;      /* logical mode the game sees via GetInfo (hashed game state); the window itself opens windowed, see s_SetDisplayMode */
     if (!g_win && plat_window_create(g_cfg.window_w, g_cfg.window_h, "Virtua Cop 2") != 0) return 1;
-    if (plat_gl_create()) { HG_LOG("GL init failed"); plat_gl_destroy(); return 1; }
+    if (!plat_headless() && plat_gl_create()) { HG_LOG("GL init failed"); plat_gl_destroy(); return 1; }
+    if (plat_headless()) return 0;   /* wasm-replay: GL-less */
     HG_LOG("Init %s", rgl_info());
     plat_ov_set_bmps(bmpNames);
     splash_show(1);                   /* PLEASE WAIT while the game loads */
@@ -408,6 +421,7 @@ static int g_real_fs;
 static int PSTD s_SetDisplayMode(int fullscreen)
 {
     if (!g_win) return 1;
+    if (plat_headless()) { if (g_frame == 0) g_fullscreen = fullscreen != 0; return 0; }   /* wasm-replay */
     if (g_frame == 0) { g_fullscreen = fullscreen != 0; g_real_fs = env_int("VC2_FULLSCREEN", 0) != 0; }
     else { g_real_fs = !g_real_fs; g_fullscreen = g_real_fs; }
     if (g_real_fs) SDL_SetWindowFullscreen(g_win, SDL_WINDOW_FULLSCREEN_DESKTOP);
@@ -435,6 +449,7 @@ static int PSTD s_Flip(int showText)
     const RFrame *f;
     int cw, ch;
     (void)showText;
+    if (plat_headless()) { g_frame++; return 0; }   /* wasm-replay: nothing is built or drawn */
     if (!g_glok) return 1;
     uint64_t t0 = SDL_GetPerformanceCounter(), t1, t2;
     const char *shot;

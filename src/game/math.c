@@ -21,7 +21,7 @@
     "fadds  " table_lo "(,%eax,4)\n\t"                                                      \
     "ret\n\t"
 
-#ifdef VC2_WASM
+#if defined(VC2_WASM) || defined(VC2_PORTM)
 /* portable C: same interpolation in long double (the x87 single-register concern does not exist off x86) */
 static long double lut_interp(const float *t, short angle)
 {
@@ -78,9 +78,9 @@ short __cdecl re_Math_Atan2(float a, float b)
 {
     static const uint32_t kMulBits = 0x46fffe00u, kDivBits = 0x40490fdcu;   /* 32767.0f, 3.1415930f (not the nearest float pi) */
     short out;
-#ifdef VC2_WASM
+#if defined(VC2_WASM) || defined(VC2_PORTM)   /* wasm-render: PORTM = compile the portable math natively. fpatan: ST1=b, ST0=a -> atan(b/a) = atan2l(y=b, x=a) (was swapped: wrong view angle, polys culled) */
     { float mul, div; memcpy(&mul, &kMulBits, 4); memcpy(&div, &kDivBits, 4);
-      return (short)(int)__builtin_rintl(__builtin_atan2l(a, b) * mul / div); }
+      return (short)(int)__builtin_rintl(__builtin_atan2l(b, a) * mul / div); }
 #else
     __asm__ ("flds %2\n\tflds %1\n\tfpatan\n\tfmuls %3\n\tfdivs %4\n\tfistps %0"
              : "=m"(out) : "m"(a), "m"(b), "m"(kMulBits), "m"(kDivBits) : "st", "st(1)");
@@ -122,7 +122,7 @@ long double __cdecl re_Vec_Dot(const float *a, const float *b)
 long double __cdecl re_Math_Sqrtf(float x)
 {
     long double r = x;
-#ifdef VC2_WASM
+#if defined(VC2_WASM) || defined(VC2_PORTM)
     r = __builtin_sqrtl(r);
 #else
     __asm__ ("fsqrt" : "+t"(r));
