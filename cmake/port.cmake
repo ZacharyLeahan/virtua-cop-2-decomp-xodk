@@ -19,6 +19,7 @@ add_executable(vc2port ${VC2P_GAME} ${VC2P_PORT} ${VC2P_RENDER} ${CMAKE_SOURCE_D
 target_compile_options(vc2port PRIVATE ${VC2_PORT_CFLAGS})
 # keep the low 256 MB free: the exe image lives at 0x400000..0x8xxxxx
 target_link_options(vc2port PRIVATE -no-pie -Wl,-Ttext-segment=0x10000000 -Wl,--warn-unresolved-symbols)
+target_link_options(vc2port PRIVATE -Wl,--wrap=LoadLibraryA -Wl,--wrap=GetProcAddress -Wl,--wrap=FreeLibrary -Wl,--wrap=mciSendCommandA)   # port-replay: PG_STG placement (core_replay.c)
 # SDL2 + GL (32-bit): apt install libsdl2-dev:i386 libgl-dev:i386 (dpkg --add-architecture i386)
 find_path(VC2P_SDL_INC SDL2/SDL.h PATHS /usr/include /usr/include/i386-linux-gnu)
 target_include_directories(vc2port PRIVATE ${VC2P_SDL_INC})

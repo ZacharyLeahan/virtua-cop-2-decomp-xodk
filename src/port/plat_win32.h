@@ -133,6 +133,15 @@ int    PSTD ShowCursor(BOOL);
 HWND   PSTD SetFocus(HWND);
 void   PSTD PostQuitMessage(int);
 BOOL   PSTD PeekMessageA(MSG *, HWND, UINT, UINT, UINT);
+/* window API used by port-wnd's WinMain (core_main.c). Every stdcall import MUST be declared: an implicit declaration is cdecl and leaks
+ * the callee-popped bytes (found as a 4-byte-per-loop stack creep through TranslateMessage). */
+BOOL   PSTD TranslateMessage(const MSG *);
+ATOM   PSTD RegisterClassA(const WNDCLASSA *);
+HWND   PSTD CreateWindowExA(DWORD, LPCSTR, LPCSTR, DWORD, int, int, int, int, HWND, HMENU, HINSTANCE, LPVOID);
+BOOL   PSTD DestroyWindow(HWND);
+BOOL   PSTD ShowWindow(HWND, int);
+BOOL   PSTD UpdateWindow(HWND);
+BOOL   PSTD PostMessageA(HWND, UINT, WPARAM, LPARAM);
 LRESULT PSTD DispatchMessageA(const MSG *);
 LRESULT PSTD DefWindowProcA(HWND, UINT, WPARAM, LPARAM);
 int    PSTD MessageBoxA(HWND, LPCSTR, LPCSTR, UINT);

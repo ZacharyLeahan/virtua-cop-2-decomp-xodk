@@ -80,7 +80,10 @@ const char *plat_game_dir(void)
 {
     if (!g_proj[0]) {
         const char *e = getenv("VC2_GAME_DIR");
-        plat_set_game_dir(e && *e ? e : ".");
+        char cwd[1000];
+        if (e && *e) plat_set_game_dir(e);
+        else if (getcwd(cwd, sizeof cwd)) plat_set_game_dir(cwd);      /* the port chdirs to PROJECT (the original's cwd) */
+        else plat_set_game_dir(".");
     }
     return g_proj;
 }

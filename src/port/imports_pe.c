@@ -31,6 +31,7 @@ static void __attribute__((stdcall)) unresolved_stub(void)
     abort();
 }
 
+uint32_t plat_pe_hint;   /* port-replay */
 void *plat_pe_load(const char *path)
 {
     FILE *f = fopen(path, "rb");
@@ -53,7 +54,10 @@ void *plat_pe_load(const char *path)
     oh = (OptHdr *)(fh + 1);
     if (fh->machine != 0x14c || oh->magic != 0x10b) { free(file); return NULL; }
     sh = (SecHdr *)((uint8_t *)oh + fh->optsz);
-    img = (uint8_t *)mmap(NULL, oh->imagesz, PROT_READ | PROT_WRITE | PROT_EXEC, MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
+    /* port-replay: plat_pe_hint (set by core_replay.c in replay mode) asks for a fixed base, to reproduce Wine's PG_STG placement */
+    img = plat_pe_hint ? (uint8_t *)mmap((void *)(uintptr_t)plat_pe_hint, oh->imagesz, PROT_READ | PROT_WRITE | PROT_EXEC, MAP_PRIVATE | MAP_ANONYMOUS | MAP_FIXED_NOREPLACE, -1, 0) : MAP_FAILED;
+    if (img == MAP_FAILED)
+        img = (uint8_t *)mmap(NULL, oh->imagesz, PROT_READ | PROT_WRITE | PROT_EXEC, MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
     if (img == MAP_FAILED) { free(file); return NULL; }
     memcpy(img, file, oh->hdrsz);
     for (i = 0; i < fh->nsec; i++)
@@ -90,6 +94,7 @@ void *plat_pe_load(const char *path)
     }
     m = (PeMod *)calloc(1, sizeof *m);
     m->base = img; m->size = oh->imagesz;
+    plat_log("PE %s mapped at %p size 0x%x", path, (void *)img, (unsigned)oh->imagesz);
     if (oh->dir[0].va) m->exp = (ExpDir *)(img + oh->dir[0].va);
     free(file);
     return m;

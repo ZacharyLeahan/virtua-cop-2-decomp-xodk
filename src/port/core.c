@@ -78,6 +78,14 @@ void port_install_stubs(void)
         p[0] = 0xe9; *(int32_t *)(p + 1) = (int32_t)((uintptr_t)fn - (va + 5));
         n++;
     }
+    {   /* chunk entries that are not whole functions (core_extra.c) */
+        extern const struct { uint32_t va; void *fn; } port_extra_fns[];
+        for (int i = 0; port_extra_fns[i].va; i++) { uint8_t *p = (uint8_t *)(uintptr_t)port_extra_fns[i].va; p[0] = 0xe9; *(int32_t *)(p + 1) = (int32_t)((uintptr_t)port_extra_fns[i].fn - (port_extra_fns[i].va + 5)); n++; }
+    }
+    {
+        extern const struct { uint32_t va; uint32_t n; uint8_t b[8]; } port_extra_code[];
+        for (int i = 0; port_extra_code[i].va; i++) memcpy((void *)(uintptr_t)port_extra_code[i].va, port_extra_code[i].b, port_extra_code[i].n);
+    }
     /* `jmp [IAT slot]` thunks of the CRT area: copy the 6 bytes from the exe's .text (the slot itself is bound by port_bind_imports) */
     static const uint32_t iat_thunks[] = {0x448788, 0x44878e};
     for (unsigned i = 0; i < sizeof iat_thunks / sizeof *iat_thunks; i++)
@@ -87,8 +95,9 @@ void port_install_stubs(void)
 
 void *port_resolve(uint32_t va)
 {
+    if (va < PORT_IMG_BASE || va >= PORT_IMG_BASE + g_img_size) return (void *)(uintptr_t)va;   /* port-replay: CALL() on a runtime pointer (IAT value, e.g. lstrlenA), not an exe address */
     for (int i = 0; i < port_fn_table_n; i++) if (port_fn_table[i].va == va && port_fn_table[i].fn) return port_fn_table[i].fn;
-    if (va >= g_text_lo && va < g_text_hi && (*(uint8_t *)(uintptr_t)va == 0xe9 || *(uint16_t *)(uintptr_t)va == 0x25ff)) return (void *)(uintptr_t)va;   /* planted jmp stub / copied IAT thunk */
+    if (va >= g_text_lo && va < g_text_hi && (*(uint8_t *)(uintptr_t)va == 0xe9 || *(uint16_t *)(uintptr_t)va == 0x25ff || *(uint8_t *)(uintptr_t)va == 0xc3)) return (void *)(uintptr_t)va;   /* planted jmp stub / copied IAT thunk */
     port_log("port: UNRESOLVED exe address 0x%08x called (no re_ replacement linked)", va);
     abort();
 }

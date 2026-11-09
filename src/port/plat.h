@@ -57,6 +57,11 @@ void  plat_pe_free(void *module);
 
 /* ---- window messages (imports_user.c) ---- */
 void plat_post_message(UINT msg, WPARAM w, LPARAM l);
+void plat_request_close(void);          /* SDL_QUIT / window close: posts WM_CLOSE (or sets quit when no window proc is registered) */
+
+/* ---- diagnostics (plat_sdl.c) ---- */
+void plat_prof_report(uint32_t frames); /* prints and resets the HGL Flip phase timers (VC2_PORT_PROF) */
+uint32_t plat_frame_count(void);        /* number of HGL Flips so far */
 
 /* ---- DirectInput backend (imports_user.c) ---- */
 void plat_mouse_capture(int on);

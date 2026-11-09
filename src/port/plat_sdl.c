@@ -10,6 +10,9 @@
 #include <unistd.h>
 #include <SDL2/SDL.h>
 #include "plat.h"
+void plat_autoplay_step(void);
+const char *plat_autoplay_shot_request(uint32_t frame);
+int plat_write_png(const char *path, const uint8_t *rgba, int w, int h);
 #include "../render/render.h"
 #include "../render/rgl.h"
 
@@ -273,14 +276,15 @@ int plat_pump(void)
 {
     SDL_Event e;
     if (!g_inited) return plat_input.quit;
+    plat_autoplay_step();
     SDL_PumpEvents();
     while (SDL_PollEvent(&e)) {
         switch (e.type) {
-        case SDL_QUIT: plat_input.quit = 1; break;
+        case SDL_QUIT: plat_request_close(); break;
         case SDL_WINDOWEVENT:
-            if (e.window.event == SDL_WINDOWEVENT_CLOSE) plat_input.quit = 1;
-            else if (e.window.event == SDL_WINDOWEVENT_FOCUS_GAINED) { plat_input.active = 1; plat_post_message(WM_ACTIVATEAPP, 1, 0); }
-            else if (e.window.event == SDL_WINDOWEVENT_FOCUS_LOST) { plat_input.active = 0; memset(plat_input.keys, 0, sizeof plat_input.keys); plat_post_message(WM_ACTIVATEAPP, 0, 0); }
+            if (e.window.event == SDL_WINDOWEVENT_CLOSE) plat_request_close();
+            else if (e.window.event == SDL_WINDOWEVENT_FOCUS_GAINED) { plat_input.active = 1; plat_post_message(WM_ACTIVATE, 1, 0); plat_post_message(WM_ACTIVATEAPP, 1, 0); }
+            else if (e.window.event == SDL_WINDOWEVENT_FOCUS_LOST) { plat_input.active = 0; memset(plat_input.keys, 0, sizeof plat_input.keys); plat_post_message(WM_ACTIVATE, 0, 0); plat_post_message(WM_ACTIVATEAPP, 0, 0); }
             else if (e.window.event == SDL_WINDOWEVENT_EXPOSED) plat_post_message(WM_PAINT, 0, 0);
             break;
         case SDL_KEYDOWN: case SDL_KEYUP: {
@@ -318,6 +322,14 @@ void plat_shutdown(void)
 static HglInfo *g_info;
 static HglInfo  g_initInfo;
 static unsigned g_frame;
+static double g_prof[3];     /* SDL perf-counter ticks: r_build_frame+resize, rgl_draw, present(swap) */
+uint32_t plat_frame_count(void) { return g_frame; }
+void plat_prof_report(uint32_t frames)
+{
+    double k = 1000.0 / (double)SDL_GetPerformanceFrequency() / (frames ? frames : 1);
+    fprintf(stderr, "port-prof: Flip split per frame: r_build_frame %.2f ms, rgl_draw %.2f ms, present+swap %.2f ms\n", g_prof[0] * k, g_prof[1] * k, g_prof[2] * k);
+    memset(g_prof, 0, sizeof g_prof);
+}
 #define HG_LOG(...) plat_log("HGL_GL: " __VA_ARGS__)
 
 static int PSTD s_Init(void *inst, void *hwnd, const char **bmpNames, HglInfo *info)
@@ -368,10 +380,18 @@ static int PSTD s_Flip(int showText)
     int cw, ch;
     (void)showText;
     if (!g_glok) return 1;
+    uint64_t t0 = SDL_GetPerformanceCounter(), t1, t2;
+    const char *shot;
     g_frame++;
     f = r_build_frame();
     if (g_cfg.render_w <= 0 && plat_client_size(&cw, &ch)) rgl_resize(cw, ch);
+    t1 = SDL_GetPerformanceCounter();
     rgl_draw(f);
+    t2 = SDL_GetPerformanceCounter();
+    if ((shot = plat_autoplay_shot_request(g_frame)) != NULL) {
+        uint8_t *px; int w, h;
+        if (!rgl_read(&px, &w, &h)) { if (plat_write_png(shot, px, w, h)) HG_LOG("cannot write %s", shot); else HG_LOG("shot %s", shot); free(px); }
+    }
     if (g_cfg.dump_frames[0] && (unsigned)atoi(g_cfg.dump_frames) == g_frame) {
         uint8_t *px; int w, h;
         if (!rgl_read(&px, &w, &h)) {
@@ -386,7 +406,12 @@ static int PSTD s_Flip(int showText)
             free(px);
         }
     }
-    plat_present();
+    {
+        uint64_t t3;
+        plat_present();
+        t3 = SDL_GetPerformanceCounter();
+        g_prof[0] += (double)(t1 - t0); g_prof[1] += (double)(t2 - t1); g_prof[2] += (double)(t3 - t2);
+    }
     return 0;
 }
 static int PSTD s_UploadTexture(const uint8_t *pixels, const uint32_t *palette, const HglTexEntry *table, uint32_t firstId, uint32_t count, uint32_t bank)

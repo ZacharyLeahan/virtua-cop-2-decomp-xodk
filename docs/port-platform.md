@@ -220,3 +220,59 @@ events read back through the DirectInput vtables and the message queue, and a 44
 ## 6. Ownership / hook-build safety
 
 Only new files under `src/port/` and this document; no edit to `src/game`, CMake or the hook build, so `vc2re.dll` is unaffected.
+
+## 7. Batch 2 (port-wnd): window procedure, pacing, proof of play
+
+Status 2026-11-09. `vc2port` now runs title -> mode select -> stage select -> arcade stage 1 (briefing "FILE1. BIG CHASE!", then gameplay with
+enemies, crosshair, life marks, RELOAD, credits) under Xvfb with scripted input, ~3300 frames, and shuts down cleanly (WM_CLOSE -> WM_DESTROY ->
+Config_SaveIni, exit code 0).
+
+* **WinMain / MainWndProc** (`src/port/core_main.c`, whole file is port-wnd's): written from the decompile, same order as the original: Locale_InitDefault,
+  Net_CheckLobby, the **real** Cd_CheckDisc (drive Z: is a CD holding the install, so the lobby path is not taken; -1 aborts), RegisterClassA +
+  CreateWindowExA (sends WM_CREATE: ini, HGL plug-in enumeration/selection, PG_STG DLLs), ShowWindow, Game_Init, the posted 0x9c50 only if the CD check
+  failed or a lobby exists, then the PeekMessage loop with the 33 ms tick. The window proc handles WM_CREATE, WM_DESTROY (Hgl/DInput/Snd shutdown, Music_Stop,
+  Config_SaveIni, PgStg_FreeAll, PostQuitMessage), WM_ACTIVATE(APP), WM_PAINT (HGL slot 4), WM_CLOSE, WM_POWER, WM_SYSKEYDOWN (Alt+Enter toggles windowed /
+  full screen through HGL slot 2, Alt+F4), WM_SYSCOMMAND, WM_TIMER, WM_INITMENU, WM_MENUSELECT, WM_ENTERMENULOOP and every WM_COMMAND id (0x9c41..0x9c54, HGL plug-in
+  menu ids). Dialogs stay stubbed (DialogBoxParamA returns 0), so the dialog commands pause/resume and do nothing else. WM_WINDOWPOSCHANGING (0x46) just returns 0:
+  the SDL window is the client area.
+* **SDL events -> messages** (`plat_sdl.c`): SDL_QUIT / window close post WM_CLOSE (`plat_request_close()`), focus changes post WM_ACTIVATE + WM_ACTIVATEAPP,
+  left button posts WM_LBUTTONDOWN/UP, Alt+Enter posts WM_SYSKEYDOWN. `DefWindowProcA(WM_CLOSE)` calls DestroyWindow.
+* **Pacing**: the busy-wait on timeGetTime became `plat_sleep_ms(next_tick - now)` (a guard resets a pathological next-tick deadline). An inactive window sleeps 5 ms per turn.
+  `VC2_PORT_PROF=1` prints per-frame averages every 120 frames. Measured under Xvfb/llvmpipe (12-core droplet, 1024x768 fullscreen-desktop window):
+  Game_Frame 0.4-3 ms, Sprite flush 0.01 ms, r_build_frame 0.02-0.2 ms, rgl_draw 0.3-6 ms (GL is asynchronous, the rest lands in the swap), **present + SwapBuffers
+  7-22 ms (the X11 software copy; this is where time goes)**, sleep 17-25 ms: the game holds its **30 ticks/s** (33 ms) and idles about 45 % of every tick. The "~12 fps"
+  seen in batch 1 was the busy-wait loop plus the stack creep below (and the frame-skip path), not the renderer.
+* **Proof of play** (`plat_autoplay.c`, only active when asked for): `VC2_AUTOPLAY=<script>` (lines `<flip> move dx dy | down|up l|r|m | key <name> down|up|tap | shot <name> | quit`)
+  injects SDL events with SDL_PushEvent (same path as real input); `VC2_SHOT_DIR=<dir>` + `shot` / `VC2_SHOT_EVERY=<n flips>` write PNGs (own stored-deflate encoder, glReadPixels via
+  `rgl_read`). Screenshots stay on the droplet (`/work/port-plat/shots`), never in the repo. Input facts learned: the default 1P device is the **mouse** (`[DeviceSelect] 1P=0`): left = shoot,
+  right = reload, **middle = START**; the cursor is relative (about 1.4 x / 2 x the raw delta in x / y).
+  Screens verified correct: SEGA logo, AM2 logo, attract demo with the tutorial captions, "PRESS START BUTTON", title (Virtua Squad 2 / Arcade Game / Proving Ground),
+  STAGE SELECT (three file pictures, cursor, CREDITS), stage 1 briefing, in-stage 3D with enemies, sight ring, ammo drum, life marks, RELOAD, credits, game over / continue flow.
+  Visibly missing or different: no opening.bmp/please.bmp splash (slots 3/4 with n >= 1), no FPS text (slot 7), the window opens at the desktop size (1024x768, fullscreen) because
+  the game asks for display mode 1 and no window manager exists; music and CD audio silent (section 8).
+* **Bugs found on the way (all in the platform layer)**:
+  1. **Implicit declarations of stdcall imports are cdecl**: `TranslateMessage`, `RegisterClassA`, `CreateWindowExA`, ... were not declared in plat_win32.h, gcc called them as cdecl while
+     the callee pops its arguments, so the stack crept up 4 bytes per message-loop turn and the process died (return to 0x5000 = HWND, or a stack pointer stored in g_nextTickTime) as soon as
+     a message was dispatched. All the window API used by core_main.c is now declared; `gcc -Wimplicit-function-declaration` over src/port/*.c is clean (run it after adding any import).
+  2. `return g_proc(a,b,c,d)` in the 1-argument stdcall `DispatchMessageA` was compiled as a tail jump (callee pops 16 instead of 4): `#pragma GCC optimize("no-optimize-sibling-calls")` in imports_user.c.
+  3. GetLogicalDrives/Cd_FindDrive needed the game dir: `plat_game_dir()` falls back to the cwd (the port chdirs to PROJECT).
+  4. thunk 0x401c90 (a 5-byte jump to a `ret` stub, called by Scene_Switch) had no entry: core_main plants a `ret` there and `port_resolve` accepts a ret byte.
+  5. Locals of port_winmain live in registers: the loop state is `static volatile` and game functions are called through a wrapper that saves ebx/esi/edi/ebp/esp.
+
+## 8. Music (not implemented; findings and proposal)
+
+What the game plays (src/game/misc_b21.c `Music_PlayTrack`, loaders_mids.c):
+* ids 0x00..0x2c: **Redbook CD audio tracks** through MCI (`mciSendCommandA`: set time format, status length, play from track start to track end; WM_TIMER 1 polls `Cd_Play` to loop).
+  The data is not on the install (BIN/, SE/ only): it lives on the CD.
+* ids >= 0x2d: **MIDI songs**, `SE\SONGn.MDS` (`SONG1.MDS` 97 KB, `SONG2.MDS` 14 KB are present), RIFF 'MIDS' streams of MIDIEVENT blocks played with `midiStreamOpen/Out/Restart`
+  (`Song_Play` 0x4475a0, completion callback `Midi_StreamProc` 0x447560 posts the next buffer). Currently every midiStream* call returns "no driver", so the game treats it as having no music.
+* SFX are separate (SOUNDnn.WVP through the DirectSound mixer) and already work.
+
+Proposal (no new dependency yet):
+1. MIDS player: implement `midiStreamOpen/Out/Restart/Pause/Stop/Close/Property` in imports_user.c as a timer-less state machine fed from the SDL audio callback: walk MIDIEVENT
+   (`dwDeltaTime` in ticks, `dwEvent` high byte MEVT_SHORTMSG/TEMPO/LONGMSG/NOP), advance by `ticks_per_quarter` and the current tempo per output sample, call the game's `MOM_DONE` callback
+   (dwCallback/CALLBACK_FUNCTION or window) when a buffer is exhausted. This keeps the original streaming contract (no changes in src/game).
+2. Synth: one single-header SoundFont renderer (TinySoundFont, MIT, ~3k lines, SDL-friendly) mixed into `dsound_mix`; the soundbank is a user-supplied `.sf2` (e.g. GeneralUser GS) looked up as
+   `VC2_SOUNDFONT` or `<game>/gm.sf2`, never committed. Without a bank the player still runs the clock (so completion callbacks fire) but is silent.
+3. CD tracks: map `mciSendCommandA` open/set/status/play to files `<game>/MUSIC/trackNN.(ogg|wav)` (the user rips the disc), decoded with stb_vorbis / dr_wav (single headers) and streamed
+   by SDL; report track lengths from the file for the TMSF maths in `Music_PlayTrack`. If a file is missing, fail the MCI call like an empty drive (the game continues silently).

@@ -53,8 +53,14 @@ typedef int32_t (__stdcall *com_getstate_t)(void *, uint32_t, void *);
 
 /* 0x433270: keyboard: re-acquire when the last result was DIERR_INPUTLOST, then read 256 bytes to g_keyState.  The result
  * of GetDeviceState is stored in 0x4cebe8 unconditionally (unlike the mouse). */
+#ifdef VC2_PORT
+extern void (*g_port_poll_kb_hook)(void), (*g_port_poll_ms_hook)(void);   /* port-replay: replay layer (src/port/core_replay.c) */
+#endif
 void __cdecl re_DInput_PollKeyboardNative(void)
 {
+#ifdef VC2_PORT
+    if (g_port_poll_kb_hook) { g_port_poll_kb_hook(); return; }
+#endif
     if (MEM(uintptr_t, 0x4cee54) != 0) {
         if (MEM(uint32_t, 0x4cebe8) == DIERR_INPUTLOST) {
             void *kb = (void *)MEM(uintptr_t, 0x4cee54);
@@ -70,6 +76,9 @@ void __cdecl re_DInput_PollKeyboardNative(void)
 /* 0x4332c0: mouse: same, but GetDeviceState (16 bytes -> 0x4cedf8) only when the (possibly re-acquired) result is 0. */
 void __cdecl re_DInput_PollMouseNative(void)
 {
+#ifdef VC2_PORT
+    if (g_port_poll_ms_hook) { g_port_poll_ms_hook(); return; }
+#endif
     if (MEM(uintptr_t, 0x4ced84) != 0) {
         if (MEM(uint32_t, 0x4cee18) == DIERR_INPUTLOST) {
             void *ms = (void *)MEM(uintptr_t, 0x4ced84);

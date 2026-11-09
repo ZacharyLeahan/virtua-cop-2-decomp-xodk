@@ -354,7 +354,12 @@ void __cdecl re_Pk_ContinueScreen(void)
     G16(0x4cf120) = 0x19;
     G32(0x4d4254) = 0;
     G32(0x4d4258) = 0;
-
+#ifdef VC2_PORT
+    { extern void __cdecl re_Pk_ContinueTick(void); re_Pk_ContinueTick(); }   /* port-replay: the tick half is also a table entry (0x436530), see src/port/core_extra.c */
+}
+void __cdecl re_Pk_ContinueTick(void)
+{
+#endif
     int32_t cnt = GI(0x4d4258) + 1;
     GI(0x4d4258) = cnt;
     uint32_t pad = NET_SYNC(READ_PAD(0x52b8f0));

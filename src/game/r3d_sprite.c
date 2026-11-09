@@ -25,7 +25,7 @@ static void hgl_draw_sprite_as_445aa3(HglSprite *spr)
 {
     void *fn = MEM(void *, VA_g_hgl_DrawSprite);
 #ifdef VC2_PORT
-    ((int (__stdcall *)(HglSprite *))fn)(spr);   /* native port: no exe epilogue to return through (drawhash shim is harness-only) */
+    { extern uint32_t g_port_spr_ra; g_port_spr_ra = 0x445aa3; ((int (__stdcall *)(HglSprite *))fn)(spr); g_port_spr_ra = 0; }   /* port-replay: tells the draw-hash wrapper which builder called */   /* native port: no exe epilogue to return through (drawhash shim is harness-only) */
     return;
 #endif
     __asm__ volatile(
@@ -44,7 +44,7 @@ static void hgl_draw_sprite_as_4458f3(HglSprite *spr)
 {
     void *fn = MEM(void *, VA_g_hgl_DrawSprite);
 #ifdef VC2_PORT
-    ((int (__stdcall *)(HglSprite *))fn)(spr);   /* native port: no exe epilogue to return through (drawhash shim is harness-only) */
+    { extern uint32_t g_port_spr_ra; g_port_spr_ra = 0x4458f3; ((int (__stdcall *)(HglSprite *))fn)(spr); g_port_spr_ra = 0; }   /* port-replay: tells the draw-hash wrapper which builder called */   /* native port: no exe epilogue to return through (drawhash shim is harness-only) */
     return;
 #endif
     __asm__ volatile(
@@ -228,7 +228,7 @@ static void hgl_draw_sprite_as_444a3e(HglSprite *spr)
 {
     void *fn = MEM(void *, VA_g_hgl_DrawSprite);
 #ifdef VC2_PORT
-    ((int (__stdcall *)(HglSprite *))fn)(spr);   /* native port: no exe epilogue to return through (drawhash shim is harness-only) */
+    { extern uint32_t g_port_spr_ra; g_port_spr_ra = 0x444a3e; ((int (__stdcall *)(HglSprite *))fn)(spr); g_port_spr_ra = 0; }   /* port-replay: tells the draw-hash wrapper which builder called */   /* native port: no exe epilogue to return through (drawhash shim is harness-only) */
     return;
 #endif
     __asm__ volatile(

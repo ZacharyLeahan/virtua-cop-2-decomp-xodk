@@ -49,3 +49,56 @@ Not re-run through tools/act/verify.sh: preprocessed hook-build code is identica
 5. Naked-asm portability (above) for M6; stale-stack residue values are native-correct only on 32-bit x86 Linux.
 6. Sound path (Snd_LoadWvp, DirectSound) now executes for real for the first time; unverified beyond not crashing.
 7. 0x41786f stub is int3 padding, intentionally unresolved. `sys_selftest.c` references VirtualProtect (no body), harmless warning.
+
+## Port replay (port-replay batch 2): vc2port vs the Wine baseline
+`vc2port` replays `.vc2i` recordings and writes `hashes.bin` + `draw.bin` in the harness format, so `tools/replay_diff.py <wine baseline> <port run>` compares them directly.
+```
+tools/port/wine_baseline.sh REC            # Wine HOOKS=none replay honouring tools/port/port_exclude.txt -> $M1_ROOT/runs/pb-REC (needs a private Wine prefix: copy of a lane's)
+tools/port/verify_port.sh REC [REC ...]    # build-port + per-run install copy (recording's vcop2.ini) + replay + replay_diff vs $BASE (default m1/runs/pb-REC)
+```
+Env of the port: `VC2_INPUT=<file.vc2i> VC2_HASHOUT=<dir>` (enables replay), `VC2_EXCLUDE=<file>`, `VC2_PGBASES=a,b,c`, `VC2_MAXTICKS`, `VC2_DUMPTICK=n` (dump_n.bin, `replay_diff --dumps n`),
+`VC2_DRAWDUMP=n` (draw_n.bin), `VC2_DRAWHASH=0`, `VC2_POKES=file|none` (default `pokes.txt` beside the input), `VC2_FPUCW` (default 0x27f).
+Code: `src/port/core_replay.c` (hash/draw-hash/input/poke code is a verbatim copy of the harness' with stdio instead of Win32; call sites in core_main.c are marked `/* port-replay */`),
+`core_extra.c` (exe chunk entries reached through tables), `core_harness.c` (re_bulk_alloc routes to the bulk arena in replay mode).
+
+What replay mode does (all of it replay-only, normal runs are unchanged): `fixed-step` loop `port_replay_loop()` = the harness' virtual clock (V starts 100000, +33 per tick, timeGetTime IAT returns V); input fed
+at the same place (the unverified `re_DInput_Poll*Native` call a hook when set, with the harness' pokes); state hash of `.data` (0x44f000+0x3b8000) + the 'state' heap arena after `Sprite_FlushBuckets`;
+draw hash by wrapping HGL slots 7..14 (the DrawSprite builder is identified by `g_port_spr_ra`, set by the three shims in r3d_sprite.c, instead of the return address); ASLR is switched off by a re-exec so libc/mmap
+addresses are reproducible; fixed arenas at 0x30000000/0x32000000 with the harness' allocator (IAT `GlobalAlloc` -> state arena, `re_bulk_alloc` -> bulk arena); the x87 control word is set to 0x27f (Windows default).
+
+Differences that were matched (so the hash needs no exclusion): PG_STG1..3 load addresses and module handles (Wine places them at 0x4940000/0x4e50000/0x5300000 for the baselines made by wine_baseline.sh; the bases depend on the
+Wine run's ini strings, so `verify_port.sh` reads them from the baseline's `dump_1.bin`; the port's PE loader takes `plat_pe_hint`, `--wrap=LoadLibraryA` in cmake/port.cmake translates handles); DirectSoundCreate fails like on the
+droplets (no audio device: nothing allocated, `Snd_Init` returns 0); MCI cdaudio opens (device 1) and every later MCI command fails; `fps_n` residue register 0x7bb90000; the 0x1e0-byte DirectSound scratch.
+
+Differences that cannot match and are excluded in BOTH runs (`tools/port/port_exclude.txt`, each entry says why): Win32 handle values, COM pointers, the exe's own CRT state (the port never runs the CRT),
+HGL plug-in code pointers/enumeration (Wine D3D+DD vs built-in OpenGL), module file name/drive letter, and ten dwords per stage object (`+0x734+12*j`, j=0..8, and `+0x7a8`, stride 0x858) of the 'body' block
+(`0x404560` Body_Ini) that hold uninitialised stack residue (the original copies stack garbage there; Wine happens to repeat it, a native stack does not).
+The exclusions zero those bytes in the hash, so they are **not** covered by this proof. Everything else in `.data` and the state heap is.
+
+
+## port-wnd batch 2 (window procedure, Cd check, pacing, proof of play)
+See docs/port-platform.md sections 7 and 8. Summary: `src/port/core_main.c` is now the full WinMain + MainWndProc (no game headers; the game is called by address through the
+`jmp re_X` stubs with a register-saving wrapper); the real Cd_CheckDisc runs (drive Z:); pacing sleeps; `VC2_PORT_PROF=1`, `VC2_AUTOPLAY` / `VC2_SHOT_DIR` / `VC2_SHOT_EVERY` (src/port/plat_autoplay.c)
+drive and photograph the headless run. Stage 1 of the arcade mode plays for 3300+ frames and exits cleanly. Shared-file edits: `src/port/core.c` (`port_resolve` accepts a `ret` byte at a stub address),
+no src/game or src/harness change (hook build untouched). Rule found: every stdcall import used by C in src/port must be declared (implicit declaration = cdecl = stack creep).
+
+Results, 2026-11-09 (port at HEAD of this batch vs Wine HOOKS=none, exclusions applied; `RESULT identical` = state hash and draw stream identical for every tick):
+| recording | ticks | state hash | draw stream |
+|---|---|---|---|
+| proving-ground-f2, proving-ground-f3 | 9501 | identical | identical |
+| arcade-stage1/2/3, rec7-a/b, menu8, padhud (pokes) | 6212/6191/6203/6191/6212/5601/2476 | identical | identical except tick 432 (below) |
+| freeplay-all | 76268 | identical | identical |
+| freeplay-beginner | 32522 | identical | identical except tick 432 |
+| menus, rec7-d | not run | | need `wmcmd.txt` window-message injection (Win32 dialogs): not implemented in the port |
+
+**Draw stream, tick 432 (arcade-style intro scene, every recording that has it).** One DrawPoly of the original (hash dbb94e66) is 3 DrawPolys in the port. Cause: the documented stale-stack read in
+`R3d_NearClipSubdivide` (Q1's recursion reads the corner array at `[esp+0x8c]` that was never written, i.e. whatever deeper calls left on the stack, among them the HGL plug-in's frames, see r3d_model.c).
+The port's residue comes from its own HGL (Mesa, libc), Wine's from HGL_D3D, so the polygon differs; the value is not stable between two port runs either (606 vs 608 draw calls). Every other tick matches (1 of ~5800).
+Fixing it would mean making the near-clip recursion read defined data, which changes the original behaviour: left as is.
+
+Bugs found and fixed on the way (port, not game logic): `CALL()` on a runtime pointer (an IAT value such as lstrlenA) aborted in `port_resolve`; four table-entry chunks that the hook build runs from the original
+bytes had no C (0x427260, 0x4095b0, 0x42aad0, 0x42c000, 0x436530; core_extra.c), plus the table functions 0x411900 and 0x4318d0 and the `__ftol` at 0x448808 and the `add esp,4; ret` return-address target 0x438f1a (core_extra.c);
+the first port-side `HGL BeginFrame` call was missing in the old loop (`HGL0(slot);` without `()`), so the draw stream had no BeginFrame.
+
+Shared files touched (all `#ifdef VC2_PORT`, hook build text unchanged apart from line numbers; the coordinator may want one `verify.sh all`): src/game/r3d_sprite.c (3 shims set `g_port_spr_ra`),
+src/game/misc_unv_b5.c (poll hook), src/game/misc_b46.c (re_Pk_ContinueScreen split into entry + `re_Pk_ContinueTick`), src/port/imports_pe.c (`plat_pe_hint`), src/port/core.c (extras), src/port/core_main.c (3 marked call sites), cmake/port.cmake (`--wrap`).

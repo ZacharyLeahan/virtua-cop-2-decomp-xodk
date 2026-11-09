@@ -2,6 +2,9 @@
  * faithful stubs for menus, dialogs, joystick, MCI and MIDI. Window messages follow the original WinMain/MainWndProc contract:
  * RegisterClassA records the proc, CreateWindowExA sends WM_CREATE synchronously, PeekMessageA pumps SDL and delivers
  * WM_ACTIVATEAPP / WM_PAINT / WM_QUIT, DispatchMessageA calls the proc. */
+/* stdcall + sibling-call: gcc turns `return g_proc(a,b,c,d)` into a jmp, so the 16 bytes popped by the 4-arg window proc replace the 4 of the
+ * 1-arg DispatchMessageA and the stack drifts by 12 bytes per message (found in the port-wnd proof-of-play run). */
+#pragma GCC optimize("no-optimize-sibling-calls")
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -54,7 +57,7 @@ LRESULT PSTD DispatchMessageA(const MSG *m)
 LRESULT PSTD DefWindowProcA(HWND h, UINT msg, WPARAM w, LPARAM l)
 {
     (void)h; (void)w; (void)l;
-    if (msg == WM_CLOSE) plat_input.quit = 1;
+    if (msg == WM_CLOSE) DestroyWindow(h);        /* default WM_CLOSE: destroy -> WM_DESTROY -> PostQuitMessage */
     return 0;
 }
 LRESULT PSTD SendMessageA(HWND h, UINT msg, WPARAM w, LPARAM l)
@@ -97,7 +100,21 @@ HWND PSTD CreateWindowExA(DWORD ex, LPCSTR cls, LPCSTR title, DWORD style, int x
     if (g_proc && g_proc(HWND_MAIN, WM_CREATE, 0, (LPARAM)(intptr_t)&cs) == -1) return NULL;
     return HWND_MAIN;
 }
-BOOL PSTD DestroyWindow(HWND h) { (void)h; if (g_proc) g_proc(HWND_MAIN, WM_DESTROY, 0, 0); plat_window_destroy(); return TRUE; }
+BOOL PSTD DestroyWindow(HWND h)
+{
+    static int destroyed;
+    (void)h;
+    if (destroyed) return TRUE;
+    destroyed = 1;
+    if (g_proc) g_proc(HWND_MAIN, WM_DESTROY, 0, 0);
+    plat_window_destroy();
+    return TRUE;
+}
+/* SDL window close / SDL_QUIT: behave like the title-bar close button (WM_CLOSE -> window proc), or quit directly without a window proc */
+void plat_request_close(void)
+{
+    if (g_proc) plat_post_message(WM_CLOSE, 0, 0); else plat_input.quit = 1;
+}
 BOOL PSTD ShowWindow(HWND h, int cmd) { (void)h; plat_show(cmd != 0); return TRUE; }
 BOOL PSTD UpdateWindow(HWND h) { (void)h; return TRUE; }
 BOOL PSTD SetWindowTextA(HWND h, LPCSTR t) { (void)h; plat_set_title(t); return TRUE; }
