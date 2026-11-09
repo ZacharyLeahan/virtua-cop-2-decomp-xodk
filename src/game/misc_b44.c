@@ -287,8 +287,12 @@ void __cdecl re_Pg_DrawBlinkText(void)
  * 0x4db8b4 / 0x4db8c4, /30, into 0x4db8e2 / 0x4db8e4 / 0x4db8c8. */
 /* out = (int16)(v - g) / 30 as the original does it: sub ax, cwd, idiv cx. Only ax/cx/dx are used (memory operands), so GCC needs no
  * callee-saved register and pushes nothing under the return address. */
+#ifdef VC2_WASM
+#define ANGLE_DELTA30(out, v, g) ((out) = (int16_t)((int16_t)((uint16_t)(v) - (uint16_t)(g)) / 30))
+#else
 #define ANGLE_DELTA30(out, v, g) \
     __asm__("movw $30,%%cx\n\tmovw %1,%%ax\n\tsubw %2,%%ax\n\tcwtd\n\tidivw %%cx\n\tmovw %%ax,%0" : "=m"(out) : "m"(v), "m"(g) : "eax", "ecx", "edx", "cc")
+#endif
 
 LEAF void __cdecl re_Pg_SetView(float a, float b, float c, int32_t p4, int32_t p5, int32_t p6)
 {

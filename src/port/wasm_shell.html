@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Virtua Cop 2 (vc2port WASM)</title>
+<style>
+ :root{--bg:#111;--fg:#ddd;--ac:#e33}
+ body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.4 system-ui,sans-serif;text-align:center}
+ #canvas{background:#000;width:640px;height:480px;display:block;margin:8px auto;cursor:crosshair}
+ #ui{padding:16px} button,input{font:inherit} #log{white-space:pre-wrap;text-align:left;max-width:900px;margin:8px auto;height:12em;overflow:auto;background:#000;padding:8px;font:12px monospace}
+</style></head><body>
+<div id="ui">
+ <p>Bring your own copy of the game: choose the Virtua Cop 2 install folder (the one that contains PROJECT/, BIN/, SE/). Files stay in your browser; nothing is uploaded.</p>
+ <input id="dir" type="file" webkitdirectory multiple> <button id="go" disabled>Start</button>
+</div>
+<canvas id="canvas" width="640" height="480" tabindex="-1" oncontextmenu="event.preventDefault()"></canvas>
+<div id="log"></div>
+<script>
+// Test mode (droplet only): ?src=<url prefix>/ with manifest.json next to this page = ["PROJECT/PPJ2DD.EXE", ...]; ?env=A=1,B=2 sets environment variables (VC2_MAXTICKS=...).
+const q = new URLSearchParams(location.search), logEl = document.getElementById('log');
+function log(s){ console.log(s); logEl.textContent += s + '\n'; logEl.scrollTop = logEl.scrollHeight; }
+var Module = {
+  noInitialRun: true, canvas: document.getElementById('canvas'),
+  print: log, printErr: log,
+  vc2env: q.get('env') || '',   // wasm_pre.js copies these into the C environment
+  onRuntimeInitialized: function(){ window.vc2_ready = true; },
+};
+function putFile(rel, data){
+  const p = '/game/' + rel.replace(/\\/g,'/'); const d = p.slice(0, p.lastIndexOf('/'));
+  Module.FS.mkdirTree(d); Module.FS.writeFile(p, data);
+}
+async function start(){
+  document.getElementById('ui').hidden = true;
+  Module.FS.mkdirTree('/game');
+  Module.callMain(['/game']);
+}
+async function fromServer(prefix){
+  const m = await (await fetch('manifest.json')).json();
+  for (const f of m) putFile(f, new Uint8Array(await (await fetch(prefix + f)).arrayBuffer()));
+  log('loaded ' + m.length + ' files'); window.vc2_loaded = true; start();
+}
+const dir = document.getElementById('dir'), go = document.getElementById('go');
+dir.onchange = () => { go.disabled = !dir.files.length; };
+go.onclick = async () => {
+  for (const f of dir.files) { const rel = f.webkitRelativePath.split('/').slice(1).join('/'); if (rel) putFile(rel, new Uint8Array(await f.arrayBuffer())); }
+  start();
+};
+const s = document.createElement('script'); s.src = 'vc2port.js';
+s.onload = () => { if (q.get('src')) { const t = setInterval(() => { if (window.vc2_ready) { clearInterval(t); fromServer(q.get('src')); } }, 50); } };
+document.body.appendChild(s);
+</script></body></html>

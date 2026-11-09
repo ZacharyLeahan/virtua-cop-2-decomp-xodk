@@ -84,7 +84,7 @@ void __cdecl re_Input_ReadPort(PadRaw *raw, int player)
         if (g_padDevice[player] == 3) g_joyIndex = 0;
         g_joyInfo[0] = 0x34;
         g_joyInfo[1] = 0xff;
-        JOY_POS(g_joyIndex, g_joyInfo);
+        (void)JOY_POS(g_joyIndex, g_joyInfo);
         int16_t sx = (int16_t)((g_joyInfo[2] - g_joyCenterX[g_joyIndex]) >> 8);
         int16_t sy = (int16_t)((g_joyInfo[3] - g_joyCenterY[g_joyIndex]) >> 8);
         if (sx < 0x10 && sx > -0x10) sx = 0;
@@ -108,7 +108,7 @@ void __cdecl re_Input_ReadPort(PadRaw *raw, int player)
         if (g_padDevice[player] == 5) g_joyIndex = 0;
         g_joyInfo[0] = 0x34;
         g_joyInfo[1] = 0xff;
-        JOY_POS(g_joyIndex, g_joyInfo);
+        (void)JOY_POS(g_joyIndex, g_joyInfo);
         raw->id = 2;
         raw->held = 0xffff;
         if (g_joyInfo[8] & (1u << (g_cfgJoyPad[player * 4 + 0] & 0x1f))) raw->held = PAD_A;

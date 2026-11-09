@@ -43,6 +43,8 @@ static void unreg(SBuf *b) { int i; for (i = 0; i < MAXB; i++) if (g_bufs[i] == 
 static float db_gain(int mb) { if (mb <= -10000) return 0.f; if (mb >= 0) return 1.f; return powf(10.f, (float)mb / 2000.f); }
 
 /* mix `frames` stereo frames into out (s16, interleaved) */
+void music_mix(int32_t *acc, int frames);   /* audio_music.c */
+
 void dsound_mix(int16_t *out, int frames)
 {
     int i, n;
@@ -75,6 +77,7 @@ void dsound_mix(int16_t *out, int frames)
             b->pos += step;
         }
     }
+    music_mix(acc, frames);
     for (n = 0; n < frames * 2; n++) { int32_t v = acc[n]; out[n] = (int16_t)(v > 32767 ? 32767 : (v < -32768 ? -32768 : v)); if (out[n] > g_peak) g_peak = out[n]; }
     free(acc);
 }

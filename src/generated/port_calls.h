@@ -2,1577 +2,1586 @@
 #ifndef VC2_PORT_CALLS_H
 #define VC2_PORT_CALLS_H
 #include <stdint.h>
-extern char port_sym_401000[] __asm__("re_Pg_DrawLivesIcons");
-extern char port_sym_4010d0[] __asm__("re_Pg_DrawLifeGauges");
-extern char port_sym_401240[] __asm__("re_Pg_DrawTimeDigits");
-extern char port_sym_401340[] __asm__("re_Pg_DrawFlash");
-extern char port_sym_4013b0[] __asm__("re_Pg_DrawBackdrop");
-extern char port_sym_4013f0[] __asm__("re_Pg_DrawTimeFromTicks");
-extern char port_sym_401420[] __asm__("re_Pg_DrawTargetMarker");
-extern char port_sym_4014f0[] __asm__("re_Pg_DrawCornerFrame");
-extern char port_sym_401640[] __asm__("re_Snd_ResetMixer");
-extern char port_sym_4016a0[] __asm__("re_Scene0_SetDefaults");
-extern char port_sym_401760[] __asm__("re_Scene0_Setup");
-extern char port_sym_401930[] __asm__("re_SprCache_ShowCursorA");
-extern char port_sym_401950[] __asm__("re_SprCache_ShowCursorB");
-extern char port_sym_401980[] __asm__("re_Scene0_Enter");
-extern char port_sym_4019d0[] __asm__("re_Scene1_Setup");
-extern char port_sym_401c70[] __asm__("re_Stub_401c70");
-extern char port_sym_401c80[] __asm__("re_Stub_401c80");
-extern char port_sym_401ca0[] __asm__("re_Scene_Switch");
-extern char port_sym_401eb0[] __asm__("re_Scene_SwitchSimple");
-extern char port_sym_401f10[] __asm__("re_Stage_TimedEvents");
-extern char port_sym_402cc0[] __asm__("re_Rect_DrawLeft");
-extern char port_sym_402d20[] __asm__("re_Rect_DrawRight");
-extern char port_sym_402d70[] __asm__("re_Backdrop_Draw");
-extern char port_sym_403250[] __asm__("re_Backdrop_TrackCamera");
-extern char port_sym_403390[] __asm__("re_Backdrop_DrawFrame");
-extern char port_sym_403650[] __asm__("re_Stub_403650");
-extern char port_sym_403660[] __asm__("re_SprCache_FlushPending");
-extern char port_sym_403720[] __asm__("re_Stub_403720");
-extern char port_sym_403730[] __asm__("re_Hud_SyncFocal");
-extern char port_sym_4037b0[] __asm__("re_Hud_DrawBar");
-extern char port_sym_403940[] __asm__("re_Stub_403940");
-extern char port_sym_403950[] __asm__("re_Flag4cf90f_Clear");
-extern char port_sym_403960[] __asm__("re_SprCache_ShowCursorC");
-extern char port_sym_403980[] __asm__("re_M8_Init");
-extern char port_sym_403a60[] __asm__("re_M8_Tick");
-extern char port_sym_403aa0[] __asm__("re_Mn_PortPick");
-extern char port_sym_403b40[] __asm__("re_M8_State0");
-extern char port_sym_403ce0[] __asm__("re_Mn_PortCursorTick");
-extern char port_sym_403de0[] __asm__("re_Mn_PortCursorReset");
-extern char port_sym_403e10[] __asm__("re_Mn_PortCursorRestore");
-extern char port_sym_403e50[] __asm__("re_Mn_PortCursorsCommit");
-extern char port_sym_403eb0[] __asm__("re_Mn_PortTrailPush");
-extern char port_sym_403f30[] __asm__("re_M8_DrawFrame");
-extern char port_sym_403fd0[] __asm__("re_M8_DrawTrail");
-extern char port_sym_404080[] __asm__("re_M8_Dispatch");
-extern char port_sym_404090[] __asm__("re_Hud_DrawTableSprite");
-extern char port_sym_4040c0[] __asm__("re_M8_DrawPlayerMark");
-extern char port_sym_404100[] __asm__("re_M8_DrawBanner");
-extern char port_sym_404140[] __asm__("re_M8_DrawSprite");
-extern char port_sym_4041b0[] __asm__("re_Body_AddForce");
-extern char port_sym_404220[] __asm__("re_Body_Collide");
-extern char port_sym_404500[] __asm__("re_Mat3_Det");
-extern char port_sym_404560[] __asm__("re_Body_Init");
-extern char port_sym_404640[] __asm__("re_Body_Update");
-extern char port_sym_4049d0[] __asm__("re_Vec_ZeroSmall");
-extern char port_sym_404a20[] __asm__("re_Body_Step");
-extern char port_sym_404c90[] __asm__("re_Mat_FromRotVec");
-extern char port_sym_404e40[] __asm__("re_Rng_Next");
-extern char port_sym_404e60[] __asm__("re_Math_Atan2");
-extern char port_sym_404ea0[] __asm__("re_Mat_TransformPoint");
-extern char port_sym_404f20[] __asm__("re_Math_CosLut");
-extern char port_sym_404f50[] __asm__("re_Num_ToBcd");
-extern char port_sym_405090[] __asm__("re_Vec_Dot");
-extern char port_sym_4050b0[] __asm__("re_Rng_Next16");
-extern char port_sym_4050c0[] __asm__("re_Math_SinLut");
-extern char port_sym_4050f0[] __asm__("re_Math_Sqrtf");
-extern char port_sym_405110[] __asm__("re_Math_Table4096");
-extern char port_sym_405130[] __asm__("re_Cfg_RunSettingsDlg");
-extern char port_sym_405170[] __asm__("re_Cfg_ShowTabControls");
-extern char port_sym_405250[] __asm__("re_Cfg_SettingsDlgProc");
-extern char port_sym_4059f0[] __asm__("re_Cfg_CheckRadiosA");
-extern char port_sym_405a50[] __asm__("re_Opt_LoadPage3");
-extern char port_sym_405b20[] __asm__("re_Opt_StorePage3");
-extern char port_sym_405bc0[] __asm__("re_Cfg_FillCombos");
-extern char port_sym_405ca0[] __asm__("re_Cfg_FillCombo");
-extern char port_sym_405cf0[] __asm__("re_Cfg_SelectCombos");
-extern char port_sym_405da0[] __asm__("re_Opt_LoadPage2");
-extern char port_sym_405df0[] __asm__("re_Opt_StorePage2");
-extern char port_sym_405e30[] __asm__("re_Cfg_CheckRadiosB");
-extern char port_sym_405ea0[] __asm__("re_Opt_LoadPage1");
-extern char port_sym_405ed0[] __asm__("re_Opt_StorePage1");
-extern char port_sym_405f50[] __asm__("re_Cfg_CheckRadiosC");
-extern char port_sym_405fc0[] __asm__("re_Config_GetIniPath");
-extern char port_sym_406090[] __asm__("re_Config_LoadIni");
-extern char port_sym_406e40[] __asm__("re_Config_ReadBookKeep");
-extern char port_sym_406eb0[] __asm__("re_Config_SaveIni");
-extern char port_sym_4079e0[] __asm__("re_Cfg_SaveBytes");
-extern char port_sym_407a60[] __asm__("re_Num_ToDecStr");
-extern char port_sym_407b00[] __asm__("re_Game_ModeAllowsInput");
-extern char port_sym_407b30[] __asm__("re_Cfg_UpdateMenu");
-extern char port_sym_407c50[] __asm__("re_Dlg_StatsShow");
-extern char port_sym_407c90[] __asm__("re_Dlg_FmtTime");
-extern char port_sym_407d50[] __asm__("re_Dlg_StatsProc");
-extern char port_sym_407ee0[] __asm__("re_Dlg_StatsFill");
-extern char port_sym_408090[] __asm__("re_Dlg_ScoreShow");
-extern char port_sym_4080d0[] __asm__("re_Dlg_ScoreFill");
-extern char port_sym_4081f0[] __asm__("re_Dlg_ScoreProc");
-extern char port_sym_408430[] __asm__("re_Camera_StoreWorld");
-extern char port_sym_4084b0[] __asm__("re_Camera_ApplyView");
-extern char port_sym_408520[] __asm__("re_Camera_CalcHalfFovY");
-extern char port_sym_408560[] __asm__("re_Camera_RailStep");
-extern char port_sym_4086a0[] __asm__("re_Camera_AimAngles");
-extern char port_sym_4087e0[] __asm__("re_Camera_LookAtTarget");
-extern char port_sym_408820[] __asm__("re_Camera_TrackTarget");
-extern char port_sym_408950[] __asm__("re_Camera_CheckTargets");
-extern char port_sym_4089c0[] __asm__("re_Camera_StartTracking");
-extern char port_sym_408a50[] __asm__("re_Body_ContactK");
-extern char port_sym_408b10[] __asm__("re_Opt_ResetPads");
-extern char port_sym_408b80[] __asm__("re_M8_PadsRun");
-extern char port_sym_408ba0[] __asm__("re_M8_PadPage");
-extern char port_sym_409160[] __asm__("re_M8_PadMove");
-extern char port_sym_4092a0[] __asm__("re_M8_PadsOff");
-extern char port_sym_4092c0[] __asm__("re_Hud_PortLevelStep");
-extern char port_sym_409340[] __asm__("re_Hud_PortMarkOn");
-extern char port_sym_409370[] __asm__("re_Hud_PortMarkOff");
-extern char port_sym_4093a0[] __asm__("re_M8_RowCursorA");
-extern char port_sym_4093d0[] __asm__("re_M8_RowCursorB");
-extern char port_sym_409400[] __asm__("re_M8_DrawPadIcon");
-extern char port_sym_409500[] __asm__("re_Pg_Mode_Countdown");
-extern char port_sym_409650[] __asm__("re_Demo_State2");
-extern char port_sym_4096b0[] __asm__("re_Demo_State3");
-extern char port_sym_4096f0[] __asm__("re_Cutscene_Step4096f0");
-extern char port_sym_409720[] __asm__("re_Cutscene_Step409720");
-extern char port_sym_409750[] __asm__("re_Cutscene_Offset409750");
-extern char port_sym_409770[] __asm__("re_Cutscene_Offset409770");
-extern char port_sym_4097a0[] __asm__("re_Cutscene_Offset4097a0");
-extern char port_sym_4097c0[] __asm__("re_Cutscene_OrbitCam");
-extern char port_sym_409af0[] __asm__("re_Cutscene_Offset409af0");
-extern char port_sym_409b10[] __asm__("re_Cutscene_Offset409b10");
-extern char port_sym_409b30[] __asm__("re_Cutscene_Step409b30");
-extern char port_sym_409c00[] __asm__("re_Cutscene_Cam409c00");
-extern char port_sym_409cb0[] __asm__("re_PgStg_LoadAll");
-extern char port_sym_409d50[] __asm__("re_PgStg_FreeAll");
-extern char port_sym_409d80[] __asm__("re_PgStg_LoadDll");
-extern char port_sym_409de0[] __asm__("re_Hgl_EnumPlugins");
-extern char port_sym_409fd0[] __asm__("re_Hgl_QueryPlugin");
-extern char port_sym_40a0e0[] __asm__("re_Hgl_SelectPlugin");
-extern char port_sym_40a400[] __asm__("re_Hgl_SelectByName");
-extern char port_sym_40a4d0[] __asm__("re_Hgl_Unload");
-extern char port_sym_40a500[] __asm__("re_Hgl_Shutdown");
-extern char port_sym_40a580[] __asm__("re_Menu_CheckHglItems");
-extern char port_sym_40a5d0[] __asm__("re_Gfx_UpdateViewport");
-extern char port_sym_40a630[] __asm__("re_Tex_LoadPack");
-extern char port_sym_40a8c0[] __asm__("re_Tex_UploadFromMemory");
-extern char port_sym_40a960[] __asm__("re_Enemy_ScaleIfFlag");
-extern char port_sym_40a990[] __asm__("re_Actors_Clear");
-extern char port_sym_40a9b0[] __asm__("re_Enemy_Init");
-extern char port_sym_40ac10[] __asm__("re_Enemy_AnimTick");
-extern char port_sym_40acc0[] __asm__("re_Enemy_BuildBones");
-extern char port_sym_40b350[] __asm__("re_Enemy_Draw");
-extern char port_sym_40b3a0[] __asm__("re_Enemy_DrawBones15");
-extern char port_sym_40b410[] __asm__("re_Obj_DrawParts40b410");
-extern char port_sym_40b470[] __asm__("re_Enemy_DrawParts");
-extern char port_sym_40b510[] __asm__("re_Enemy_DrawAll");
-extern char port_sym_40b570[] __asm__("re_Enemy_TickBody");
-extern char port_sym_40b610[] __asm__("re_Enemy_HitTest");
-extern char port_sym_40b6a0[] __asm__("re_Enemy_HitTestCoarse");
-extern char port_sym_40b710[] __asm__("re_Enemy_HitTestParts");
-extern char port_sym_40b830[] __asm__("re_Enemy_DrawHitFlashes");
-extern char port_sym_40b970[] __asm__("re_Enemy_ScriptOp");
-extern char port_sym_40bb00[] __asm__("re_Enemy_DrawMuzzle");
-extern char port_sym_40bb50[] __asm__("re_Enemy_LatchGunSource");
-extern char port_sym_40bbe0[] __asm__("re_Enemy_CopyPoseBlock");
-extern char port_sym_40bc10[] __asm__("re_Ports_Init");
-extern char port_sym_40bc80[] __asm__("re_Port_ResetPad");
-extern char port_sym_40bca0[] __asm__("re_Input_FoldButtons");
-extern char port_sym_40bce0[] __asm__("re_Input_MergePads");
-extern char port_sym_40bdf0[] __asm__("re_Input_PollHw");
-extern char port_sym_40beb0[] __asm__("re_Input_Update");
-extern char port_sym_40bfe0[] __asm__("re_Input_DecodePort");
-extern char port_sym_40c1a0[] __asm__("re_Input_DecPad");
-extern char port_sym_40c1d0[] __asm__("re_Input_DecMouse");
-extern char port_sym_40c210[] __asm__("re_Input_DecAnalog");
-extern char port_sym_40c270[] __asm__("re_Input_DecGun");
-extern char port_sym_40c310[] __asm__("re_Cursor_UpdatePad");
-extern char port_sym_40c480[] __asm__("re_Cursor_UpdateMouse");
-extern char port_sym_40c5e0[] __asm__("re_Cursor_UpdateGun");
-extern char port_sym_40c6e0[] __asm__("re_Cursor_UpdateNone");
-extern char port_sym_40c700[] __asm__("re_Input_ResetPorts");
-extern char port_sym_40c730[] __asm__("re_Input_ResetPort");
-extern char port_sym_40c790[] __asm__("re_Obj_SetSlotPos");
-extern char port_sym_40c7d0[] __asm__("re_Input_PlayersUpdate");
-extern char port_sym_40c830[] __asm__("re_Input_PortStep");
-extern char port_sym_40c8c0[] __asm__("re_Input_PortAttract");
-extern char port_sym_40cac0[] __asm__("re_Input_PortLazyInit");
-extern char port_sym_40caf0[] __asm__("re_Input_PortRefreshType2");
-extern char port_sym_40cb20[] __asm__("re_Menu_ItemRepeat");
-extern char port_sym_40cbf0[] __asm__("re_Menu_ItemCommit");
-extern char port_sym_40cd10[] __asm__("re_Menu_ItemUpdate");
-extern char port_sym_40cd50[] __asm__("re_Menu_DrawVolume");
-extern char port_sym_40cde0[] __asm__("re_Cur_StyleA");
-extern char port_sym_40cf10[] __asm__("re_Cur_StyleB");
-extern char port_sym_40d030[] __asm__("re_Menu_DrawItemFrame4");
-extern char port_sym_40d090[] __asm__("re_Menu_DrawItemFrame3");
-extern char port_sym_40d0f0[] __asm__("re_Cur_StyleC");
-extern char port_sym_40d200[] __asm__("re_Input_InitCursorStyle");
-extern char port_sym_40d300[] __asm__("re_Cursor_DrawBoth");
-extern char port_sym_40d330[] __asm__("re_Cursor_DrawSprite");
-extern char port_sym_40d3c0[] __asm__("re_Input_ClearTable");
-extern char port_sym_40d3e0[] __asm__("re_Hud_SpawnSlot");
-extern char port_sym_40d4a0[] __asm__("re_Cursor_SpritesStep");
-extern char port_sym_40d540[] __asm__("re_Cursor_SpritesDraw");
-extern char port_sym_40e420[] __asm__("re_Cd_FindDrive");
-extern char port_sym_40e4b0[] __asm__("re_Cd_CheckDisc");
-extern char port_sym_40e520[] __asm__("re_Dlg_SquadChoiceProc");
-extern char port_sym_40e770[] __asm__("re_Ime_Disable");
-extern char port_sym_40e7b0[] __asm__("re_Gfx_SetSuspend");
-extern char port_sym_40e7d0[] __asm__("re_Locale_InitDefault");
-extern char port_sym_40e7e0[] __asm__("re_Arc_NameEntryInit");
-extern char port_sym_40e860[] __asm__("re_Arc_NameEntry");
-extern char port_sym_40e870[] __asm__("re_Camera_SetDefaultOrient");
-extern char port_sym_40e890[] __asm__("re_Scene_KickA");
-extern char port_sym_40e8b0[] __asm__("re_Scene_KickB");
-extern char port_sym_40e8d0[] __asm__("re_Camera_PlaceByTimer");
-extern char port_sym_40e920[] __asm__("re_Stage_OutroStep");
-extern char port_sym_40e990[] __asm__("re_Math_FloatToInt");
-extern char port_sym_40e9a0[] __asm__("re_Math_MulFtol");
-extern char port_sym_40e9b0[] __asm__("re_Matrix_GetCol2");
-extern char port_sym_40e9e0[] __asm__("re_Matrix_SetDiagDefault");
-extern char port_sym_40ea40[] __asm__("re_Matrix_SetDiag");
-extern char port_sym_40eaa0[] __asm__("re_Stub_40eaa0");
-extern char port_sym_40eab0[] __asm__("re_Stub_40eab0");
-extern char port_sym_40eac0[] __asm__("re_Mem_Copy30");
-extern char port_sym_40eb20[] __asm__("re_Cursor_Place");
-extern char port_sym_40ebc0[] __asm__("re_Stub_40ebc0");
-extern char port_sym_40ebe0[] __asm__("re_Hud_Box0");
-extern char port_sym_40ec60[] __asm__("re_Gfx_DrawMarkBox");
-extern char port_sym_40ece0[] __asm__("re_LightFade_StartDown100");
-extern char port_sym_40ed30[] __asm__("re_LightFade_StartUpFFFF");
-extern char port_sym_40ed70[] __asm__("re_LightFade_StartUpFF00");
-extern char port_sym_40edb0[] __asm__("re_LightFade_StartDown1");
-extern char port_sym_40edf0[] __asm__("re_LightFade_Step");
-extern char port_sym_40ee70[] __asm__("re_Hud_BlinkIcon");
-extern char port_sym_40eed0[] __asm__("re_Hud_ClearLayer3");
-extern char port_sym_40eef0[] __asm__("re_Hud_JoinPrompt");
-extern char port_sym_40ef60[] __asm__("re_Port_CheckDeviceCursor");
-extern char port_sym_40efa0[] __asm__("re_Stub_40efa0");
-extern char port_sym_40efb0[] __asm__("re_Stub_40efb0");
-extern char port_sym_40efc0[] __asm__("re_Sfx_PlayPairSeries");
-extern char port_sym_40f030[] __asm__("re_Hud_LifeBarUpdate");
-extern char port_sym_40f410[] __asm__("re_Sfx_PlayStartA");
-extern char port_sym_40f430[] __asm__("re_Hud_DrawPortMenuRows");
-extern char port_sym_40f4a0[] __asm__("re_Hud_ScoreRow");
-extern char port_sym_40f650[] __asm__("re_Hud_ScoreRowClear");
-extern char port_sym_40f6c0[] __asm__("re_Hud_StageNumber");
-extern char port_sym_40f740[] __asm__("re_Sfx_PlayPlayerCue");
-extern char port_sym_40f770[] __asm__("re_Hud_ButtonFlash");
-extern char port_sym_40f870[] __asm__("re_Cur_DrawStateAnim");
-extern char port_sym_40f970[] __asm__("re_Hud_AmmoBarDraw");
-extern char port_sym_40fbc0[] __asm__("re_Hud_GaugeA");
-extern char port_sym_40fd80[] __asm__("re_Hud_GaugeB");
-extern char port_sym_40ff40[] __asm__("re_Hud_BarRowA");
-extern char port_sym_410070[] __asm__("re_Hud_BarRowB");
-extern char port_sym_4101a0[] __asm__("re_Hud_DrawBarRows");
-extern char port_sym_410230[] __asm__("re_Hud_ClearPanelDirty");
-extern char port_sym_410280[] __asm__("re_Hud_PlayerMarker");
-extern char port_sym_4103c0[] __asm__("re_Light_SetDim50");
-extern char port_sym_4103d0[] __asm__("re_Hud_WeaponIconDraw");
-extern char port_sym_4104e0[] __asm__("re_Hud_WeaponIconClear");
-extern char port_sym_410560[] __asm__("re_Hud_DrawBonusIcon");
-extern char port_sym_4105d0[] __asm__("re_Hud_ShowSlot26");
-extern char port_sym_410600[] __asm__("re_Hud_BlinkSlot26");
-extern char port_sym_410660[] __asm__("re_Hud_ClearPlayerText");
-extern char port_sym_4106b0[] __asm__("re_Hud_DrawJoinPrompt");
-extern char port_sym_410720[] __asm__("re_Hud_PanelsStart");
-extern char port_sym_410770[] __asm__("re_Hud_PanelsStop");
-extern char port_sym_4107a0[] __asm__("re_Hud_AnimSlot16");
-extern char port_sym_4107c0[] __asm__("re_Hud_ShowSlot16");
-extern char port_sym_4107e0[] __asm__("re_Hud_BlinkSlot5C");
-extern char port_sym_410820[] __asm__("re_Spring_Init");
-extern char port_sym_410870[] __asm__("re_Spring_SetState");
-extern char port_sym_4108b0[] __asm__("re_Osc_Step");
-extern char port_sym_4109e0[] __asm__("re_Mode_TitleInit");
-extern char port_sym_410a90[] __asm__("re_Mode_Title");
-extern char port_sym_410b00[] __asm__("re_Input_DecMenuPad");
-extern char port_sym_410b60[] __asm__("re_Input_DecMenuMouse");
-extern char port_sym_410bf0[] __asm__("re_Input_StickToCursorDelta");
-extern char port_sym_410cb0[] __asm__("re_Input_PadToMenuMove");
-extern char port_sym_410ce0[] __asm__("re_Input_DecPort");
-extern char port_sym_410e50[] __asm__("re_Title_State0");
-extern char port_sym_410f10[] __asm__("re_Title_State1");
-extern char port_sym_410fa0[] __asm__("re_Menu_DrawSlideSprites");
-extern char port_sym_4110b0[] __asm__("re_Menu_DrawCursorPair");
-extern char port_sym_4111d0[] __asm__("re_Menu_SlideSelect");
-extern char port_sym_411250[] __asm__("re_Pause_Check");
-extern char port_sym_4112b0[] __asm__("re_Menu_ExitToMode7");
-extern char port_sym_411310[] __asm__("re_Mode_ExitToTitle");
-extern char port_sym_411340[] __asm__("re_Obj_State411340");
-extern char port_sym_411430[] __asm__("re_Obj_Init411430");
-extern char port_sym_411460[] __asm__("re_StageObj_State411460");
-extern char port_sym_411520[] __asm__("re_Obj_Init411520");
-extern char port_sym_411570[] __asm__("re_Hud_TaskStep");
-extern char port_sym_411710[] __asm__("re_Hud_TaskInit");
-extern char port_sym_411750[] __asm__("re_StageObj_State411750");
-extern char port_sym_4118c0[] __asm__("re_Task_InitBank");
-extern char port_sym_411930[] __asm__("re_Task_InitBoss");
-extern char port_sym_411960[] __asm__("re_StageObj_State411960");
-extern char port_sym_411b40[] __asm__("re_StageObj_State411b40");
-extern char port_sym_411c00[] __asm__("re_StageObj_State411c00");
-extern char port_sym_411cc0[] __asm__("re_Task_InitPtrs");
-extern char port_sym_411d00[] __asm__("re_StageObj_State411d00");
-extern char port_sym_411e60[] __asm__("re_Obj_State411e60");
-extern char port_sym_411f00[] __asm__("re_Obj_Init411f00");
-extern char port_sym_411f30[] __asm__("re_StageObj_State411f30");
-extern char port_sym_412060[] __asm__("re_HitMarker_Spawn");
-extern char port_sym_4120c0[] __asm__("re_HitMarker_Run");
-extern char port_sym_412110[] __asm__("re_HitMarker_Fly");
-extern char port_sym_412220[] __asm__("re_HitMarker_Slide");
-extern char port_sym_4122a0[] __asm__("re_HitMarker_DrawIcon");
-extern char port_sym_412300[] __asm__("re_HitMarker_UpdateAim");
-extern char port_sym_412360[] __asm__("re_HitMarker_Collect");
-extern char port_sym_412440[] __asm__("re_Camera_InViewCone");
-extern char port_sym_4124c0[] __asm__("re_Stub_4124c0");
-extern char port_sym_4124d0[] __asm__("re_Stub_4124d0");
-extern char port_sym_4124e0[] __asm__("re_Stub_4124e0");
-extern char port_sym_4124f0[] __asm__("re_Stub_4124f0");
-extern char port_sym_412500[] __asm__("re_Stub_412500");
-extern char port_sym_412510[] __asm__("re_Stub_412510");
-extern char port_sym_412520[] __asm__("re_Stub_412520");
-extern char port_sym_412530[] __asm__("re_Stub_412530");
-extern char port_sym_412540[] __asm__("re_Stub_412540");
-extern char port_sym_412550[] __asm__("re_Stub_412550");
-extern char port_sym_412560[] __asm__("re_Stub_412560");
-extern char port_sym_412570[] __asm__("re_Stub_412570");
-extern char port_sym_412580[] __asm__("re_Stub_412580");
-extern char port_sym_412590[] __asm__("re_Stub_412590");
-extern char port_sym_4125a0[] __asm__("re_Stub_4125a0");
-extern char port_sym_4125b0[] __asm__("re_Stub_4125b0");
-extern char port_sym_4125c0[] __asm__("re_Stub_4125c0");
-extern char port_sym_4125d0[] __asm__("re_Stub_4125d0");
-extern char port_sym_4125e0[] __asm__("re_Stub_4125e0");
-extern char port_sym_4125f0[] __asm__("re_Nop_4125f0");
-extern char port_sym_412600[] __asm__("re_Stub_412600");
-extern char port_sym_412610[] __asm__("re_Stub_412610");
-extern char port_sym_412620[] __asm__("re_Stub_412620");
-extern char port_sym_412630[] __asm__("re_Stub_412630");
-extern char port_sym_412640[] __asm__("re_Stub_412640");
-extern char port_sym_412650[] __asm__("re_Stub_412650");
-extern char port_sym_412660[] __asm__("re_Stub_412660");
-extern char port_sym_412670[] __asm__("re_Stub_412670");
-extern char port_sym_412680[] __asm__("re_Stub_412680");
-extern char port_sym_412690[] __asm__("re_Music_Request");
-extern char port_sym_412710[] __asm__("re_Music_PauseCd");
-extern char port_sym_412720[] __asm__("re_CdAudio_Open");
-extern char port_sym_412780[] __asm__("re_Music_PlayTrack");
-extern char port_sym_412a40[] __asm__("re_Music_Stop");
-extern char port_sym_412a60[] __asm__("re_Music_PauseCd");
-extern char port_sym_412b10[] __asm__("re_Music_Resume");
-extern char port_sym_412bb0[] __asm__("re_CdAudio_GetMode");
-extern char port_sym_412c60[] __asm__("re_Cd_Play");
-extern char port_sym_412d00[] __asm__("re_Secret_CodeBoot");
-extern char port_sym_412d70[] __asm__("re_Secret_CodeTitle");
-extern char port_sym_412de0[] __asm__("re_Impact_SpawnFlash");
-extern char port_sym_412e50[] __asm__("re_Impact_FlashUpdate");
-extern char port_sym_412f30[] __asm__("re_Impact_SpawnPuff");
-extern char port_sym_412f80[] __asm__("re_Impact_PuffUpdate");
-extern char port_sym_413000[] __asm__("re_FxSpinObj_Spawn");
-extern char port_sym_413060[] __asm__("re_FxSpinObj_Run");
-extern char port_sym_413120[] __asm__("re_Effect_SpawnE");
-extern char port_sym_413180[] __asm__("re_Effect_UpdateE");
-extern char port_sym_413260[] __asm__("re_Effect_SpawnA");
-extern char port_sym_4132d0[] __asm__("re_Effect_UpdateA");
-extern char port_sym_413420[] __asm__("re_Effect_SpawnB");
-extern char port_sym_413490[] __asm__("re_Effect_UpdateB");
-extern char port_sym_4135b0[] __asm__("re_Effect_SpawnC");
-extern char port_sym_413620[] __asm__("re_Effect_UpdateC");
-extern char port_sym_413780[] __asm__("re_Effect_SpawnD");
-extern char port_sym_4137f0[] __asm__("re_StageObj_Anim4137f0");
-extern char port_sym_413950[] __asm__("re_Hud_ClearFlag52b468");
-extern char port_sym_413960[] __asm__("re_Enemy_PlayerHit");
-extern char port_sym_413a10[] __asm__("re_Player_ScoreUpdate");
-extern char port_sym_413d50[] __asm__("re_Player_AddScore");
-extern char port_sym_413d80[] __asm__("re_Hud_PlayerScoreDraw");
-extern char port_sym_413fa0[] __asm__("re_Hud_DrawBarGauge");
-extern char port_sym_414080[] __asm__("re_Hud_DrawPortNumber");
-extern char port_sym_4140c0[] __asm__("re_Result_DrawPlayerFrame");
-extern char port_sym_414160[] __asm__("re_Result_DrawPlayerStats414160");
-extern char port_sym_4142d0[] __asm__("re_Result_ClearPlayer");
-extern char port_sym_414370[] __asm__("re_Result_Update");
-extern char port_sym_414540[] __asm__("re_Hud_PlayerUpdate");
-extern char port_sym_414590[] __asm__("re_Hud_AllUpdate");
-extern char port_sym_4145d0[] __asm__("re_Hud_ClearBonusText");
-extern char port_sym_414600[] __asm__("re_Hud_BonusTextUpdate");
-extern char port_sym_414650[] __asm__("re_Player_AwardBonus");
-extern char port_sym_4146b0[] __asm__("re_Enemy_SpawnWave");
-extern char port_sym_414830[] __asm__("re_Enemy_Spawn");
-extern char port_sym_414b10[] __asm__("re_Enemy_UpdateAll");
-extern char port_sym_414b90[] __asm__("re_StageObj_ReleaseTarget");
-extern char port_sym_414c00[] __asm__("re_Enemy_State414c00");
-extern char port_sym_414cd0[] __asm__("re_Enemy_State414cd0");
-extern char port_sym_414fd0[] __asm__("re_Player_StartHitReaction");
-extern char port_sym_415020[] __asm__("re_Player_ApplyHitPenalty");
-extern char port_sym_415070[] __asm__("re_Enemy_State415070");
-extern char port_sym_4150d0[] __asm__("re_Enemy_DeathFade");
-extern char port_sym_415150[] __asm__("re_Enemy_State415150");
-extern char port_sym_4151d0[] __asm__("re_Enemy_State4151d0");
-extern char port_sym_415230[] __asm__("re_Enemy_State415230");
-extern char port_sym_4152d0[] __asm__("re_Enemy_State4152d0");
-extern char port_sym_415300[] __asm__("re_Enemy_State415300");
-extern char port_sym_415350[] __asm__("re_Actor_StepIfScriptDone");
-extern char port_sym_415370[] __asm__("re_Enemy_State415370");
-extern char port_sym_415390[] __asm__("re_Enemy_State415390");
-extern char port_sym_415400[] __asm__("re_Enemy_State415400");
-extern char port_sym_415460[] __asm__("re_Enemy_State415460");
-extern char port_sym_4154d0[] __asm__("re_Enemy_State4154d0");
-extern char port_sym_415520[] __asm__("re_Enemy_State415520");
-extern char port_sym_415540[] __asm__("re_Enemy_State415540");
-extern char port_sym_415560[] __asm__("re_Enemy_State415560");
-extern char port_sym_415620[] __asm__("re_Enemy_State415620");
-extern char port_sym_4156b0[] __asm__("re_Enemy_State4156b0");
-extern char port_sym_4157a0[] __asm__("re_Enemy_State4157a0");
-extern char port_sym_415840[] __asm__("re_Enemy_Hit415840");
-extern char port_sym_4159a0[] __asm__("re_Enemy_State4159a0");
-extern char port_sym_415aa0[] __asm__("re_Enemy_State415aa0");
-extern char port_sym_415bc0[] __asm__("re_Enemy_State415bc0");
-extern char port_sym_415cd0[] __asm__("re_Enemy_State415cd0");
-extern char port_sym_415d70[] __asm__("re_Enemy_RunState");
-extern char port_sym_415da0[] __asm__("re_Actor_NextScriptStep");
-extern char port_sym_415e30[] __asm__("re_Enemy_SetStateFn");
-extern char port_sym_415e50[] __asm__("re_Actor_CalcHopVelocity");
-extern char port_sym_415ef0[] __asm__("re_Actor_IntegrateHop");
-extern char port_sym_415f50[] __asm__("re_Player_DrawAttached");
-extern char port_sym_416070[] __asm__("re_Enemy_RebaseAttachOffset");
-extern char port_sym_416210[] __asm__("re_Enemy_CheckHitByBlast");
-extern char port_sym_416340[] __asm__("re_Enemy_StartLaunch");
-extern char port_sym_4163f0[] __asm__("re_Enemy_CheckAttachReact");
-extern char port_sym_416530[] __asm__("re_Enemy_StartDebrisFall");
-extern char port_sym_4165b0[] __asm__("re_Enemy_PickClosest");
-extern char port_sym_416680[] __asm__("re_Enemy_AttackPlayers");
-extern char port_sym_416820[] __asm__("re_Player_ActiveId");
-extern char port_sym_416840[] __asm__("re_Player_TakeHit");
-extern char port_sym_4168c0[] __asm__("re_Player_DropAmmo");
-extern char port_sym_4168e0[] __asm__("re_Player_Penalty");
-extern char port_sym_416920[] __asm__("re_Player_TickHitBoth");
-extern char port_sym_416950[] __asm__("re_Player_TickHit");
-extern char port_sym_4169e0[] __asm__("re_Enemy_DetachFromObj");
-extern char port_sym_416a40[] __asm__("re_Pg_Start");
-extern char port_sym_416bb0[] __asm__("re_Pg_Mode_Intro");
-extern char port_sym_416c30[] __asm__("re_Demo_State0");
-extern char port_sym_416d20[] __asm__("re_Demo_State1");
-extern char port_sym_416dc0[] __asm__("re_Clear_StartPhase");
-extern char port_sym_416e10[] __asm__("re_Clear_TickPhase");
-extern char port_sym_416e80[] __asm__("re_Clear_SetupBonus");
-extern char port_sym_416f90[] __asm__("re_Clear_DrawPhase");
-extern char port_sym_417150[] __asm__("re_Clear_TickBonus");
-extern char port_sym_4171d0[] __asm__("re_Clear_DrawResult");
-extern char port_sym_4172b0[] __asm__("re_Hud_DrawStageSprites");
-extern char port_sym_417380[] __asm__("re_Obj_InitScaledDrift");
-extern char port_sym_4173a0[] __asm__("re_Obj_StateScaledDrift");
-extern char port_sym_417420[] __asm__("re_Intro_BeginTrack");
-extern char port_sym_417440[] __asm__("re_Intro_RunOps");
-extern char port_sym_417570[] __asm__("re_Intro_SelectTrack");
-extern char port_sym_417590[] __asm__("re_Enemy_SelectSceneList");
-extern char port_sym_4175c0[] __asm__("re_Enemy_BeginScene");
-extern char port_sym_4175f0[] __asm__("re_Enemy_LoadScene");
-extern char port_sym_417820[] __asm__("re_Enemy_NextSceneEntry");
-extern char port_sym_417870[] __asm__("re_Enemy_FindNextEntry");
-extern char port_sym_4178c0[] __asm__("re_Enemy_SceneTick");
-extern char port_sym_417a20[] __asm__("re_Pg_StageSetup2");
-extern char port_sym_417a50[] __asm__("re_Pg_SpawnTargets");
-extern char port_sym_417d70[] __asm__("re_Pg_CheckAllDone");
-extern char port_sym_417db0[] __asm__("re_Arc_RankInit");
-extern char port_sym_417f50[] __asm__("re_Arc_RankTick");
-extern char port_sym_4181d0[] __asm__("re_NameEntry_Update");
-extern char port_sym_4183a0[] __asm__("re_NameEntry_HitTile");
-extern char port_sym_4183d0[] __asm__("re_NameEntry_DrawCursor");
-extern char port_sym_418430[] __asm__("re_NameEntry_DrawNextSlot");
-extern char port_sym_4184b0[] __asm__("re_NameEntry_HandleInput");
-extern char port_sym_4185d0[] __asm__("re_NameEntry_AppendChar");
-extern char port_sym_418610[] __asm__("re_NameEntry_DrawLetters");
-extern char port_sym_4186b0[] __asm__("re_NameEntry_Init");
-extern char port_sym_418800[] __asm__("re_NameEntry_SetRankFlag");
-extern char port_sym_418830[] __asm__("re_HiScore_InsertSorted");
-extern char port_sym_4188a0[] __asm__("re_Score_InsertEntry");
-extern char port_sym_418a10[] __asm__("re_Gfx_InitScreen");
-extern char port_sym_418ac0[] __asm__("re_Game_SetFrameEndHook");
-extern char port_sym_418ad0[] __asm__("re_Game_FrameEndHook");
-extern char port_sym_418af0[] __asm__("re_Mem_CopyStruct");
-extern char port_sym_418b10[] __asm__("re_Mem_CopyBlock");
-extern char port_sym_418b30[] __asm__("re_Stub_418b30");
-extern char port_sym_418b40[] __asm__("re_Flag470e68_Set");
-extern char port_sym_418b50[] __asm__("re_Flag470e68_Clear");
-extern char port_sym_418b60[] __asm__("re_Camera_ScrollBegin");
-extern char port_sym_418c30[] __asm__("re_Cam_StepLinear");
-extern char port_sym_418cb0[] __asm__("re_Cam_BeginOrbit");
-extern char port_sym_418d40[] __asm__("re_Cam_StepOrbit");
-extern char port_sym_418dc0[] __asm__("re_StageObj_StepTrackW");
-extern char port_sym_418dd0[] __asm__("re_StageObj_StartTrackA");
-extern char port_sym_418e00[] __asm__("re_StageObj_StartTrackB");
-extern char port_sym_418e30[] __asm__("re_Obj_FollowerTick");
-extern char port_sym_418e40[] __asm__("re_Obj_FollowerInit");
-extern char port_sym_418e60[] __asm__("re_StageObj_FallState");
-extern char port_sym_419070[] __asm__("re_StageObj_FallStart");
-extern char port_sym_4190a0[] __asm__("re_Obj_CopyParentTick");
-extern char port_sym_419130[] __asm__("re_Obj_CopyParentInit");
-extern char port_sym_419170[] __asm__("re_StageObj_AimYawAtCamera");
-extern char port_sym_4191d0[] __asm__("re_Prj_InitFlyToScreen");
-extern char port_sym_419330[] __asm__("re_Prj_TaskFlyToScreen");
-extern char port_sym_419400[] __asm__("re_Prj_StepFlyToScreen");
-extern char port_sym_4194e0[] __asm__("re_Prj_InitThrown");
-extern char port_sym_419700[] __asm__("re_Prj_TaskThrown");
-extern char port_sym_419800[] __asm__("re_Prj_StepThrown");
-extern char port_sym_419930[] __asm__("re_Prj_BuildMatrixThrown");
-extern char port_sym_419a40[] __asm__("re_Prj_Draw");
-extern char port_sym_419a70[] __asm__("re_Scene_AllocHitEvent");
-extern char port_sym_419a90[] __asm__("re_Prj_KillThrown");
-extern char port_sym_419ae0[] __asm__("re_Prj_KillAllThrown");
-extern char port_sym_419b20[] __asm__("re_Prj_ShotTestEvent");
-extern char port_sym_419c10[] __asm__("re_Prj_PickSpawnSlot");
-extern char port_sym_419c80[] __asm__("re_Prj_ScreenToWorld");
-extern char port_sym_419d80[] __asm__("re_Math_Lerp3");
-extern char port_sym_419dc0[] __asm__("re_Prj_BuildMatrix");
-extern char port_sym_419e40[] __asm__("re_Prj_Draw2");
-extern char port_sym_419e70[] __asm__("re_Prj_Alloc");
-extern char port_sym_419ec0[] __asm__("re_Shot_CopyOwnerPos");
-extern char port_sym_419f50[] __asm__("re_Prj_SpawnFromPlayer");
-extern char port_sym_419fd0[] __asm__("re_Prj_SpawnThrown");
-extern char port_sym_41a020[] __asm__("re_Prj_SpawnThrownDefault");
-extern char port_sym_41a0b0[] __asm__("re_Shot_InitMotion");
-extern char port_sym_41a150[] __asm__("re_Prj_TaskBounce");
-extern char port_sym_41a1f0[] __asm__("re_Shot_IntegrateMotion");
-extern char port_sym_41a260[] __asm__("re_Enemy_LaunchDebris");
-extern char port_sym_41a330[] __asm__("re_Mode_InitOverlay");
-extern char port_sym_41a3d0[] __asm__("re_Mode_ExitOverlay");
-extern char port_sym_41a400[] __asm__("re_Asset_Init");
-extern char port_sym_41a490[] __asm__("re_Asset_LoadFile");
-extern char port_sym_41a540[] __asm__("re_Gfs_PollStatus");
-extern char port_sym_41a5a0[] __asm__("re_Asset_RememberHandle");
-extern char port_sym_41a5d0[] __asm__("re_Stub_41a5d0");
-extern char port_sym_41a5e0[] __asm__("re_Asset_LoadMot");
-extern char port_sym_41a610[] __asm__("re_Asset_LoadModelPack");
-extern char port_sym_41a650[] __asm__("re_Asset_LoadTexPack");
-extern char port_sym_41a660[] __asm__("re_Asset_LoadCamMov");
-extern char port_sym_41a690[] __asm__("re_Asset_LoadSoundSet");
-extern char port_sym_41a6a0[] __asm__("re_Stub_41a6a0");
-extern char port_sym_41a6c0[] __asm__("re_Stub_41a6c0");
-extern char port_sym_41a6d0[] __asm__("re_Asset_LoadScene");
-extern char port_sym_41a700[] __asm__("re_Stub_41a700");
-extern char port_sym_41a710[] __asm__("re_Stub_41a710");
-extern char port_sym_41a720[] __asm__("re_Stub_41a720");
-extern char port_sym_41a730[] __asm__("re_Stub_41a730");
-extern char port_sym_41a740[] __asm__("re_Stub_41a740");
-extern char port_sym_41a750[] __asm__("re_Asset_LoadCommon");
-extern char port_sym_41a790[] __asm__("re_Asset_LoadWithRemember");
-extern char port_sym_41a7b0[] __asm__("re_Stub_41a7b0");
-extern char port_sym_41a7c0[] __asm__("re_Asset_QueuePush");
-extern char port_sym_41a830[] __asm__("re_Asset_QueuePump");
-extern char port_sym_41a8d0[] __asm__("re_StageObj_SelectScript");
-extern char port_sym_41a8f0[] __asm__("re_Stage_SetBgTable");
-extern char port_sym_41a910[] __asm__("re_StageObj_SpawnBatch");
-extern char port_sym_41a9d0[] __asm__("re_StageObj_Spawn");
-extern char port_sym_41aae0[] __asm__("re_StageObj_InitPartModels");
-extern char port_sym_41ab40[] __asm__("re_StageObj_InitPartOffsets");
-extern char port_sym_41aba0[] __asm__("re_StageObj_ApplyPartOffsets");
-extern char port_sym_41ac60[] __asm__("re_StageObj_InitRotTracks");
-extern char port_sym_41ace0[] __asm__("re_StageObj_CountTrackLists");
-extern char port_sym_41ad60[] __asm__("re_StageObj_RunAll");
-extern char port_sym_41ae40[] __asm__("re_StageObj_DrawPartsAll");
-extern char port_sym_41aec0[] __asm__("re_StageObj_Draw");
-extern char port_sym_41af70[] __asm__("re_StageObj_SelectTarget");
-extern char port_sym_41b030[] __asm__("re_StageObj_UpdateFacingFlag");
-extern char port_sym_41b0e0[] __asm__("re_Obj_SetPartVel41b0e0");
-extern char port_sym_41b160[] __asm__("re_Obj_PartsFall41b160");
-extern char port_sym_41b2a0[] __asm__("re_Obj_SetModeByte41b2a0");
-extern char port_sym_41b2b0[] __asm__("re_Obj_Run41b2b0");
-extern char port_sym_41b340[] __asm__("re_StageObj_UpdateAll");
-extern char port_sym_41b3b0[] __asm__("re_StageObj_ChildPos");
-extern char port_sym_41b450[] __asm__("re_Obj_DrawOnly");
-extern char port_sym_41b460[] __asm__("re_StageObj_FindEnemyInSpheres");
-extern char port_sym_41b590[] __asm__("re_StageObj_CheckTaskZone");
-extern char port_sym_41b640[] __asm__("re_StageObj_DistCheck");
-extern char port_sym_41b6c0[] __asm__("re_StageObj_PickShooter");
-extern char port_sym_41b770[] __asm__("re_Obj_Test41b770");
-extern char port_sym_41b7a0[] __asm__("re_Obj_Test41b7a0");
-extern char port_sym_41b7d0[] __asm__("re_StageObj_TestPort");
-extern char port_sym_41b840[] __asm__("re_StageObj_HitBoxTest");
-extern char port_sym_41b9e0[] __asm__("re_StageObj_DrawWithShadow");
-extern char port_sym_41ba70[] __asm__("re_StageObj_DrawWithShadow2");
-extern char port_sym_41bab0[] __asm__("re_StageObj_DrawParts");
-extern char port_sym_41bb90[] __asm__("re_StageObj_DrawPart");
-extern char port_sym_41bc40[] __asm__("re_Obj_Draw41bc40");
-extern char port_sym_41bcb0[] __asm__("re_StageObj_DrawShadow");
-extern char port_sym_41bd40[] __asm__("re_StageObj_DrawShadowScaled");
-extern char port_sym_41be70[] __asm__("re_StageObj_HitSphereTest");
-extern char port_sym_41bf80[] __asm__("re_StageObj_SphereHit");
-extern char port_sym_41bfa0[] __asm__("re_Obj_Trigger41bfa0");
-extern char port_sym_41bfd0[] __asm__("re_Stage_CopySeed");
-extern char port_sym_41bfe0[] __asm__("re_Task_RunPhase10");
-extern char port_sym_41c010[] __asm__("re_Task_RunPhase20");
-extern char port_sym_41c070[] __asm__("re_Obj_Init41c070");
-extern char port_sym_41c2a0[] __asm__("re_Obj_State41c2a0");
-extern char port_sym_41c2f0[] __asm__("re_StageObj_StepFlight");
-extern char port_sym_41c410[] __asm__("re_StageObj_TypeFixups");
-extern char port_sym_41c670[] __asm__("re_StageObj_SwingPair");
-extern char port_sym_41c6d0[] __asm__("re_StageObj_SwingQuad");
-extern char port_sym_41c750[] __asm__("re_StageObj_InitTrackBytes");
-extern char port_sym_41c7a0[] __asm__("re_Obj_PartsBreak41c7a0");
-extern char port_sym_41cae0[] __asm__("re_Obj_SpringTilt41cae0");
-extern char port_sym_41cc30[] __asm__("re_Obj_Trigger41cc30");
-extern char port_sym_41cc80[] __asm__("re_Scr_LoadVec41cc80");
-extern char port_sym_41ccb0[] __asm__("re_Scr_SetPos41ccb0");
-extern char port_sym_41ccf0[] __asm__("re_Scr_SetVelY41ccf0");
-extern char port_sym_41cd10[] __asm__("re_Scr_SetVelY41cd10");
-extern char port_sym_41cd30[] __asm__("re_Scr_Move41cd30");
-extern char port_sym_41ce30[] __asm__("re_Scr_CopyVec41ce30");
-extern char port_sym_41ce60[] __asm__("re_Scr_Turn41ce60");
-extern char port_sym_41cf50[] __asm__("re_Scr_MoveFollow41cf50");
-extern char port_sym_41d050[] __asm__("re_StageScr_PerpVelocity");
-extern char port_sym_41d140[] __asm__("re_StageScr_Wait");
-extern char port_sym_41d180[] __asm__("re_StageScr_MoveUntilDist");
-extern char port_sym_41d200[] __asm__("re_StageScr_WaitUntilTimer");
-extern char port_sym_41d250[] __asm__("re_StageScr_SetCallback");
-extern char port_sym_41d280[] __asm__("re_StageScr_StopMotion");
-extern char port_sym_41d2c0[] __asm__("re_StageScr_WaitUntilTimerC0");
-extern char port_sym_41d310[] __asm__("re_StageObj_ClearActive");
-extern char port_sym_41d320[] __asm__("re_StageScr_Cue");
-extern char port_sym_41d350[] __asm__("re_StageScr_MoveToTrack");
-extern char port_sym_41d3f0[] __asm__("re_TrackCmd_SetHeadingVec");
-extern char port_sym_41d430[] __asm__("re_StageScr_SetVel");
-extern char port_sym_41d470[] __asm__("re_TrackCmd_SetField18");
-extern char port_sym_41d490[] __asm__("re_TrackCmd_SetAccel");
-extern char port_sym_41d4d0[] __asm__("re_TrackCmd_SetVelocity");
-extern char port_sym_41d510[] __asm__("re_TrackCmd_SetAngVel");
-extern char port_sym_41d560[] __asm__("re_StageObj_SnapToTrackPoint");
-extern char port_sym_41d5a0[] __asm__("re_StageObj_StepAlongTrack");
-extern char port_sym_41d6e0[] __asm__("re_StageObj_DrawAll");
-extern char port_sym_41d780[] __asm__("re_StageObj_DrawSplit");
-extern char port_sym_41d870[] __asm__("re_StageObj_DrawWithParts");
-extern char port_sym_41d990[] __asm__("re_StageObj_BreakApart");
-extern char port_sym_41dcf0[] __asm__("re_StageObj_BurstRun");
-extern char port_sym_41df10[] __asm__("re_Arc_EndInit");
-extern char port_sym_41dfe0[] __asm__("re_Arc_End");
-extern char port_sym_41e090[] __asm__("re_Camera_SaveAnchorAngles");
-extern char port_sym_41e0c0[] __asm__("re_Enemy_SpawnAt");
-extern char port_sym_41e120[] __asm__("re_PgStg_BuildList");
-extern char port_sym_41e230[] __asm__("re_Net_SyncWord");
-extern char port_sym_41e2f0[] __asm__("re_Net_SyncKind2");
-extern char port_sym_41e410[] __asm__("re_Net_SyncKind3");
-extern char port_sym_41e6f0[] __asm__("re_Net_SyncKind4");
-extern char port_sym_41e750[] __asm__("re_Net_SyncKind5");
-extern char port_sym_41e840[] __asm__("re_Obj_Init41e840");
-extern char port_sym_41e870[] __asm__("re_Obj_State41e870");
-extern char port_sym_41e950[] __asm__("re_Obj_Init41e950");
-extern char port_sym_41e9c0[] __asm__("re_Obj_State41e9c0");
-extern char port_sym_41ebf0[] __asm__("re_Obj_State41ebf0");
-extern char port_sym_41ece0[] __asm__("re_Obj_State41ece0");
-extern char port_sym_41ed70[] __asm__("re_Obj_Init41ed70");
-extern char port_sym_41edc0[] __asm__("re_Obj_State41edc0");
-extern char port_sym_41ef80[] __asm__("re_Obj_State41ef80");
-extern char port_sym_41f090[] __asm__("re_Obj_Init41f090");
-extern char port_sym_41f0c0[] __asm__("re_Obj_Init41f0c0");
-extern char port_sym_41f0f0[] __asm__("re_Obj_State41f0f0");
-extern char port_sym_41f1e0[] __asm__("re_Obj_Init41f1e0");
-extern char port_sym_41f210[] __asm__("re_Obj_State41f210");
-extern char port_sym_41f2d0[] __asm__("re_Obj_State41f2d0");
-extern char port_sym_41f320[] __asm__("re_Obj_Init41f320");
-extern char port_sym_41f370[] __asm__("re_Obj_State41f370");
-extern char port_sym_41f440[] __asm__("re_Obj_Init41f440");
-extern char port_sym_41f490[] __asm__("re_Obj_State41f490");
-extern char port_sym_41f550[] __asm__("re_Obj_Init41f550");
-extern char port_sym_41f5a0[] __asm__("re_Obj_State41f5a0");
-extern char port_sym_41f640[] __asm__("re_StageObj_Init41f640");
-extern char port_sym_41f690[] __asm__("re_StageObj_State41f690");
-extern char port_sym_41f730[] __asm__("re_StageObj_Init41f730");
-extern char port_sym_41f760[] __asm__("re_Obj_Init41f760");
-extern char port_sym_41f7d0[] __asm__("re_StageObj_State41f7d0");
-extern char port_sym_41f9c0[] __asm__("re_Obj_Init41f9c0");
-extern char port_sym_41fa20[] __asm__("re_StageObj_State41fa20");
-extern char port_sym_41fba0[] __asm__("re_Obj_Gate41fba0");
-extern char port_sym_41fc90[] __asm__("re_Obj_Gate41fc90");
-extern char port_sym_41fd60[] __asm__("re_StageObj_DoorSeqA");
-extern char port_sym_41fe60[] __asm__("re_Obj_Gate41fe60");
-extern char port_sym_41ff80[] __asm__("re_StageObj_DoorSeqB");
-extern char port_sym_420050[] __asm__("re_StageObj_DoorSeqC");
-extern char port_sym_420170[] __asm__("re_Obj_Gate420170");
-extern char port_sym_420260[] __asm__("re_StageObj_DoorSeqD");
-extern char port_sym_4203b0[] __asm__("re_Obj_Gate4203b0");
-extern char port_sym_4204b0[] __asm__("re_Obj_Gate4204b0");
-extern char port_sym_420600[] __asm__("re_Obj_Gate420600");
-extern char port_sym_4206d0[] __asm__("re_StageObj_DoorSeqE");
-extern char port_sym_4207f0[] __asm__("re_Obj_Gate4207f0");
-extern char port_sym_420910[] __asm__("re_Obj_Gate420910");
-extern char port_sym_420a30[] __asm__("re_Obj_Gate420a30");
-extern char port_sym_420b20[] __asm__("re_Obj_SwingTimed_A");
-extern char port_sym_420bf0[] __asm__("re_Obj_SwingTimed_B");
-extern char port_sym_420c90[] __asm__("re_Obj_Gate420c90");
-extern char port_sym_420d60[] __asm__("re_Obj_DrawRotated");
-extern char port_sym_420df0[] __asm__("re_Obj_Init420df0");
-extern char port_sym_420e00[] __asm__("re_Obj_Tick420e00");
-extern char port_sym_420e10[] __asm__("re_Obj_SlideTimed");
-extern char port_sym_420eb0[] __asm__("re_Obj_InitBody420eb0");
-extern char port_sym_420ee0[] __asm__("re_Obj_KickBody");
-extern char port_sym_421040[] __asm__("re_Obj_InitBody421040");
-extern char port_sym_421070[] __asm__("re_Obj_KickBodyTick");
-extern char port_sym_4211e0[] __asm__("re_Obj_Gate_A");
-extern char port_sym_421330[] __asm__("re_Obj_Gate_B");
-extern char port_sym_421490[] __asm__("re_Obj_Gate_C");
-extern char port_sym_4215d0[] __asm__("re_Obj_State4215d0");
-extern char port_sym_421710[] __asm__("re_Obj_Scroll_421710");
-extern char port_sym_4217e0[] __asm__("re_Obj_Scroll_4217e0");
-extern char port_sym_4218c0[] __asm__("re_Obj_Scroll_4218c0");
-extern char port_sym_421a10[] __asm__("re_Obj_ClampPos_A");
-extern char port_sym_421b40[] __asm__("re_Obj_ClampPos_B");
-extern char port_sym_421c70[] __asm__("re_Obj_MultiPart_Update");
-extern char port_sym_421f70[] __asm__("re_Obj_Init421f70");
-extern char port_sym_422030[] __asm__("re_Obj_Init422030");
-extern char port_sym_4220d0[] __asm__("re_Obj_Init4220d0");
-extern char port_sym_422130[] __asm__("re_Obj_Debris_Update");
-extern char port_sym_4221f0[] __asm__("re_Obj_Debris_Init");
-extern char port_sym_422250[] __asm__("re_Obj_Spin_Init");
-extern char port_sym_4222b0[] __asm__("re_Obj_Spin_Update");
-extern char port_sym_422430[] __asm__("re_StageObj_LaunchInit");
-extern char port_sym_422590[] __asm__("re_StageObj_LaunchRun");
-extern char port_sym_422660[] __asm__("re_StageObj_LaunchClamp");
-extern char port_sym_422740[] __asm__("re_Obj_GateInit");
-extern char port_sym_422770[] __asm__("re_Obj_GateTick");
-extern char port_sym_4228e0[] __asm__("re_Obj_SpinTick");
-extern char port_sym_422980[] __asm__("re_Obj_InitDrawFlagsByVariant");
-extern char port_sym_4229b0[] __asm__("re_Obj_Launch_Update");
-extern char port_sym_422aa0[] __asm__("re_Obj_Fall_Update");
-extern char port_sym_422bc0[] __asm__("re_StageObj_BurstFall");
-extern char port_sym_422d90[] __asm__("re_Obj_Init422d90");
-extern char port_sym_422e90[] __asm__("re_Obj_State422e90");
-extern char port_sym_422ef0[] __asm__("re_Actor_StepTumble");
-extern char port_sym_4231c0[] __asm__("re_Scr_ClearMotionBits");
-extern char port_sym_423200[] __asm__("re_Scr_AddScrollKick");
-extern char port_sym_423260[] __asm__("re_Obj_StageTimedEvent");
-extern char port_sym_423340[] __asm__("re_Obj_PlaneHit");
-extern char port_sym_423410[] __asm__("re_Scr_SetFace");
-extern char port_sym_423450[] __asm__("re_Scr_SetPos");
-extern char port_sym_423490[] __asm__("re_Scr_SetOfs");
-extern char port_sym_4234d0[] __asm__("re_TrackCmd2_SetAccel");
-extern char port_sym_423510[] __asm__("re_Scr_Set368");
-extern char port_sym_423530[] __asm__("re_TrackCmd2_SetAngRateX");
-extern char port_sym_423550[] __asm__("re_Scr_Set278");
-extern char port_sym_423570[] __asm__("re_Scr_Set36c");
-extern char port_sym_423590[] __asm__("re_Scr_Set2f4");
-extern char port_sym_4235b0[] __asm__("re_Scr_Set27c");
-extern char port_sym_4235d0[] __asm__("re_Scr_Set36a");
-extern char port_sym_4235f0[] __asm__("re_Scr_Set2f2");
-extern char port_sym_423610[] __asm__("re_TrackCmd2_SetHeading");
-extern char port_sym_423630[] __asm__("re_Scr_SetU2c");
-extern char port_sym_423650[] __asm__("re_Scr_SetOfsZ");
-extern char port_sym_423670[] __asm__("re_Scr_WaitFrames");
-extern char port_sym_4236b0[] __asm__("re_Scr_WaitUntil");
-extern char port_sym_4236f0[] __asm__("re_Scr_SetStateFn");
-extern char port_sym_423710[] __asm__("re_Scr_ClearMotion");
-extern char port_sym_423780[] __asm__("re_Scr_WaitUntilLatch");
-extern char port_sym_4237c0[] __asm__("re_Scr_ClearBit7");
-extern char port_sym_4237d0[] __asm__("re_Scr_PlaySound");
-extern char port_sym_4237f0[] __asm__("re_TrackCmd2_Stop");
-extern char port_sym_423870[] __asm__("re_Arc_MenuInit");
-extern char port_sym_4238e0[] __asm__("re_Arc_Menu");
-extern char port_sym_4239e0[] __asm__("re_Continue_Wait");
-extern char port_sym_423a90[] __asm__("re_Continue_Leave");
-extern char port_sym_423b20[] __asm__("re_Continue_Draw");
-extern char port_sym_423b60[] __asm__("re_Continue_DrawModels");
-extern char port_sym_423c10[] __asm__("re_Continue_DrawHud");
-extern char port_sym_423df0[] __asm__("re_Hud_DrawLabel");
-extern char port_sym_423e40[] __asm__("re_Hud_DrawSpriteRect");
-extern char port_sym_423f00[] __asm__("re_Continue_PortInput");
-extern char port_sym_424010[] __asm__("re_Continue_CheckCancel");
-extern char port_sym_424040[] __asm__("re_Obj_RunStateFn");
-extern char port_sym_424070[] __asm__("re_Cutscene_LoadStep");
-extern char port_sym_424100[] __asm__("re_Cutscene_Tick");
-extern char port_sym_424140[] __asm__("re_Cutscene_Offset");
-extern char port_sym_424190[] __asm__("re_Stage_BuildActorTable");
-extern char port_sym_424380[] __asm__("re_Cutscene_StepTick");
-extern char port_sym_4243c0[] __asm__("re_StageObj_RunAllSimple");
-extern char port_sym_424450[] __asm__("re_Table_Flip");
-extern char port_sym_424470[] __asm__("re_Obj_InitRigid424470");
-extern char port_sym_4244c0[] __asm__("re_Obj_RunScriptAndPost");
-extern char port_sym_4244e0[] __asm__("re_StageObj_EmitSparks");
-extern char port_sym_424560[] __asm__("re_StageObj_SparkShower");
-extern char port_sym_424750[] __asm__("re_Arc_NameEntrySetup");
-extern char port_sym_4247b0[] __asm__("re_Arc_NameEntryTick");
-extern char port_sym_4248b0[] __asm__("re_Hud_DrawSpriteCentered");
-extern char port_sym_424980[] __asm__("re_Arc_Init");
-extern char port_sym_424a20[] __asm__("re_Arc_StageSetup");
-extern char port_sym_424ab0[] __asm__("re_Arc_PlayInit");
-extern char port_sym_424b10[] __asm__("re_Arc_Play");
-extern char port_sym_424bc0[] __asm__("re_Arc_PlayerTick");
-extern char port_sym_424c40[] __asm__("re_Arc_EndCard");
-extern char port_sym_424cb0[] __asm__("re_Arc_ContinueInit");
-extern char port_sym_424d00[] __asm__("re_Arc_Continue");
-extern char port_sym_424d80[] __asm__("re_Arc_GameOverInit");
-extern char port_sym_424df0[] __asm__("re_Arc_GameOver");
-extern char port_sym_424e20[] __asm__("re_Arc_Exit");
-extern char port_sym_424e60[] __asm__("re_Arc_State20");
-extern char port_sym_424ea0[] __asm__("re_Arc_CommonTick");
-extern char port_sym_424f70[] __asm__("re_Arc_BgLoadInit");
-extern char port_sym_424fb0[] __asm__("re_Arc_BgLoad");
-extern char port_sym_425000[] __asm__("re_Arc_ResultsInit");
-extern char port_sym_4250c0[] __asm__("re_Arc_ContinueSkipCheck");
-extern char port_sym_425100[] __asm__("re_Arc_Results");
-extern char port_sym_425240[] __asm__("re_Mode_Arcade");
-extern char port_sym_425270[] __asm__("re_Arc_PlayersInit");
-extern char port_sym_4252e0[] __asm__("re_Arc_StageCtxReset");
-extern char port_sym_425350[] __asm__("re_Arc_PlayersResetAll");
-extern char port_sym_425390[] __asm__("re_Arc_PlayerReset");
-extern char port_sym_4253d0[] __asm__("re_Arc_StageSetPlayerMode");
-extern char port_sym_425400[] __asm__("re_Arc_PlayerContinue");
-extern char port_sym_425450[] __asm__("re_Arc_StageResetFlags");
-extern char port_sym_4254b0[] __asm__("re_Arc_PlayersRevive");
-extern char port_sym_4254d0[] __asm__("re_Arc_PlayerRevive");
-extern char port_sym_425520[] __asm__("re_Player_PauseToggle");
-extern char port_sym_425610[] __asm__("re_Arc_MenuCheckAll");
-extern char port_sym_425640[] __asm__("re_Mode_GunLockToggle");
-extern char port_sym_425670[] __asm__("re_Arc_ContinueCheckAll");
-extern char port_sym_4256a0[] __asm__("re_Player_JoinOnStart");
-extern char port_sym_425750[] __asm__("re_Player_ContinueOnStart");
-extern char port_sym_425810[] __asm__("re_Player_EnterContinue");
-extern char port_sym_425890[] __asm__("re_Arc_TimeoutCheckAll");
-extern char port_sym_4258b0[] __asm__("re_Arc_ResumeCheckAll");
-extern char port_sym_4258e0[] __asm__("re_Continue_Tick");
-extern char port_sym_425a10[] __asm__("re_Arc_CountdownBeep");
-extern char port_sym_425a80[] __asm__("re_Hud_StateEightStep");
-extern char port_sym_425ae0[] __asm__("re_Arc_PostDeathTimer");
-extern char port_sym_425b10[] __asm__("re_Arc_PickBossTarget");
-extern char port_sym_425c50[] __asm__("re_Arc_Possess");
-extern char port_sym_425cc0[] __asm__("re_Sys_InitPhase1");
-extern char port_sym_425d10[] __asm__("re_Stage_QueueLoadsA");
-extern char port_sym_425d60[] __asm__("re_Sys_InitPhase5");
-extern char port_sym_425db0[] __asm__("re_Stage_QueueLoadsB");
-extern char port_sym_425e00[] __asm__("re_Stage_LoadPrep07");
-extern char port_sym_425e50[] __asm__("re_Stage_QueueLoadsC");
-extern char port_sym_425ea0[] __asm__("re_Stage_LoadPrepRun02");
-extern char port_sym_425f00[] __asm__("re_Stage_LoadPrepRun08");
-extern char port_sym_425f60[] __asm__("re_Stage_LoadPrepRun0C");
-extern char port_sym_425fc0[] __asm__("re_Stage_LoadPrep0F");
-extern char port_sym_426040[] __asm__("re_Stage_LoadPrep10");
-extern char port_sym_4260b0[] __asm__("re_Stub_4260b0");
-extern char port_sym_4260c0[] __asm__("re_Boss_InitHealthGauge");
-extern char port_sym_426100[] __asm__("re_Boss_UpdateGaugeTier");
-extern char port_sym_426180[] __asm__("re_Boss_StateTimeline");
-extern char port_sym_4262a0[] __asm__("re_Boss_GaugeStepState");
-extern char port_sym_426370[] __asm__("re_Boss_InitKnockVelocity");
-extern char port_sym_4263e0[] __asm__("re_Boss_KnockbackState");
-extern char port_sym_426480[] __asm__("re_Boss_StateAnimEvents");
-extern char port_sym_426500[] __asm__("re_Boss_StateEnterD8");
-extern char port_sym_426530[] __asm__("re_Boss_StateGaugeHit");
-extern char port_sym_4265f0[] __asm__("re_Task_InitPools");
-extern char port_sym_426680[] __asm__("re_EvNode_Pop");
-extern char port_sym_4266c0[] __asm__("re_EvNode_Push");
-extern char port_sym_426700[] __asm__("re_EvList_Append");
-extern char port_sym_426730[] __asm__("re_EvNode_SplitAfter");
-extern char port_sym_426770[] __asm__("re_Event_Alloc");
-extern char port_sym_426890[] __asm__("re_Task_Free");
-extern char port_sym_426960[] __asm__("re_EvList_Compact");
-extern char port_sym_426a50[] __asm__("re_Input_PollDevices");
-extern char port_sym_426a90[] __asm__("re_Stub_426a90");
-extern char port_sym_426aa0[] __asm__("re_Stub_426aa0");
-extern char port_sym_426ab0[] __asm__("re_Stub_426ab0");
-extern char port_sym_426ac0[] __asm__("re_Stub_426ac0");
-extern char port_sym_426ad0[] __asm__("re_Stub_426ad0");
-extern char port_sym_426ae0[] __asm__("re_Stub_426ae0");
-extern char port_sym_426af0[] __asm__("re_Stub_426af0");
-extern char port_sym_426b00[] __asm__("re_Stub_426b00");
-extern char port_sym_426b10[] __asm__("re_Stub_426b10");
-extern char port_sym_426b20[] __asm__("re_Stub_426b20");
-extern char port_sym_426b30[] __asm__("re_Stub_426b30");
-extern char port_sym_426b40[] __asm__("re_Stub_426b40");
-extern char port_sym_426b50[] __asm__("re_Stub_426b50");
-extern char port_sym_426b60[] __asm__("re_Stub_426b60");
-extern char port_sym_426b70[] __asm__("re_Stub_426b70");
-extern char port_sym_426b80[] __asm__("re_Stub_ReturnOne");
-extern char port_sym_426b90[] __asm__("re_File_OpenBin");
-extern char port_sym_426c40[] __asm__("re_File_ReadRequests");
-extern char port_sym_426cc0[] __asm__("re_Saturn_GfsStatusStub");
-extern char port_sym_426cd0[] __asm__("re_Arc_CourseIntro");
-extern char port_sym_426e10[] __asm__("re_Arc_CourseIntroWait");
-extern char port_sym_426e50[] __asm__("re_Enemy_BuildMatrix");
-extern char port_sym_426f40[] __asm__("re_Enemy_Project");
-extern char port_sym_427040[] __asm__("re_Enemy_AimAtCamera");
-extern char port_sym_4270e0[] __asm__("re_Pg_EnterModeA");
-extern char port_sym_427180[] __asm__("re_Pg_ModeTickA");
-extern char port_sym_4271f0[] __asm__("re_Pg_EnterModeB");
-extern char port_sym_4272d0[] __asm__("re_Pg_SetView");
-extern char port_sym_427370[] __asm__("re_Pg_DrawCountdown");
-extern char port_sym_4273e0[] __asm__("re_StageObj_DrawPartsRot");
-extern char port_sym_4274e0[] __asm__("re_Obj_Init4274e0");
-extern char port_sym_427500[] __asm__("re_Obj_Tick427500");
-extern char port_sym_427590[] __asm__("re_Obj_Init427590");
-extern char port_sym_4275b0[] __asm__("re_Obj_Init4275b0");
-extern char port_sym_4275d0[] __asm__("re_StageObj_ZDriftInit");
-extern char port_sym_4275f0[] __asm__("re_StageObj_ZDrift19");
-extern char port_sym_427610[] __asm__("re_Obj_Init427610");
-extern char port_sym_427630[] __asm__("re_Obj_Tick427630");
-extern char port_sym_427670[] __asm__("re_Obj_Init427670");
-extern char port_sym_4276b0[] __asm__("re_Obj_Tick4276b0");
-extern char port_sym_427770[] __asm__("re_StageObj_ZDrift09");
-extern char port_sym_427790[] __asm__("re_StageObj_TimedFlyInit");
-extern char port_sym_427810[] __asm__("re_StageObj_TimedFlyUpdate");
-extern char port_sym_427960[] __asm__("re_Obj_Init427960");
-extern char port_sym_4279a0[] __asm__("re_Obj_Tick4279a0");
-extern char port_sym_427c10[] __asm__("re_Obj_Tick427c10");
-extern char port_sym_427ca0[] __asm__("re_PartsObj_Init");
-extern char port_sym_427d40[] __asm__("re_PartsObj_Tick");
-extern char port_sym_427d90[] __asm__("re_PartsObj_Update");
-extern char port_sym_428130[] __asm__("re_PartsObj_DrawPart");
-extern char port_sym_4281d0[] __asm__("re_PartsObj_Draw");
-extern char port_sym_4283d0[] __asm__("re_PartsObj_CaptureMatrices");
-extern char port_sym_428450[] __asm__("re_PartsObj_Explode");
-extern char port_sym_4285c0[] __asm__("re_PartsObj_SpawnSmoke");
-extern char port_sym_428650[] __asm__("re_Move_NextStep");
-extern char port_sym_4286a0[] __asm__("re_Move_ApplyHeading");
-extern char port_sym_428710[] __asm__("re_Move_StepHeadingPhase");
-extern char port_sym_428760[] __asm__("re_Move_Arc");
-extern char port_sym_428870[] __asm__("re_Move_CheckSpeedStop");
-extern char port_sym_4288b0[] __asm__("re_Move_StartStep");
-extern char port_sym_428970[] __asm__("re_Move_Spawn");
-extern char port_sym_428a00[] __asm__("re_Move_HeadingFade");
-extern char port_sym_428a40[] __asm__("re_Move_Tick");
-extern char port_sym_428a70[] __asm__("re_Move_PassBy");
-extern char port_sym_428ba0[] __asm__("re_Boss_StepParts");
-extern char port_sym_428bf0[] __asm__("re_Move_BeginFade");
-extern char port_sym_428cd0[] __asm__("re_Boss_StepPartAnim");
-extern char port_sym_428ec0[] __asm__("re_StageObj_SetPartSteps");
-extern char port_sym_428f60[] __asm__("re_Move_SlotPhase");
-extern char port_sym_428fd0[] __asm__("re_Move_Phase");
-extern char port_sym_429020[] __asm__("re_Actor_FaceCamera");
-extern char port_sym_429080[] __asm__("re_Anim_StepB");
-extern char port_sym_4290f0[] __asm__("re_StageObj_HitTilt");
-extern char port_sym_429180[] __asm__("re_Camera_Reset");
-extern char port_sym_429220[] __asm__("re_Camera_ResetAll");
-extern char port_sym_429230[] __asm__("re_Camera_RestartRail");
-extern char port_sym_429240[] __asm__("re_Camera_LoadRail");
-extern char port_sym_4292e0[] __asm__("re_Camera_HoldFov");
-extern char port_sym_4292f0[] __asm__("re_Camera_ScriptWait");
-extern char port_sym_429330[] __asm__("re_Camera_ReturnToRail");
-extern char port_sym_4293d0[] __asm__("re_Camera_SelectTargets");
-extern char port_sym_429520[] __asm__("re_Camera_ZoomToTarget");
-extern char port_sym_4295c0[] __asm__("re_Camera_CalcReturnSteps");
-extern char port_sym_429620[] __asm__("re_Camera_AimFromPoint");
-extern char port_sym_4296d0[] __asm__("re_Camera_Update");
-extern char port_sym_429780[] __asm__("port_crt_ret");
-extern char port_sym_429790[] __asm__("re_Camera_UpdateNoRail");
-extern char port_sym_4297e0[] __asm__("re_Camera_Refresh");
-extern char port_sym_429810[] __asm__("re_Camera_Drift");
-extern char port_sym_4298b0[] __asm__("re_SprCache_ClearAll");
-extern char port_sym_429900[] __asm__("re_SprCache_SetCursor");
-extern char port_sym_429930[] __asm__("re_SprCache_Add");
-extern char port_sym_429a00[] __asm__("re_SprCache_Remove");
-extern char port_sym_429a20[] __asm__("re_SprCache_Show");
-extern char port_sym_429ac0[] __asm__("re_SprCache_ClearCell");
-extern char port_sym_429b20[] __asm__("re_SprCache_ClearAll2");
-extern char port_sym_429b70[] __asm__("re_SprCache_ClearLayer");
-extern char port_sym_429bc0[] __asm__("re_Sprite_FlushBuckets");
-extern char port_sym_429c30[] __asm__("re_SprCache_PrintNumber");
-extern char port_sym_429df0[] __asm__("re_SprCache_DrawStringStep");
-extern char port_sym_429e50[] __asm__("re_Stub_429e50");
-extern char port_sym_429e60[] __asm__("re_Pt_LineSide");
-extern char port_sym_429f40[] __asm__("re_Reticle_HitTest");
-extern char port_sym_42a160[] __asm__("re_SceneEvent_Reset");
-extern char port_sym_42a180[] __asm__("re_SceneEvent_SelectList");
-extern char port_sym_42a1a0[] __asm__("re_SceneEvent_SelectListAlt");
-extern char port_sym_42a1d0[] __asm__("re_SceneEvent_HitBox");
-extern char port_sym_42a230[] __asm__("re_SceneEvent_HitSphere");
-extern char port_sym_42a2b0[] __asm__("re_SceneEvent_Fire");
-extern char port_sym_42a2f0[] __asm__("re_SceneEvent_Update");
-extern char port_sym_42a560[] __asm__("re_Mat2x3_Solve");
-extern char port_sym_42a640[] __asm__("re_Decal_Alloc");
-extern char port_sym_42a6f0[] __asm__("re_Decal_Reset");
-extern char port_sym_42a720[] __asm__("re_Decal_Spawn");
-extern char port_sym_42a890[] __asm__("re_R3d_IsOriginVisible");
-extern char port_sym_42a8a0[] __asm__("re_Decal_Free");
-extern char port_sym_42a900[] __asm__("re_Decal_Expire");
-extern char port_sym_42a940[] __asm__("re_Decal_DrawAll");
-extern char port_sym_42a9b0[] __asm__("re_Pg_SetPage");
-extern char port_sym_42a9e0[] __asm__("re_Pg_ResultInit");
-extern char port_sym_42ab20[] __asm__("re_Pg_ResultTick1");
-extern char port_sym_42ab70[] __asm__("re_EndCard_Step1");
-extern char port_sym_42abc0[] __asm__("re_EndCard_Step2");
-extern char port_sym_42ac20[] __asm__("re_EndCard_Step3");
-extern char port_sym_42ac80[] __asm__("re_Pg_ResultTick2");
-extern char port_sym_42acf0[] __asm__("re_Pg_ResultBackdrop");
-extern char port_sym_42ad30[] __asm__("re_Pg_DrawScoreBoxes");
-extern char port_sym_42ae50[] __asm__("re_Pg_DrawMessage");
-extern char port_sym_42ae70[] __asm__("re_Pg_DrawRankBoxes");
-extern char port_sym_42af10[] __asm__("re_Pg_DrawBlinkText");
-extern char port_sym_42af40[] __asm__("re_Enemy_State42af40");
-extern char port_sym_42af70[] __asm__("re_Enemy_State42af70");
-extern char port_sym_42b010[] __asm__("re_Enemy_State42b010");
-extern char port_sym_42b030[] __asm__("re_Enemy_State42b030");
-extern char port_sym_42b050[] __asm__("re_Enemy_State42b050");
-extern char port_sym_42b070[] __asm__("re_Enemy_State42b070");
-extern char port_sym_42b090[] __asm__("re_Enemy_State42b090");
-extern char port_sym_42b0b0[] __asm__("re_Enemy_State42b0b0");
-extern char port_sym_42b0d0[] __asm__("re_Enemy_State42b0d0");
-extern char port_sym_42b1b0[] __asm__("re_Enemy_State42b1b0");
-extern char port_sym_42b290[] __asm__("re_Enemy_State42b290");
-extern char port_sym_42b350[] __asm__("re_Pg_Init");
-extern char port_sym_42b4d0[] __asm__("re_Pk_ModeTick42b4d0");
-extern char port_sym_42b510[] __asm__("re_Pk_ModeSelect");
-extern char port_sym_42b6f0[] __asm__("re_Pk_SlideOutStart");
-extern char port_sym_42b730[] __asm__("re_Pk_SlideOutTick");
-extern char port_sym_42b880[] __asm__("re_Pk_SlideInStart");
-extern char port_sym_42b8c0[] __asm__("re_Pk_SlideInTick");
-extern char port_sym_42ba10[] __asm__("re_Pk_ZoomStart");
-extern char port_sym_42ba40[] __asm__("re_Pk_ZoomTick");
-extern char port_sym_42bc90[] __asm__("re_Pk_DrawBackground");
-extern char port_sym_42bcd0[] __asm__("re_Pk_DrawCenteredText");
-extern char port_sym_42bd80[] __asm__("re_Mode_StageLoad");
-extern char port_sym_42bdf0[] __asm__("re_Mode_StagePlay");
-extern char port_sym_42be00[] __asm__("re_Pk_StageStart");
-extern char port_sym_42bee0[] __asm__("re_Pk_StageTick");
-extern char port_sym_42bfd0[] __asm__("re_Pk_StageEndCheck");
-extern char port_sym_42c0e0[] __asm__("re_Pk_FinishStart");
-extern char port_sym_42c100[] __asm__("re_Pk_FinishTick");
-extern char port_sym_42c110[] __asm__("re_Pk_UpdateFinish");
-extern char port_sym_42c190[] __asm__("re_Pk_UpdateIdle");
-extern char port_sym_42c210[] __asm__("re_Pk_CheckEnd");
-extern char port_sym_42c470[] __asm__("re_Pk_SetDual");
-extern char port_sym_42c480[] __asm__("re_Pk_SetActiveFlag");
-extern char port_sym_42c4a0[] __asm__("re_Hud_DecCounter");
-extern char port_sym_42c4c0[] __asm__("re_Hud_SetCounter3");
-extern char port_sym_42c4d0[] __asm__("re_Pk_DrawHudRect");
-extern char port_sym_42c520[] __asm__("re_Pk_ToggleModeOnPad");
-extern char port_sym_42c5d0[] __asm__("re_Game_ResetFrameState");
-extern char port_sym_42c600[] __asm__("re_Net_LoadDpCtrl");
-extern char port_sym_42c730[] __asm__("re_Net_Unload");
-extern char port_sym_42c860[] __asm__("re_Net_StartLobby");
-extern char port_sym_42cc90[] __asm__("re_Net_SyncInput");
-extern char port_sym_42cdb0[] __asm__("re_Net_CallIfSession");
-extern char port_sym_42cdd0[] __asm__("re_Net_SuspendGfxIfSession");
-extern char port_sym_42cdf0[] __asm__("re_Net_PollDisconnect");
-extern char port_sym_42ce10[] __asm__("re_Pk_NetPollTimeout");
-extern char port_sym_42cef0[] __asm__("re_Net_SendMsg23");
-extern char port_sym_42cf20[] __asm__("re_Net_SendMsg24");
-extern char port_sym_42cf50[] __asm__("re_Net_SendAndWaitAck");
-extern char port_sym_42d020[] __asm__("re_Net_WaitMsg22");
-extern char port_sym_42d0b0[] __asm__("re_Stub_42d0b0");
-extern char port_sym_42d0c0[] __asm__("re_Dlg_NetErrorProc");
-extern char port_sym_42d240[] __asm__("re_Dlg_NetErrorShowA");
-extern char port_sym_42d2c0[] __asm__("re_Dlg_NetErrorShowB");
-extern char port_sym_42d340[] __asm__("re_Net_CheckLobby");
-extern char port_sym_42d370[] __asm__("re_Pk_StageInit");
-extern char port_sym_42d500[] __asm__("re_Pk_StageTick42d500");
-extern char port_sym_42d550[] __asm__("re_Pk_DrawStageMarkers");
-extern char port_sym_42d710[] __asm__("re_Pk_DrawStageMarkers2");
-extern char port_sym_42d870[] __asm__("re_Pk_StageCursorHit");
-extern char port_sym_42d910[] __asm__("re_Pk_MarkerSelectTick");
-extern char port_sym_42d990[] __asm__("re_Pk_MarkerBlinkTick");
-extern char port_sym_42d9e0[] __asm__("re_Pk_DrawTimeHud");
-extern char port_sym_42da10[] __asm__("re_Pk_DrawProjectedMark");
-extern char port_sym_42dab0[] __asm__("re_Cursors_InitAll");
-extern char port_sym_42dac0[] __asm__("re_Cursors_Init");
-extern char port_sym_42db10[] __asm__("re_Cursors_UpdateAll");
-extern char port_sym_42db60[] __asm__("re_Cursor_UpdatePlayer");
-extern char port_sym_42de60[] __asm__("re_Cursor_Draw");
-extern char port_sym_42e0f0[] __asm__("re_Cursor_SetPosFromAnchor");
-extern char port_sym_42e120[] __asm__("re_Cursor_LoadTarget");
-extern char port_sym_42e140[] __asm__("re_Cursor_SetTweenLen");
-extern char port_sym_42e170[] __asm__("re_Cursor_SetFollowPtrs");
-extern char port_sym_42e190[] __asm__("re_Cursor_DrawLocked");
-extern char port_sym_42e250[] __asm__("re_Cursors_Update");
-extern char port_sym_42e2a0[] __asm__("re_Cursor_DrawPlayer");
-extern char port_sym_42e330[] __asm__("re_Cursors_StepAll");
-extern char port_sym_42e350[] __asm__("re_Cursor_Step");
-extern char port_sym_42e4a0[] __asm__("re_Cursor_DrawSlot");
-extern char port_sym_42e6d0[] __asm__("re_Cursor_DrawSpin");
-extern char port_sym_42e7a0[] __asm__("re_Cursor_SetFollowTable");
-extern char port_sym_42e7e0[] __asm__("re_Mode_LogoInit");
-extern char port_sym_42e8b0[] __asm__("re_Mode_Logo");
-extern char port_sym_42ea10[] __asm__("re_StageObj_State_EA10");
-extern char port_sym_42eab0[] __asm__("re_StageObj_InitTrack_AB0");
-extern char port_sym_42eaf0[] __asm__("re_StageObj_Init_AF0");
-extern char port_sym_42eb10[] __asm__("re_StageObj_State_EB10");
-extern char port_sym_42eb60[] __asm__("re_StageObj_InitTrack_B60");
-extern char port_sym_42eba0[] __asm__("re_StageObj_Init_BA0");
-extern char port_sym_42ebc0[] __asm__("re_StageObj_State_EBC0");
-extern char port_sym_42ec40[] __asm__("re_StageObj_Init_C40");
-extern char port_sym_42ec60[] __asm__("re_StageObj_State42ec60");
-extern char port_sym_42ed40[] __asm__("re_StageObj_Init42ed40");
-extern char port_sym_42ed60[] __asm__("re_StageObj_SpringKick");
-extern char port_sym_42edf0[] __asm__("re_Obj_State42edf0");
-extern char port_sym_42f0e0[] __asm__("re_Obj_Init42f0e0");
-extern char port_sym_42f160[] __asm__("re_Obj_State42f160");
-extern char port_sym_42f2f0[] __asm__("re_Obj_Init42f2f0");
-extern char port_sym_42f350[] __asm__("re_Obj_State42f350");
-extern char port_sym_42f390[] __asm__("re_Obj_Init42f390");
-extern char port_sym_42f3e0[] __asm__("re_Obj_State42f3e0");
-extern char port_sym_42f420[] __asm__("re_Obj_Setup42f420");
-extern char port_sym_42f460[] __asm__("re_Obj_Init42f460");
-extern char port_sym_42f480[] __asm__("re_Obj_State42f480");
-extern char port_sym_42f4c0[] __asm__("re_Obj_Init42f4c0");
-extern char port_sym_42f4e0[] __asm__("re_Obj_State42f4e0");
-extern char port_sym_42f520[] __asm__("re_Obj_Init42f520");
-extern char port_sym_42f570[] __asm__("re_Obj_Init42f570");
-extern char port_sym_42f580[] __asm__("re_Obj_State42f580");
-extern char port_sym_42f6e0[] __asm__("re_Obj_InitSwing");
-extern char port_sym_42f710[] __asm__("re_Obj_SwingState");
-extern char port_sym_42fa30[] __asm__("re_Obj_Init42fa30");
-extern char port_sym_42fa40[] __asm__("re_Obj_HopFallState");
-extern char port_sym_42fc10[] __asm__("re_Obj_InitTimedDropA");
-extern char port_sym_42fc30[] __asm__("re_Obj_InitTimedDropB");
-extern char port_sym_42fc50[] __asm__("re_Obj_InitTimedDropC");
-extern char port_sym_42fc70[] __asm__("re_Obj_InitTimedDrop");
-extern char port_sym_42fca0[] __asm__("re_Obj_TimedDropState");
-extern char port_sym_42fe10[] __asm__("re_Obj_InitSideSpin");
-extern char port_sym_42fe60[] __asm__("re_Obj_SideSpinState");
-extern char port_sym_42ff70[] __asm__("re_Obj_Init42ff70");
-extern char port_sym_42ffb0[] __asm__("re_Obj_Tick42ffb0");
-extern char port_sym_430070[] __asm__("re_Obj_Tick430070");
-extern char port_sym_430090[] __asm__("re_StageObj_PickupTumble");
-extern char port_sym_430130[] __asm__("re_StageObj_PickupBounce");
-extern char port_sym_4302a0[] __asm__("re_StageObj_PickupFade");
-extern char port_sym_4302d0[] __asm__("re_StageObj_PopEffect");
-extern char port_sym_430340[] __asm__("re_Obj_FragBreakState");
-extern char port_sym_430770[] __asm__("re_Obj_Init430770");
-extern char port_sym_430820[] __asm__("re_Obj_ChildFragState");
-extern char port_sym_430c30[] __asm__("re_Obj_Init430c30");
-extern char port_sym_430d30[] __asm__("re_Obj_StageDropState");
-extern char port_sym_431030[] __asm__("re_Obj_Init431030");
-extern char port_sym_4310e0[] __asm__("re_Obj_InitBodyByVariant");
-extern char port_sym_431110[] __asm__("re_Obj_TableBodyState");
-extern char port_sym_431160[] __asm__("re_Obj_RandomKickState");
-extern char port_sym_4311e0[] __asm__("re_Obj_Kick4311e0");
-extern char port_sym_431250[] __asm__("re_Obj_Kick431250");
-extern char port_sym_4312c0[] __asm__("re_Obj_Kick4312c0");
-extern char port_sym_431330[] __asm__("re_Obj_Kick431330");
-extern char port_sym_4313a0[] __asm__("re_Obj_Kick4313a0");
-extern char port_sym_431410[] __asm__("re_StageObj_SpawnDebris");
-extern char port_sym_431460[] __asm__("re_Obj_RandomBurstState");
-extern char port_sym_431510[] __asm__("re_Obj_RandomJitterState");
-extern char port_sym_4315b0[] __asm__("re_Obj_RandomUpKickState");
-extern char port_sym_431650[] __asm__("re_Obj_StateKick431650");
-extern char port_sym_4316f0[] __asm__("re_StageObj_Step4316f0");
-extern char port_sym_4317c0[] __asm__("re_Obj_BounceDamp4317c0");
-extern char port_sym_4318c0[] __asm__("re_Stub_4318c0");
-extern char port_sym_4318e0[] __asm__("re_Player_TickCooldown");
-extern char port_sym_431920[] __asm__("re_Fx_TickAll");
-extern char port_sym_431990[] __asm__("re_Fx_DrawAll");
-extern char port_sym_4319d0[] __asm__("re_Fx_DrawSlot");
-extern char port_sym_431a30[] __asm__("re_Anim_Start");
-extern char port_sym_431a90[] __asm__("re_Anim_Select");
-extern char port_sym_431af0[] __asm__("re_Anim_Step");
-extern char port_sym_431b20[] __asm__("re_Anim_LoadFrame");
-extern char port_sym_431b80[] __asm__("re_Anim_Mirror");
-extern char port_sym_431df0[] __asm__("re_Shot_HitSphere");
-extern char port_sym_431e90[] __asm__("re_Shot_HitSphereWide");
-extern char port_sym_431ec0[] __asm__("re_Snd_Start");
-extern char port_sym_431ee0[] __asm__("re_Snd_PlayCode");
-extern char port_sym_431f60[] __asm__("re_Stub_431f60");
-extern char port_sym_431f70[] __asm__("re_Stage_InitStartCamera");
-extern char port_sym_432030[] __asm__("re_Pad_FlagsToSlot");
-extern char port_sym_432060[] __asm__("re_Player_Init");
-extern char port_sym_432110[] __asm__("re_Player_SetStartPos");
-extern char port_sym_432160[] __asm__("re_Players_Tick");
-extern char port_sym_432200[] __asm__("re_Intro_StepA");
-extern char port_sym_4322f0[] __asm__("re_Intro_StepB");
-extern char port_sym_432420[] __asm__("re_Intro_StepC");
-extern char port_sym_432530[] __asm__("re_Intro_Dispatch");
-extern char port_sym_432550[] __asm__("re_Intro_Render");
-extern char port_sym_4325d0[] __asm__("re_Intro_CheckSkip");
-extern char port_sym_432620[] __asm__("re_Players_ChooseChars");
-extern char port_sym_4326d0[] __asm__("re_Mode_DemoInit");
-extern char port_sym_432740[] __asm__("re_Mode_Demo");
-extern char port_sym_432800[] __asm__("re_Demo_State4");
-extern char port_sym_432840[] __asm__("re_Input_ReadPort");
-extern char port_sym_433270[] __asm__("re_DInput_PollKeyboardNative");
-extern char port_sym_4332c0[] __asm__("re_DInput_PollMouseNative");
-extern char port_sym_433310[] __asm__("re_Joy_Init");
-extern char port_sym_4334e0[] __asm__("re_DInput_Init");
-extern char port_sym_4335f0[] __asm__("re_DInput_Acquire");
-extern char port_sym_433660[] __asm__("re_DInput_Shutdown");
-extern char port_sym_4336e0[] __asm__("re_Dev_Run");
-extern char port_sym_433a70[] __asm__("re_Dev_DlgProc");
-extern char port_sym_433fa0[] __asm__("re_Dev_EnableCtrls");
-extern char port_sym_4340b0[] __asm__("re_Dev_ModeToRadio");
-extern char port_sym_4341b0[] __asm__("re_Dev_CheckRadios");
-extern char port_sym_4341f0[] __asm__("re_Dev_RadioToMode");
-extern char port_sym_434310[] __asm__("re_Key_DisablePlayer");
-extern char port_sym_434350[] __asm__("re_Key_DlgProc");
-extern char port_sym_434640[] __asm__("re_Key_Index");
-extern char port_sym_434670[] __asm__("re_Key_Load");
-extern char port_sym_434690[] __asm__("re_Key_Store");
-extern char port_sym_4346b0[] __asm__("re_Key_Code");
-extern char port_sym_4346c0[] __asm__("re_Key_FillAll");
-extern char port_sym_434710[] __asm__("re_Key_FillCombo");
-extern char port_sym_434760[] __asm__("re_Key_Used");
-extern char port_sym_434780[] __asm__("re_Pad_DlgProc");
-extern char port_sym_434a90[] __asm__("re_Pad_Load");
-extern char port_sym_434ab0[] __asm__("re_Pad_FillBoth");
-extern char port_sym_434b40[] __asm__("re_Pad_FillCombo");
-extern char port_sym_434b80[] __asm__("re_Dlg_DeviceAssignProc");
-extern char port_sym_435160[] __asm__("re_Dlg_PadLoad4");
-extern char port_sym_4351a0[] __asm__("re_Dlg_PadFill4");
-extern char port_sym_4354a0[] __asm__("re_Dlg_ComboFillN");
-extern char port_sym_4354e0[] __asm__("re_DevChoice_FindN");
-extern char port_sym_435510[] __asm__("re_Dlg_PadProc3");
-extern char port_sym_435a10[] __asm__("re_Dlg_PadLoad3");
-extern char port_sym_435a40[] __asm__("re_Dlg_PadFill3");
-extern char port_sym_435bd0[] __asm__("re_DevChoice_FindN2");
-extern char port_sym_435c00[] __asm__("re_Dlg_JoyProc2");
-extern char port_sym_435f90[] __asm__("re_Dlg_JoyLoad2");
-extern char port_sym_435fc0[] __asm__("re_Dlg_JoyFill2");
-extern char port_sym_436040[] __asm__("re_DevChoice_Find2");
-extern char port_sym_436060[] __asm__("re_Dlg_Joy3Proc");
-extern char port_sym_436420[] __asm__("re_Dlg_Joy3Load");
-extern char port_sym_436450[] __asm__("re_Dlg_Joy3Fill");
-extern char port_sym_4364f0[] __asm__("re_DevChoice_Find3");
-extern char port_sym_436510[] __asm__("re_Pk_ContinueScreen");
-extern char port_sym_436680[] __asm__("re_Hud_CacheReset");
-extern char port_sym_4366a0[] __asm__("re_Hud_ClearLayer");
-extern char port_sym_4366c0[] __asm__("re_Hud_SetCursor");
-extern char port_sym_4366f0[] __asm__("re_Hud_SetCursor2");
-extern char port_sym_436720[] __asm__("re_Hud_PrintChars");
-extern char port_sym_436790[] __asm__("re_Obj_Init436790");
-extern char port_sym_436800[] __asm__("re_Obj_Tick436800");
-extern char port_sym_436af0[] __asm__("re_Path_Step436af0");
-extern char port_sym_436b20[] __asm__("re_ScriptCmd_SetWord36c");
-extern char port_sym_436b40[] __asm__("re_ScriptCmd_SetVelFromAngles");
-extern char port_sym_436bd0[] __asm__("re_ScriptCmd_MoveDirUntilDist");
-extern char port_sym_436ce0[] __asm__("re_ScriptCmd_WaitFrames");
-extern char port_sym_436d20[] __asm__("re_ScriptCmd_WaitDist");
-extern char port_sym_436da0[] __asm__("re_ScriptCmd_WaitStageTimer");
-extern char port_sym_436de0[] __asm__("re_Path_TimedAdvance");
-extern char port_sym_436e20[] __asm__("re_Flag_ClearBit7");
-extern char port_sym_436e30[] __asm__("re_Game_ModeDispatch");
-extern char port_sym_436e50[] __asm__("re_Port_SoftResetCombo");
-extern char port_sym_436e70[] __asm__("re_Mode_CheckSoftReset");
-extern char port_sym_436ec0[] __asm__("re_Mode_SoftReset");
-extern char port_sym_436f10[] __asm__("re_Boss_InitPhase436f10");
-extern char port_sym_436fa0[] __asm__("re_Boss_TickPhase436fa0");
-extern char port_sym_437030[] __asm__("re_Boss1_Wobble");
-extern char port_sym_437120[] __asm__("re_Boss1_State_7120");
-extern char port_sym_4371f0[] __asm__("re_Enemy_PickReaction");
-extern char port_sym_437320[] __asm__("re_Boss1_Update");
-extern char port_sym_437390[] __asm__("re_Boss1_ThrowVolley");
-extern char port_sym_437460[] __asm__("re_Boss1_State_7460");
-extern char port_sym_4374d0[] __asm__("re_Boss1_DrawGlow");
-extern char port_sym_4375a0[] __asm__("re_Boss1_State_75A0");
-extern char port_sym_437610[] __asm__("re_Boss1_State_7610");
-extern char port_sym_437650[] __asm__("re_Boss1_State_7650");
-extern char port_sym_437690[] __asm__("re_Boss1_Hit");
-extern char port_sym_437770[] __asm__("re_Gfx_SetSwapRB");
-extern char port_sym_4377a0[] __asm__("re_Gfx_Set4377a0");
-extern char port_sym_4377c0[] __asm__("re_Gfx_Set4377c0");
-extern char port_sym_4377e0[] __asm__("re_Gfx_Set4377e0");
-extern char port_sym_437800[] __asm__("re_Gfx_Set437800");
-extern char port_sym_437820[] __asm__("re_Gfx_Set437820");
-extern char port_sym_437850[] __asm__("re_Gfx_Set437850");
-extern char port_sym_437880[] __asm__("re_Gfx_Set437880");
-extern char port_sym_4378b0[] __asm__("re_Gfx_Set4378b0");
-extern char port_sym_4378e0[] __asm__("re_Gfx_Set4378e0");
-extern char port_sym_437900[] __asm__("re_Gfx_Set437900");
-extern char port_sym_437920[] __asm__("re_Gfx_Set437920");
-extern char port_sym_437940[] __asm__("re_Gfx_Set437940");
-extern char port_sym_437960[] __asm__("re_Gfx_Set437960");
-extern char port_sym_437970[] __asm__("re_Gfx_Set437970");
-extern char port_sym_437980[] __asm__("re_Gfx_Set437980");
-extern char port_sym_437990[] __asm__("re_Gfx_Set437990");
-extern char port_sym_4379a0[] __asm__("re_Gfx_SetFlags4379a0");
-extern char port_sym_4379c0[] __asm__("re_Snd_SetCtrlBits");
-extern char port_sym_4379f0[] __asm__("re_Gfx_Set4379f0");
-extern char port_sym_437a10[] __asm__("re_Gfx_Set437a10");
-extern char port_sym_437a30[] __asm__("re_Gfx_Set437a30");
-extern char port_sym_437a50[] __asm__("re_Gfx_Set437a50");
-extern char port_sym_437a70[] __asm__("re_Snd_SetRect");
-extern char port_sym_437ac0[] __asm__("re_Gfx_Set437ac0");
-extern char port_sym_437ae0[] __asm__("re_Gfx_Set437ae0");
-extern char port_sym_437b00[] __asm__("re_Snd_SetParam");
-extern char port_sym_437b20[] __asm__("re_Misc_SetWord4d01fc");
-extern char port_sym_437b2c[] __asm__("re_Gfx_Set437b2c");
-extern char port_sym_437ba0[] __asm__("re_Gfx_Set437ba0");
-extern char port_sym_437bb0[] __asm__("re_Gfx_Set437bb0");
-extern char port_sym_437bc0[] __asm__("re_Gfx_SetLight");
-extern char port_sym_437bf0[] __asm__("re_Enemy_FoldFlag4e7");
-extern char port_sym_437c10[] __asm__("re_Obj_CountSteps");
-extern char port_sym_437c60[] __asm__("re_Snd_Init");
-extern char port_sym_437d70[] __asm__("re_Snd_Shutdown");
-extern char port_sym_437de0[] __asm__("re_Snd_LoadStageBanks");
-extern char port_sym_437ff0[] __asm__("re_Snd_LoadWvp");
-extern char port_sym_4383c0[] __asm__("re_Snd_FreeWvp");
-extern char port_sym_438450[] __asm__("re_Snd_FreeAllBanks");
-extern char port_sym_438480[] __asm__("re_Snd_Command");
-extern char port_sym_438820[] __asm__("re_Snd_StartEffect");
-extern char port_sym_4389f0[] __asm__("re_Snd_PlayDupByCode");
-extern char port_sym_438b60[] __asm__("re_Snd_ReleaseSlot");
-extern char port_sym_438bc0[] __asm__("re_Snd_ResetChannels");
-extern char port_sym_438c20[] __asm__("re_Snd_ReleaseSlotsByTag");
-extern char port_sym_438c60[] __asm__("re_Snd_ReleaseSlotsByGroup");
-extern char port_sym_438ca0[] __asm__("re_Snd_PauseToggle");
-extern char port_sym_438db0[] __asm__("re_Follower_UpdatePos");
-extern char port_sym_438e40[] __asm__("re_Follower_State");
-extern char port_sym_438e70[] __asm__("re_Follower_Init");
-extern char port_sym_438e90[] __asm__("re_Obj_Fwd438e90");
-extern char port_sym_438ea0[] __asm__("re_Obj_Init438ea0");
-extern char port_sym_438ec0[] __asm__("re_StageObj_Init438ec0");
-extern char port_sym_438f10[] __asm__("re_StageObj_State438f10");
-extern char port_sym_438f20[] __asm__("re_StageObj_State438f20");
-extern char port_sym_438f60[] __asm__("re_StageObj_State438f60");
-extern char port_sym_439250[] __asm__("re_StageObj_Init439250");
-extern char port_sym_439320[] __asm__("re_StageObj_State439320");
-extern char port_sym_439420[] __asm__("re_StageObj_State439420");
-extern char port_sym_4394e0[] __asm__("re_StageObj_Init4394e0");
-extern char port_sym_439520[] __asm__("re_StageObj_State439520");
-extern char port_sym_439d60[] __asm__("re_StageObj_State439d60");
-extern char port_sym_439e50[] __asm__("re_StageObj_State439e50");
-extern char port_sym_43a0b0[] __asm__("re_StageObj_TimedFall_Init");
-extern char port_sym_43a140[] __asm__("re_StageObj_TimedFall_Run");
-extern char port_sym_43a3c0[] __asm__("re_Pk_MenuStart");
-extern char port_sym_43a420[] __asm__("re_Pk_MenuTick");
-extern char port_sym_43a460[] __asm__("re_Pk_MenuState");
-extern char port_sym_43a570[] __asm__("re_Menu_SlideA_Start");
-extern char port_sym_43a5a0[] __asm__("re_Menu_SlideA_Step");
-extern char port_sym_43a670[] __asm__("re_Menu_SlideB_Start");
-extern char port_sym_43a6a0[] __asm__("re_Menu_SlideB_Step");
-extern char port_sym_43a780[] __asm__("re_Pk_ReadPad");
-extern char port_sym_43a7c0[] __asm__("re_Pad_ButtonsToBits");
-extern char port_sym_43a810[] __asm__("re_Pk_PadDirBits");
-extern char port_sym_43a870[] __asm__("re_Pk_DrawPadHelp");
-extern char port_sym_43a920[] __asm__("re_Arc_PlayersStart");
-extern char port_sym_43aaa0[] __asm__("re_Arc_PreRoll");
-extern char port_sym_43ab00[] __asm__("re_Intro_InitPlayers");
-extern char port_sym_43ac90[] __asm__("re_Intro_DrawScene");
-extern char port_sym_43adc0[] __asm__("re_Stub_43adc0");
-extern char port_sym_43add0[] __asm__("re_Mn_TextCur3A");
-extern char port_sym_43adf0[] __asm__("re_Mn_TextCur3B");
-extern char port_sym_43ae10[] __asm__("re_Mn_TextCur2A");
-extern char port_sym_43ae30[] __asm__("re_Mn_TextCur2B");
-extern char port_sym_43ae50[] __asm__("re_Mode_MenuInit");
-extern char port_sym_43afa0[] __asm__("re_Mn_ResetPadsAB");
-extern char port_sym_43afc0[] __asm__("re_Mn_ResetPads0");
-extern char port_sym_43afe0[] __asm__("re_Mn_ResetPadsAll");
-extern char port_sym_43b000[] __asm__("re_Mode_Menu");
-extern char port_sym_43b080[] __asm__("re_Mn_SetCurRow");
-extern char port_sym_43b0b0[] __asm__("re_Mn_TextCycle");
-extern char port_sym_43b100[] __asm__("re_Mn_DrawOptionsPage");
-extern char port_sym_43b3e0[] __asm__("re_Mn_OptionsSelect");
-extern char port_sym_43b5d0[] __asm__("re_Mn_DrawSightPage");
-extern char port_sym_43b7e0[] __asm__("re_Mn_SightSelect");
-extern char port_sym_43b920[] __asm__("re_Mn_DrawMirrorPage");
-extern char port_sym_43ba90[] __asm__("re_Mn_MirrorSelect");
-extern char port_sym_43bb50[] __asm__("re_Mn_DrawPlayTime");
-extern char port_sym_43bc70[] __asm__("re_Mn_StatsPage");
-extern char port_sym_43be20[] __asm__("re_Nop_43be20");
-extern char port_sym_43be30[] __asm__("re_Mn_Page8Head");
-extern char port_sym_43bef0[] __asm__("re_Mn_EnterSub");
-extern char port_sym_43bfa0[] __asm__("re_Mn_DrawList");
-extern char port_sym_43c060[] __asm__("re_Mn_ScrollDraw");
-extern char port_sym_43c0f0[] __asm__("re_Mn_StepCursor");
-extern char port_sym_43c1a0[] __asm__("re_Mn_PadAction");
-extern char port_sym_43c210[] __asm__("re_Mn_ClickRow");
-extern char port_sym_43c2a0[] __asm__("re_Mn_Page8Input");
-extern char port_sym_43c380[] __asm__("re_Mn_ScrollInput");
-extern char port_sym_43c470[] __asm__("re_Mn_ScrollAnimate");
-extern char port_sym_43c4d0[] __asm__("re_Mn_OptMarkers");
-extern char port_sym_43c4f0[] __asm__("re_Mn_OptBackToTop");
-extern char port_sym_43c530[] __asm__("re_Mn_RowLabel");
-extern char port_sym_43c5e0[] __asm__("re_Mn_OptPage5");
-extern char port_sym_43c6b0[] __asm__("re_Mn_SubMenuNext");
-extern char port_sym_43c6d0[] __asm__("re_Mn_SubMenuPrev");
-extern char port_sym_43c6f0[] __asm__("re_Mn_OptOk");
-extern char port_sym_43c730[] __asm__("re_Mn_OptPage6");
-extern char port_sym_43c840[] __asm__("re_Mn_OptKeyA");
-extern char port_sym_43c890[] __asm__("re_Mn_OptKeyB");
-extern char port_sym_43c8d0[] __asm__("re_Mn_OptKeyC");
-extern char port_sym_43c920[] __asm__("re_Mn_OptPage7");
-extern char port_sym_43c9d0[] __asm__("re_Mn_OptKeyD");
-extern char port_sym_43ca10[] __asm__("re_Mn_PlayEntry");
-extern char port_sym_43ca80[] __asm__("re_Mn_OptApplyExit");
-extern char port_sym_43cb40[] __asm__("re_Mn_FourFrames");
-extern char port_sym_43cb60[] __asm__("re_Mn_OptSnapshot");
-extern char port_sym_43cbe0[] __asm__("re_Mn_OptSetDefaults");
-extern char port_sym_43cd10[] __asm__("re_Rec_InitFromDef");
-extern char port_sym_43cd40[] __asm__("re_Opt_ApplyConfig");
-extern char port_sym_43cdb0[] __asm__("re_Rec_ApplyDef");
-extern char port_sym_43ce20[] __asm__("re_Pk_ResultsInit");
-extern char port_sym_43cee0[] __asm__("re_Pk_ResultsFrame");
-extern char port_sym_43cf30[] __asm__("re_Pk_ResultsState0");
-extern char port_sym_43cf80[] __asm__("re_Pk_ResultsState2");
-extern char port_sym_43cfe0[] __asm__("re_Pk_ResultsState3");
-extern char port_sym_43d040[] __asm__("re_Pk_ResultsState4");
-extern char port_sym_43d0a0[] __asm__("re_Pk_ResultsState1");
-extern char port_sym_43d0f0[] __asm__("re_Pk_DrawResultsBack");
-extern char port_sym_43d140[] __asm__("re_Pk_DrawResultsBoxes");
-extern char port_sym_43d240[] __asm__("re_Pk_DrawResultsTitle");
-extern char port_sym_43d280[] __asm__("re_Pk_DrawWinCounts");
-extern char port_sym_43d450[] __asm__("re_Pk_DrawStatTable");
-extern char port_sym_43d520[] __asm__("re_Pk_DrawBlinkPrompt");
-extern char port_sym_43d550[] __asm__("re_Pk_DrawNumberRtl");
-extern char port_sym_43d5e0[] __asm__("re_Boss_Init");
-extern char port_sym_43d630[] __asm__("re_Boss_PhaseTick");
-extern char port_sym_43d6c0[] __asm__("re_Boss_Update");
-extern char port_sym_43d7b0[] __asm__("re_Boss_State_D7B0");
-extern char port_sym_43d7d0[] __asm__("re_Boss_State_D7D0");
-extern char port_sym_43d820[] __asm__("re_Boss_AttackSelect");
-extern char port_sym_43d8e0[] __asm__("re_Boss_PickMoveState");
-extern char port_sym_43d960[] __asm__("re_Boss_PickDodgeState");
-extern char port_sym_43dab0[] __asm__("re_Boss_Hit");
-extern char port_sym_43dbd0[] __asm__("re_Boss_State_DBD0");
-extern char port_sym_43dc10[] __asm__("re_Boss_State_DC10");
-extern char port_sym_43dc70[] __asm__("re_Boss_State_DC70");
-extern char port_sym_43dca0[] __asm__("re_Boss_State_DCA0");
-extern char port_sym_43dcd0[] __asm__("re_Boss_State_DCD0");
-extern char port_sym_43dd20[] __asm__("re_Boss_State_DD20");
-extern char port_sym_43ddc0[] __asm__("re_Boss_State_DDC0");
-extern char port_sym_43de10[] __asm__("re_Boss_State_DE10");
-extern char port_sym_43de50[] __asm__("re_Boss_GaugeUpdate");
-extern char port_sym_43dea0[] __asm__("re_Boss_ShowGauge");
-extern char port_sym_43dee0[] __asm__("re_Enemy_RunAi");
-extern char port_sym_43df80[] __asm__("re_Boss_SpawnEffect");
-extern char port_sym_43e010[] __asm__("re_Boss2_ArmRecord");
-extern char port_sym_43e030[] __asm__("re_Boss2_BurstState");
-extern char port_sym_43e340[] __asm__("re_Boss2_EaseRatio");
-extern char port_sym_43e3b0[] __asm__("re_Boss2_ShotHitsAny");
-extern char port_sym_43e430[] __asm__("re_Boss2_SpawnDebris");
-extern char port_sym_43e620[] __asm__("re_Boss2_DebrisUpdate");
-extern char port_sym_43e6d0[] __asm__("re_Boss2_Init");
-extern char port_sym_43e7e0[] __asm__("re_Boss2_Update");
-extern char port_sym_43e910[] __asm__("re_Boss2_IntroState");
-extern char port_sym_43e9c0[] __asm__("re_Boss2_PickMove");
-extern char port_sym_43ebe0[] __asm__("re_Boss2_SetMoveTarget");
-extern char port_sym_43ec30[] __asm__("re_Boss2_StepPos");
-extern char port_sym_43ec60[] __asm__("re_Boss2_Wobble");
-extern char port_sym_43ed40[] __asm__("re_Boss2_State_ED40");
-extern char port_sym_43edb0[] __asm__("re_Boss2_State_EDB0");
-extern char port_sym_43ee80[] __asm__("re_Boss2_State_EE80");
-extern char port_sym_43eee0[] __asm__("re_Boss2_State_EEE0");
-extern char port_sym_43ef90[] __asm__("re_Stub_43ef90");
-extern char port_sym_43efa0[] __asm__("re_Boss2_State_EFA0");
-extern char port_sym_43efe0[] __asm__("re_Boss2_Hit");
-extern char port_sym_43f0d0[] __asm__("re_Obj_Init43f0d0");
-extern char port_sym_43f110[] __asm__("re_StageObj_Init43f110");
-extern char port_sym_43f160[] __asm__("re_Obj_Init43f160");
-extern char port_sym_43f1a0[] __asm__("re_Obj_InitWork43f1a0");
-extern char port_sym_43f390[] __asm__("re_StageObj_Update43f390");
-extern char port_sym_43f410[] __asm__("re_StageObj_StepWork43f410");
-extern char port_sym_43f4c0[] __asm__("re_Obj_TestTrigger");
-extern char port_sym_43f4e0[] __asm__("re_Actor_DrawPartList");
-extern char port_sym_43f6a0[] __asm__("re_Actor_StageTimeline");
-extern char port_sym_43fc70[] __asm__("re_AnimCmd_WaitDist");
-extern char port_sym_43fd50[] __asm__("re_AnimCmd_Turn");
-extern char port_sym_43fe60[] __asm__("re_AnimCmd_Curve");
-extern char port_sym_440010[] __asm__("re_CamScr_WaitUntil");
-extern char port_sym_440060[] __asm__("re_CamScr_ClearVel");
-extern char port_sym_440080[] __asm__("re_CamScr_ClearBit80");
-extern char port_sym_440090[] __asm__("re_CamScr_ScaleVel");
-extern char port_sym_440100[] __asm__("re_CamScr_WaitMoved");
-extern char port_sym_4401d0[] __asm__("re_CamScr_SetVel");
-extern char port_sym_4401f0[] __asm__("re_CamScr_WaitFrames");
-extern char port_sym_440240[] __asm__("re_CamScr_WaitMovedN");
-extern char port_sym_440320[] __asm__("re_CamScr_Steer");
-extern char port_sym_440420[] __asm__("re_CamScr_Skip8");
-extern char port_sym_440430[] __asm__("re_CamScr_Sfx");
-extern char port_sym_440450[] __asm__("re_ScriptOp_SetXZ");
-extern char port_sym_440480[] __asm__("re_Obj_State440480");
-extern char port_sym_440750[] __asm__("re_Obj_Init440750");
-extern char port_sym_4407d0[] __asm__("re_Obj_Follow4407d0");
-extern char port_sym_4408d0[] __asm__("re_Obj_State4408d0");
-extern char port_sym_440970[] __asm__("re_Obj_Init440970");
-extern char port_sym_4409c0[] __asm__("re_CamTrack_Select");
-extern char port_sym_4409e0[] __asm__("re_CamTrack_Load");
-extern char port_sym_440a20[] __asm__("re_CamTrack_Restart");
-extern char port_sym_440a40[] __asm__("re_Cam_ObjCulled");
-extern char port_sym_440bd0[] __asm__("re_Cam_DrawList");
-extern char port_sym_440c40[] __asm__("re_Cam_DrawSetup");
-extern char port_sym_440c90[] __asm__("re_CamTrack_StepA");
-extern char port_sym_440cd0[] __asm__("re_CamTrack_StepB");
-extern char port_sym_440d50[] __asm__("re_Cam_BossIntro");
-extern char port_sym_440da0[] __asm__("re_Stage_RunScriptA");
-extern char port_sym_440dc0[] __asm__("re_Stage_RunScriptB");
-extern char port_sym_440df0[] __asm__("re_Gfx_SetWindowFull");
-extern char port_sym_440e20[] __asm__("re_R3d_IsOffscreen");
-extern char port_sym_440f50[] __asm__("re_Obj_CullStoreTimer");
-extern char port_sym_440f70[] __asm__("re_Pg_CopyTimerState");
-extern char port_sym_440fa0[] __asm__("re_Obj_CopyWord4c");
-extern char port_sym_440fc0[] __asm__("re_Obj_AnimPickA");
-extern char port_sym_441000[] __asm__("re_Obj_AnimPickB");
-extern char port_sym_441050[] __asm__("re_Obj_AnimPickC");
-extern char port_sym_4410c0[] __asm__("re_Obj_AnimPickD");
-extern char port_sym_4410e0[] __asm__("re_Obj_AnimPickE");
-extern char port_sym_441110[] __asm__("re_Obj_AnimPickF");
-extern char port_sym_441140[] __asm__("re_Obj_ClearWord44");
-extern char port_sym_441150[] __asm__("re_Model_RelocatePack");
-extern char port_sym_441180[] __asm__("re_Scene_Relocate");
-extern char port_sym_4411e0[] __asm__("re_Mot_SelectTable");
-extern char port_sym_441210[] __asm__("re_Hud_DrawSpriteIdx");
-extern char port_sym_441280[] __asm__("re_Hud_DrawNumber");
-extern char port_sym_4413b0[] __asm__("re_Result_ScreenInit");
-extern char port_sym_441450[] __asm__("re_Result_DrawPlayerPanel");
-extern char port_sym_441520[] __asm__("re_Result_PlayRankSfx");
-extern char port_sym_441560[] __asm__("re_Result_DrawStats");
-extern char port_sym_4416a0[] __asm__("re_Result_RankFromStats");
-extern char port_sym_441730[] __asm__("re_R3d_IsOriginVisible");
-extern char port_sym_4417c0[] __asm__("re_Mat_GetCurrent");
-extern char port_sym_441820[] __asm__("re_Mat_ResetStack");
-extern char port_sym_441840[] __asm__("re_Camera_CopyToRender");
-extern char port_sym_4418a0[] __asm__("re_Mat_Multiply");
-extern char port_sym_441a70[] __asm__("re_Mat_Pop");
-extern char port_sym_441a90[] __asm__("re_Mat_Push");
-extern char port_sym_441ac0[] __asm__("re_Mat_PushUnit");
-extern char port_sym_441af0[] __asm__("re_Mat_RotX");
-extern char port_sym_441ba7[] __asm__("re_Mat_LoadSinCosA");
-extern char port_sym_441bea[] __asm__("re_Mat_EpilogA");
-extern char port_sym_441c00[] __asm__("re_Mat_RotY");
-extern char port_sym_441cb2[] __asm__("re_Mat_LoadSinCosB");
-extern char port_sym_441cf5[] __asm__("re_Mat_EpilogB");
-extern char port_sym_441d00[] __asm__("re_Mat_RotZ");
-extern char port_sym_441db2[] __asm__("re_Mat_LoadSinCosC");
-extern char port_sym_441df5[] __asm__("re_Mat_EpilogC");
-extern char port_sym_441e00[] __asm__("re_Mat_Scale");
-extern char port_sym_441e70[] __asm__("re_Mat_Translate");
-extern char port_sym_441f00[] __asm__("re_Mat_InvertRotation");
-extern char port_sym_441f70[] __asm__("re_Mat_SetUnit");
-extern char port_sym_441f90[] __asm__("re_Mat_RotateVector");
-extern char port_sym_442000[] __asm__("re_Mat_Copy");
-extern char port_sym_442060[] __asm__("re_Gfx_SetPerspective");
-extern char port_sym_442100[] __asm__("re_Gfx_UpdateProjection");
-extern char port_sym_4421c0[] __asm__("re_R3d_DrawObject");
-extern char port_sym_4422b0[] __asm__("re_R3d_DrawObjectAlt");
-extern char port_sym_442310[] __asm__("re_Gfx_SetWindow");
-extern char port_sym_442360[] __asm__("re_Gfx_SetZDisplayLevel");
-extern char port_sym_442400[] __asm__("re_R3d_TransformVerts");
-extern char port_sym_4424d0[] __asm__("re_R3d_QuadCentreOnScreen");
-extern char port_sym_442530[] __asm__("re_R3d_DrawModel");
-extern char port_sym_442930[] __asm__("re_R3d_NearClipSubdivide");
-extern char port_sym_443c90[] __asm__("re_R3d_DrawModelNearClip");
-extern char port_sym_444240[] __asm__("re_R3d_PolyFacing");
-extern char port_sym_4442b0[] __asm__("re_R3d_VecFacing");
-extern char port_sym_444310[] __asm__("re_R3d_PolyShade");
-extern char port_sym_444360[] __asm__("re_Gfx_DrawSpriteRot");
-extern char port_sym_445680[] __asm__("re_Gfx_DrawSaturnQuad");
-extern char port_sym_445820[] __asm__("re_Gfx_DrawSaturnRect");
-extern char port_sym_4459d0[] __asm__("re_Gfx_DrawSprite");
-extern char port_sym_445ab0[] __asm__("re_Gfx_DrawRectPoly");
-extern char port_sym_445bb0[] __asm__("re_R3d_ProjectVertex");
-extern char port_sym_445cd0[] __asm__("re_Gfx_SetBackColor");
-extern char port_sym_445d00[] __asm__("re_R3d_ProjectToSaturn");
-extern char port_sym_445dd0[] __asm__("re_R3d_DrawModelAlt");
-extern char port_sym_4461b0[] __asm__("re_Game_Init");
-extern char port_sym_446210[] __asm__("re_Game_Frame");
-extern char port_sym_446270[] __asm__("re_Game_ResetStageCtx");
-extern char port_sym_446290[] __asm__("re_Game_FrameCallback");
-extern char port_sym_4462b0[] __asm__("re_Game_CopyBlock4929f0");
-extern char port_sym_4462d0[] __asm__("re_Game_ClearTable4cf170");
-extern char port_sym_446300[] __asm__("re_Game_QueueTask");
-extern char port_sym_446330[] __asm__("re_Game_RunTasks");
-extern char port_sym_446390[] __asm__("re_Mode_Boot");
-extern char port_sym_4463d0[] __asm__("re_Rank_DrawScreen");
-extern char port_sym_446430[] __asm__("re_Rank_DrawHeader");
-extern char port_sym_4464b0[] __asm__("re_Rank_DrawRows");
-extern char port_sym_446600[] __asm__("re_Hud_ShowBadge");
-extern char port_sym_446620[] __asm__("re_Rank_ShowCaption0");
-extern char port_sym_446640[] __asm__("re_Hud_ResetKeyIdx");
-extern char port_sym_446650[] __asm__("re_Hud_KeyFrameStep");
-extern char port_sym_4466d0[] __asm__("re_Fx_SpawnRingBurst");
-extern char port_sym_446750[] __asm__("re_Fx_RingBurstStep");
-extern char port_sym_446890[] __asm__("re_Fx_SpawnPuff");
-extern char port_sym_4468f0[] __asm__("re_Fx_PuffStep");
-extern char port_sym_4469f0[] __asm__("re_Fx_SpawnSpark");
-extern char port_sym_446a60[] __asm__("re_Fx_SparkStep");
-extern char port_sym_446b60[] __asm__("re_Fx_SpawnSparkAt");
-extern char port_sym_446be0[] __asm__("re_StageObj_State446be0");
-extern char port_sym_446e40[] __asm__("re_StageObj_Init446e40");
-extern char port_sym_446e70[] __asm__("re_File_MapWhole");
-extern char port_sym_446fd0[] __asm__("re_Mids_Parse");
-extern char port_sym_4471d0[] __asm__("re_Mids_ConvertBlock");
-extern char port_sym_4472d0[] __asm__("re_Mids_Free");
-extern char port_sym_447330[] __asm__("re_Midi_StreamPlay");
-extern char port_sym_447470[] __asm__("re_Midi_StreamPause");
-extern char port_sym_4474c0[] __asm__("re_Midi_StreamClose");
-extern char port_sym_447560[] __asm__("re_Midi_StreamProc");
-extern char port_sym_4475a0[] __asm__("re_Song_Play");
-extern char port_sym_447640[] __asm__("re_Midi_ResumeCurrent");
-extern char port_sym_447670[] __asm__("re_Midi_PauseCurrent");
-extern char port_sym_4476a0[] __asm__("re_Midi_CloseCurrent");
-extern char port_sym_448830[] __asm__("port_crt_strrchr");
+#ifdef VC2_WASM
+#define PORT_SYM(va, name) extern void port_sym_##va(void) __asm__(name);  /* wasm-ld: function symbols must be declared as functions */
+#else
+#define PORT_SYM(va, name) extern char port_sym_##va[] __asm__(name);
+#endif
+PORT_SYM(401000, "re_Pg_DrawLivesIcons")
+PORT_SYM(4010d0, "re_Pg_DrawLifeGauges")
+PORT_SYM(401240, "re_Pg_DrawTimeDigits")
+PORT_SYM(401340, "re_Pg_DrawFlash")
+PORT_SYM(4013b0, "re_Pg_DrawBackdrop")
+PORT_SYM(4013f0, "re_Pg_DrawTimeFromTicks")
+PORT_SYM(401420, "re_Pg_DrawTargetMarker")
+PORT_SYM(4014f0, "re_Pg_DrawCornerFrame")
+PORT_SYM(401640, "re_Snd_ResetMixer")
+PORT_SYM(4016a0, "re_Scene0_SetDefaults")
+PORT_SYM(401760, "re_Scene0_Setup")
+PORT_SYM(401930, "re_SprCache_ShowCursorA")
+PORT_SYM(401950, "re_SprCache_ShowCursorB")
+PORT_SYM(401980, "re_Scene0_Enter")
+PORT_SYM(4019d0, "re_Scene1_Setup")
+PORT_SYM(401c70, "re_Stub_401c70")
+PORT_SYM(401c80, "re_Stub_401c80")
+PORT_SYM(401ca0, "re_Scene_Switch")
+PORT_SYM(401eb0, "re_Scene_SwitchSimple")
+PORT_SYM(401f10, "re_Stage_TimedEvents")
+PORT_SYM(402cc0, "re_Rect_DrawLeft")
+PORT_SYM(402d20, "re_Rect_DrawRight")
+PORT_SYM(402d70, "re_Backdrop_Draw")
+PORT_SYM(403250, "re_Backdrop_TrackCamera")
+PORT_SYM(403390, "re_Backdrop_DrawFrame")
+PORT_SYM(403650, "re_Stub_403650")
+PORT_SYM(403660, "re_SprCache_FlushPending")
+PORT_SYM(403720, "re_Stub_403720")
+PORT_SYM(403730, "re_Hud_SyncFocal")
+PORT_SYM(4037b0, "re_Hud_DrawBar")
+PORT_SYM(403940, "re_Stub_403940")
+PORT_SYM(403950, "re_Flag4cf90f_Clear")
+PORT_SYM(403960, "re_SprCache_ShowCursorC")
+PORT_SYM(403980, "re_M8_Init")
+PORT_SYM(403a60, "re_M8_Tick")
+PORT_SYM(403aa0, "re_Mn_PortPick")
+PORT_SYM(403b40, "re_M8_State0")
+PORT_SYM(403ce0, "re_Mn_PortCursorTick")
+PORT_SYM(403de0, "re_Mn_PortCursorReset")
+PORT_SYM(403e10, "re_Mn_PortCursorRestore")
+PORT_SYM(403e50, "re_Mn_PortCursorsCommit")
+PORT_SYM(403eb0, "re_Mn_PortTrailPush")
+PORT_SYM(403f30, "re_M8_DrawFrame")
+PORT_SYM(403fd0, "re_M8_DrawTrail")
+PORT_SYM(404080, "re_M8_Dispatch")
+PORT_SYM(404090, "re_Hud_DrawTableSprite")
+PORT_SYM(4040c0, "re_M8_DrawPlayerMark")
+PORT_SYM(404100, "re_M8_DrawBanner")
+PORT_SYM(404140, "re_M8_DrawSprite")
+PORT_SYM(4041b0, "re_Body_AddForce")
+PORT_SYM(404220, "re_Body_Collide")
+PORT_SYM(404500, "re_Mat3_Det")
+PORT_SYM(404560, "re_Body_Init")
+PORT_SYM(404640, "re_Body_Update")
+PORT_SYM(4049d0, "re_Vec_ZeroSmall")
+PORT_SYM(404a20, "re_Body_Step")
+PORT_SYM(404c90, "re_Mat_FromRotVec")
+PORT_SYM(404e40, "re_Rng_Next")
+PORT_SYM(404e60, "re_Math_Atan2")
+PORT_SYM(404ea0, "re_Mat_TransformPoint")
+PORT_SYM(404f20, "re_Math_CosLut")
+PORT_SYM(404f50, "re_Num_ToBcd")
+PORT_SYM(405090, "re_Vec_Dot")
+PORT_SYM(4050b0, "re_Rng_Next16")
+PORT_SYM(4050c0, "re_Math_SinLut")
+PORT_SYM(4050f0, "re_Math_Sqrtf")
+PORT_SYM(405110, "re_Math_Table4096")
+PORT_SYM(405130, "re_Cfg_RunSettingsDlg")
+PORT_SYM(405170, "re_Cfg_ShowTabControls")
+PORT_SYM(405250, "re_Cfg_SettingsDlgProc")
+PORT_SYM(4059f0, "re_Cfg_CheckRadiosA")
+PORT_SYM(405a50, "re_Opt_LoadPage3")
+PORT_SYM(405b20, "re_Opt_StorePage3")
+PORT_SYM(405bc0, "re_Cfg_FillCombos")
+PORT_SYM(405ca0, "re_Cfg_FillCombo")
+PORT_SYM(405cf0, "re_Cfg_SelectCombos")
+PORT_SYM(405da0, "re_Opt_LoadPage2")
+PORT_SYM(405df0, "re_Opt_StorePage2")
+PORT_SYM(405e30, "re_Cfg_CheckRadiosB")
+PORT_SYM(405ea0, "re_Opt_LoadPage1")
+PORT_SYM(405ed0, "re_Opt_StorePage1")
+PORT_SYM(405f50, "re_Cfg_CheckRadiosC")
+PORT_SYM(405fc0, "re_Config_GetIniPath")
+PORT_SYM(406090, "re_Config_LoadIni")
+PORT_SYM(406e40, "re_Config_ReadBookKeep")
+PORT_SYM(406eb0, "re_Config_SaveIni")
+PORT_SYM(4079e0, "re_Cfg_SaveBytes")
+PORT_SYM(407a60, "re_Num_ToDecStr")
+PORT_SYM(407b00, "re_Game_ModeAllowsInput")
+PORT_SYM(407b30, "re_Cfg_UpdateMenu")
+PORT_SYM(407c50, "re_Dlg_StatsShow")
+PORT_SYM(407c90, "re_Dlg_FmtTime")
+PORT_SYM(407d50, "re_Dlg_StatsProc")
+PORT_SYM(407ee0, "re_Dlg_StatsFill")
+PORT_SYM(408090, "re_Dlg_ScoreShow")
+PORT_SYM(4080d0, "re_Dlg_ScoreFill")
+PORT_SYM(4081f0, "re_Dlg_ScoreProc")
+PORT_SYM(408430, "re_Camera_StoreWorld")
+PORT_SYM(4084b0, "re_Camera_ApplyView")
+PORT_SYM(408520, "re_Camera_CalcHalfFovY")
+PORT_SYM(408560, "re_Camera_RailStep")
+PORT_SYM(4086a0, "re_Camera_AimAngles")
+PORT_SYM(4087e0, "re_Camera_LookAtTarget")
+PORT_SYM(408820, "re_Camera_TrackTarget")
+PORT_SYM(408950, "re_Camera_CheckTargets")
+PORT_SYM(4089c0, "re_Camera_StartTracking")
+PORT_SYM(408a50, "re_Body_ContactK")
+PORT_SYM(408b10, "re_Opt_ResetPads")
+PORT_SYM(408b80, "re_M8_PadsRun")
+PORT_SYM(408ba0, "re_M8_PadPage")
+PORT_SYM(409160, "re_M8_PadMove")
+PORT_SYM(4092a0, "re_M8_PadsOff")
+PORT_SYM(4092c0, "re_Hud_PortLevelStep")
+PORT_SYM(409340, "re_Hud_PortMarkOn")
+PORT_SYM(409370, "re_Hud_PortMarkOff")
+PORT_SYM(4093a0, "re_M8_RowCursorA")
+PORT_SYM(4093d0, "re_M8_RowCursorB")
+PORT_SYM(409400, "re_M8_DrawPadIcon")
+PORT_SYM(409500, "re_Pg_Mode_Countdown")
+PORT_SYM(409650, "re_Demo_State2")
+PORT_SYM(4096b0, "re_Demo_State3")
+PORT_SYM(4096f0, "re_Cutscene_Step4096f0")
+PORT_SYM(409720, "re_Cutscene_Step409720")
+PORT_SYM(409750, "re_Cutscene_Offset409750")
+PORT_SYM(409770, "re_Cutscene_Offset409770")
+PORT_SYM(4097a0, "re_Cutscene_Offset4097a0")
+PORT_SYM(4097c0, "re_Cutscene_OrbitCam")
+PORT_SYM(409af0, "re_Cutscene_Offset409af0")
+PORT_SYM(409b10, "re_Cutscene_Offset409b10")
+PORT_SYM(409b30, "re_Cutscene_Step409b30")
+PORT_SYM(409c00, "re_Cutscene_Cam409c00")
+PORT_SYM(409cb0, "re_PgStg_LoadAll")
+PORT_SYM(409d50, "re_PgStg_FreeAll")
+PORT_SYM(409d80, "re_PgStg_LoadDll")
+PORT_SYM(409de0, "re_Hgl_EnumPlugins")
+PORT_SYM(409fd0, "re_Hgl_QueryPlugin")
+PORT_SYM(40a0e0, "re_Hgl_SelectPlugin")
+PORT_SYM(40a400, "re_Hgl_SelectByName")
+PORT_SYM(40a4d0, "re_Hgl_Unload")
+PORT_SYM(40a500, "re_Hgl_Shutdown")
+PORT_SYM(40a580, "re_Menu_CheckHglItems")
+PORT_SYM(40a5d0, "re_Gfx_UpdateViewport")
+PORT_SYM(40a630, "re_Tex_LoadPack")
+PORT_SYM(40a8c0, "re_Tex_UploadFromMemory")
+PORT_SYM(40a960, "re_Enemy_ScaleIfFlag")
+PORT_SYM(40a990, "re_Actors_Clear")
+PORT_SYM(40a9b0, "re_Enemy_Init")
+PORT_SYM(40ac10, "re_Enemy_AnimTick")
+PORT_SYM(40acc0, "re_Enemy_BuildBones")
+PORT_SYM(40b350, "re_Enemy_Draw")
+PORT_SYM(40b3a0, "re_Enemy_DrawBones15")
+PORT_SYM(40b410, "re_Obj_DrawParts40b410")
+PORT_SYM(40b470, "re_Enemy_DrawParts")
+PORT_SYM(40b510, "re_Enemy_DrawAll")
+PORT_SYM(40b570, "re_Enemy_TickBody")
+PORT_SYM(40b610, "re_Enemy_HitTest")
+PORT_SYM(40b6a0, "re_Enemy_HitTestCoarse")
+PORT_SYM(40b710, "re_Enemy_HitTestParts")
+PORT_SYM(40b830, "re_Enemy_DrawHitFlashes")
+PORT_SYM(40b970, "re_Enemy_ScriptOp")
+PORT_SYM(40bb00, "re_Enemy_DrawMuzzle")
+PORT_SYM(40bb50, "re_Enemy_LatchGunSource")
+PORT_SYM(40bbe0, "re_Enemy_CopyPoseBlock")
+PORT_SYM(40bc10, "re_Ports_Init")
+PORT_SYM(40bc80, "re_Port_ResetPad")
+PORT_SYM(40bca0, "re_Input_FoldButtons")
+PORT_SYM(40bce0, "re_Input_MergePads")
+PORT_SYM(40bdf0, "re_Input_PollHw")
+PORT_SYM(40beb0, "re_Input_Update")
+PORT_SYM(40bfe0, "re_Input_DecodePort")
+PORT_SYM(40c1a0, "re_Input_DecPad")
+PORT_SYM(40c1d0, "re_Input_DecMouse")
+PORT_SYM(40c210, "re_Input_DecAnalog")
+PORT_SYM(40c270, "re_Input_DecGun")
+PORT_SYM(40c310, "re_Cursor_UpdatePad")
+PORT_SYM(40c480, "re_Cursor_UpdateMouse")
+PORT_SYM(40c5e0, "re_Cursor_UpdateGun")
+PORT_SYM(40c6e0, "re_Cursor_UpdateNone")
+PORT_SYM(40c700, "re_Input_ResetPorts")
+PORT_SYM(40c730, "re_Input_ResetPort")
+PORT_SYM(40c790, "re_Obj_SetSlotPos")
+PORT_SYM(40c7d0, "re_Input_PlayersUpdate")
+PORT_SYM(40c830, "re_Input_PortStep")
+PORT_SYM(40c8c0, "re_Input_PortAttract")
+PORT_SYM(40cac0, "re_Input_PortLazyInit")
+PORT_SYM(40caf0, "re_Input_PortRefreshType2")
+PORT_SYM(40cb20, "re_Menu_ItemRepeat")
+PORT_SYM(40cbf0, "re_Menu_ItemCommit")
+PORT_SYM(40cd10, "re_Menu_ItemUpdate")
+PORT_SYM(40cd50, "re_Menu_DrawVolume")
+PORT_SYM(40cde0, "re_Cur_StyleA")
+PORT_SYM(40cf10, "re_Cur_StyleB")
+PORT_SYM(40d030, "re_Menu_DrawItemFrame4")
+PORT_SYM(40d090, "re_Menu_DrawItemFrame3")
+PORT_SYM(40d0f0, "re_Cur_StyleC")
+PORT_SYM(40d200, "re_Input_InitCursorStyle")
+PORT_SYM(40d300, "re_Cursor_DrawBoth")
+PORT_SYM(40d330, "re_Cursor_DrawSprite")
+PORT_SYM(40d3c0, "re_Input_ClearTable")
+PORT_SYM(40d3e0, "re_Hud_SpawnSlot")
+PORT_SYM(40d4a0, "re_Cursor_SpritesStep")
+PORT_SYM(40d540, "re_Cursor_SpritesDraw")
+PORT_SYM(40e420, "re_Cd_FindDrive")
+PORT_SYM(40e4b0, "re_Cd_CheckDisc")
+PORT_SYM(40e520, "re_Dlg_SquadChoiceProc")
+PORT_SYM(40e770, "re_Ime_Disable")
+PORT_SYM(40e7b0, "re_Gfx_SetSuspend")
+PORT_SYM(40e7d0, "re_Locale_InitDefault")
+PORT_SYM(40e7e0, "re_Arc_NameEntryInit")
+PORT_SYM(40e860, "re_Arc_NameEntry")
+PORT_SYM(40e870, "re_Camera_SetDefaultOrient")
+PORT_SYM(40e890, "re_Scene_KickA")
+PORT_SYM(40e8b0, "re_Scene_KickB")
+PORT_SYM(40e8d0, "re_Camera_PlaceByTimer")
+PORT_SYM(40e920, "re_Stage_OutroStep")
+PORT_SYM(40e990, "re_Math_FloatToInt")
+PORT_SYM(40e9a0, "re_Math_MulFtol")
+PORT_SYM(40e9b0, "re_Matrix_GetCol2")
+PORT_SYM(40e9e0, "re_Matrix_SetDiagDefault")
+PORT_SYM(40ea40, "re_Matrix_SetDiag")
+PORT_SYM(40eaa0, "re_Stub_40eaa0")
+PORT_SYM(40eab0, "re_Stub_40eab0")
+PORT_SYM(40eac0, "re_Mem_Copy30")
+PORT_SYM(40eb20, "re_Cursor_Place")
+PORT_SYM(40ebc0, "re_Stub_40ebc0")
+PORT_SYM(40ebe0, "re_Hud_Box0")
+PORT_SYM(40ec60, "re_Gfx_DrawMarkBox")
+PORT_SYM(40ece0, "re_LightFade_StartDown100")
+PORT_SYM(40ed30, "re_LightFade_StartUpFFFF")
+PORT_SYM(40ed70, "re_LightFade_StartUpFF00")
+PORT_SYM(40edb0, "re_LightFade_StartDown1")
+PORT_SYM(40edf0, "re_LightFade_Step")
+PORT_SYM(40ee70, "re_Hud_BlinkIcon")
+PORT_SYM(40eed0, "re_Hud_ClearLayer3")
+PORT_SYM(40eef0, "re_Hud_JoinPrompt")
+PORT_SYM(40ef60, "re_Port_CheckDeviceCursor")
+PORT_SYM(40efa0, "re_Stub_40efa0")
+PORT_SYM(40efb0, "re_Stub_40efb0")
+PORT_SYM(40efc0, "re_Sfx_PlayPairSeries")
+PORT_SYM(40f030, "re_Hud_LifeBarUpdate")
+PORT_SYM(40f410, "re_Sfx_PlayStartA")
+PORT_SYM(40f430, "re_Hud_DrawPortMenuRows")
+PORT_SYM(40f4a0, "re_Hud_ScoreRow")
+PORT_SYM(40f650, "re_Hud_ScoreRowClear")
+PORT_SYM(40f6c0, "re_Hud_StageNumber")
+PORT_SYM(40f740, "re_Sfx_PlayPlayerCue")
+PORT_SYM(40f770, "re_Hud_ButtonFlash")
+PORT_SYM(40f870, "re_Cur_DrawStateAnim")
+PORT_SYM(40f970, "re_Hud_AmmoBarDraw")
+PORT_SYM(40fbc0, "re_Hud_GaugeA")
+PORT_SYM(40fd80, "re_Hud_GaugeB")
+PORT_SYM(40ff40, "re_Hud_BarRowA")
+PORT_SYM(410070, "re_Hud_BarRowB")
+PORT_SYM(4101a0, "re_Hud_DrawBarRows")
+PORT_SYM(410230, "re_Hud_ClearPanelDirty")
+PORT_SYM(410280, "re_Hud_PlayerMarker")
+PORT_SYM(4103c0, "re_Light_SetDim50")
+PORT_SYM(4103d0, "re_Hud_WeaponIconDraw")
+PORT_SYM(4104e0, "re_Hud_WeaponIconClear")
+PORT_SYM(410560, "re_Hud_DrawBonusIcon")
+PORT_SYM(4105d0, "re_Hud_ShowSlot26")
+PORT_SYM(410600, "re_Hud_BlinkSlot26")
+PORT_SYM(410660, "re_Hud_ClearPlayerText")
+PORT_SYM(4106b0, "re_Hud_DrawJoinPrompt")
+PORT_SYM(410720, "re_Hud_PanelsStart")
+PORT_SYM(410770, "re_Hud_PanelsStop")
+PORT_SYM(4107a0, "re_Hud_AnimSlot16")
+PORT_SYM(4107c0, "re_Hud_ShowSlot16")
+PORT_SYM(4107e0, "re_Hud_BlinkSlot5C")
+PORT_SYM(410820, "re_Spring_Init")
+PORT_SYM(410870, "re_Spring_SetState")
+PORT_SYM(4108b0, "re_Osc_Step")
+PORT_SYM(4109e0, "re_Mode_TitleInit")
+PORT_SYM(410a90, "re_Mode_Title")
+PORT_SYM(410b00, "re_Input_DecMenuPad")
+PORT_SYM(410b60, "re_Input_DecMenuMouse")
+PORT_SYM(410bf0, "re_Input_StickToCursorDelta")
+PORT_SYM(410cb0, "re_Input_PadToMenuMove")
+PORT_SYM(410ce0, "re_Input_DecPort")
+PORT_SYM(410e50, "re_Title_State0")
+PORT_SYM(410f10, "re_Title_State1")
+PORT_SYM(410fa0, "re_Menu_DrawSlideSprites")
+PORT_SYM(4110b0, "re_Menu_DrawCursorPair")
+PORT_SYM(4111d0, "re_Menu_SlideSelect")
+PORT_SYM(411250, "re_Pause_Check")
+PORT_SYM(4112b0, "re_Menu_ExitToMode7")
+PORT_SYM(411310, "re_Mode_ExitToTitle")
+PORT_SYM(411340, "re_Obj_State411340")
+PORT_SYM(411430, "re_Obj_Init411430")
+PORT_SYM(411460, "re_StageObj_State411460")
+PORT_SYM(411520, "re_Obj_Init411520")
+PORT_SYM(411570, "re_Hud_TaskStep")
+PORT_SYM(411710, "re_Hud_TaskInit")
+PORT_SYM(411750, "re_StageObj_State411750")
+PORT_SYM(4118c0, "re_Task_InitBank")
+PORT_SYM(411930, "re_Task_InitBoss")
+PORT_SYM(411960, "re_StageObj_State411960")
+PORT_SYM(411b40, "re_StageObj_State411b40")
+PORT_SYM(411c00, "re_StageObj_State411c00")
+PORT_SYM(411cc0, "re_Task_InitPtrs")
+PORT_SYM(411d00, "re_StageObj_State411d00")
+PORT_SYM(411e60, "re_Obj_State411e60")
+PORT_SYM(411f00, "re_Obj_Init411f00")
+PORT_SYM(411f30, "re_StageObj_State411f30")
+PORT_SYM(412060, "re_HitMarker_Spawn")
+PORT_SYM(4120c0, "re_HitMarker_Run")
+PORT_SYM(412110, "re_HitMarker_Fly")
+PORT_SYM(412220, "re_HitMarker_Slide")
+PORT_SYM(4122a0, "re_HitMarker_DrawIcon")
+PORT_SYM(412300, "re_HitMarker_UpdateAim")
+PORT_SYM(412360, "re_HitMarker_Collect")
+PORT_SYM(412440, "re_Camera_InViewCone")
+PORT_SYM(4124c0, "re_Stub_4124c0")
+PORT_SYM(4124d0, "re_Stub_4124d0")
+PORT_SYM(4124e0, "re_Stub_4124e0")
+PORT_SYM(4124f0, "re_Stub_4124f0")
+PORT_SYM(412500, "re_Stub_412500")
+PORT_SYM(412510, "re_Stub_412510")
+PORT_SYM(412520, "re_Stub_412520")
+PORT_SYM(412530, "re_Stub_412530")
+PORT_SYM(412540, "re_Stub_412540")
+PORT_SYM(412550, "re_Stub_412550")
+PORT_SYM(412560, "re_Stub_412560")
+PORT_SYM(412570, "re_Stub_412570")
+PORT_SYM(412580, "re_Stub_412580")
+PORT_SYM(412590, "re_Stub_412590")
+PORT_SYM(4125a0, "re_Stub_4125a0")
+PORT_SYM(4125b0, "re_Stub_4125b0")
+PORT_SYM(4125c0, "re_Stub_4125c0")
+PORT_SYM(4125d0, "re_Stub_4125d0")
+PORT_SYM(4125e0, "re_Stub_4125e0")
+PORT_SYM(4125f0, "re_Nop_4125f0")
+PORT_SYM(412600, "re_Stub_412600")
+PORT_SYM(412610, "re_Stub_412610")
+PORT_SYM(412620, "re_Stub_412620")
+PORT_SYM(412630, "re_Stub_412630")
+PORT_SYM(412640, "re_Stub_412640")
+PORT_SYM(412650, "re_Stub_412650")
+PORT_SYM(412660, "re_Stub_412660")
+PORT_SYM(412670, "re_Stub_412670")
+PORT_SYM(412680, "re_Stub_412680")
+PORT_SYM(412690, "re_Music_Request")
+PORT_SYM(412710, "re_Music_PauseCd")
+PORT_SYM(412720, "re_CdAudio_Open")
+PORT_SYM(412780, "re_Music_PlayTrack")
+PORT_SYM(412a40, "re_Music_Stop")
+PORT_SYM(412a60, "re_Music_PauseCd")
+PORT_SYM(412b10, "re_Music_Resume")
+PORT_SYM(412bb0, "re_CdAudio_GetMode")
+PORT_SYM(412c60, "re_Cd_Play")
+PORT_SYM(412d00, "re_Secret_CodeBoot")
+PORT_SYM(412d70, "re_Secret_CodeTitle")
+PORT_SYM(412de0, "re_Impact_SpawnFlash")
+PORT_SYM(412e50, "re_Impact_FlashUpdate")
+PORT_SYM(412f30, "re_Impact_SpawnPuff")
+PORT_SYM(412f80, "re_Impact_PuffUpdate")
+PORT_SYM(413000, "re_FxSpinObj_Spawn")
+PORT_SYM(413060, "re_FxSpinObj_Run")
+PORT_SYM(413120, "re_Effect_SpawnE")
+PORT_SYM(413180, "re_Effect_UpdateE")
+PORT_SYM(413260, "re_Effect_SpawnA")
+PORT_SYM(4132d0, "re_Effect_UpdateA")
+PORT_SYM(413420, "re_Effect_SpawnB")
+PORT_SYM(413490, "re_Effect_UpdateB")
+PORT_SYM(4135b0, "re_Effect_SpawnC")
+PORT_SYM(413620, "re_Effect_UpdateC")
+PORT_SYM(413780, "re_Effect_SpawnD")
+PORT_SYM(4137f0, "re_StageObj_Anim4137f0")
+PORT_SYM(413950, "re_Hud_ClearFlag52b468")
+PORT_SYM(413960, "re_Enemy_PlayerHit")
+PORT_SYM(413a10, "re_Player_ScoreUpdate")
+PORT_SYM(413d50, "re_Player_AddScore")
+PORT_SYM(413d80, "re_Hud_PlayerScoreDraw")
+PORT_SYM(413fa0, "re_Hud_DrawBarGauge")
+PORT_SYM(414080, "re_Hud_DrawPortNumber")
+PORT_SYM(4140c0, "re_Result_DrawPlayerFrame")
+PORT_SYM(414160, "re_Result_DrawPlayerStats414160")
+PORT_SYM(4142d0, "re_Result_ClearPlayer")
+PORT_SYM(414370, "re_Result_Update")
+PORT_SYM(414540, "re_Hud_PlayerUpdate")
+PORT_SYM(414590, "re_Hud_AllUpdate")
+PORT_SYM(4145d0, "re_Hud_ClearBonusText")
+PORT_SYM(414600, "re_Hud_BonusTextUpdate")
+PORT_SYM(414650, "re_Player_AwardBonus")
+PORT_SYM(4146b0, "re_Enemy_SpawnWave")
+PORT_SYM(414830, "re_Enemy_Spawn")
+PORT_SYM(414b10, "re_Enemy_UpdateAll")
+PORT_SYM(414b90, "re_StageObj_ReleaseTarget")
+PORT_SYM(414c00, "re_Enemy_State414c00")
+PORT_SYM(414cd0, "re_Enemy_State414cd0")
+PORT_SYM(414fd0, "re_Player_StartHitReaction")
+PORT_SYM(415020, "re_Player_ApplyHitPenalty")
+PORT_SYM(415070, "re_Enemy_State415070")
+PORT_SYM(4150d0, "re_Enemy_DeathFade")
+PORT_SYM(415150, "re_Enemy_State415150")
+PORT_SYM(4151d0, "re_Enemy_State4151d0")
+PORT_SYM(415230, "re_Enemy_State415230")
+PORT_SYM(4152d0, "re_Enemy_State4152d0")
+PORT_SYM(415300, "re_Enemy_State415300")
+PORT_SYM(415350, "re_Actor_StepIfScriptDone")
+PORT_SYM(415370, "re_Enemy_State415370")
+PORT_SYM(415390, "re_Enemy_State415390")
+PORT_SYM(415400, "re_Enemy_State415400")
+PORT_SYM(415460, "re_Enemy_State415460")
+PORT_SYM(4154d0, "re_Enemy_State4154d0")
+PORT_SYM(415520, "re_Enemy_State415520")
+PORT_SYM(415540, "re_Enemy_State415540")
+PORT_SYM(415560, "re_Enemy_State415560")
+PORT_SYM(415620, "re_Enemy_State415620")
+PORT_SYM(4156b0, "re_Enemy_State4156b0")
+PORT_SYM(4157a0, "re_Enemy_State4157a0")
+PORT_SYM(415840, "re_Enemy_Hit415840")
+PORT_SYM(4159a0, "re_Enemy_State4159a0")
+PORT_SYM(415aa0, "re_Enemy_State415aa0")
+PORT_SYM(415bc0, "re_Enemy_State415bc0")
+PORT_SYM(415cd0, "re_Enemy_State415cd0")
+PORT_SYM(415d70, "re_Enemy_RunState")
+PORT_SYM(415da0, "re_Actor_NextScriptStep")
+PORT_SYM(415e30, "re_Enemy_SetStateFn")
+PORT_SYM(415e50, "re_Actor_CalcHopVelocity")
+PORT_SYM(415ef0, "re_Actor_IntegrateHop")
+PORT_SYM(415f50, "re_Player_DrawAttached")
+PORT_SYM(416070, "re_Enemy_RebaseAttachOffset")
+PORT_SYM(416210, "re_Enemy_CheckHitByBlast")
+PORT_SYM(416340, "re_Enemy_StartLaunch")
+PORT_SYM(4163f0, "re_Enemy_CheckAttachReact")
+PORT_SYM(416530, "re_Enemy_StartDebrisFall")
+PORT_SYM(4165b0, "re_Enemy_PickClosest")
+PORT_SYM(416680, "re_Enemy_AttackPlayers")
+PORT_SYM(416820, "re_Player_ActiveId")
+PORT_SYM(416840, "re_Player_TakeHit")
+PORT_SYM(4168c0, "re_Player_DropAmmo")
+PORT_SYM(4168e0, "re_Player_Penalty")
+PORT_SYM(416920, "re_Player_TickHitBoth")
+PORT_SYM(416950, "re_Player_TickHit")
+PORT_SYM(4169e0, "re_Enemy_DetachFromObj")
+PORT_SYM(416a40, "re_Pg_Start")
+PORT_SYM(416bb0, "re_Pg_Mode_Intro")
+PORT_SYM(416c30, "re_Demo_State0")
+PORT_SYM(416d20, "re_Demo_State1")
+PORT_SYM(416dc0, "re_Clear_StartPhase")
+PORT_SYM(416e10, "re_Clear_TickPhase")
+PORT_SYM(416e80, "re_Clear_SetupBonus")
+PORT_SYM(416f90, "re_Clear_DrawPhase")
+PORT_SYM(417150, "re_Clear_TickBonus")
+PORT_SYM(4171d0, "re_Clear_DrawResult")
+PORT_SYM(4172b0, "re_Hud_DrawStageSprites")
+PORT_SYM(417380, "re_Obj_InitScaledDrift")
+PORT_SYM(4173a0, "re_Obj_StateScaledDrift")
+PORT_SYM(417420, "re_Intro_BeginTrack")
+PORT_SYM(417440, "re_Intro_RunOps")
+PORT_SYM(417570, "re_Intro_SelectTrack")
+PORT_SYM(417590, "re_Enemy_SelectSceneList")
+PORT_SYM(4175c0, "re_Enemy_BeginScene")
+PORT_SYM(4175f0, "re_Enemy_LoadScene")
+PORT_SYM(417820, "re_Enemy_NextSceneEntry")
+PORT_SYM(417870, "re_Enemy_FindNextEntry")
+PORT_SYM(4178c0, "re_Enemy_SceneTick")
+PORT_SYM(417a20, "re_Pg_StageSetup2")
+PORT_SYM(417a50, "re_Pg_SpawnTargets")
+PORT_SYM(417d70, "re_Pg_CheckAllDone")
+PORT_SYM(417db0, "re_Arc_RankInit")
+PORT_SYM(417f50, "re_Arc_RankTick")
+PORT_SYM(4181d0, "re_NameEntry_Update")
+PORT_SYM(4183a0, "re_NameEntry_HitTile")
+PORT_SYM(4183d0, "re_NameEntry_DrawCursor")
+PORT_SYM(418430, "re_NameEntry_DrawNextSlot")
+PORT_SYM(4184b0, "re_NameEntry_HandleInput")
+PORT_SYM(4185d0, "re_NameEntry_AppendChar")
+PORT_SYM(418610, "re_NameEntry_DrawLetters")
+PORT_SYM(4186b0, "re_NameEntry_Init")
+PORT_SYM(418800, "re_NameEntry_SetRankFlag")
+PORT_SYM(418830, "re_HiScore_InsertSorted")
+PORT_SYM(4188a0, "re_Score_InsertEntry")
+PORT_SYM(418a10, "re_Gfx_InitScreen")
+PORT_SYM(418ac0, "re_Game_SetFrameEndHook")
+PORT_SYM(418ad0, "re_Game_FrameEndHook")
+PORT_SYM(418af0, "re_Mem_CopyStruct")
+PORT_SYM(418b10, "re_Mem_CopyBlock")
+PORT_SYM(418b30, "re_Stub_418b30")
+PORT_SYM(418b40, "re_Flag470e68_Set")
+PORT_SYM(418b50, "re_Flag470e68_Clear")
+PORT_SYM(418b60, "re_Camera_ScrollBegin")
+PORT_SYM(418c30, "re_Cam_StepLinear")
+PORT_SYM(418cb0, "re_Cam_BeginOrbit")
+PORT_SYM(418d40, "re_Cam_StepOrbit")
+PORT_SYM(418dc0, "re_StageObj_StepTrackW")
+PORT_SYM(418dd0, "re_StageObj_StartTrackA")
+PORT_SYM(418e00, "re_StageObj_StartTrackB")
+PORT_SYM(418e30, "re_Obj_FollowerTick")
+PORT_SYM(418e40, "re_Obj_FollowerInit")
+PORT_SYM(418e60, "re_StageObj_FallState")
+PORT_SYM(419070, "re_StageObj_FallStart")
+PORT_SYM(4190a0, "re_Obj_CopyParentTick")
+PORT_SYM(419130, "re_Obj_CopyParentInit")
+PORT_SYM(419170, "re_StageObj_AimYawAtCamera")
+PORT_SYM(4191d0, "re_Prj_InitFlyToScreen")
+PORT_SYM(419330, "re_Prj_TaskFlyToScreen")
+PORT_SYM(419400, "re_Prj_StepFlyToScreen")
+PORT_SYM(4194e0, "re_Prj_InitThrown")
+PORT_SYM(419700, "re_Prj_TaskThrown")
+PORT_SYM(419800, "re_Prj_StepThrown")
+PORT_SYM(419930, "re_Prj_BuildMatrixThrown")
+PORT_SYM(419a40, "re_Prj_Draw")
+PORT_SYM(419a70, "re_Scene_AllocHitEvent")
+PORT_SYM(419a90, "re_Prj_KillThrown")
+PORT_SYM(419ae0, "re_Prj_KillAllThrown")
+PORT_SYM(419b20, "re_Prj_ShotTestEvent")
+PORT_SYM(419c10, "re_Prj_PickSpawnSlot")
+PORT_SYM(419c80, "re_Prj_ScreenToWorld")
+PORT_SYM(419d80, "re_Math_Lerp3")
+PORT_SYM(419dc0, "re_Prj_BuildMatrix")
+PORT_SYM(419e40, "re_Prj_Draw2")
+PORT_SYM(419e70, "re_Prj_Alloc")
+PORT_SYM(419ec0, "re_Shot_CopyOwnerPos")
+PORT_SYM(419f50, "re_Prj_SpawnFromPlayer")
+PORT_SYM(419fd0, "re_Prj_SpawnThrown")
+PORT_SYM(41a020, "re_Prj_SpawnThrownDefault")
+PORT_SYM(41a0b0, "re_Shot_InitMotion")
+PORT_SYM(41a150, "re_Prj_TaskBounce")
+PORT_SYM(41a1f0, "re_Shot_IntegrateMotion")
+PORT_SYM(41a260, "re_Enemy_LaunchDebris")
+PORT_SYM(41a330, "re_Mode_InitOverlay")
+PORT_SYM(41a3d0, "re_Mode_ExitOverlay")
+PORT_SYM(41a400, "re_Asset_Init")
+PORT_SYM(41a490, "re_Asset_LoadFile")
+PORT_SYM(41a540, "re_Gfs_PollStatus")
+PORT_SYM(41a5a0, "re_Asset_RememberHandle")
+PORT_SYM(41a5d0, "re_Stub_41a5d0")
+PORT_SYM(41a5e0, "re_Asset_LoadMot")
+PORT_SYM(41a610, "re_Asset_LoadModelPack")
+PORT_SYM(41a650, "re_Asset_LoadTexPack")
+PORT_SYM(41a660, "re_Asset_LoadCamMov")
+PORT_SYM(41a690, "re_Asset_LoadSoundSet")
+PORT_SYM(41a6a0, "re_Stub_41a6a0")
+PORT_SYM(41a6c0, "re_Stub_41a6c0")
+PORT_SYM(41a6d0, "re_Asset_LoadScene")
+PORT_SYM(41a700, "re_Stub_41a700")
+PORT_SYM(41a710, "re_Stub_41a710")
+PORT_SYM(41a720, "re_Stub_41a720")
+PORT_SYM(41a730, "re_Stub_41a730")
+PORT_SYM(41a740, "re_Stub_41a740")
+PORT_SYM(41a750, "re_Asset_LoadCommon")
+PORT_SYM(41a790, "re_Asset_LoadWithRemember")
+PORT_SYM(41a7b0, "re_Stub_41a7b0")
+PORT_SYM(41a7c0, "re_Asset_QueuePush")
+PORT_SYM(41a830, "re_Asset_QueuePump")
+PORT_SYM(41a8d0, "re_StageObj_SelectScript")
+PORT_SYM(41a8f0, "re_Stage_SetBgTable")
+PORT_SYM(41a910, "re_StageObj_SpawnBatch")
+PORT_SYM(41a9d0, "re_StageObj_Spawn")
+PORT_SYM(41aae0, "re_StageObj_InitPartModels")
+PORT_SYM(41ab40, "re_StageObj_InitPartOffsets")
+PORT_SYM(41aba0, "re_StageObj_ApplyPartOffsets")
+PORT_SYM(41ac60, "re_StageObj_InitRotTracks")
+PORT_SYM(41ace0, "re_StageObj_CountTrackLists")
+PORT_SYM(41ad60, "re_StageObj_RunAll")
+PORT_SYM(41ae40, "re_StageObj_DrawPartsAll")
+PORT_SYM(41aec0, "re_StageObj_Draw")
+PORT_SYM(41af70, "re_StageObj_SelectTarget")
+PORT_SYM(41b030, "re_StageObj_UpdateFacingFlag")
+PORT_SYM(41b0e0, "re_Obj_SetPartVel41b0e0")
+PORT_SYM(41b160, "re_Obj_PartsFall41b160")
+PORT_SYM(41b2a0, "re_Obj_SetModeByte41b2a0")
+PORT_SYM(41b2b0, "re_Obj_Run41b2b0")
+PORT_SYM(41b340, "re_StageObj_UpdateAll")
+PORT_SYM(41b3b0, "re_StageObj_ChildPos")
+PORT_SYM(41b450, "re_Obj_DrawOnly")
+PORT_SYM(41b460, "re_StageObj_FindEnemyInSpheres")
+PORT_SYM(41b590, "re_StageObj_CheckTaskZone")
+PORT_SYM(41b640, "re_StageObj_DistCheck")
+PORT_SYM(41b6c0, "re_StageObj_PickShooter")
+PORT_SYM(41b770, "re_Obj_Test41b770")
+PORT_SYM(41b7a0, "re_Obj_Test41b7a0")
+PORT_SYM(41b7d0, "re_StageObj_TestPort")
+PORT_SYM(41b840, "re_StageObj_HitBoxTest")
+PORT_SYM(41b9e0, "re_StageObj_DrawWithShadow")
+PORT_SYM(41ba70, "re_StageObj_DrawWithShadow2")
+PORT_SYM(41bab0, "re_StageObj_DrawParts")
+PORT_SYM(41bb90, "re_StageObj_DrawPart")
+PORT_SYM(41bc40, "re_Obj_Draw41bc40")
+PORT_SYM(41bcb0, "re_StageObj_DrawShadow")
+PORT_SYM(41bd40, "re_StageObj_DrawShadowScaled")
+PORT_SYM(41be70, "re_StageObj_HitSphereTest")
+PORT_SYM(41bf80, "re_StageObj_SphereHit")
+PORT_SYM(41bfa0, "re_Obj_Trigger41bfa0")
+PORT_SYM(41bfd0, "re_Stage_CopySeed")
+PORT_SYM(41bfe0, "re_Task_RunPhase10")
+PORT_SYM(41c010, "re_Task_RunPhase20")
+PORT_SYM(41c070, "re_Obj_Init41c070")
+PORT_SYM(41c2a0, "re_Obj_State41c2a0")
+PORT_SYM(41c2f0, "re_StageObj_StepFlight")
+PORT_SYM(41c410, "re_StageObj_TypeFixups")
+PORT_SYM(41c670, "re_StageObj_SwingPair")
+PORT_SYM(41c6d0, "re_StageObj_SwingQuad")
+PORT_SYM(41c750, "re_StageObj_InitTrackBytes")
+PORT_SYM(41c7a0, "re_Obj_PartsBreak41c7a0")
+PORT_SYM(41cae0, "re_Obj_SpringTilt41cae0")
+PORT_SYM(41cc30, "re_Obj_Trigger41cc30")
+PORT_SYM(41cc80, "re_Scr_LoadVec41cc80")
+PORT_SYM(41ccb0, "re_Scr_SetPos41ccb0")
+PORT_SYM(41ccf0, "re_Scr_SetVelY41ccf0")
+PORT_SYM(41cd10, "re_Scr_SetVelY41cd10")
+PORT_SYM(41cd30, "re_Scr_Move41cd30")
+PORT_SYM(41ce30, "re_Scr_CopyVec41ce30")
+PORT_SYM(41ce60, "re_Scr_Turn41ce60")
+PORT_SYM(41cf50, "re_Scr_MoveFollow41cf50")
+PORT_SYM(41d050, "re_StageScr_PerpVelocity")
+PORT_SYM(41d140, "re_StageScr_Wait")
+PORT_SYM(41d180, "re_StageScr_MoveUntilDist")
+PORT_SYM(41d200, "re_StageScr_WaitUntilTimer")
+PORT_SYM(41d250, "re_StageScr_SetCallback")
+PORT_SYM(41d280, "re_StageScr_StopMotion")
+PORT_SYM(41d2c0, "re_StageScr_WaitUntilTimerC0")
+PORT_SYM(41d310, "re_StageObj_ClearActive")
+PORT_SYM(41d320, "re_StageScr_Cue")
+PORT_SYM(41d350, "re_StageScr_MoveToTrack")
+PORT_SYM(41d3f0, "re_TrackCmd_SetHeadingVec")
+PORT_SYM(41d430, "re_StageScr_SetVel")
+PORT_SYM(41d470, "re_TrackCmd_SetField18")
+PORT_SYM(41d490, "re_TrackCmd_SetAccel")
+PORT_SYM(41d4d0, "re_TrackCmd_SetVelocity")
+PORT_SYM(41d510, "re_TrackCmd_SetAngVel")
+PORT_SYM(41d560, "re_StageObj_SnapToTrackPoint")
+PORT_SYM(41d5a0, "re_StageObj_StepAlongTrack")
+PORT_SYM(41d6e0, "re_StageObj_DrawAll")
+PORT_SYM(41d780, "re_StageObj_DrawSplit")
+PORT_SYM(41d870, "re_StageObj_DrawWithParts")
+PORT_SYM(41d990, "re_StageObj_BreakApart")
+PORT_SYM(41dcf0, "re_StageObj_BurstRun")
+PORT_SYM(41df10, "re_Arc_EndInit")
+PORT_SYM(41dfe0, "re_Arc_End")
+PORT_SYM(41e090, "re_Camera_SaveAnchorAngles")
+PORT_SYM(41e0c0, "re_Enemy_SpawnAt")
+PORT_SYM(41e120, "re_PgStg_BuildList")
+PORT_SYM(41e230, "re_Net_SyncWord")
+PORT_SYM(41e2f0, "re_Net_SyncKind2")
+PORT_SYM(41e410, "re_Net_SyncKind3")
+PORT_SYM(41e6f0, "re_Net_SyncKind4")
+PORT_SYM(41e750, "re_Net_SyncKind5")
+PORT_SYM(41e840, "re_Obj_Init41e840")
+PORT_SYM(41e870, "re_Obj_State41e870")
+PORT_SYM(41e950, "re_Obj_Init41e950")
+PORT_SYM(41e9c0, "re_Obj_State41e9c0")
+PORT_SYM(41ebf0, "re_Obj_State41ebf0")
+PORT_SYM(41ece0, "re_Obj_State41ece0")
+PORT_SYM(41ed70, "re_Obj_Init41ed70")
+PORT_SYM(41edc0, "re_Obj_State41edc0")
+PORT_SYM(41ef80, "re_Obj_State41ef80")
+PORT_SYM(41f090, "re_Obj_Init41f090")
+PORT_SYM(41f0c0, "re_Obj_Init41f0c0")
+PORT_SYM(41f0f0, "re_Obj_State41f0f0")
+PORT_SYM(41f1e0, "re_Obj_Init41f1e0")
+PORT_SYM(41f210, "re_Obj_State41f210")
+PORT_SYM(41f2d0, "re_Obj_State41f2d0")
+PORT_SYM(41f320, "re_Obj_Init41f320")
+PORT_SYM(41f370, "re_Obj_State41f370")
+PORT_SYM(41f440, "re_Obj_Init41f440")
+PORT_SYM(41f490, "re_Obj_State41f490")
+PORT_SYM(41f550, "re_Obj_Init41f550")
+PORT_SYM(41f5a0, "re_Obj_State41f5a0")
+PORT_SYM(41f640, "re_StageObj_Init41f640")
+PORT_SYM(41f690, "re_StageObj_State41f690")
+PORT_SYM(41f730, "re_StageObj_Init41f730")
+PORT_SYM(41f760, "re_Obj_Init41f760")
+PORT_SYM(41f7d0, "re_StageObj_State41f7d0")
+PORT_SYM(41f9c0, "re_Obj_Init41f9c0")
+PORT_SYM(41fa20, "re_StageObj_State41fa20")
+PORT_SYM(41fba0, "re_Obj_Gate41fba0")
+PORT_SYM(41fc90, "re_Obj_Gate41fc90")
+PORT_SYM(41fd60, "re_StageObj_DoorSeqA")
+PORT_SYM(41fe60, "re_Obj_Gate41fe60")
+PORT_SYM(41ff80, "re_StageObj_DoorSeqB")
+PORT_SYM(420050, "re_StageObj_DoorSeqC")
+PORT_SYM(420170, "re_Obj_Gate420170")
+PORT_SYM(420260, "re_StageObj_DoorSeqD")
+PORT_SYM(4203b0, "re_Obj_Gate4203b0")
+PORT_SYM(4204b0, "re_Obj_Gate4204b0")
+PORT_SYM(420600, "re_Obj_Gate420600")
+PORT_SYM(4206d0, "re_StageObj_DoorSeqE")
+PORT_SYM(4207f0, "re_Obj_Gate4207f0")
+PORT_SYM(420910, "re_Obj_Gate420910")
+PORT_SYM(420a30, "re_Obj_Gate420a30")
+PORT_SYM(420b20, "re_Obj_SwingTimed_A")
+PORT_SYM(420bf0, "re_Obj_SwingTimed_B")
+PORT_SYM(420c90, "re_Obj_Gate420c90")
+PORT_SYM(420d60, "re_Obj_DrawRotated")
+PORT_SYM(420df0, "re_Obj_Init420df0")
+PORT_SYM(420e00, "re_Obj_Tick420e00")
+PORT_SYM(420e10, "re_Obj_SlideTimed")
+PORT_SYM(420eb0, "re_Obj_InitBody420eb0")
+PORT_SYM(420ee0, "re_Obj_KickBody")
+PORT_SYM(421040, "re_Obj_InitBody421040")
+PORT_SYM(421070, "re_Obj_KickBodyTick")
+PORT_SYM(4211e0, "re_Obj_Gate_A")
+PORT_SYM(421330, "re_Obj_Gate_B")
+PORT_SYM(421490, "re_Obj_Gate_C")
+PORT_SYM(4215d0, "re_Obj_State4215d0")
+PORT_SYM(421710, "re_Obj_Scroll_421710")
+PORT_SYM(4217e0, "re_Obj_Scroll_4217e0")
+PORT_SYM(4218c0, "re_Obj_Scroll_4218c0")
+PORT_SYM(421a10, "re_Obj_ClampPos_A")
+PORT_SYM(421b40, "re_Obj_ClampPos_B")
+PORT_SYM(421c70, "re_Obj_MultiPart_Update")
+PORT_SYM(421f70, "re_Obj_Init421f70")
+PORT_SYM(422030, "re_Obj_Init422030")
+PORT_SYM(4220d0, "re_Obj_Init4220d0")
+PORT_SYM(422130, "re_Obj_Debris_Update")
+PORT_SYM(4221f0, "re_Obj_Debris_Init")
+PORT_SYM(422250, "re_Obj_Spin_Init")
+PORT_SYM(4222b0, "re_Obj_Spin_Update")
+PORT_SYM(422430, "re_StageObj_LaunchInit")
+PORT_SYM(422590, "re_StageObj_LaunchRun")
+PORT_SYM(422660, "re_StageObj_LaunchClamp")
+PORT_SYM(422740, "re_Obj_GateInit")
+PORT_SYM(422770, "re_Obj_GateTick")
+PORT_SYM(4228e0, "re_Obj_SpinTick")
+PORT_SYM(422980, "re_Obj_InitDrawFlagsByVariant")
+PORT_SYM(4229b0, "re_Obj_Launch_Update")
+PORT_SYM(422aa0, "re_Obj_Fall_Update")
+PORT_SYM(422bc0, "re_StageObj_BurstFall")
+PORT_SYM(422d90, "re_Obj_Init422d90")
+PORT_SYM(422e90, "re_Obj_State422e90")
+PORT_SYM(422ef0, "re_Actor_StepTumble")
+PORT_SYM(4231c0, "re_Scr_ClearMotionBits")
+PORT_SYM(423200, "re_Scr_AddScrollKick")
+PORT_SYM(423260, "re_Obj_StageTimedEvent")
+PORT_SYM(423340, "re_Obj_PlaneHit")
+PORT_SYM(423410, "re_Scr_SetFace")
+PORT_SYM(423450, "re_Scr_SetPos")
+PORT_SYM(423490, "re_Scr_SetOfs")
+PORT_SYM(4234d0, "re_TrackCmd2_SetAccel")
+PORT_SYM(423510, "re_Scr_Set368")
+PORT_SYM(423530, "re_TrackCmd2_SetAngRateX")
+PORT_SYM(423550, "re_Scr_Set278")
+PORT_SYM(423570, "re_Scr_Set36c")
+PORT_SYM(423590, "re_Scr_Set2f4")
+PORT_SYM(4235b0, "re_Scr_Set27c")
+PORT_SYM(4235d0, "re_Scr_Set36a")
+PORT_SYM(4235f0, "re_Scr_Set2f2")
+PORT_SYM(423610, "re_TrackCmd2_SetHeading")
+PORT_SYM(423630, "re_Scr_SetU2c")
+PORT_SYM(423650, "re_Scr_SetOfsZ")
+PORT_SYM(423670, "re_Scr_WaitFrames")
+PORT_SYM(4236b0, "re_Scr_WaitUntil")
+PORT_SYM(4236f0, "re_Scr_SetStateFn")
+PORT_SYM(423710, "re_Scr_ClearMotion")
+PORT_SYM(423780, "re_Scr_WaitUntilLatch")
+PORT_SYM(4237c0, "re_Scr_ClearBit7")
+PORT_SYM(4237d0, "re_Scr_PlaySound")
+PORT_SYM(4237f0, "re_TrackCmd2_Stop")
+PORT_SYM(423870, "re_Arc_MenuInit")
+PORT_SYM(4238e0, "re_Arc_Menu")
+PORT_SYM(4239e0, "re_Continue_Wait")
+PORT_SYM(423a90, "re_Continue_Leave")
+PORT_SYM(423b20, "re_Continue_Draw")
+PORT_SYM(423b60, "re_Continue_DrawModels")
+PORT_SYM(423c10, "re_Continue_DrawHud")
+PORT_SYM(423df0, "re_Hud_DrawLabel")
+PORT_SYM(423e40, "re_Hud_DrawSpriteRect")
+PORT_SYM(423f00, "re_Continue_PortInput")
+PORT_SYM(424010, "re_Continue_CheckCancel")
+PORT_SYM(424040, "re_Obj_RunStateFn")
+PORT_SYM(424070, "re_Cutscene_LoadStep")
+PORT_SYM(424100, "re_Cutscene_Tick")
+PORT_SYM(424140, "re_Cutscene_Offset")
+PORT_SYM(424190, "re_Stage_BuildActorTable")
+PORT_SYM(424380, "re_Cutscene_StepTick")
+PORT_SYM(4243c0, "re_StageObj_RunAllSimple")
+PORT_SYM(424450, "re_Table_Flip")
+PORT_SYM(424470, "re_Obj_InitRigid424470")
+PORT_SYM(4244c0, "re_Obj_RunScriptAndPost")
+PORT_SYM(4244e0, "re_StageObj_EmitSparks")
+PORT_SYM(424560, "re_StageObj_SparkShower")
+PORT_SYM(424750, "re_Arc_NameEntrySetup")
+PORT_SYM(4247b0, "re_Arc_NameEntryTick")
+PORT_SYM(4248b0, "re_Hud_DrawSpriteCentered")
+PORT_SYM(424980, "re_Arc_Init")
+PORT_SYM(424a20, "re_Arc_StageSetup")
+PORT_SYM(424ab0, "re_Arc_PlayInit")
+PORT_SYM(424b10, "re_Arc_Play")
+PORT_SYM(424bc0, "re_Arc_PlayerTick")
+PORT_SYM(424c40, "re_Arc_EndCard")
+PORT_SYM(424cb0, "re_Arc_ContinueInit")
+PORT_SYM(424d00, "re_Arc_Continue")
+PORT_SYM(424d80, "re_Arc_GameOverInit")
+PORT_SYM(424df0, "re_Arc_GameOver")
+PORT_SYM(424e20, "re_Arc_Exit")
+PORT_SYM(424e60, "re_Arc_State20")
+PORT_SYM(424ea0, "re_Arc_CommonTick")
+PORT_SYM(424f70, "re_Arc_BgLoadInit")
+PORT_SYM(424fb0, "re_Arc_BgLoad")
+PORT_SYM(425000, "re_Arc_ResultsInit")
+PORT_SYM(4250c0, "re_Arc_ContinueSkipCheck")
+PORT_SYM(425100, "re_Arc_Results")
+PORT_SYM(425240, "re_Mode_Arcade")
+PORT_SYM(425270, "re_Arc_PlayersInit")
+PORT_SYM(4252e0, "re_Arc_StageCtxReset")
+PORT_SYM(425350, "re_Arc_PlayersResetAll")
+PORT_SYM(425390, "re_Arc_PlayerReset")
+PORT_SYM(4253d0, "re_Arc_StageSetPlayerMode")
+PORT_SYM(425400, "re_Arc_PlayerContinue")
+PORT_SYM(425450, "re_Arc_StageResetFlags")
+PORT_SYM(4254b0, "re_Arc_PlayersRevive")
+PORT_SYM(4254d0, "re_Arc_PlayerRevive")
+PORT_SYM(425520, "re_Player_PauseToggle")
+PORT_SYM(425610, "re_Arc_MenuCheckAll")
+PORT_SYM(425640, "re_Mode_GunLockToggle")
+PORT_SYM(425670, "re_Arc_ContinueCheckAll")
+PORT_SYM(4256a0, "re_Player_JoinOnStart")
+PORT_SYM(425750, "re_Player_ContinueOnStart")
+PORT_SYM(425810, "re_Player_EnterContinue")
+PORT_SYM(425890, "re_Arc_TimeoutCheckAll")
+PORT_SYM(4258b0, "re_Arc_ResumeCheckAll")
+PORT_SYM(4258e0, "re_Continue_Tick")
+PORT_SYM(425a10, "re_Arc_CountdownBeep")
+PORT_SYM(425a80, "re_Hud_StateEightStep")
+PORT_SYM(425ae0, "re_Arc_PostDeathTimer")
+PORT_SYM(425b10, "re_Arc_PickBossTarget")
+PORT_SYM(425c50, "re_Arc_Possess")
+PORT_SYM(425cc0, "re_Sys_InitPhase1")
+PORT_SYM(425d10, "re_Stage_QueueLoadsA")
+PORT_SYM(425d60, "re_Sys_InitPhase5")
+PORT_SYM(425db0, "re_Stage_QueueLoadsB")
+PORT_SYM(425e00, "re_Stage_LoadPrep07")
+PORT_SYM(425e50, "re_Stage_QueueLoadsC")
+PORT_SYM(425ea0, "re_Stage_LoadPrepRun02")
+PORT_SYM(425f00, "re_Stage_LoadPrepRun08")
+PORT_SYM(425f60, "re_Stage_LoadPrepRun0C")
+PORT_SYM(425fc0, "re_Stage_LoadPrep0F")
+PORT_SYM(426040, "re_Stage_LoadPrep10")
+PORT_SYM(4260b0, "re_Stub_4260b0")
+PORT_SYM(4260c0, "re_Boss_InitHealthGauge")
+PORT_SYM(426100, "re_Boss_UpdateGaugeTier")
+PORT_SYM(426180, "re_Boss_StateTimeline")
+PORT_SYM(4262a0, "re_Boss_GaugeStepState")
+PORT_SYM(426370, "re_Boss_InitKnockVelocity")
+PORT_SYM(4263e0, "re_Boss_KnockbackState")
+PORT_SYM(426480, "re_Boss_StateAnimEvents")
+PORT_SYM(426500, "re_Boss_StateEnterD8")
+PORT_SYM(426530, "re_Boss_StateGaugeHit")
+PORT_SYM(4265f0, "re_Task_InitPools")
+PORT_SYM(426680, "re_EvNode_Pop")
+PORT_SYM(4266c0, "re_EvNode_Push")
+PORT_SYM(426700, "re_EvList_Append")
+PORT_SYM(426730, "re_EvNode_SplitAfter")
+PORT_SYM(426770, "re_Event_Alloc")
+PORT_SYM(426890, "re_Task_Free")
+PORT_SYM(426960, "re_EvList_Compact")
+PORT_SYM(426a50, "re_Input_PollDevices")
+PORT_SYM(426a90, "re_Stub_426a90")
+PORT_SYM(426aa0, "re_Stub_426aa0")
+PORT_SYM(426ab0, "re_Stub_426ab0")
+PORT_SYM(426ac0, "re_Stub_426ac0")
+PORT_SYM(426ad0, "re_Stub_426ad0")
+PORT_SYM(426ae0, "re_Stub_426ae0")
+PORT_SYM(426af0, "re_Stub_426af0")
+PORT_SYM(426b00, "re_Stub_426b00")
+PORT_SYM(426b10, "re_Stub_426b10")
+PORT_SYM(426b20, "re_Stub_426b20")
+PORT_SYM(426b30, "re_Stub_426b30")
+PORT_SYM(426b40, "re_Stub_426b40")
+PORT_SYM(426b50, "re_Stub_426b50")
+PORT_SYM(426b60, "re_Stub_426b60")
+PORT_SYM(426b70, "re_Stub_426b70")
+PORT_SYM(426b80, "re_Stub_ReturnOne")
+PORT_SYM(426b90, "re_File_OpenBin")
+PORT_SYM(426c40, "re_File_ReadRequests")
+PORT_SYM(426cc0, "re_Saturn_GfsStatusStub")
+PORT_SYM(426cd0, "re_Arc_CourseIntro")
+PORT_SYM(426e10, "re_Arc_CourseIntroWait")
+PORT_SYM(426e50, "re_Enemy_BuildMatrix")
+PORT_SYM(426f40, "re_Enemy_Project")
+PORT_SYM(427040, "re_Enemy_AimAtCamera")
+PORT_SYM(4270e0, "re_Pg_EnterModeA")
+PORT_SYM(427180, "re_Pg_ModeTickA")
+PORT_SYM(4271f0, "re_Pg_EnterModeB")
+PORT_SYM(4272d0, "re_Pg_SetView")
+PORT_SYM(427370, "re_Pg_DrawCountdown")
+PORT_SYM(4273e0, "re_StageObj_DrawPartsRot")
+PORT_SYM(4274e0, "re_Obj_Init4274e0")
+PORT_SYM(427500, "re_Obj_Tick427500")
+PORT_SYM(427590, "re_Obj_Init427590")
+PORT_SYM(4275b0, "re_Obj_Init4275b0")
+PORT_SYM(4275d0, "re_StageObj_ZDriftInit")
+PORT_SYM(4275f0, "re_StageObj_ZDrift19")
+PORT_SYM(427610, "re_Obj_Init427610")
+PORT_SYM(427630, "re_Obj_Tick427630")
+PORT_SYM(427670, "re_Obj_Init427670")
+PORT_SYM(4276b0, "re_Obj_Tick4276b0")
+PORT_SYM(427770, "re_StageObj_ZDrift09")
+PORT_SYM(427790, "re_StageObj_TimedFlyInit")
+PORT_SYM(427810, "re_StageObj_TimedFlyUpdate")
+PORT_SYM(427960, "re_Obj_Init427960")
+PORT_SYM(4279a0, "re_Obj_Tick4279a0")
+PORT_SYM(427c10, "re_Obj_Tick427c10")
+PORT_SYM(427ca0, "re_PartsObj_Init")
+PORT_SYM(427d40, "re_PartsObj_Tick")
+PORT_SYM(427d90, "re_PartsObj_Update")
+PORT_SYM(428130, "re_PartsObj_DrawPart")
+PORT_SYM(4281d0, "re_PartsObj_Draw")
+PORT_SYM(4283d0, "re_PartsObj_CaptureMatrices")
+PORT_SYM(428450, "re_PartsObj_Explode")
+PORT_SYM(4285c0, "re_PartsObj_SpawnSmoke")
+PORT_SYM(428650, "re_Move_NextStep")
+PORT_SYM(4286a0, "re_Move_ApplyHeading")
+PORT_SYM(428710, "re_Move_StepHeadingPhase")
+PORT_SYM(428760, "re_Move_Arc")
+PORT_SYM(428870, "re_Move_CheckSpeedStop")
+PORT_SYM(4288b0, "re_Move_StartStep")
+PORT_SYM(428970, "re_Move_Spawn")
+PORT_SYM(428a00, "re_Move_HeadingFade")
+PORT_SYM(428a40, "re_Move_Tick")
+PORT_SYM(428a70, "re_Move_PassBy")
+PORT_SYM(428ba0, "re_Boss_StepParts")
+PORT_SYM(428bf0, "re_Move_BeginFade")
+PORT_SYM(428cd0, "re_Boss_StepPartAnim")
+PORT_SYM(428ec0, "re_StageObj_SetPartSteps")
+PORT_SYM(428f60, "re_Move_SlotPhase")
+PORT_SYM(428fd0, "re_Move_Phase")
+PORT_SYM(429020, "re_Actor_FaceCamera")
+PORT_SYM(429080, "re_Anim_StepB")
+PORT_SYM(4290f0, "re_StageObj_HitTilt")
+PORT_SYM(429180, "re_Camera_Reset")
+PORT_SYM(429220, "re_Camera_ResetAll")
+PORT_SYM(429230, "re_Camera_RestartRail")
+PORT_SYM(429240, "re_Camera_LoadRail")
+PORT_SYM(4292e0, "re_Camera_HoldFov")
+PORT_SYM(4292f0, "re_Camera_ScriptWait")
+PORT_SYM(429330, "re_Camera_ReturnToRail")
+PORT_SYM(4293d0, "re_Camera_SelectTargets")
+PORT_SYM(429520, "re_Camera_ZoomToTarget")
+PORT_SYM(4295c0, "re_Camera_CalcReturnSteps")
+PORT_SYM(429620, "re_Camera_AimFromPoint")
+PORT_SYM(4296d0, "re_Camera_Update")
+PORT_SYM(429780, "port_crt_ret")
+PORT_SYM(429790, "re_Camera_UpdateNoRail")
+PORT_SYM(4297e0, "re_Camera_Refresh")
+PORT_SYM(429810, "re_Camera_Drift")
+PORT_SYM(4298b0, "re_SprCache_ClearAll")
+PORT_SYM(429900, "re_SprCache_SetCursor")
+PORT_SYM(429930, "re_SprCache_Add")
+PORT_SYM(429a00, "re_SprCache_Remove")
+PORT_SYM(429a20, "re_SprCache_Show")
+PORT_SYM(429ac0, "re_SprCache_ClearCell")
+PORT_SYM(429b20, "re_SprCache_ClearAll2")
+PORT_SYM(429b70, "re_SprCache_ClearLayer")
+PORT_SYM(429bc0, "re_Sprite_FlushBuckets")
+PORT_SYM(429c30, "re_SprCache_PrintNumber")
+PORT_SYM(429df0, "re_SprCache_DrawStringStep")
+PORT_SYM(429e50, "re_Stub_429e50")
+PORT_SYM(429e60, "re_Pt_LineSide")
+PORT_SYM(429f40, "re_Reticle_HitTest")
+PORT_SYM(42a160, "re_SceneEvent_Reset")
+PORT_SYM(42a180, "re_SceneEvent_SelectList")
+PORT_SYM(42a1a0, "re_SceneEvent_SelectListAlt")
+PORT_SYM(42a1d0, "re_SceneEvent_HitBox")
+PORT_SYM(42a230, "re_SceneEvent_HitSphere")
+PORT_SYM(42a2b0, "re_SceneEvent_Fire")
+PORT_SYM(42a2f0, "re_SceneEvent_Update")
+PORT_SYM(42a560, "re_Mat2x3_Solve")
+PORT_SYM(42a640, "re_Decal_Alloc")
+PORT_SYM(42a6f0, "re_Decal_Reset")
+PORT_SYM(42a720, "re_Decal_Spawn")
+PORT_SYM(42a890, "re_R3d_IsOriginVisible")
+PORT_SYM(42a8a0, "re_Decal_Free")
+PORT_SYM(42a900, "re_Decal_Expire")
+PORT_SYM(42a940, "re_Decal_DrawAll")
+PORT_SYM(42a9b0, "re_Pg_SetPage")
+PORT_SYM(42a9e0, "re_Pg_ResultInit")
+PORT_SYM(42ab20, "re_Pg_ResultTick1")
+PORT_SYM(42ab70, "re_EndCard_Step1")
+PORT_SYM(42abc0, "re_EndCard_Step2")
+PORT_SYM(42ac20, "re_EndCard_Step3")
+PORT_SYM(42ac80, "re_Pg_ResultTick2")
+PORT_SYM(42acf0, "re_Pg_ResultBackdrop")
+PORT_SYM(42ad30, "re_Pg_DrawScoreBoxes")
+PORT_SYM(42ae50, "re_Pg_DrawMessage")
+PORT_SYM(42ae70, "re_Pg_DrawRankBoxes")
+PORT_SYM(42af10, "re_Pg_DrawBlinkText")
+PORT_SYM(42af40, "re_Enemy_State42af40")
+PORT_SYM(42af70, "re_Enemy_State42af70")
+PORT_SYM(42b010, "re_Enemy_State42b010")
+PORT_SYM(42b030, "re_Enemy_State42b030")
+PORT_SYM(42b050, "re_Enemy_State42b050")
+PORT_SYM(42b070, "re_Enemy_State42b070")
+PORT_SYM(42b090, "re_Enemy_State42b090")
+PORT_SYM(42b0b0, "re_Enemy_State42b0b0")
+PORT_SYM(42b0d0, "re_Enemy_State42b0d0")
+PORT_SYM(42b1b0, "re_Enemy_State42b1b0")
+PORT_SYM(42b290, "re_Enemy_State42b290")
+PORT_SYM(42b350, "re_Pg_Init")
+PORT_SYM(42b4d0, "re_Pk_ModeTick42b4d0")
+PORT_SYM(42b510, "re_Pk_ModeSelect")
+PORT_SYM(42b6f0, "re_Pk_SlideOutStart")
+PORT_SYM(42b730, "re_Pk_SlideOutTick")
+PORT_SYM(42b880, "re_Pk_SlideInStart")
+PORT_SYM(42b8c0, "re_Pk_SlideInTick")
+PORT_SYM(42ba10, "re_Pk_ZoomStart")
+PORT_SYM(42ba40, "re_Pk_ZoomTick")
+PORT_SYM(42bc90, "re_Pk_DrawBackground")
+PORT_SYM(42bcd0, "re_Pk_DrawCenteredText")
+PORT_SYM(42bd80, "re_Mode_StageLoad")
+PORT_SYM(42bdf0, "re_Mode_StagePlay")
+PORT_SYM(42be00, "re_Pk_StageStart")
+PORT_SYM(42bee0, "re_Pk_StageTick")
+PORT_SYM(42bfd0, "re_Pk_StageEndCheck")
+PORT_SYM(42c0e0, "re_Pk_FinishStart")
+PORT_SYM(42c100, "re_Pk_FinishTick")
+PORT_SYM(42c110, "re_Pk_UpdateFinish")
+PORT_SYM(42c190, "re_Pk_UpdateIdle")
+PORT_SYM(42c210, "re_Pk_CheckEnd")
+PORT_SYM(42c470, "re_Pk_SetDual")
+PORT_SYM(42c480, "re_Pk_SetActiveFlag")
+PORT_SYM(42c4a0, "re_Hud_DecCounter")
+PORT_SYM(42c4c0, "re_Hud_SetCounter3")
+PORT_SYM(42c4d0, "re_Pk_DrawHudRect")
+PORT_SYM(42c520, "re_Pk_ToggleModeOnPad")
+PORT_SYM(42c5d0, "re_Game_ResetFrameState")
+PORT_SYM(42c600, "re_Net_LoadDpCtrl")
+PORT_SYM(42c730, "re_Net_Unload")
+PORT_SYM(42c860, "re_Net_StartLobby")
+PORT_SYM(42cc90, "re_Net_SyncInput")
+PORT_SYM(42cdb0, "re_Net_CallIfSession")
+PORT_SYM(42cdd0, "re_Net_SuspendGfxIfSession")
+PORT_SYM(42cdf0, "re_Net_PollDisconnect")
+PORT_SYM(42ce10, "re_Pk_NetPollTimeout")
+PORT_SYM(42cef0, "re_Net_SendMsg23")
+PORT_SYM(42cf20, "re_Net_SendMsg24")
+PORT_SYM(42cf50, "re_Net_SendAndWaitAck")
+PORT_SYM(42d020, "re_Net_WaitMsg22")
+PORT_SYM(42d0b0, "re_Stub_42d0b0")
+PORT_SYM(42d0c0, "re_Dlg_NetErrorProc")
+PORT_SYM(42d240, "re_Dlg_NetErrorShowA")
+PORT_SYM(42d2c0, "re_Dlg_NetErrorShowB")
+PORT_SYM(42d340, "re_Net_CheckLobby")
+PORT_SYM(42d370, "re_Pk_StageInit")
+PORT_SYM(42d500, "re_Pk_StageTick42d500")
+PORT_SYM(42d550, "re_Pk_DrawStageMarkers")
+PORT_SYM(42d710, "re_Pk_DrawStageMarkers2")
+PORT_SYM(42d870, "re_Pk_StageCursorHit")
+PORT_SYM(42d910, "re_Pk_MarkerSelectTick")
+PORT_SYM(42d990, "re_Pk_MarkerBlinkTick")
+PORT_SYM(42d9e0, "re_Pk_DrawTimeHud")
+PORT_SYM(42da10, "re_Pk_DrawProjectedMark")
+PORT_SYM(42dab0, "re_Cursors_InitAll")
+PORT_SYM(42dac0, "re_Cursors_Init")
+PORT_SYM(42db10, "re_Cursors_UpdateAll")
+PORT_SYM(42db60, "re_Cursor_UpdatePlayer")
+PORT_SYM(42de60, "re_Cursor_Draw")
+PORT_SYM(42e0f0, "re_Cursor_SetPosFromAnchor")
+PORT_SYM(42e120, "re_Cursor_LoadTarget")
+PORT_SYM(42e140, "re_Cursor_SetTweenLen")
+PORT_SYM(42e170, "re_Cursor_SetFollowPtrs")
+PORT_SYM(42e190, "re_Cursor_DrawLocked")
+PORT_SYM(42e250, "re_Cursors_Update")
+PORT_SYM(42e2a0, "re_Cursor_DrawPlayer")
+PORT_SYM(42e330, "re_Cursors_StepAll")
+PORT_SYM(42e350, "re_Cursor_Step")
+PORT_SYM(42e4a0, "re_Cursor_DrawSlot")
+PORT_SYM(42e6d0, "re_Cursor_DrawSpin")
+PORT_SYM(42e7a0, "re_Cursor_SetFollowTable")
+PORT_SYM(42e7e0, "re_Mode_LogoInit")
+PORT_SYM(42e8b0, "re_Mode_Logo")
+PORT_SYM(42ea10, "re_StageObj_State_EA10")
+PORT_SYM(42eab0, "re_StageObj_InitTrack_AB0")
+PORT_SYM(42eaf0, "re_StageObj_Init_AF0")
+PORT_SYM(42eb10, "re_StageObj_State_EB10")
+PORT_SYM(42eb60, "re_StageObj_InitTrack_B60")
+PORT_SYM(42eba0, "re_StageObj_Init_BA0")
+PORT_SYM(42ebc0, "re_StageObj_State_EBC0")
+PORT_SYM(42ec40, "re_StageObj_Init_C40")
+PORT_SYM(42ec60, "re_StageObj_State42ec60")
+PORT_SYM(42ed40, "re_StageObj_Init42ed40")
+PORT_SYM(42ed60, "re_StageObj_SpringKick")
+PORT_SYM(42edf0, "re_Obj_State42edf0")
+PORT_SYM(42f0e0, "re_Obj_Init42f0e0")
+PORT_SYM(42f160, "re_Obj_State42f160")
+PORT_SYM(42f2f0, "re_Obj_Init42f2f0")
+PORT_SYM(42f350, "re_Obj_State42f350")
+PORT_SYM(42f390, "re_Obj_Init42f390")
+PORT_SYM(42f3e0, "re_Obj_State42f3e0")
+PORT_SYM(42f420, "re_Obj_Setup42f420")
+PORT_SYM(42f460, "re_Obj_Init42f460")
+PORT_SYM(42f480, "re_Obj_State42f480")
+PORT_SYM(42f4c0, "re_Obj_Init42f4c0")
+PORT_SYM(42f4e0, "re_Obj_State42f4e0")
+PORT_SYM(42f520, "re_Obj_Init42f520")
+PORT_SYM(42f570, "re_Obj_Init42f570")
+PORT_SYM(42f580, "re_Obj_State42f580")
+PORT_SYM(42f6e0, "re_Obj_InitSwing")
+PORT_SYM(42f710, "re_Obj_SwingState")
+PORT_SYM(42fa30, "re_Obj_Init42fa30")
+PORT_SYM(42fa40, "re_Obj_HopFallState")
+PORT_SYM(42fc10, "re_Obj_InitTimedDropA")
+PORT_SYM(42fc30, "re_Obj_InitTimedDropB")
+PORT_SYM(42fc50, "re_Obj_InitTimedDropC")
+PORT_SYM(42fc70, "re_Obj_InitTimedDrop")
+PORT_SYM(42fca0, "re_Obj_TimedDropState")
+PORT_SYM(42fe10, "re_Obj_InitSideSpin")
+PORT_SYM(42fe60, "re_Obj_SideSpinState")
+PORT_SYM(42ff70, "re_Obj_Init42ff70")
+PORT_SYM(42ffb0, "re_Obj_Tick42ffb0")
+PORT_SYM(430070, "re_Obj_Tick430070")
+PORT_SYM(430090, "re_StageObj_PickupTumble")
+PORT_SYM(430130, "re_StageObj_PickupBounce")
+PORT_SYM(4302a0, "re_StageObj_PickupFade")
+PORT_SYM(4302d0, "re_StageObj_PopEffect")
+PORT_SYM(430340, "re_Obj_FragBreakState")
+PORT_SYM(430770, "re_Obj_Init430770")
+PORT_SYM(430820, "re_Obj_ChildFragState")
+PORT_SYM(430c30, "re_Obj_Init430c30")
+PORT_SYM(430d30, "re_Obj_StageDropState")
+PORT_SYM(431030, "re_Obj_Init431030")
+PORT_SYM(4310e0, "re_Obj_InitBodyByVariant")
+PORT_SYM(431110, "re_Obj_TableBodyState")
+PORT_SYM(431160, "re_Obj_RandomKickState")
+PORT_SYM(4311e0, "re_Obj_Kick4311e0")
+PORT_SYM(431250, "re_Obj_Kick431250")
+PORT_SYM(4312c0, "re_Obj_Kick4312c0")
+PORT_SYM(431330, "re_Obj_Kick431330")
+PORT_SYM(4313a0, "re_Obj_Kick4313a0")
+PORT_SYM(431410, "re_StageObj_SpawnDebris")
+PORT_SYM(431460, "re_Obj_RandomBurstState")
+PORT_SYM(431510, "re_Obj_RandomJitterState")
+PORT_SYM(4315b0, "re_Obj_RandomUpKickState")
+PORT_SYM(431650, "re_Obj_StateKick431650")
+PORT_SYM(4316f0, "re_StageObj_Step4316f0")
+PORT_SYM(4317c0, "re_Obj_BounceDamp4317c0")
+PORT_SYM(4318c0, "re_Stub_4318c0")
+PORT_SYM(4318e0, "re_Player_TickCooldown")
+PORT_SYM(431920, "re_Fx_TickAll")
+PORT_SYM(431990, "re_Fx_DrawAll")
+PORT_SYM(4319d0, "re_Fx_DrawSlot")
+PORT_SYM(431a30, "re_Anim_Start")
+PORT_SYM(431a90, "re_Anim_Select")
+PORT_SYM(431af0, "re_Anim_Step")
+PORT_SYM(431b20, "re_Anim_LoadFrame")
+PORT_SYM(431b80, "re_Anim_Mirror")
+PORT_SYM(431df0, "re_Shot_HitSphere")
+PORT_SYM(431e90, "re_Shot_HitSphereWide")
+PORT_SYM(431ec0, "re_Snd_Start")
+PORT_SYM(431ee0, "re_Snd_PlayCode")
+PORT_SYM(431f60, "re_Stub_431f60")
+PORT_SYM(431f70, "re_Stage_InitStartCamera")
+PORT_SYM(432030, "re_Pad_FlagsToSlot")
+PORT_SYM(432060, "re_Player_Init")
+PORT_SYM(432110, "re_Player_SetStartPos")
+PORT_SYM(432160, "re_Players_Tick")
+PORT_SYM(432200, "re_Intro_StepA")
+PORT_SYM(4322f0, "re_Intro_StepB")
+PORT_SYM(432420, "re_Intro_StepC")
+PORT_SYM(432530, "re_Intro_Dispatch")
+PORT_SYM(432550, "re_Intro_Render")
+PORT_SYM(4325d0, "re_Intro_CheckSkip")
+PORT_SYM(432620, "re_Players_ChooseChars")
+PORT_SYM(4326d0, "re_Mode_DemoInit")
+PORT_SYM(432740, "re_Mode_Demo")
+PORT_SYM(432800, "re_Demo_State4")
+PORT_SYM(432840, "re_Input_ReadPort")
+PORT_SYM(433270, "re_DInput_PollKeyboardNative")
+PORT_SYM(4332c0, "re_DInput_PollMouseNative")
+PORT_SYM(433310, "re_Joy_Init")
+PORT_SYM(4334e0, "re_DInput_Init")
+PORT_SYM(4335f0, "re_DInput_Acquire")
+PORT_SYM(433660, "re_DInput_Shutdown")
+PORT_SYM(4336e0, "re_Dev_Run")
+PORT_SYM(433a70, "re_Dev_DlgProc")
+PORT_SYM(433fa0, "re_Dev_EnableCtrls")
+PORT_SYM(4340b0, "re_Dev_ModeToRadio")
+PORT_SYM(4341b0, "re_Dev_CheckRadios")
+PORT_SYM(4341f0, "re_Dev_RadioToMode")
+PORT_SYM(434310, "re_Key_DisablePlayer")
+PORT_SYM(434350, "re_Key_DlgProc")
+PORT_SYM(434640, "re_Key_Index")
+PORT_SYM(434670, "re_Key_Load")
+PORT_SYM(434690, "re_Key_Store")
+PORT_SYM(4346b0, "re_Key_Code")
+PORT_SYM(4346c0, "re_Key_FillAll")
+PORT_SYM(434710, "re_Key_FillCombo")
+PORT_SYM(434760, "re_Key_Used")
+PORT_SYM(434780, "re_Pad_DlgProc")
+PORT_SYM(434a90, "re_Pad_Load")
+PORT_SYM(434ab0, "re_Pad_FillBoth")
+PORT_SYM(434b40, "re_Pad_FillCombo")
+PORT_SYM(434b80, "re_Dlg_DeviceAssignProc")
+PORT_SYM(435160, "re_Dlg_PadLoad4")
+PORT_SYM(4351a0, "re_Dlg_PadFill4")
+PORT_SYM(4354a0, "re_Dlg_ComboFillN")
+PORT_SYM(4354e0, "re_DevChoice_FindN")
+PORT_SYM(435510, "re_Dlg_PadProc3")
+PORT_SYM(435a10, "re_Dlg_PadLoad3")
+PORT_SYM(435a40, "re_Dlg_PadFill3")
+PORT_SYM(435bd0, "re_DevChoice_FindN2")
+PORT_SYM(435c00, "re_Dlg_JoyProc2")
+PORT_SYM(435f90, "re_Dlg_JoyLoad2")
+PORT_SYM(435fc0, "re_Dlg_JoyFill2")
+PORT_SYM(436040, "re_DevChoice_Find2")
+PORT_SYM(436060, "re_Dlg_Joy3Proc")
+PORT_SYM(436420, "re_Dlg_Joy3Load")
+PORT_SYM(436450, "re_Dlg_Joy3Fill")
+PORT_SYM(4364f0, "re_DevChoice_Find3")
+PORT_SYM(436510, "re_Pk_ContinueScreen")
+PORT_SYM(436680, "re_Hud_CacheReset")
+PORT_SYM(4366a0, "re_Hud_ClearLayer")
+PORT_SYM(4366c0, "re_Hud_SetCursor")
+PORT_SYM(4366f0, "re_Hud_SetCursor2")
+PORT_SYM(436720, "re_Hud_PrintChars")
+PORT_SYM(436790, "re_Obj_Init436790")
+PORT_SYM(436800, "re_Obj_Tick436800")
+PORT_SYM(436af0, "re_Path_Step436af0")
+PORT_SYM(436b20, "re_ScriptCmd_SetWord36c")
+PORT_SYM(436b40, "re_ScriptCmd_SetVelFromAngles")
+PORT_SYM(436bd0, "re_ScriptCmd_MoveDirUntilDist")
+PORT_SYM(436ce0, "re_ScriptCmd_WaitFrames")
+PORT_SYM(436d20, "re_ScriptCmd_WaitDist")
+PORT_SYM(436da0, "re_ScriptCmd_WaitStageTimer")
+PORT_SYM(436de0, "re_Path_TimedAdvance")
+PORT_SYM(436e20, "re_Flag_ClearBit7")
+PORT_SYM(436e30, "re_Game_ModeDispatch")
+PORT_SYM(436e50, "re_Port_SoftResetCombo")
+PORT_SYM(436e70, "re_Mode_CheckSoftReset")
+PORT_SYM(436ec0, "re_Mode_SoftReset")
+PORT_SYM(436f10, "re_Boss_InitPhase436f10")
+PORT_SYM(436fa0, "re_Boss_TickPhase436fa0")
+PORT_SYM(437030, "re_Boss1_Wobble")
+PORT_SYM(437120, "re_Boss1_State_7120")
+PORT_SYM(4371f0, "re_Enemy_PickReaction")
+PORT_SYM(437320, "re_Boss1_Update")
+PORT_SYM(437390, "re_Boss1_ThrowVolley")
+PORT_SYM(437460, "re_Boss1_State_7460")
+PORT_SYM(4374d0, "re_Boss1_DrawGlow")
+PORT_SYM(4375a0, "re_Boss1_State_75A0")
+PORT_SYM(437610, "re_Boss1_State_7610")
+PORT_SYM(437650, "re_Boss1_State_7650")
+PORT_SYM(437690, "re_Boss1_Hit")
+PORT_SYM(437770, "re_Gfx_SetSwapRB")
+PORT_SYM(4377a0, "re_Gfx_Set4377a0")
+PORT_SYM(4377c0, "re_Gfx_Set4377c0")
+PORT_SYM(4377e0, "re_Gfx_Set4377e0")
+PORT_SYM(437800, "re_Gfx_Set437800")
+PORT_SYM(437820, "re_Gfx_Set437820")
+PORT_SYM(437850, "re_Gfx_Set437850")
+PORT_SYM(437880, "re_Gfx_Set437880")
+PORT_SYM(4378b0, "re_Gfx_Set4378b0")
+PORT_SYM(4378e0, "re_Gfx_Set4378e0")
+PORT_SYM(437900, "re_Gfx_Set437900")
+PORT_SYM(437920, "re_Gfx_Set437920")
+PORT_SYM(437940, "re_Gfx_Set437940")
+PORT_SYM(437960, "re_Gfx_Set437960")
+PORT_SYM(437970, "re_Gfx_Set437970")
+PORT_SYM(437980, "re_Gfx_Set437980")
+PORT_SYM(437990, "re_Gfx_Set437990")
+PORT_SYM(4379a0, "re_Gfx_SetFlags4379a0")
+PORT_SYM(4379c0, "re_Snd_SetCtrlBits")
+PORT_SYM(4379f0, "re_Gfx_Set4379f0")
+PORT_SYM(437a10, "re_Gfx_Set437a10")
+PORT_SYM(437a30, "re_Gfx_Set437a30")
+PORT_SYM(437a50, "re_Gfx_Set437a50")
+PORT_SYM(437a70, "re_Snd_SetRect")
+PORT_SYM(437ac0, "re_Gfx_Set437ac0")
+PORT_SYM(437ae0, "re_Gfx_Set437ae0")
+PORT_SYM(437b00, "re_Snd_SetParam")
+PORT_SYM(437b20, "re_Misc_SetWord4d01fc")
+PORT_SYM(437b2c, "re_Gfx_Set437b2c")
+PORT_SYM(437ba0, "re_Gfx_Set437ba0")
+PORT_SYM(437bb0, "re_Gfx_Set437bb0")
+PORT_SYM(437bc0, "re_Gfx_SetLight")
+PORT_SYM(437bf0, "re_Enemy_FoldFlag4e7")
+PORT_SYM(437c10, "re_Obj_CountSteps")
+PORT_SYM(437c60, "re_Snd_Init")
+PORT_SYM(437d70, "re_Snd_Shutdown")
+PORT_SYM(437de0, "re_Snd_LoadStageBanks")
+PORT_SYM(437ff0, "re_Snd_LoadWvp")
+PORT_SYM(4383c0, "re_Snd_FreeWvp")
+PORT_SYM(438450, "re_Snd_FreeAllBanks")
+PORT_SYM(438480, "re_Snd_Command")
+PORT_SYM(438820, "re_Snd_StartEffect")
+PORT_SYM(4389f0, "re_Snd_PlayDupByCode")
+PORT_SYM(438b60, "re_Snd_ReleaseSlot")
+PORT_SYM(438bc0, "re_Snd_ResetChannels")
+PORT_SYM(438c20, "re_Snd_ReleaseSlotsByTag")
+PORT_SYM(438c60, "re_Snd_ReleaseSlotsByGroup")
+PORT_SYM(438ca0, "re_Snd_PauseToggle")
+PORT_SYM(438db0, "re_Follower_UpdatePos")
+PORT_SYM(438e40, "re_Follower_State")
+PORT_SYM(438e70, "re_Follower_Init")
+PORT_SYM(438e90, "re_Obj_Fwd438e90")
+PORT_SYM(438ea0, "re_Obj_Init438ea0")
+PORT_SYM(438ec0, "re_StageObj_Init438ec0")
+PORT_SYM(438f10, "re_StageObj_State438f10")
+PORT_SYM(438f20, "re_StageObj_State438f20")
+PORT_SYM(438f60, "re_StageObj_State438f60")
+PORT_SYM(439250, "re_StageObj_Init439250")
+PORT_SYM(439320, "re_StageObj_State439320")
+PORT_SYM(439420, "re_StageObj_State439420")
+PORT_SYM(4394e0, "re_StageObj_Init4394e0")
+PORT_SYM(439520, "re_StageObj_State439520")
+PORT_SYM(439d60, "re_StageObj_State439d60")
+PORT_SYM(439e50, "re_StageObj_State439e50")
+PORT_SYM(43a0b0, "re_StageObj_TimedFall_Init")
+PORT_SYM(43a140, "re_StageObj_TimedFall_Run")
+PORT_SYM(43a3c0, "re_Pk_MenuStart")
+PORT_SYM(43a420, "re_Pk_MenuTick")
+PORT_SYM(43a460, "re_Pk_MenuState")
+PORT_SYM(43a570, "re_Menu_SlideA_Start")
+PORT_SYM(43a5a0, "re_Menu_SlideA_Step")
+PORT_SYM(43a670, "re_Menu_SlideB_Start")
+PORT_SYM(43a6a0, "re_Menu_SlideB_Step")
+PORT_SYM(43a780, "re_Pk_ReadPad")
+PORT_SYM(43a7c0, "re_Pad_ButtonsToBits")
+PORT_SYM(43a810, "re_Pk_PadDirBits")
+PORT_SYM(43a870, "re_Pk_DrawPadHelp")
+PORT_SYM(43a920, "re_Arc_PlayersStart")
+PORT_SYM(43aaa0, "re_Arc_PreRoll")
+PORT_SYM(43ab00, "re_Intro_InitPlayers")
+PORT_SYM(43ac90, "re_Intro_DrawScene")
+PORT_SYM(43adc0, "re_Stub_43adc0")
+PORT_SYM(43add0, "re_Mn_TextCur3A")
+PORT_SYM(43adf0, "re_Mn_TextCur3B")
+PORT_SYM(43ae10, "re_Mn_TextCur2A")
+PORT_SYM(43ae30, "re_Mn_TextCur2B")
+PORT_SYM(43ae50, "re_Mode_MenuInit")
+PORT_SYM(43afa0, "re_Mn_ResetPadsAB")
+PORT_SYM(43afc0, "re_Mn_ResetPads0")
+PORT_SYM(43afe0, "re_Mn_ResetPadsAll")
+PORT_SYM(43b000, "re_Mode_Menu")
+PORT_SYM(43b080, "re_Mn_SetCurRow")
+PORT_SYM(43b0b0, "re_Mn_TextCycle")
+PORT_SYM(43b100, "re_Mn_DrawOptionsPage")
+PORT_SYM(43b3e0, "re_Mn_OptionsSelect")
+PORT_SYM(43b5d0, "re_Mn_DrawSightPage")
+PORT_SYM(43b7e0, "re_Mn_SightSelect")
+PORT_SYM(43b920, "re_Mn_DrawMirrorPage")
+PORT_SYM(43ba90, "re_Mn_MirrorSelect")
+PORT_SYM(43bb50, "re_Mn_DrawPlayTime")
+PORT_SYM(43bc70, "re_Mn_StatsPage")
+PORT_SYM(43be20, "re_Nop_43be20")
+PORT_SYM(43be30, "re_Mn_Page8Head")
+PORT_SYM(43bef0, "re_Mn_EnterSub")
+PORT_SYM(43bfa0, "re_Mn_DrawList")
+PORT_SYM(43c060, "re_Mn_ScrollDraw")
+PORT_SYM(43c0f0, "re_Mn_StepCursor")
+PORT_SYM(43c1a0, "re_Mn_PadAction")
+PORT_SYM(43c210, "re_Mn_ClickRow")
+PORT_SYM(43c2a0, "re_Mn_Page8Input")
+PORT_SYM(43c380, "re_Mn_ScrollInput")
+PORT_SYM(43c470, "re_Mn_ScrollAnimate")
+PORT_SYM(43c4d0, "re_Mn_OptMarkers")
+PORT_SYM(43c4f0, "re_Mn_OptBackToTop")
+PORT_SYM(43c530, "re_Mn_RowLabel")
+PORT_SYM(43c5e0, "re_Mn_OptPage5")
+PORT_SYM(43c6b0, "re_Mn_SubMenuNext")
+PORT_SYM(43c6d0, "re_Mn_SubMenuPrev")
+PORT_SYM(43c6f0, "re_Mn_OptOk")
+PORT_SYM(43c730, "re_Mn_OptPage6")
+PORT_SYM(43c840, "re_Mn_OptKeyA")
+PORT_SYM(43c890, "re_Mn_OptKeyB")
+PORT_SYM(43c8d0, "re_Mn_OptKeyC")
+PORT_SYM(43c920, "re_Mn_OptPage7")
+PORT_SYM(43c9d0, "re_Mn_OptKeyD")
+PORT_SYM(43ca10, "re_Mn_PlayEntry")
+PORT_SYM(43ca80, "re_Mn_OptApplyExit")
+PORT_SYM(43cb40, "re_Mn_FourFrames")
+PORT_SYM(43cb60, "re_Mn_OptSnapshot")
+PORT_SYM(43cbe0, "re_Mn_OptSetDefaults")
+PORT_SYM(43cd10, "re_Rec_InitFromDef")
+PORT_SYM(43cd40, "re_Opt_ApplyConfig")
+PORT_SYM(43cdb0, "re_Rec_ApplyDef")
+PORT_SYM(43ce20, "re_Pk_ResultsInit")
+PORT_SYM(43cee0, "re_Pk_ResultsFrame")
+PORT_SYM(43cf30, "re_Pk_ResultsState0")
+PORT_SYM(43cf80, "re_Pk_ResultsState2")
+PORT_SYM(43cfe0, "re_Pk_ResultsState3")
+PORT_SYM(43d040, "re_Pk_ResultsState4")
+PORT_SYM(43d0a0, "re_Pk_ResultsState1")
+PORT_SYM(43d0f0, "re_Pk_DrawResultsBack")
+PORT_SYM(43d140, "re_Pk_DrawResultsBoxes")
+PORT_SYM(43d240, "re_Pk_DrawResultsTitle")
+PORT_SYM(43d280, "re_Pk_DrawWinCounts")
+PORT_SYM(43d450, "re_Pk_DrawStatTable")
+PORT_SYM(43d520, "re_Pk_DrawBlinkPrompt")
+PORT_SYM(43d550, "re_Pk_DrawNumberRtl")
+PORT_SYM(43d5e0, "re_Boss_Init")
+PORT_SYM(43d630, "re_Boss_PhaseTick")
+PORT_SYM(43d6c0, "re_Boss_Update")
+PORT_SYM(43d7b0, "re_Boss_State_D7B0")
+PORT_SYM(43d7d0, "re_Boss_State_D7D0")
+PORT_SYM(43d820, "re_Boss_AttackSelect")
+PORT_SYM(43d8e0, "re_Boss_PickMoveState")
+PORT_SYM(43d960, "re_Boss_PickDodgeState")
+PORT_SYM(43dab0, "re_Boss_Hit")
+PORT_SYM(43dbd0, "re_Boss_State_DBD0")
+PORT_SYM(43dc10, "re_Boss_State_DC10")
+PORT_SYM(43dc70, "re_Boss_State_DC70")
+PORT_SYM(43dca0, "re_Boss_State_DCA0")
+PORT_SYM(43dcd0, "re_Boss_State_DCD0")
+PORT_SYM(43dd20, "re_Boss_State_DD20")
+PORT_SYM(43ddc0, "re_Boss_State_DDC0")
+PORT_SYM(43de10, "re_Boss_State_DE10")
+PORT_SYM(43de50, "re_Boss_GaugeUpdate")
+PORT_SYM(43dea0, "re_Boss_ShowGauge")
+PORT_SYM(43dee0, "re_Enemy_RunAi")
+PORT_SYM(43df80, "re_Boss_SpawnEffect")
+PORT_SYM(43e010, "re_Boss2_ArmRecord")
+PORT_SYM(43e030, "re_Boss2_BurstState")
+PORT_SYM(43e340, "re_Boss2_EaseRatio")
+PORT_SYM(43e3b0, "re_Boss2_ShotHitsAny")
+PORT_SYM(43e430, "re_Boss2_SpawnDebris")
+PORT_SYM(43e620, "re_Boss2_DebrisUpdate")
+PORT_SYM(43e6d0, "re_Boss2_Init")
+PORT_SYM(43e7e0, "re_Boss2_Update")
+PORT_SYM(43e910, "re_Boss2_IntroState")
+PORT_SYM(43e9c0, "re_Boss2_PickMove")
+PORT_SYM(43ebe0, "re_Boss2_SetMoveTarget")
+PORT_SYM(43ec30, "re_Boss2_StepPos")
+PORT_SYM(43ec60, "re_Boss2_Wobble")
+PORT_SYM(43ed40, "re_Boss2_State_ED40")
+PORT_SYM(43edb0, "re_Boss2_State_EDB0")
+PORT_SYM(43ee80, "re_Boss2_State_EE80")
+PORT_SYM(43eee0, "re_Boss2_State_EEE0")
+PORT_SYM(43ef90, "re_Stub_43ef90")
+PORT_SYM(43efa0, "re_Boss2_State_EFA0")
+PORT_SYM(43efe0, "re_Boss2_Hit")
+PORT_SYM(43f0d0, "re_Obj_Init43f0d0")
+PORT_SYM(43f110, "re_StageObj_Init43f110")
+PORT_SYM(43f160, "re_Obj_Init43f160")
+PORT_SYM(43f1a0, "re_Obj_InitWork43f1a0")
+PORT_SYM(43f390, "re_StageObj_Update43f390")
+PORT_SYM(43f410, "re_StageObj_StepWork43f410")
+PORT_SYM(43f4c0, "re_Obj_TestTrigger")
+PORT_SYM(43f4e0, "re_Actor_DrawPartList")
+PORT_SYM(43f6a0, "re_Actor_StageTimeline")
+PORT_SYM(43fc70, "re_AnimCmd_WaitDist")
+PORT_SYM(43fd50, "re_AnimCmd_Turn")
+PORT_SYM(43fe60, "re_AnimCmd_Curve")
+PORT_SYM(440010, "re_CamScr_WaitUntil")
+PORT_SYM(440060, "re_CamScr_ClearVel")
+PORT_SYM(440080, "re_CamScr_ClearBit80")
+PORT_SYM(440090, "re_CamScr_ScaleVel")
+PORT_SYM(440100, "re_CamScr_WaitMoved")
+PORT_SYM(4401d0, "re_CamScr_SetVel")
+PORT_SYM(4401f0, "re_CamScr_WaitFrames")
+PORT_SYM(440240, "re_CamScr_WaitMovedN")
+PORT_SYM(440320, "re_CamScr_Steer")
+PORT_SYM(440420, "re_CamScr_Skip8")
+PORT_SYM(440430, "re_CamScr_Sfx")
+PORT_SYM(440450, "re_ScriptOp_SetXZ")
+PORT_SYM(440480, "re_Obj_State440480")
+PORT_SYM(440750, "re_Obj_Init440750")
+PORT_SYM(4407d0, "re_Obj_Follow4407d0")
+PORT_SYM(4408d0, "re_Obj_State4408d0")
+PORT_SYM(440970, "re_Obj_Init440970")
+PORT_SYM(4409c0, "re_CamTrack_Select")
+PORT_SYM(4409e0, "re_CamTrack_Load")
+PORT_SYM(440a20, "re_CamTrack_Restart")
+PORT_SYM(440a40, "re_Cam_ObjCulled")
+PORT_SYM(440bd0, "re_Cam_DrawList")
+PORT_SYM(440c40, "re_Cam_DrawSetup")
+PORT_SYM(440c90, "re_CamTrack_StepA")
+PORT_SYM(440cd0, "re_CamTrack_StepB")
+PORT_SYM(440d50, "re_Cam_BossIntro")
+PORT_SYM(440da0, "re_Stage_RunScriptA")
+PORT_SYM(440dc0, "re_Stage_RunScriptB")
+PORT_SYM(440df0, "re_Gfx_SetWindowFull")
+PORT_SYM(440e20, "re_R3d_IsOffscreen")
+PORT_SYM(440f50, "re_Obj_CullStoreTimer")
+PORT_SYM(440f70, "re_Pg_CopyTimerState")
+PORT_SYM(440fa0, "re_Obj_CopyWord4c")
+PORT_SYM(440fc0, "re_Obj_AnimPickA")
+PORT_SYM(441000, "re_Obj_AnimPickB")
+PORT_SYM(441050, "re_Obj_AnimPickC")
+PORT_SYM(4410c0, "re_Obj_AnimPickD")
+PORT_SYM(4410e0, "re_Obj_AnimPickE")
+PORT_SYM(441110, "re_Obj_AnimPickF")
+PORT_SYM(441140, "re_Obj_ClearWord44")
+PORT_SYM(441150, "re_Model_RelocatePack")
+PORT_SYM(441180, "re_Scene_Relocate")
+PORT_SYM(4411e0, "re_Mot_SelectTable")
+PORT_SYM(441210, "re_Hud_DrawSpriteIdx")
+PORT_SYM(441280, "re_Hud_DrawNumber")
+PORT_SYM(4413b0, "re_Result_ScreenInit")
+PORT_SYM(441450, "re_Result_DrawPlayerPanel")
+PORT_SYM(441520, "re_Result_PlayRankSfx")
+PORT_SYM(441560, "re_Result_DrawStats")
+PORT_SYM(4416a0, "re_Result_RankFromStats")
+PORT_SYM(441730, "re_R3d_IsOriginVisible")
+PORT_SYM(4417c0, "re_Mat_GetCurrent")
+PORT_SYM(441820, "re_Mat_ResetStack")
+PORT_SYM(441840, "re_Camera_CopyToRender")
+PORT_SYM(4418a0, "re_Mat_Multiply")
+PORT_SYM(441a70, "re_Mat_Pop")
+PORT_SYM(441a90, "re_Mat_Push")
+PORT_SYM(441ac0, "re_Mat_PushUnit")
+PORT_SYM(441af0, "re_Mat_RotX")
+PORT_SYM(441ba7, "re_Mat_LoadSinCosA")
+PORT_SYM(441bea, "re_Mat_EpilogA")
+PORT_SYM(441c00, "re_Mat_RotY")
+PORT_SYM(441cb2, "re_Mat_LoadSinCosB")
+PORT_SYM(441cf5, "re_Mat_EpilogB")
+PORT_SYM(441d00, "re_Mat_RotZ")
+PORT_SYM(441db2, "re_Mat_LoadSinCosC")
+PORT_SYM(441df5, "re_Mat_EpilogC")
+PORT_SYM(441e00, "re_Mat_Scale")
+PORT_SYM(441e70, "re_Mat_Translate")
+PORT_SYM(441f00, "re_Mat_InvertRotation")
+PORT_SYM(441f70, "re_Mat_SetUnit")
+PORT_SYM(441f90, "re_Mat_RotateVector")
+PORT_SYM(442000, "re_Mat_Copy")
+PORT_SYM(442060, "re_Gfx_SetPerspective")
+PORT_SYM(442100, "re_Gfx_UpdateProjection")
+PORT_SYM(4421c0, "re_R3d_DrawObject")
+PORT_SYM(4422b0, "re_R3d_DrawObjectAlt")
+PORT_SYM(442310, "re_Gfx_SetWindow")
+PORT_SYM(442360, "re_Gfx_SetZDisplayLevel")
+PORT_SYM(442400, "re_R3d_TransformVerts")
+PORT_SYM(4424d0, "re_R3d_QuadCentreOnScreen")
+PORT_SYM(442530, "re_R3d_DrawModel")
+PORT_SYM(442930, "re_R3d_NearClipSubdivide")
+PORT_SYM(443c90, "re_R3d_DrawModelNearClip")
+PORT_SYM(444240, "re_R3d_PolyFacing")
+PORT_SYM(4442b0, "re_R3d_VecFacing")
+PORT_SYM(444310, "re_R3d_PolyShade")
+PORT_SYM(444360, "re_Gfx_DrawSpriteRot")
+PORT_SYM(445680, "re_Gfx_DrawSaturnQuad")
+PORT_SYM(445820, "re_Gfx_DrawSaturnRect")
+PORT_SYM(4459d0, "re_Gfx_DrawSprite")
+PORT_SYM(445ab0, "re_Gfx_DrawRectPoly")
+PORT_SYM(445bb0, "re_R3d_ProjectVertex")
+PORT_SYM(445cd0, "re_Gfx_SetBackColor")
+PORT_SYM(445d00, "re_R3d_ProjectToSaturn")
+PORT_SYM(445dd0, "re_R3d_DrawModelAlt")
+PORT_SYM(4461b0, "re_Game_Init")
+PORT_SYM(446210, "re_Game_Frame")
+PORT_SYM(446270, "re_Game_ResetStageCtx")
+PORT_SYM(446290, "re_Game_FrameCallback")
+PORT_SYM(4462b0, "re_Game_CopyBlock4929f0")
+PORT_SYM(4462d0, "re_Game_ClearTable4cf170")
+PORT_SYM(446300, "re_Game_QueueTask")
+PORT_SYM(446330, "re_Game_RunTasks")
+PORT_SYM(446390, "re_Mode_Boot")
+PORT_SYM(4463d0, "re_Rank_DrawScreen")
+PORT_SYM(446430, "re_Rank_DrawHeader")
+PORT_SYM(4464b0, "re_Rank_DrawRows")
+PORT_SYM(446600, "re_Hud_ShowBadge")
+PORT_SYM(446620, "re_Rank_ShowCaption0")
+PORT_SYM(446640, "re_Hud_ResetKeyIdx")
+PORT_SYM(446650, "re_Hud_KeyFrameStep")
+PORT_SYM(4466d0, "re_Fx_SpawnRingBurst")
+PORT_SYM(446750, "re_Fx_RingBurstStep")
+PORT_SYM(446890, "re_Fx_SpawnPuff")
+PORT_SYM(4468f0, "re_Fx_PuffStep")
+PORT_SYM(4469f0, "re_Fx_SpawnSpark")
+PORT_SYM(446a60, "re_Fx_SparkStep")
+PORT_SYM(446b60, "re_Fx_SpawnSparkAt")
+PORT_SYM(446be0, "re_StageObj_State446be0")
+PORT_SYM(446e40, "re_StageObj_Init446e40")
+PORT_SYM(446e70, "re_File_MapWhole")
+PORT_SYM(446fd0, "re_Mids_Parse")
+PORT_SYM(4471d0, "re_Mids_ConvertBlock")
+PORT_SYM(4472d0, "re_Mids_Free")
+PORT_SYM(447330, "re_Midi_StreamPlay")
+PORT_SYM(447470, "re_Midi_StreamPause")
+PORT_SYM(4474c0, "re_Midi_StreamClose")
+PORT_SYM(447560, "re_Midi_StreamProc")
+PORT_SYM(4475a0, "re_Song_Play")
+PORT_SYM(447640, "re_Midi_ResumeCurrent")
+PORT_SYM(447670, "re_Midi_PauseCurrent")
+PORT_SYM(4476a0, "re_Midi_CloseCurrent")
+PORT_SYM(448830, "port_crt_strrchr")
 void *port_resolve(uint32_t va);  /* runtime fallback (core.c): aborts naming va when unknown */
+#ifdef VC2_WASM
+/* wasm: the indirect-function table has the re_ functions installed AT their exe VAs (core_wasm.c), so a VA is already a callable pointer. */
+static inline void *port_fn(uint32_t va) { return (void *)(uintptr_t)va; }
+#else
 static inline __attribute__((always_inline)) void *port_fn(uint32_t va)
 {
     switch (va) {
@@ -3149,4 +3158,5 @@ static inline __attribute__((always_inline)) void *port_fn(uint32_t va)
     default: return port_resolve(va);
     }
 }
+#endif
 #endif

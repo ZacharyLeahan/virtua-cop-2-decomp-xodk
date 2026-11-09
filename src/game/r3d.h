@@ -123,6 +123,22 @@ typedef struct RigidBody {
  * c->fn with c->args (pushed right to left) on a stack whose pointer is `sp` before the pushes, and
  * returns eax. Nothing between sp and our own frame may be live during the call. */
 typedef struct R3dFrameCall { void *fn; uint32_t nargs; uint32_t args[5]; } R3dFrameCall;
+#ifdef VC2_WASM
+/* wasm: there is no machine stack to place; call with the arguments in the normal way (stale-stack residue is not reproduced). */
+static inline uint32_t r3d_call_at_sp(void *sp, const R3dFrameCall *c)
+{
+    const uint32_t *a = c->args; (void)sp;
+    typedef uint32_t (*F)();
+    switch (c->nargs) {
+    case 0: return ((F)c->fn)();
+    case 1: return ((F)c->fn)(a[0]);
+    case 2: return ((F)c->fn)(a[0], a[1]);
+    case 3: return ((F)c->fn)(a[0], a[1], a[2]);
+    case 4: return ((F)c->fn)(a[0], a[1], a[2], a[3]);
+    default: return ((F)c->fn)(a[0], a[1], a[2], a[3], a[4]);
+    }
+}
+#else
 static inline uint32_t r3d_call_at_sp(void *sp, const R3dFrameCall *c)
 {
     uint32_t r;
@@ -139,6 +155,7 @@ static inline uint32_t r3d_call_at_sp(void *sp, const R3dFrameCall *c)
         : "=a"(r) : "b"(sp), "D"(c) : "esi", "ecx", "edx", "memory", "cc");
     return r;
 }
+#endif
 
 /* Touch every stack page from hi down to lo (reads only, contents unchanged), like the original's
  * __chkstk, so the frame we use below our esp is committed on real Windows. */
@@ -155,9 +172,13 @@ static inline int32_t r3d_ftol(long double x) { return (int32_t)(int64_t)x; }
 /* fistp with the current rounding mode (round to nearest in the game). */
 static inline int32_t r3d_fistp(long double x)
 {
+#ifdef VC2_WASM
+    return (int32_t)__builtin_rintl(x);
+#else
     int32_t r;
     __asm__ ("fistpl %0" : "=m"(r) : "t"(x) : "st");
     return r;
+#endif
 }
 
 static inline uint32_t r3d_fbits(float f) { union { float f; uint32_t u; } c; c.f = f; return c.u; }

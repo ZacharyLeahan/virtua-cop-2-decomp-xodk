@@ -554,6 +554,12 @@ __attribute__((used)) void __cdecl misc_Obj_FragBreakState(uint8_t *o, uint32_t 
     OBJ_FACING(o);
     OBJ_AFTER(o);
 }
+#ifdef VC2_WASM
+void __cdecl re_Obj_FragBreakState(uint8_t *o)
+{
+    misc_Obj_FragBreakState(o, 0);
+}
+#else
 __attribute__((naked)) void __cdecl re_Obj_FragBreakState(uint8_t *o)
 {
     __asm__ volatile("movl -8(%esp), %eax\n\t"
@@ -563,6 +569,7 @@ __attribute__((naked)) void __cdecl re_Obj_FragBreakState(uint8_t *o)
                      "addl $8, %esp\n\t"
                      "ret");
 }
+#endif
 
 /* ---------------------------------------------------------------------------------------------------------------------
  * 0x430820 Obj_ChildFragState(o): a fragment bound to a parent object t = *(o+0x34).  Phase b08: 0 count down b0f (then pick
@@ -794,6 +801,12 @@ __attribute__((used)) void __cdecl misc_Obj_StageDropState(uint8_t *o, uint32_t 
         MX_DRAW((const void *)U32(o, 0x3c));
     MX_POP();
 }
+#ifdef VC2_WASM
+void __cdecl re_Obj_StageDropState(uint8_t *o)
+{
+    misc_Obj_StageDropState(o, 0, 0);
+}
+#else
 __attribute__((naked)) void __cdecl re_Obj_StageDropState(uint8_t *o)
 {
     __asm__ volatile("movl -4(%esp), %eax\n\t"
@@ -805,9 +818,16 @@ __attribute__((naked)) void __cdecl re_Obj_StageDropState(uint8_t *o)
                      "addl $12, %esp\n\t"
                      "ret");
 }
+#endif
 
 /* 0x431110 Obj_TableBodyState(o): run the per-variant callback from the table at 0x48ae1c (stride 8), step the rigid body in
  * the sub-struct (+0x730), update the facing flag and draw the body (and its second layer unless hidden). */
+#ifdef VC2_WASM
+void __cdecl re_Obj_TableBodyState(uint8_t *o)
+{
+    port_naked_todo("re_Obj_TableBodyState");
+}
+#else
 __attribute__((naked)) void __cdecl re_Obj_TableBodyState(uint8_t *o)
 {
     /* Verbatim naked port: the callbacks in the 0x48ae1c table and the body helpers read stale stack, so the frame
@@ -848,6 +868,7 @@ __attribute__((naked)) void __cdecl re_Obj_TableBodyState(uint8_t *o)
                      "popl %esi\n\t"
                      "ret");
 }
+#endif
 
 /* 0x431160 Obj_RandomKickState(o): once the asset is ready, push the body (sub = o+0x730) with a force built from the
  * object's +0x814 / +0x81c words and y = rand * 2 + 0.5 at one of the 8 attachment points (sub+0x84+12*n), then fire the

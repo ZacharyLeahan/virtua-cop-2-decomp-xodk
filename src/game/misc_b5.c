@@ -147,6 +147,12 @@ void __cdecl re_Sprite_FlushBuckets(void)
  * Kept as a verbatim copy of the original code (naked asm): the digit buffer / locals it leaves below esp are read as
  * uninitialised stack by a later draw call, and a C frame changed the draw stream (misc-b5, arcade-stage1 tick 1301).
  * The only edits: direct calls go through a register (ecx, or eax for the 0x429a20 call) and jumps use local labels. */
+#ifdef VC2_WASM
+void re_SprCache_PrintNumber(void)
+{
+    port_naked_todo("re_SprCache_PrintNumber");
+}
+#else
 __attribute__((naked)) void re_SprCache_PrintNumber(void)
 {
     __asm__ volatile(
@@ -317,6 +323,7 @@ __attribute__((naked)) void re_SprCache_PrintNumber(void)
     "ret\n"
     ".att_syntax\n");
 }
+#endif
 
 /* 0x429e60 Pt_LineSide(p, q, r, s): classify the point (r, s) against the line through p = {x, y} and q = {x, y} (int pairs).
  * Vertical line (same x): 1 + (r >= p.x); horizontal (same y): 8 if s < p.y else 4; otherwise slope = (p.y-q.y)/(p.x-q.x) (float),

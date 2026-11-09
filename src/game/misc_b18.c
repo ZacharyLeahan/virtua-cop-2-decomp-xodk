@@ -335,6 +335,12 @@ void __cdecl re_StageObj_Init438ec0(uint8_t *o)
 /* 0x438f10: calls 0x41d5a0(o). Naked: the original's `call` leaves its return address 0x438f1a on the stack and
  * 0x41d5a0 / later callees copy that stale slot into the object (diverged freeplay-beginner t6581 with a C call), so
  * push the same return address and jump; the unhooked `add esp,4; ret` at 0x438f1a finishes it. */
+#ifdef VC2_WASM
+void __cdecl re_StageObj_State438f10(uint8_t *o)
+{
+    CALL(void, __cdecl, 0x41d5a0, (void *))(o);
+}
+#else
 __attribute__((naked)) void __cdecl re_StageObj_State438f10(uint8_t *o)
 {
     __asm__ volatile("pushl 4(%esp)\n\t"
@@ -342,6 +348,7 @@ __attribute__((naked)) void __cdecl re_StageObj_State438f10(uint8_t *o)
                      "movl $0x41d5a0, %eax\n\t"
                      "jmp *%eax");
 }
+#endif
 
 /* 0x438f20: switch to 0x41c2a0 when the stage index is one above the stage context's, then update/draw. */
 void __cdecl re_StageObj_State438f20(uint8_t *o)

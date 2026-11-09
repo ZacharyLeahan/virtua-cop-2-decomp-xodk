@@ -302,6 +302,12 @@ __attribute__((used)) void __cdecl b35_State41fa20(uint8_t *p, uint32_t stale)
     if (bl)
         C3(0x41bd40, p, b, 1);
 }
+#ifdef VC2_WASM
+void __cdecl re_StageObj_State41fa20(uint8_t *p)
+{
+    b35_State41fa20(p, 0);
+}
+#else
 __attribute__((naked)) void __cdecl re_StageObj_State41fa20(uint8_t *p)
 {
     __asm__ volatile("movl -8(%esp), %eax\n\t"
@@ -312,8 +318,10 @@ __attribute__((naked)) void __cdecl re_StageObj_State41fa20(uint8_t *p)
                      "ret");
 }
 #endif
+#endif
 
 /* absolute call targets in the EXE (indirect calls keep every register untouched) */
+#ifndef VC2_WASM
 __asm__(".data\n\t"
     ".align 4\n\ts41_4041b0: .long 0x4041b0\n\t"
     ".align 4\n\ts41_404640: .long 0x404640\n\t"
@@ -334,8 +342,15 @@ __asm__(".data\n\t"
     ".align 4\n\ts41_4421c0: .long 0x4421c0\n\t"
     ".align 4\n\ts41_448808: .long 0x448808\n\t"
     ".text\n\t");
+#endif
 
 /* verbatim port of the original at 0x0041fa20 */
+#ifdef VC2_WASM
+void re_StageObj_State41fa20(void)
+{
+    port_naked_todo("re_StageObj_State41fa20");
+}
+#else
 __attribute__((naked)) void re_StageObj_State41fa20(void)
 {
     __asm__ volatile(
@@ -477,6 +492,7 @@ __attribute__((naked)) void re_StageObj_State41fa20(void)
         "ret\n\t"
     );
 }
+#endif
 
 /* 0x422ef0 Actor_StepTumble(p, e): run the per-kind callback (table 0x476718[*(e+4)]), add the spin rates +0x368.. into +0x2f0.. and
  * the angles +0x278.., build the rotation matrix and take its Y/Z/-X axes (A, B, C); velocity: y = e.s * A.y (+0x270 = vertical accel),

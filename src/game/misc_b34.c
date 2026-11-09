@@ -303,6 +303,12 @@ void __cdecl re_Opt_ApplyConfig(void)
 }
 
 /* 0x43f4c0 Obj_TestTrigger(o): if the asset is ready (0x41b770) fire the trigger (0x41bfa0, tail jump: it sees the caller's frame). */
+#ifdef VC2_WASM
+void __cdecl re_Obj_TestTrigger(uint32_t a)
+{
+    if (CALL(uint32_t, __cdecl, 0x41b770, (uint32_t))(a) & 0xff) CALL(void, __cdecl, 0x41bfa0, (uint32_t))(a);
+}
+#else
 __attribute__((naked)) void __cdecl re_Obj_TestTrigger(void)
 {
     __asm__ volatile("movl 4(%esp), %eax\n\t"
@@ -315,6 +321,7 @@ __attribute__((naked)) void __cdecl re_Obj_TestTrigger(void)
                      "jmp *%edx\n"
                      "1:\tret");
 }
+#endif
 
 /* 0x43f4e0 Actor_DrawPartList(p, a): draw the (part, pose) byte-pair list at the animation cursor's data, each part through the course's
  * model table (0x471f28 / 0x472210 / 0x472500), posed with the 4725c0 table; bit i of 0x4cf848 marks the parts that were drawn.

@@ -123,6 +123,12 @@ void __cdecl re_Shot_CopyOwnerPos_body(uint8_t *shot, uint8_t stale)
     *(uint32_t *)(shot + 0x14) = *(uint32_t *)(p + 0x168);
 }
 
+#ifdef VC2_WASM
+void re_Shot_CopyOwnerPos(void *a0)
+{
+    re_Shot_CopyOwnerPos_body(a0, 0);
+}
+#else
 __attribute__((naked)) void re_Shot_CopyOwnerPos(void)
 {
     __asm__ volatile(
@@ -133,6 +139,7 @@ __attribute__((naked)) void re_Shot_CopyOwnerPos(void)
         "addl $8, %esp\n\t"
         "ret\n\t");
 }
+#endif
 
 /* ---------------------------------------------------------------------------------------------------
  * 0x41a0b0 Shot_InitMotion: set the shot's acceleration to 0, its velocity (and the +0x3c scale) and
@@ -204,6 +211,12 @@ void __cdecl re_StageObj_InitPartModels_body(StageObj *obj, uint32_t stale)
     obj->mode = mask;
 }
 
+#ifdef VC2_WASM
+void re_StageObj_InitPartModels(void *a0)
+{
+    re_StageObj_InitPartModels_body(a0, 0);
+}
+#else
 __attribute__((naked)) void re_StageObj_InitPartModels(void)
 {
     __asm__ volatile(
@@ -214,6 +227,7 @@ __attribute__((naked)) void re_StageObj_InitPartModels(void)
         "addl $8, %esp\n\t"
         "ret\n\t");
 }
+#endif
 
 /* ---------------------------------------------------------------------------------------------------
  * 0x41ab40 StageObj_InitPartOffsets: copy the object's nParts-1 part offset vec3s from typeInfo[1]

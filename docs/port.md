@@ -102,3 +102,53 @@ the first port-side `HGL BeginFrame` call was missing in the old loop (`HGL0(slo
 
 Shared files touched (all `#ifdef VC2_PORT`, hook build text unchanged apart from line numbers; the coordinator may want one `verify.sh all`): src/game/r3d_sprite.c (3 shims set `g_port_spr_ra`),
 src/game/misc_unv_b5.c (poll hook), src/game/misc_b46.c (re_Pk_ContinueScreen split into entry + `re_Pk_ContinueTick`), src/port/imports_pe.c (`plat_pe_hint`), src/port/core.c (extras), src/port/core_main.c (3 marked call sites), cmake/port.cmake (`--wrap`).
+
+## WASM (port-wasm batch 3, M6 groundwork)
+Status 2026-11-09: the Emscripten build compiles and links (`-DVC2_WASM=ON`), loads the user's game files into a virtual FS, and in headless Chrome (software WebGL2) reaches the main loop
+and draws the SEGA logo (`Game_Init` incl. PG_STG load, HGL_GL on WebGL2 and SDL audio all initialise). 21 naked-asm functions still return 0 (list below), so play beyond the logo is untested; no
+timing/perf work and no replay proof (replay mode is not built for wasm).
+
+### Build and run (droplet, emsdk 3.1.74 in /work/emsdk, work dir /work/port-wasm)
+```
+tools/port/sync_wasm.sh [host] [workdir]          # rsync + background ninja (-j3: each clang job needs ~1.5 GB); log $W/build.log, ends with BUILD-DONE
+#  = emcmake cmake -G Ninja -S repo -B build -DVC2_WASM=ON ; ninja -C build      -> build/vc2port.js, vc2port.wasm, index.html
+tools/port/run_wasm_chrome.sh [VC2_MAXTICKS=900,VC2_PLAT_LOG=1] [seconds]   # local http server + headless Chrome (chrome-for-testing in $W/chrome, SwiftShader GL); console -> stdout, $W/shot.png
+tools/port/run_wasm_node.sh                       # node has no WebGL/screen: stops in SDL video init (kept for the pre-GL part: image load, table, imports)
+```
+Test mode of the page: `index.html?src=/gamedata/&env=A=1,B=2` fetches the files listed in `manifest.json` (made by run_wasm_chrome.sh from the host install) into MEMFS `/game` and calls `main('/game')`.
+Plain page = the shipping flow (nothing is bundled or published, no `--preload-file`): the user picks their own install folder (`<input webkitdirectory>`), the files are written to `/game`
+(32 MB for this install, so MEMFS in wasm memory is fine), then `callMain(['/game'])`. A persistent cache (IndexedDB) and a drag-and-drop / zip option are not written yet.
+Env vars reach the C side through `Module.vc2env` / NODEFS (`src/port/wasm_pre.js`). Node mounts `$VC2_GAMEDIR_HOST` with NODEFS at `/game`.
+
+### What replaces the native-only mechanisms (all behind `VC2_WASM`)
+* **Memory image** (core.c): wasm-ld puts the stack first (0..1 MB) and `--global-base=16777216` moves statics/heap above 16 MB, so linear memory 0x400000..0x82e000 is free; the PE sections are
+  copied there at their VAs (checked at start). `MEM()/GF()` work unchanged. Initial memory 256 MB, growth allowed.
+* **Function pointers = VAs**: instead of `jmp` stubs the indirect-function table is grown to 0x449000 entries and every `re_X` is installed AT the index equal to its exe VA
+  (`vc2_table_alias` = `wasmTable.set(va, wasmTable.get(&re_X))`, EM_JS in core.c; 1578 entries from `port_fn_table` + `port_extra_fns`, plus the CRT `jmp [IAT]` thunks). Therefore every
+  VA stored in exe data / written by game C (`task->fn = 0x4120c0`, tables at 0x4afcb0, 0x47ff70, 0x489cc8, 0x48f4d0, 0x48f498, 0x480048, 0x475c90, 0x48aa88, 0x4b4c98, 0x4b6420, 0x461670,
+  `Camera.update`, `InputPort.update/cursorFn`, EvNode.fn, ...) is callable as is and **no indirect call site had to be changed**; `CALL()/port_fn(va)` is `(void *)va` (no 1570-case switch: that made clang
+  need 1.5 GB per file). `port_resolve` aborts with the address when a VA in the image has no table entry. `-sEMULATE_FUNCTION_POINTER_CASTS=1` makes call_indirect with mismatching C types
+  (CALL() casts, void/int returns, int bits into float params: bit-reinterpreted) work; costs speed, a later step can generate typed trampolines. Unported-address traps show as a wasm
+  `null function` RuntimeError (link has `--profiling-funcs` for names).
+* **Imports**: IAT slots hold table indices of port_imports[] (wsprintfA stays variadic); unresolved ones get one of 128 C stubs (core_wasm_miss.inc) that report the import name.
+* **PG_STG*.DLL** (imports_pe.c): the PE is mapped with calloc + relocations; `GetPGDLLInfo` is run by a 25-opcode interpreter over the exported function's (already relocated) bytes, so the DLL's data section is
+  read in place (no copy of data into the repo). One stub per loaded module (8 slots).
+* **Main loop** (core_main.c): the body is `port_loop_step()`; native `while(!step())`, wasm `emscripten_set_main_loop(cb, 0, 1)` (rAF). The pacing `plat_sleep_ms` became a gate (`g_wait_until`), no ASYNCIFY.
+* **GL**: rgl.c already had the GLES3 path (`RGL_GLES`, `#version 300 es`); builds with `-sFULL_ES3 -sMIN/MAX_WEBGL_VERSION=2`. plat_sdl.c asks for desktop 3.3 core, translated to ES 3.0 by `--wrap=SDL_GL_SetAttribute`
+  (core_wasm.c) so port-audio's file is untouched. Nothing WebGL2 lacked showed up (shaders compile, framebuffer complete); `emscripten_set_main_loop_timing` warning from SDL_GL_SetSwapInterval before the loop exists is harmless.
+* **Not built for wasm**: core_replay.c (ASLR re-exec, fixed arenas, mmap), signal handlers; stubs in core_wasm.c. `__cdecl/__stdcall` are empty macros (the attributes crash clang on indirect calls), `-fno-common` (wasm-ld has no common symbols).
+* **Inline asm / naked** (docs/asm-debt.md classes): r3d.h `r3d_call_at_sp` = plain call, `r3d_fistp` = rintl; math.c SinLut/CosLut/Atan2/Sqrtf in C on `long double` (**long double is 128-bit soft float in wasm: slow and not x87-exact**;
+  replace by double/exact emulation when perf or the draw hash matters); PUSHCALL*/ACT_CALL1 = CALL(); ANGLE_DELTA30 in C; R3d_NearClipSubdivide = C wrapper that builds a zeroed frame for `r3d_nc_body`
+  (the original's stale-stack bug is not reproduced); the `.data` pointer-slot global asm blocks are `#ifndef VC2_WASM`.
+  `tools/port/wasm_wrap_naked.py` wrapped all 62 naked definitions as `#ifdef VC2_WASM <C> #else <original naked> #endif`: class (b) entries call their C body with stale=0 (act_obj, act_stage*, misc_b2/b22/b24/b31 ...).
+  Written as portable C from the asm: Game_ModeDispatch, Mode_Demo, Mode_Arcade, Mode_StagePlay, Demo_State1, Intro_Dispatch, Intro_Render, Hud_CacheReset, Cam_DrawSetup, StageObj_State438f10, Obj_TestTrigger,
+  Scene_KickA/B, Stage_OutroStep, Hud_BlinkIcon, Arc_Continue, Arc_BgLoadInit, Clear_TickPhase, Obj_State41c2a0, Obj_State422e90.
+  **Still `port_naked_todo` (log once, return 0)**: Obj_Init422d90, Cutscene_Offset, Obj_MultiPart_Update, Obj_Launch_Update, Menu_ItemUpdate, Menu_DrawVolume, Menu_DrawItemFrame4/3, Obj_Init41f440,
+  Mat_LoadSinCosA/B/C + Mat_EpilogA/B/C (shared asm snippets, see misc_b20.c), StageObj_State41fa20, M8_PadPage (799 lines), Result_DrawPlayerStats + 414160, Obj_TableBodyState, Obj_Init41f090,
+  SprCache_PrintNumber, StageObj_SpawnBatch, StageObj_RunAll, Obj_Init41f550, Obj_State41f5a0. Most of these have a pre-naked C version in the same file under `#if 0` (misc_b42/b25/b35/fix3) to start from.
+
+### Open points / next
+1. Port the remaining naked functions above (stub log line names the first one hit); then run the title -> stage 1 path like `VC2_AUTOPLAY` natively and compare screenshots.
+2. Perf: `long double`, EMULATE_FUNCTION_POINTER_CASTS and per-call table dispatch; measure fps in a real browser. 3. Mouse as gun (SDL mouse events are already the native input path), audio (SDL audio worked at init), pointer lock.
+4. Replay proof for wasm (node cannot do GL; the replay loop is GL-free but needs core_replay.c without mmap/personality). 5. IndexedDB cache for the user's files, `--closure`/size trimming, a CI step for the emsdk build.
+6. `overlay: cannot resolve opening.bmp` appears once in node/Chrome logs before the splash is found (case-insensitive resolve on MEMFS works on the second try).

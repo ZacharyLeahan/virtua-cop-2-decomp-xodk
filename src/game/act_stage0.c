@@ -455,6 +455,12 @@ __attribute__((used)) void __cdecl act_Init41c070(StageObj *o, uint32_t staleK1,
     if (ent[5] == 2)
         FO(o, 0xa4) = -FO(o, 0xa4);
 }
+#ifdef VC2_WASM
+void __cdecl re_Obj_Init41c070(StageObj *o)
+{
+    act_Init41c070(o, 0, 0);
+}
+#else
 __attribute__((naked)) void __cdecl re_Obj_Init41c070(StageObj *o)
 {
     __asm__ volatile("movl -8(%esp), %eax\n\t"
@@ -466,10 +472,22 @@ __attribute__((naked)) void __cdecl re_Obj_Init41c070(StageObj *o)
                      "addl $12, %esp\n\t"
                      "ret");
 }
+#endif
 
 /* 0x41c2a0: state of 0x41c070 objects: 0x41c2f0 and 0x41c410 on (o, w), 0x41b030, hidden bit from w+4, draw 0x41d780.
  * Naked asm with the original's frame (push esi/edi, pushed args): the callees read stale stack slots, so the frame layout
  * must match the original's, not just its depth (freeplay-beginner t5741). */
+#ifdef VC2_WASM
+void __cdecl re_Obj_State41c2a0(StageObj *o)
+{
+    uint8_t *w = (uint8_t *)o + 0x730;
+    CALL(void, __cdecl, 0x41c2f0, (void *, void *))(o, w);
+    CALL(void, __cdecl, 0x41c410, (void *, void *))(o, w);
+    CALL(void, __cdecl, 0x41b030, (void *))(o);
+    *(uint32_t *)o |= (uint32_t)(w[4] & 0x40);
+    CALL(void, __cdecl, 0x41d780, (void *))(o);
+}
+#else
 __attribute__((naked)) void __cdecl re_Obj_State41c2a0(StageObj *o)
 {
     __asm__ volatile("pushl %esi\n\t" "pushl %edi\n\t"
@@ -481,3 +499,4 @@ __attribute__((naked)) void __cdecl re_Obj_State41c2a0(StageObj *o)
                      "pushl %edi\n\t" "movl %ecx, (%edi)\n\t" "movl $0x41d780, %eax\n\t" "call *%eax\n\t" "addl $4, %esp\n\t"
                      "popl %edi\n\t" "popl %esi\n\t" "ret");
 }
+#endif

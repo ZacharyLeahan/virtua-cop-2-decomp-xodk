@@ -172,15 +172,24 @@ _Static_assert(sizeof(PgStgInfo) == 0x88, "PgStgInfo size");
 
 
 /* Same, with the argument read from a 16-bit (zero-extended) or 32-bit global at a fixed address. */
+#ifdef VC2_WASM
+#define PUSHCALL1_M16(addr, from) CALL(void, __cdecl, addr, (uint32_t))((uint32_t)*(volatile uint16_t *)(uintptr_t)(from))
+#define PUSHCALL1_M32(addr, from) CALL(void, __cdecl, addr, (uint32_t))(*(volatile uint32_t *)(uintptr_t)(from))
+#else
 #define PUSHCALL1_M16(addr, from) \
     __asm__ volatile("movzwl %1, %%eax\n\tpushl %%eax\n\tmovl %0, %%eax\n\tcall *%%eax\n\taddl $4, %%esp" :: "i"(addr), "m"(*(volatile uint16_t *)(uintptr_t)(from)) : "eax", "ecx", "edx", "memory", "cc")
 #define PUSHCALL1_M32(addr, from) \
     __asm__ volatile("pushl %1\n\tmovl %0, %%eax\n\tcall *%%eax\n\taddl $4, %%esp" :: "i"(addr), "m"(*(volatile uint32_t *)(uintptr_t)(from)) : "eax", "ecx", "edx", "memory", "cc")
+#endif
 /* Call an original cdecl function with ONE argument by pushing it directly, as MSVC does (no padding / outgoing-argument
  * area). Use it instead of CALL() in functions that sit above callees which read uninitialised stack: a compiler-made frame
  * shifts the stack depth they see and changes what they pick up (seen in Arc_CommonTick, docs/decomp-sys.md section 6). */
+#ifdef VC2_WASM
+#define PUSHCALL1(addr, arg) CALL(void, __cdecl, addr, (uint32_t))((uint32_t)(arg))
+#else
 #define PUSHCALL1(addr, arg) \
     __asm__ volatile("pushl %1\n\tmovl %0, %%eax\n\tcall *%%eax\n\taddl $4, %%esp" :: "i"(addr), "i"(arg) : "eax", "ecx", "edx", "memory", "cc")
+#endif
 
 /* sys_selftest.c: differential self-test of the replacements against the originals */
 void sys_selftest_run(void);

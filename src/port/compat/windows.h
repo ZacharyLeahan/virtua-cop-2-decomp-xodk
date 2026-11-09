@@ -5,9 +5,17 @@
 #include <stdint.h>
 #include <stddef.h>
 #include <string.h>
+#ifdef VC2_WASM
+void port_naked_todo(const char *name);   /* core_wasm.c: a naked-asm function without a portable C body yet (logs once, returns 0) */
+#endif
 
+#ifdef VC2_WASM
+#define __cdecl    /* wasm has one calling convention; the x86 attributes crash clang on indirect calls */
+#define __stdcall
+#else
 #define __cdecl    __attribute__((cdecl))
 #define __stdcall  __attribute__((stdcall))
+#endif
 #define WINAPI     __stdcall
 #define CALLBACK   __stdcall
 #define APIENTRY   __stdcall

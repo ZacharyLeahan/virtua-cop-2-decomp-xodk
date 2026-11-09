@@ -562,6 +562,12 @@ __attribute__((used)) void __cdecl re_Enemy_ScriptOp_body(uint8_t *e, uint32_t s
     }
 }
 
+#ifdef VC2_WASM
+void re_Enemy_ScriptOp(void *a0)
+{
+    re_Enemy_ScriptOp_body(a0, 0);
+}
+#else
 __attribute__((naked)) void re_Enemy_ScriptOp(void)
 {
     __asm__ volatile(
@@ -572,6 +578,7 @@ __attribute__((naked)) void re_Enemy_ScriptOp(void)
         "addl $8, %esp\n\t"
         "ret\n\t");
 }
+#endif
 
 /* 0x40bb00 Enemy_DrawMuzzle(e): unless the stage record's word +0x18 (g_stage 0x4cf164) is 4, draw the muzzle-flash object
  * 0x4594e8[+0x51c] with the matrix at e+0x558. */

@@ -23,10 +23,18 @@
 #define C0(addr) CALL(void, __cdecl, addr, (void))()
 #define C1(addr, a) do { if (__builtin_constant_p(a)) { PUSHCALL1(addr, (uint32_t)(a)); } \
     else CALL(void, __cdecl, addr, (uint32_t))((uint32_t)(a)); } while (0)
+#ifdef VC2_WASM
+#define PUSHCALL2(addr, a, b) CALL(void, __cdecl, addr, (uint32_t, uint32_t))((uint32_t)(a), (uint32_t)(b))
+#else
 #define PUSHCALL2(addr, a, b) \
     __asm__ volatile("pushl %2\n\tpushl %1\n\tmovl %0, %%eax\n\tcall *%%eax\n\taddl $8, %%esp" :: "i"(addr), "i"(a), "i"(b) : "eax", "ecx", "edx", "memory", "cc")
+#endif
+#ifdef VC2_WASM
+#define PUSHCALL3(addr, a, b, c) CALL(void, __cdecl, addr, (uint32_t, uint32_t, uint32_t))((uint32_t)(a), (uint32_t)(b), (uint32_t)(c))
+#else
 #define PUSHCALL3(addr, a, b, c) \
     __asm__ volatile("pushl %3\n\tpushl %2\n\tpushl %1\n\tmovl %0, %%eax\n\tcall *%%eax\n\taddl $12, %%esp" :: "i"(addr), "i"(a), "i"(b), "i"(c) : "eax", "ecx", "edx", "memory", "cc")
+#endif
 #define C2(addr, a, b) do { if (__builtin_constant_p(a) && __builtin_constant_p(b)) { PUSHCALL2(addr, (uint32_t)(a), (uint32_t)(b)); } \
     else CALL(void, __cdecl, addr, (uint32_t, uint32_t))((uint32_t)(a), (uint32_t)(b)); } while (0)
 #define C3(addr, a, b, c) do { if (__builtin_constant_p(a) && __builtin_constant_p(b) && __builtin_constant_p(c)) { PUSHCALL3(addr, (uint32_t)(a), (uint32_t)(b), (uint32_t)(c)); } \
@@ -437,6 +445,21 @@ void __cdecl re_Arc_ContinueInit(void)
 
 /* Naked asm (frameless, like the original): the callees read stale stack, so no compiler frame may be added. */
 #define NK_CALL(a) "movl $" #a ", %eax\n\tcall *%eax\n\t"
+#ifdef VC2_WASM
+void __cdecl re_Arc_Continue(void)
+{
+#define AC(a, x) CALL(void, __cdecl, a, (uint32_t))((uint32_t)(x))
+    CALL(void, __cdecl, 0x424ea0, (void))();
+    (*(uint16_t *)(uintptr_t)0x4dcdba)--;
+    AC(0x425a10, 0x4cf1c0); AC(0x425a10, 0x4cf204);
+    CALL(void, __cdecl, 0x40f4a0, (uint32_t, uint32_t))(0, (uint16_t)((int16_t)*(uint16_t *)(uintptr_t)0x4dcdba / 30));
+    CALL(void, __cdecl, 0x424bc0, (void))();
+    AC(0x40f6c0, 1);
+    if ((int16_t)*(uint16_t *)(uintptr_t)0x4dcdba <= 0) *(uint16_t *)(uintptr_t)0x4cf120 = 0xe;
+    AC(0x425750, 0x4cf1c0); AC(0x425750, 0x4cf204);
+#undef AC
+}
+#else
 __attribute__((naked)) void __cdecl re_Arc_Continue(void)
 {
     __asm__ volatile(
@@ -472,6 +495,7 @@ __attribute__((naked)) void __cdecl re_Arc_Continue(void)
         "addl $4, %esp\n\t"
         "ret");
 }
+#endif
 
 /* ---- 14/15: game over ---- */
 void __cdecl re_Arc_GameOverInit(void)
@@ -552,6 +576,20 @@ void __cdecl re_Arc_Exit(void)
 }
 
 /* ---- 22/23: load the stage's second half in the background (queue pump) ---- */
+#ifdef VC2_WASM
+void __cdecl re_Arc_BgLoadInit(void)
+{
+    uint8_t *p;
+    *(uint16_t *)(uintptr_t)0x4cf120 = 0x17;
+    CALL(void, __cdecl, 0x424ea0, (void))();
+    CALL(void, __cdecl, 0x4107a0, (void))();
+    *(uint8_t *)(uintptr_t)0x52b760 = 1;
+    CALL(void, __cdecl, 0x424ea0, (void))();
+    p = (uint8_t *)(uintptr_t)*(uint32_t *)(uintptr_t)0x4cf164;
+    ((void (*)(void))(uintptr_t)*(uint32_t *)(uintptr_t)(0x480048 + (uint32_t)((int32_t)(int8_t)p[0xb] + 2 * (int32_t)*(int16_t *)(p + 0x18)) * 4))();
+    CALL(void, __cdecl, 0x424fb0, (void))();
+}
+#else
 __attribute__((naked)) void __cdecl re_Arc_BgLoadInit(void)
 {
     __asm__ volatile(
@@ -568,6 +606,7 @@ __attribute__((naked)) void __cdecl re_Arc_BgLoadInit(void)
         "movl $0x424fb0, %eax\n\t"
         "jmp *%eax");                       /* falls into Arc_BgLoad */
 }
+#endif
 
 void __cdecl re_Arc_BgLoad(void)
 {

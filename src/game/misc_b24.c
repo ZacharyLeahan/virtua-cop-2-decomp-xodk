@@ -153,6 +153,12 @@ __attribute__((used)) void __cdecl misc_PartsBreak41c7a0(StageObj *o, uint8_t *w
         }
     }
 }
+#ifdef VC2_WASM
+void __cdecl re_Obj_PartsBreak41c7a0(StageObj *o, uint8_t *w)
+{
+    misc_PartsBreak41c7a0(o, w, 0);
+}
+#else
 __attribute__((naked)) void __cdecl re_Obj_PartsBreak41c7a0(StageObj *o, uint8_t *w)
 {
     __asm__ volatile("movl -8(%esp), %eax\n\t"
@@ -163,6 +169,7 @@ __attribute__((naked)) void __cdecl re_Obj_PartsBreak41c7a0(StageObj *o, uint8_t
                      "addl $12, %esp\n\t"
                      "ret");
 }
+#endif
 
 /* 0x41cae0 Obj_SpringTilt41cae0(o, w): once the tilt spring is armed (w+4 bit 0x20) and the object has velocity (o+0x17c..0x184,
  * sign ignored): every 16th tick re-kick the spring, step it, store its x/z angles into rot[2] / rot[0] (the mirrored copies
@@ -200,6 +207,12 @@ __attribute__((used)) void __cdecl misc_SpringTilt41cae0(StageObj *o, uint8_t *w
     }
     B24_POP();
 }
+#ifdef VC2_WASM
+void __cdecl re_Obj_SpringTilt41cae0(StageObj *o, uint8_t *w)
+{
+    misc_SpringTilt41cae0(o, w, 0);
+}
+#else
 __attribute__((naked)) void __cdecl re_Obj_SpringTilt41cae0(StageObj *o, uint8_t *w)
 {
     __asm__ volatile("movl -8(%esp), %eax\n\t"
@@ -210,6 +223,7 @@ __attribute__((naked)) void __cdecl re_Obj_SpringTilt41cae0(StageObj *o, uint8_t
                      "addl $12, %esp\n\t"
                      "ret");
 }
+#endif
 
 /* 0x41cc30 Obj_Trigger41cc30(o): once the asset is ready, parts 4 and 5 fire the trigger event (0x41bfa0); part 4 first sets its
  * +0x30a angle word to 0x1000 (b13 == 0) or 0xf000 (b13 != 0). */
@@ -555,6 +569,12 @@ __attribute__((used)) void __cdecl misc_State41f370(StageObj *o, uint32_t staleK
     }
     b24_spring_tail(o, w);
 }
+#ifdef VC2_WASM
+void __cdecl re_Obj_State41f370(StageObj *o)
+{
+    misc_State41f370(o, 0);
+}
+#else
 __attribute__((naked)) void __cdecl re_Obj_State41f370(StageObj *o)
 {
     __asm__ volatile("movl -8(%esp), %eax\n\t"
@@ -564,6 +584,7 @@ __attribute__((naked)) void __cdecl re_Obj_State41f370(StageObj *o)
                      "addl $8, %esp\n\t"
                      "ret");
 }
+#endif
 
 /* 0x41f490 Obj_State41f490(o): like 0x41f370 with the kick (r - k5f0) and sound 0xa01602ff. */
 __attribute__((used)) void __cdecl misc_State41f490(StageObj *o, uint32_t staleKy)
@@ -579,6 +600,12 @@ __attribute__((used)) void __cdecl misc_State41f490(StageObj *o, uint32_t staleK
     }
     b24_spring_tail(o, w);
 }
+#ifdef VC2_WASM
+void __cdecl re_Obj_State41f490(StageObj *o)
+{
+    misc_State41f490(o, 0);
+}
+#else
 __attribute__((naked)) void __cdecl re_Obj_State41f490(StageObj *o)
 {
     __asm__ volatile("movl -8(%esp), %eax\n\t"
@@ -588,10 +615,17 @@ __attribute__((naked)) void __cdecl re_Obj_State41f490(StageObj *o)
                      "addl $8, %esp\n\t"
                      "ret");
 }
+#endif
 
 /* 0x41f440 Obj_Init41f440(o): Spring_Init(o+0x730, k = (0.06, <stale y>, 0.1), 0.985); state 0x41f370, run once.
  * Verbatim naked port: the stale y is the return-address slot of its own Spring_Init call, which the inner state call then
  * reads again at the same frame depth. */
+#ifdef VC2_WASM
+void __cdecl re_Obj_Init41f440(StageObj *o)
+{
+    port_naked_todo("re_Obj_Init41f440");
+}
+#else
 __attribute__((naked)) void __cdecl re_Obj_Init41f440(StageObj *o)
 {
     __asm__ volatile("subl $0xc, %esp\n\t"
@@ -616,3 +650,4 @@ __attribute__((naked)) void __cdecl re_Obj_Init41f440(StageObj *o)
                      "addl $0xc, %esp\n\t"
                      "ret");
 }
+#endif

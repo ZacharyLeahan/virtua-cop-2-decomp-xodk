@@ -197,12 +197,54 @@ void __cdecl re_Result_DrawStats(uint8_t *rec, uint8_t v)
     "movl %ebp, %esp\n\t" \
     "popl %ebp\n\t" \
     "ret"
+#ifdef VC2_WASM
+void re_Mat_LoadSinCosA(void)
+{
+    port_naked_todo("re_Mat_LoadSinCosA");
+}
+#else
 __attribute__((naked)) void re_Mat_LoadSinCosA(void)   { __asm__ volatile(LOAD_SINCOS_ASM); }
+#endif
+#ifdef VC2_WASM
+void re_Mat_EpilogA(void)
+{
+    port_naked_todo("re_Mat_EpilogA");
+}
+#else
 __attribute__((naked)) void re_Mat_EpilogA(void)       { __asm__ volatile(MAT_EPILOG_ASM); }
+#endif
+#ifdef VC2_WASM
+void re_Mat_LoadSinCosB(void)
+{
+    port_naked_todo("re_Mat_LoadSinCosB");
+}
+#else
 __attribute__((naked)) void re_Mat_LoadSinCosB(void)   { __asm__ volatile(LOAD_SINCOS_ASM); }
+#endif
+#ifdef VC2_WASM
+void re_Mat_EpilogB(void)
+{
+    port_naked_todo("re_Mat_EpilogB");
+}
+#else
 __attribute__((naked)) void re_Mat_EpilogB(void)       { __asm__ volatile(MAT_EPILOG_ASM); }
+#endif
+#ifdef VC2_WASM
+void re_Mat_LoadSinCosC(void)
+{
+    port_naked_todo("re_Mat_LoadSinCosC");
+}
+#else
 __attribute__((naked)) void re_Mat_LoadSinCosC(void)   { __asm__ volatile(LOAD_SINCOS_ASM); }
+#endif
+#ifdef VC2_WASM
+void re_Mat_EpilogC(void)
+{
+    port_naked_todo("re_Mat_EpilogC");
+}
+#else
 __attribute__((naked)) void re_Mat_EpilogC(void)       { __asm__ volatile(MAT_EPILOG_ASM); }
+#endif
 
 /* 0x4461b0 Game_Init: one-time startup sequence (registers 0x446290 as the frame callback), then clears the word at 0x4cf1b4. */
 void __cdecl re_Game_Init(void)

@@ -427,6 +427,24 @@ void __cdecl re_Clear_StartPhase(void)
 
 /* 0x416e10: stage-clear screen: count down the phase timer; on expiry end the phase (phase 5 may set the bonus
  * flag and switch the mode); then the common tick and the drawing. */
+#ifdef VC2_WASM
+void __cdecl re_Clear_TickPhase(void)
+{
+    uint16_t t = *(uint16_t *)(uintptr_t)0x52b450;
+    if (t == 0) {
+        uint8_t step = *(uint8_t *)(uintptr_t)0x52b452;
+        (*(uint32_t *)(uintptr_t)0x4cf1b0)++;
+        *(uint8_t *)(uintptr_t)0x52b453 = 0;
+        if (step == 5) {
+            if ((*(uint16_t *)(uintptr_t)0x52b8fc & 0x400) && (*(uint16_t *)(uintptr_t)0x52b94c & 0x400)) *(uint8_t *)(uintptr_t)0x52b454 = 1;
+            *(uint16_t *)(uintptr_t)0x4cf120 = 2;
+        }
+    } else *(uint16_t *)(uintptr_t)0x52b450 = t - 1;
+    CALL(void, __cdecl, 0x424ea0, (void))();
+    CALL(void, __cdecl, 0x40f030, (uint32_t))(0x4cf1c0);
+    CALL(void, __cdecl, 0x416f90, (void))();
+}
+#else
 __attribute__((naked)) void __cdecl re_Clear_TickPhase(void)
 {
     /* C equivalent: t = G_CLRTIMER; if (t) G_CLRTIMER = t - 1; else { G_CLRTICK++; G_CLRACTIVE = 0;
@@ -464,6 +482,7 @@ __attribute__((naked)) void __cdecl re_Clear_TickPhase(void)
         "movl $0x416f90, %eax\n\t"
         "jmp *%eax\n\t");
 }
+#endif
 
 /* 0x416e80: stage-clear screen: at the 6 table ticks (0x46dcc8: word tick, byte, byte) project a point of the
  * stage matrix to the screen and set up the bonus counter (0x52b904..0x52b91e). */

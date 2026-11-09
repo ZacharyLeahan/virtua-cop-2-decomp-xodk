@@ -10,12 +10,20 @@
 #include <unistd.h>
 #include <sys/mman.h>
 #include <strings.h>
+#ifdef VC2_WASM
+#include <emscripten.h>
+#else
 #include <ucontext.h>
+#endif
 
 extern const struct { uint32_t va; void *fn; } port_fn_table[];
 extern const int port_fn_table_n;
 
+#ifdef VC2_WASM
+static const char *g_gamedir = "/game";   /* virtual FS mount (NODEFS under node, user-uploaded files in the browser) */
+#else
 static const char *g_gamedir = "/work/game/VCOP2";
+#endif
 const char *port_game_dir(void) { return g_gamedir; }
 
 void port_log(const char *fmt, ...)
@@ -44,15 +52,30 @@ int port_image_load(const char *path)
     uint32_t base = U32(oh + 28);
     g_img_size = (U32(oh + 56) + 0xfff) & ~0xfffu;
     if (base != PORT_IMG_BASE) { port_log("port: unexpected image base %x", base); return 1; }
+#ifdef VC2_WASM
+    /* wasm: the exe image is plain linear memory at its VAs. The link keeps statics/stack/heap above 16 MB (--global-base), so
+     * 0x400000..0x830000 is free; check it, then clear it (no mmap). */
+    {
+        extern char __heap_base, __data_end;
+#define IN_IMG(p) ((uintptr_t)(p) < PORT_IMG_BASE + g_img_size && (uintptr_t)(p) + 1 > PORT_IMG_BASE)
+        /* the stack is placed first by wasm-ld (0..STACK_SIZE, below the image); statics start at --global-base; the heap follows them */
+        if (IN_IMG(&__data_end) || IN_IMG(&__heap_base) || IN_IMG(&g_file) || IN_IMG(g_file) || IN_IMG(__builtin_frame_address(0)) || (uintptr_t)&__data_end < PORT_IMG_BASE)
+            { port_log("port: wasm memory layout collides with the exe image (global-base too low?): data_end=%p g_file=%p malloc=%p sp=%p img_end=0x%x", (void *)&__data_end, (void *)&g_file, (void *)g_file, __builtin_frame_address(0), PORT_IMG_BASE + g_img_size); return 1; }
+        memset((void *)(uintptr_t)PORT_IMG_BASE, 0, g_img_size);
+    }
+#else
     void *m = mmap((void *)(uintptr_t)PORT_IMG_BASE, g_img_size, PROT_READ | PROT_WRITE | PROT_EXEC,
                    MAP_PRIVATE | MAP_ANONYMOUS | MAP_FIXED_NOREPLACE, -1, 0);
     if (m != (void *)(uintptr_t)PORT_IMG_BASE) { port_log("port: cannot map image at 0x%x (+0x%x): is the link base clear of it?", PORT_IMG_BASE, g_img_size); return 1; }
+#endif
     uint8_t *sh = oh + U16(fh + 16);
     for (int i = 0; i < nsec; i++, sh += 40) {
         char name[9] = {0}; memcpy(name, sh, 8);
         uint32_t vsize = U32(sh + 8), va = U32(sh + 12), rsize = U32(sh + 16), roff = U32(sh + 20), ch = U32(sh + 36);
         if (ch & 0x20) {   /* code: never loaded. Fill with int3 so a call to an unported address traps and is reported. */
+#ifndef VC2_WASM
             memset((void *)(uintptr_t)(PORT_IMG_BASE + va), 0xcc, vsize);
+#endif
             g_text_lo = PORT_IMG_BASE + va; g_text_hi = PORT_IMG_BASE + va + vsize;
             continue;
         }
@@ -67,6 +90,34 @@ int port_image_load(const char *path)
 
 /* Plant `jmp re_X` at each original entry so function pointers in the exe's data tables, naked `call 0x4xxxxx` sites and
  * return-address tricks all land in our C. Entries closer than 5 bytes to the next one cannot hold a jmp (skipped, listed). */
+#ifdef VC2_WASM
+/* wasm: indirect calls go through the module's function table. Install every re_ function AT the table index equal to its exe VA, so a
+ * VA read from the exe's data tables (or stored by the game C) is directly callable (call_indirect), and CALL()/port_fn(va) = (void *)va.
+ * Needs -sALLOW_TABLE_GROWTH; the table is grown to 0x449000 entries (~4.5 M, within the engines' 10 M limit). */
+EM_JS(void, vc2_table_reserve, (int n), { if (wasmTable.length < n) wasmTable.grow(n - wasmTable.length); });
+EM_JS(void, vc2_table_alias, (int va, int fn), { wasmTable.set(va, wasmTable.get(fn)); });
+EM_JS(int, vc2_table_has, (int va), { return va < wasmTable.length && wasmTable.get(va) !== null ? 1 : 0; });
+void port_install_stubs(void)
+{
+    int n = 0, nullfn = 0;
+    vc2_table_reserve(0x449000);
+    for (int i = 0; i < port_fn_table_n; i++) {
+        if (!port_fn_table[i].fn) { nullfn++; continue; }
+        vc2_table_alias((int)port_fn_table[i].va, (int)(uintptr_t)port_fn_table[i].fn); n++;
+    }
+    {
+        extern const struct { uint32_t va; void *fn; } port_extra_fns[];
+        for (int i = 0; port_extra_fns[i].va; i++) { vc2_table_alias((int)port_extra_fns[i].va, (int)(uintptr_t)port_extra_fns[i].fn); n++; }
+    }
+    port_log("port: %d table entries installed at their exe VAs, %d unlinked (no re_ symbol)", n, nullfn);
+}
+
+void *port_resolve(uint32_t va)
+{
+    if (va >= PORT_IMG_BASE && va < PORT_IMG_BASE + g_img_size && !vc2_table_has(va)) { port_log("port: UNRESOLVED exe address 0x%08x called (no re_ replacement linked)", va); abort(); }
+    return (void *)(uintptr_t)va;
+}
+#else
 void port_install_stubs(void)
 {
     int n = 0, skipped = 0, nullfn = 0;
@@ -102,6 +153,9 @@ void *port_resolve(uint32_t va)
     abort();
 }
 
+#endif /* !VC2_WASM */
+
+#ifndef VC2_WASM
 /* ---- trap handler: report the exe address that was entered but is not ported ---- */
 static void trap(int sig, siginfo_t *si, void *uc_)
 {
@@ -117,18 +171,26 @@ static void trap(int sig, siginfo_t *si, void *uc_)
     _exit(3);
 }
 
+#endif
+
 /* ---- imports ---- */
-extern void port_import_missing(void);
 static const char *g_miss_name[1024]; static int g_miss_n;
 void port_import_missing_c(int idx) { fprintf(stderr, "port: STOP: unresolved import called: %s\n", g_miss_name[idx]); _exit(4); }
+#ifdef VC2_WASM
+#include "core_wasm_miss.inc"   /* port_miss_stub[]: 128 distinct C functions, each reports import #i */
+#else
+extern void port_import_missing(void);
 __asm__(".text\n.globl port_import_missing\nport_import_missing:\n\tcall port_import_missing_c\n");   /* idx pushed by the stub */
+#endif
 
 void port_bind_imports(void)
 {
     uint8_t *img = (uint8_t *)(uintptr_t)PORT_IMG_BASE;
     uint32_t pe = U32(g_file + 0x3c);
     uint32_t imp_rva = U32(g_file + pe + 4 + 20 + 96 + 8);   /* data directory 1 */
+#ifndef VC2_WASM
     uint8_t *code = mmap(0, 0x10000, PROT_READ | PROT_WRITE | PROT_EXEC, MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
+#endif
     int ncode = 0, bound = 0;
     for (uint8_t *d = img + imp_rva; U32(d + 12); d += 20) {
         const char *dll = (const char *)(img + U32(d + 12));
@@ -147,16 +209,30 @@ void port_bind_imports(void)
             else {
                 if (g_miss_n >= 1024) continue;
                 g_miss_name[g_miss_n] = strdup(nm);
+#ifdef VC2_WASM
+                fn = (void *)port_miss_stub[g_miss_n < 127 ? g_miss_n : 127]; g_miss_n++; ncode++;
+#else
                 uint8_t *s = code + ncode * 16; ncode++;
                 s[0] = 0x68; *(int32_t *)(s + 1) = g_miss_n++;                                  /* push idx */
                 s[5] = 0xe9; *(int32_t *)(s + 6) = (int32_t)((uintptr_t)port_import_missing - (uintptr_t)(s + 10));
                 fn = s;
+#endif
                 port_log("port: import unresolved: %s!%s (IAT 0x%x)", dll, nm, slot);
             }
             *iat = (uint32_t)(uintptr_t)fn;
         }
     }
     port_log("port: %d imports bound, %d unresolved", bound, g_miss_n);
+#ifdef VC2_WASM
+    /* the CRT's `jmp [IAT slot]` thunks (0x448788, 0x44878e): alias their VA to the bound import */
+    {
+        static const uint32_t iat_thunks[] = {0x448788, 0x44878e};
+        for (unsigned i = 0; i < 2; i++) {
+            uint32_t slot = U32(g_file + 0x400 + (iat_thunks[i] - 0x401000) + 2);
+            vc2_table_alias((int)iat_thunks[i], (int)U32((uintptr_t)slot));
+        }
+    }
+#endif
 }
 
 int main(int argc, char **argv)
@@ -166,8 +242,10 @@ int main(int argc, char **argv)
     if (argc > 1 && argv[1][0] != '-') g_gamedir = argv[1];
     else if (getenv("VC2_GAMEDIR")) g_gamedir = getenv("VC2_GAMEDIR");
     if (!exe) { snprintf(path, sizeof path, "%s/PROJECT/PPJ2DD.EXE", g_gamedir); exe = path; }
+#ifndef VC2_WASM
     struct sigaction sa; memset(&sa, 0, sizeof sa); sa.sa_sigaction = trap; sa.sa_flags = SA_SIGINFO;
     sigaction(SIGTRAP, &sa, 0); sigaction(SIGSEGV, &sa, 0); sigaction(SIGILL, &sa, 0); sigaction(SIGBUS, &sa, 0); sigaction(SIGFPE, &sa, 0);
+#endif
     if (port_image_load(exe)) return 2;
     port_install_stubs();
     port_bind_imports();

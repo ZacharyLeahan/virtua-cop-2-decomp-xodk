@@ -223,6 +223,17 @@ void __cdecl re_R3d_DrawModelNearClip(const void *objp, int depthBias)
 void __cdecl r3d_nc_body(uint8_t *F);
 static uint8_t r3d_nc_stack[0x10000] __attribute__((aligned(16)));
 uint8_t *r3d_nc_top = r3d_nc_stack + sizeof r3d_nc_stack;      /* 4 KB of private stack per level */
+#ifdef VC2_WASM
+/* wasm: no machine stack to rebuild; the body gets a zeroed 0x210-byte frame with the five arguments at the original offsets (+0x1f4..). */
+void __cdecl re_R3d_NearClipSubdivide(const float *cn, const void *poly, const void *attr, int32_t depth, int32_t bias)
+{
+    uint8_t frame[0x210] __attribute__((aligned(16)));
+    memset(frame, 0, sizeof frame);
+    *(const float **)(frame + 0x1f4) = cn; *(const void **)(frame + 0x1f8) = poly; *(const void **)(frame + 0x1fc) = attr;
+    *(int32_t *)(frame + 0x200) = depth; *(int32_t *)(frame + 0x204) = bias;
+    r3d_nc_body(frame);
+}
+#else
 __asm__(
     ".text\n"
     ".globl _re_R3d_NearClipSubdivide\n"
@@ -244,6 +255,7 @@ __asm__(
     "popl %ebp\n\tpopl %edi\n\tpopl %esi\n\tpopl %ebx\n\t"
     "addl $0x1e0, %esp\n\t"
     "ret\n");
+#endif
 
 static inline void nc_copy3(void *dst, const void *src)
 {

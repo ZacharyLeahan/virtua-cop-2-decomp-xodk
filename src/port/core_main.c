@@ -14,12 +14,21 @@ void port_replay_init(void); void port_replay_wrap_hgl(void); int port_replay_ac
 #include <stdlib.h>
 #include <time.h>
 #include <signal.h>
+#ifdef VC2_WASM
+#include <emscripten.h>
+#endif
 
 #define M32(va)  (*(volatile uint32_t *)(uintptr_t)(va))
 #define M8(va)   (*(volatile uint8_t *)(uintptr_t)(va))
 /* Game functions are called through wrappers that save and restore ebx/esi/edi/ebp/esp: some naked game asm (and the original MSVC callers'
  * conventions) leave them modified, and this file's own locals live in them. */
 static uint32_t g_sp_save;
+#ifdef VC2_WASM
+static uint32_t safe_call(uintptr_t fn, uint32_t arg, int nargs)   /* wasm: plain call through the function table (fn is an exe VA installed there) */
+{
+    return nargs ? ((uint32_t (*)(uint32_t))fn)(arg) : ((uint32_t (*)(void))fn)();
+}
+#else
 static uint32_t safe_call(uintptr_t fn, uint32_t arg, int nargs)
 {
     uint32_t r = (uint32_t)fn;
@@ -35,6 +44,7 @@ static uint32_t safe_call(uintptr_t fn, uint32_t arg, int nargs)
         : "memory", "cc");
     return r;
 }
+#endif
 #define F0(R, va)        ((R)safe_call((uintptr_t)(va), 0, 0))
 #define F1(R, va, T, a)  ((R)safe_call((uintptr_t)(va), (uint32_t)(uintptr_t)(a), 1))
 #define SLOT0(slot)      ((int (PSTD *)(void))M32(slot))()
@@ -318,52 +328,34 @@ static void flush_prof(uint32_t frames)
             frames, prof_acc[0] / frames, prof_acc[1] / frames, prof_acc[2] / frames, prof_acc[3] / frames, prof_acc[4] / frames, prof_acc[5] / frames);
 }
 
-int port_winmain(int argc, char **argv)
+static volatile uint32_t fps_t, fps_n, frames, maxticks;
+static HWND volatile hw;
+static MSG msg;
+#ifdef VC2_WASM
+static uint32_t g_wait_until;   /* wasm: the pacing "sleep" becomes a gate: no game step before this plat_ticks_ms() value */
+#endif
+static int port_loop_step(void);
+#ifdef VC2_WASM
+static void port_wasm_cb(void)
 {
-    /* static volatile: naked game asm does not preserve ebx/esi/edi (the MSVC original never kept state in them across calls) */
-    static volatile uint32_t fps_t, fps_n, frames, maxticks;
-    static HWND volatile hw;
-    WNDCLASSA wc;
-    MSG msg;
-    fps_t = fps_n = frames = 0;
-    maxticks = getenv("VC2_MAXTICKS") ? (uint32_t)atoi(getenv("VC2_MAXTICKS")) : 0;
-    (void)argc; (void)argv;
-    g_prof = getenv("VC2_PORT_PROF") != NULL;
-    if (getenv("VC2_PORT_CORE")) signal(SIGSEGV, SIG_DFL);      /* let a crash produce a core file (ulimit -c unlimited) for gdb */
+    if (port_loop_step()) { port_log("port: left main loop after %u frames, g_gameMode=%d", frames, (int)M32(V_gameMode)); emscripten_cancel_main_loop(); }
+}
+#endif
 
-    port_replay_init();   /* port-replay */
-    M8(0x401c90) = 0xc3;                                 /* port-wnd: 5-byte thunk to a ret stub (thunk_FUN_00401c70), called by Scene_Switch; core.c port_resolve accepts a ret byte */
-    M32(V_hInst) = PORT_IMG_BASE;
-    F0(void, Locale_InitDefault);
-    M32(V_lobbyFlag) = F0(uint32_t, Net_CheckLobby);
-    M32(V_cdFound) = F0(uint32_t, Cd_CheckDisc);                 /* the real check: plat reports drive Z: as the CD holding the install */
-    if ((int32_t)M32(V_cdFound) == -1) { port_log("port: Cd_CheckDisc failed (game disc / install not found)"); return 1; }
-    memset(&wc, 0, sizeof wc);
-    wc.lpfnWndProc = port_wndproc;
-    wc.hInstance = (HINSTANCE)PORT_IMG_BASE;
-    wc.lpszClassName = "NvTut";
-    if (RegisterClassA(&wc) == 0) return 1;
-    port_log("port: CreateWindow (WM_CREATE)");
-    hw = CreateWindowExA(0, "NvTut", "VirtuaSquad 2", 0xce0000, (int)0x80000000, (int)0x80000000, 640, 480, NULL, NULL, (HINSTANCE)PORT_IMG_BASE, NULL);
-    M32(V_hWnd) = (uint32_t)(uintptr_t)hw;
-    if (!hw) { MessageBoxA(NULL, "Can't create main window.", "VirtuaSquad 2", 0); return 1; }
-    ShowWindow(hw, 1);
-    UpdateWindow(hw);
-    F0(void, Ime_Disable);
-    port_log("port: Game_Init");
-    F0(void, Game_Init);
-    if (M32(V_cdFound) == 0 || M32(V_lobbyFlag) != 0) PostMessageA(hw, 0x111, 0x9c50, 0);
-    F0(void, Scene_Kick446390);                          /* Ghidra shows it as switchD_00436e44::caseD_0 */
-    port_log("port: main loop");
-    if (port_replay_active()) return port_replay_loop();   /* port-replay: fixed-step replay loop (core_replay.c) */
-    for (;;) {
+static int port_loop_step(void)
+{
+    {
         static volatile uint64_t t0;
+#ifdef VC2_WASM
+        if (g_wait_until && plat_ticks_ms() < g_wait_until) return 0;   /* ahead of schedule: let the browser come back */
+        g_wait_until = 0;
+#endif
         BOOL pk;
         t0 = g_prof ? now_us() : 0;
         for (;;) {
             pk = PeekMessageA(&msg, NULL, 0, 0, PM_REMOVE);
             if (!pk) break;
-            if (msg.message == WM_QUIT) goto done;
+            if (msg.message == WM_QUIT) return 1;
             TranslateMessage(&msg);
             DispatchMessageA(&msg);
            
@@ -401,7 +393,11 @@ int port_winmain(int argc, char **argv)
                     uint32_t n = plat_ticks_ms(), want = M32(V_nextTick);
                     a = g_prof ? now_us() : 0;
                     if (n < want && want - n > 200) { port_log("port: pacing clamp: nextTick %u now %u (skip %d, frameskip cfg %d)", want, n, (int)M32(V_skipped), (int)M32(V_cfgFrameSkip)); M32(V_nextTick) = n; want = n; }   /* the game rewrote g_nextTickTime (e.g. a stage load): never sleep more than a tick */
+#ifdef VC2_WASM
+                    if (n < want) g_wait_until = want;
+#else
                     if (n < want) plat_sleep_ms(want - n);
+#endif
                     if (g_prof) prof_acc[4] += (now_us() - a) / 1000.0;
                 }
             } else {
@@ -417,12 +413,63 @@ int port_winmain(int argc, char **argv)
             frames++;
             if (getenv("VC2_PORT_MODELOG") && frames % 60 == 0) port_log("port: frame %u g_gameMode=%d", frames, (int)M32(V_gameMode));
             if (g_prof && frames % 120 == 0) { flush_prof(120); memset(prof_acc, 0, sizeof prof_acc); }
-            if (maxticks && frames >= maxticks) { port_log("port: VC2_MAXTICKS reached"); DestroyWindow(hw); break; }
+            if (maxticks && frames >= maxticks) { port_log("port: VC2_MAXTICKS reached"); DestroyWindow(hw); return 1; }
         } else {
+#ifndef VC2_WASM
             plat_sleep_ms(5);                            /* inactive: the original spins on PeekMessage; yield instead */
+#endif
         }
         if (fps_t + 1000 < plat_ticks_ms()) { M32(V_fpsCount) = fps_n; fps_t = plat_ticks_ms(); fps_n = 0; }
+        }
+    return 0;
+}
+
+int port_winmain(int argc, char **argv)
+{
+    /* static volatile: naked game asm does not preserve ebx/esi/edi (the MSVC original never kept state in them across calls) */
+    WNDCLASSA wc;
+    fps_t = fps_n = frames = 0;
+    maxticks = getenv("VC2_MAXTICKS") ? (uint32_t)atoi(getenv("VC2_MAXTICKS")) : 0;
+    (void)argc; (void)argv;
+    g_prof = getenv("VC2_PORT_PROF") != NULL;
+    if (getenv("VC2_PORT_CORE")) signal(SIGSEGV, SIG_DFL);      /* let a crash produce a core file (ulimit -c unlimited) for gdb */
+
+    port_replay_init();   /* port-replay */
+    M8(0x401c90) = 0xc3;                                 /* port-wnd: 5-byte thunk to a ret stub (thunk_FUN_00401c70), called by Scene_Switch; core.c port_resolve accepts a ret byte */
+    M32(V_hInst) = PORT_IMG_BASE;
+    F0(void, Locale_InitDefault);
+    M32(V_lobbyFlag) = F0(uint32_t, Net_CheckLobby);
+    M32(V_cdFound) = F0(uint32_t, Cd_CheckDisc);                 /* the real check: plat reports drive Z: as the CD holding the install */
+    if ((int32_t)M32(V_cdFound) == -1) { port_log("port: Cd_CheckDisc failed (game disc / install not found)"); return 1; }
+    memset(&wc, 0, sizeof wc);
+    wc.lpfnWndProc = port_wndproc;
+    wc.hInstance = (HINSTANCE)PORT_IMG_BASE;
+    wc.lpszClassName = "NvTut";
+    if (RegisterClassA(&wc) == 0) return 1;
+    port_log("port: CreateWindow (WM_CREATE)");
+    hw = CreateWindowExA(0, "NvTut", "VirtuaSquad 2", 0xce0000, (int)0x80000000, (int)0x80000000, 640, 480, NULL, NULL, (HINSTANCE)PORT_IMG_BASE, NULL);
+    M32(V_hWnd) = (uint32_t)(uintptr_t)hw;
+    if (!hw) { MessageBoxA(NULL, "Can't create main window.", "VirtuaSquad 2", 0); return 1; }
+    ShowWindow(hw, 1);
+    UpdateWindow(hw);
+    F0(void, Ime_Disable);
+#ifdef VC2_WASM
+    if (getenv("VC2_PORT_LOG")) {   /* diagnostics: what the game sees when it enumerates HGL plug-ins */
+        WIN32_FIND_DATAA fd; HANDLE fh = FindFirstFileA("HGL_*.DLL", &fd);
+        port_log("port: FindFirstFileA(HGL_*.DLL) -> %p %s", fh, fh != INVALID_HANDLE_VALUE ? fd.cFileName : "(none)");
     }
+#endif
+    port_log("port: Game_Init");
+    F0(void, Game_Init);
+    if (M32(V_cdFound) == 0 || M32(V_lobbyFlag) != 0) PostMessageA(hw, 0x111, 0x9c50, 0);
+    F0(void, Scene_Kick446390);                          /* Ghidra shows it as switchD_00436e44::caseD_0 */
+    port_log("port: main loop");
+    if (port_replay_active()) return port_replay_loop();   /* port-replay: fixed-step replay loop (core_replay.c) */
+#ifdef VC2_WASM
+    emscripten_set_main_loop(port_wasm_cb, 0, 1);   /* rAF-driven (setTimeout under node); simulate_infinite_loop: does not return */
+#else
+    while (!port_loop_step()) {}
+#endif
 done:
     port_log("port: left main loop after %u frames, g_gameMode=%d", frames, (int)M32(V_gameMode));
     return 0;

@@ -377,6 +377,13 @@ void misc_b15_drawsetup(uint8_t *list)
     DRAW_LIST(list);
     MAT_POP();
 }
+#ifdef VC2_WASM
+void __cdecl re_Cam_DrawSetup(uint8_t *list)
+{
+    misc_b15_drawsetup(list);
+    CALL(void, __cdecl, 0x440df0, (void))();
+}
+#else
 __attribute__((naked)) void __cdecl re_Cam_DrawSetup(uint8_t *list)
 {
     __asm__ volatile("pushl 4(%esp)\n\t"
@@ -385,6 +392,7 @@ __attribute__((naked)) void __cdecl re_Cam_DrawSetup(uint8_t *list)
                      "movl $0x440df0, %eax\n\t"
                      "jmp *%eax");
 }
+#endif
 
 /* 0x440c90 CamTrack_StepA: advance the A record pointer when its tick == g_stageTimer, then draw its list via Cam_DrawSetup. */
 void __cdecl re_CamTrack_StepA(void)

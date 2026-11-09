@@ -224,6 +224,14 @@ void __cdecl re_Intro_StepC(void)
 
 /* 0x432530 Intro_Dispatch(): run the stepper for this course (table 0x48f498[stage]), then advance the intro timer.
  * Verbatim: the original keeps ebx pushed across the call, which fixes the stack depth the steppers' callees see. */
+#ifdef VC2_WASM
+void __cdecl re_Intro_Dispatch(void)
+{
+    int16_t s = *(int16_t *)(M32(0x4cf164) + 0x18);
+    ((void (*)(void))(uintptr_t)M32(0x48f498 + (uint32_t)(int32_t)s * 4))();
+    (*(uint16_t *)(uintptr_t)0x4d42a2)++;
+}
+#else
 __attribute__((naked)) void __cdecl re_Intro_Dispatch(void)
 {
     __asm__ volatile("pushl %ebx\n\t"
@@ -234,10 +242,29 @@ __attribute__((naked)) void __cdecl re_Intro_Dispatch(void)
                      "popl %ebx\n\t"
                      "ret");
 }
+#endif
 
 /* 0x432550 Intro_Render(): set up the camera for the intro: 0x403730, model/scale set-up (0x442060 gets the stale-upper-half word 0x4db8c4),
  * the camera pose matrix from the intro angles, then a rotation by +-45 degrees and a tail jump to 0x441a70. Verbatim (stale eax uppers
  * are pushed; the final jmp keeps the caller's return address). */
+#ifdef VC2_WASM
+void __cdecl re_Intro_Render(void)
+{
+#define IC(a) CALL(void, __cdecl, a, (void))()
+#define IC1(a, x) CALL(void, __cdecl, a, (uint32_t))((uint32_t)(x))
+    IC(0x403730);
+    IC1(0x442060, *(uint16_t *)(uintptr_t)0x4db8c4);
+    IC1(0x4084b0, 0x4db8b0);
+    IC(0x441ac0);
+    IC1(0x441af0, *(uint16_t *)(uintptr_t)0x4db8b2);
+    IC1(0x441c00, *(uint16_t *)(uintptr_t)0x4db8b4);
+    IC1(0x441d00, *(uint16_t *)(uintptr_t)0x4db8b6);
+    CALL(void, __cdecl, 0x404ea0, (uint32_t, uint32_t, uint32_t, uint32_t))(0xbf3504f3, 0xbf3504f3, 0, 0x4cf270);
+    IC(0x441a70);
+#undef IC
+#undef IC1
+}
+#else
 __attribute__((naked)) void __cdecl re_Intro_Render(void)
 {
     __asm__ volatile(CALLA(0x403730)
@@ -270,6 +297,7 @@ __attribute__((naked)) void __cdecl re_Intro_Render(void)
                      "movl $0x441a70, %edx\n\t"
                      "jmp *%edx");
 }
+#endif
 
 /* 0x4325d0 Intro_CheckSkip(obj): if obj+1 == 2 and the object's owner record (+0xc) has flag 8 at +0xf and a bit in common between +0xc and
  * +0x34 (a button press), end the intro (0x4cf120 = 8) and post the two skip events. */
@@ -425,6 +453,14 @@ int __cdecl re_DInput_Init(void)
 }
 
 /* 0x436680 Hud_CacheReset(): clear the whole sprite cache (0x4298b0), mark the HUD cache valid (0x4929f4 = 1) and tail-jump to 0x418b30. */
+#ifdef VC2_WASM
+void __cdecl re_Hud_CacheReset(void)
+{
+    CALL(void, __cdecl, 0x4298b0, (void))();
+    *(uint8_t *)(uintptr_t)0x4929f4 = 1;
+    CALL(void, __cdecl, 0x418b30, (void))();
+}
+#else
 __attribute__((naked)) void __cdecl re_Hud_CacheReset(void)
 {
     __asm__ volatile(CALLA(0x4298b0)
@@ -432,6 +468,7 @@ __attribute__((naked)) void __cdecl re_Hud_CacheReset(void)
                      "movl $0x418b30, %edx\n\t"
                      "jmp *%edx");
 }
+#endif
 
 /* 0x4366a0 Hud_ClearLayer(unused, layer): SprCache_ClearLayer(low byte of the 2nd argument). The original keeps the upper half of eax
  * (stale), but the callee masks the argument to 16 bits, so only the byte matters. */

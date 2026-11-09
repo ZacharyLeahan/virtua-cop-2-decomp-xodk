@@ -28,6 +28,7 @@ static void hgl_draw_sprite_as_445aa3(HglSprite *spr)
     { extern uint32_t g_port_spr_ra; g_port_spr_ra = 0x445aa3; ((int (__stdcall *)(HglSprite *))fn)(spr); g_port_spr_ra = 0; }   /* port-replay: tells the draw-hash wrapper which builder called */   /* native port: no exe epilogue to return through (drawhash shim is harness-only) */
     return;
 #endif
+#ifndef VC2_PORT
     __asm__ volatile(
         "push $1f\n\t"
         "sub $0x84, %%esp\n\t"
@@ -37,6 +38,7 @@ static void hgl_draw_sprite_as_445aa3(HglSprite *spr)
         "jmp *%1\n"
         "1:"
         : : "r"(spr), "r"(fn) : "eax", "ecx", "edx", "memory", "cc");
+#endif
 }
 
 /* Same through the epilogue of 0x445820 at 0x4458f3 (`pop esi; pop ebx; add esp, 0x84; ret`). */
@@ -47,6 +49,7 @@ static void hgl_draw_sprite_as_4458f3(HglSprite *spr)
     { extern uint32_t g_port_spr_ra; g_port_spr_ra = 0x4458f3; ((int (__stdcall *)(HglSprite *))fn)(spr); g_port_spr_ra = 0; }   /* port-replay: tells the draw-hash wrapper which builder called */   /* native port: no exe epilogue to return through (drawhash shim is harness-only) */
     return;
 #endif
+#ifndef VC2_PORT
     __asm__ volatile(
         "push $1f\n\t"
         "sub $0x84, %%esp\n\t"
@@ -57,6 +60,7 @@ static void hgl_draw_sprite_as_4458f3(HglSprite *spr)
         "jmp *%1\n"
         "1:"
         : : "r"(spr), "r"(fn) : "eax", "ecx", "edx", "memory", "cc");
+#endif
 }
 
 /* Screen sprite: rect = {x0, y0, x1, y1} in 640x480 units, w = HGL depth word (for a dynamic
@@ -231,6 +235,7 @@ static void hgl_draw_sprite_as_444a3e(HglSprite *spr)
     { extern uint32_t g_port_spr_ra; g_port_spr_ra = 0x444a3e; ((int (__stdcall *)(HglSprite *))fn)(spr); g_port_spr_ra = 0; }   /* port-replay: tells the draw-hash wrapper which builder called */   /* native port: no exe epilogue to return through (drawhash shim is harness-only) */
     return;
 #endif
+#ifndef VC2_PORT
     __asm__ volatile(
         "push $1f\n\t"
         "sub $0x144, %%esp\n\t"
@@ -242,6 +247,7 @@ static void hgl_draw_sprite_as_444a3e(HglSprite *spr)
         "jmp *%1\n"
         "1:"
         : : "r"(spr), "r"(fn) : "eax", "ecx", "edx", "memory", "cc");
+#endif
 }
 
 #define K_HALF r3d_bitsf(0x3f000000u)        /* .rdata 0x44de54 */
@@ -397,7 +403,11 @@ void __cdecl re_Gfx_DrawSpriteRot(const float *pos, const void *attr_, int16_t a
         p.col555 = attr[3];
         p.c[0] = p.c[2] = p.c[1] = 0;
         hgl_draw_sprite_as_444a3e((HglSprite *)&p);   /* v[2], v[3] x/y stay unset, as in the original */
-        if (far_leak) __asm__ volatile("flds %0" : : "m"(g_farZ));
+        if (far_leak) {
+#ifndef VC2_WASM
+            __asm__ volatile("flds %0" : : "m"(g_farZ));
+#endif
+        }
         return;
     }
 

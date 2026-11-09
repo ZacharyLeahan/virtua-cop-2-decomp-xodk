@@ -88,7 +88,11 @@ typedef struct StageObjRec {
 #define STAGE_NUM (*(int16_t *)(g_stageCtx + 0x18))   /* g_stageCtx->stage: indexes the per-stage tables */
 
 /* Call an original cdecl state function with the object pointer pushed directly (no outgoing-argument area). */
+#ifdef VC2_WASM
+#define ACT_CALL1(addr, obj) CALL(void, __cdecl, addr, (void *))((void *)(obj))
+#else
 #define ACT_CALL1(addr, obj) \
     __asm__ volatile("pushl %1\n\tmovl %0, %%eax\n\tcall *%%eax\n\taddl $4, %%esp" :: "i"(addr), "r"(obj) : "eax", "ecx", "edx", "memory", "cc")
+#endif
 
 #endif

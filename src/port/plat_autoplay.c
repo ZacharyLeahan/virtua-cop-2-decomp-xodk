@@ -4,6 +4,7 @@
  *       down|up [l|r|m]   mouse button (default l = the trigger)
  *       key <SDL name> down|up|tap   keyboard ("Return", "Space", "Escape", "Up", "1" ...; LAlt, LCtrl as aliases)
  *       shot <name>       PNG screenshot name.png in VC2_SHOT_DIR
+ *       blur|focus        window focus lost / gained (the game then shows its PAUSE bitmap)
  *       quit              request close (WM_CLOSE path: Config_SaveIni and a clean shutdown)
  *   VC2_SHOT_DIR=<dir>, VC2_SHOT_EVERY=<n flips>   periodic screenshots (shot_<frame>.png)
  * Events go through SDL_PushEvent, i.e. the same plat_pump path as real input. Screenshots stay in the work dir, never in the repo. */
@@ -65,6 +66,11 @@ static void push_key(const char *name, int down)
 void plat_autoplay_step(void)
 {
     uint32_t fr = plat_frame_count();
+    {   /* while the game is suspended (focus lost) no frames are flipped: let the script clock run on the pump count so "focus" can still fire */
+        static uint32_t last_fr, stall;
+        if (fr != last_fr) { last_fr = fr; stall = 0; } else stall++;
+        fr += stall / 30;
+    }
     if (!g_loaded) load_script();
     while (g_next < g_nsteps && g_steps[g_next].frame <= fr) {
         Step *s = &g_steps[g_next++];
@@ -85,6 +91,12 @@ void plat_autoplay_step(void)
         } else if (!strcmp(s->cmd, "shot")) {
             const char *d = getenv("VC2_SHOT_DIR");
             snprintf(g_shot_pending, sizeof g_shot_pending, "%s/%s.png", d && *d ? d : ".", s->a);
+        } else if (!strcmp(s->cmd, "blur") || !strcmp(s->cmd, "focus")) {     /* window focus lost / regained (pause splash) */
+            SDL_Event e;
+            memset(&e, 0, sizeof e);
+            e.type = SDL_WINDOWEVENT;
+            e.window.event = s->cmd[0] == 'b' ? SDL_WINDOWEVENT_FOCUS_LOST : SDL_WINDOWEVENT_FOCUS_GAINED;
+            SDL_PushEvent(&e);
         } else if (!strcmp(s->cmd, "quit")) plat_request_close();
     }
 }

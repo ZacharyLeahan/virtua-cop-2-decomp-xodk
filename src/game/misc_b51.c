@@ -435,6 +435,12 @@ void __cdecl re_Cur_DrawStateAnim(uint8_t *p)
 #undef ANIM
 }
 uint32_t re_M8_PadPage_tbl[] = { 0x409370, 0x40ebc0, 0x4093d0, 0x409400, 0x4093a0, 0x4092a0, 0x404140, 0x40c480, 0x410ce0, 0x431ee0, 0x409340, 0x4092c0, 0x409160 };
+#ifdef VC2_WASM
+void __cdecl re_M8_PadPage(void)
+{
+    port_naked_todo("re_M8_PadPage");
+}
+#else
 __attribute__((naked)) void __cdecl re_M8_PadPage(void)
 {
     __asm__ volatile (
@@ -1234,3 +1240,4 @@ __attribute__((naked)) void __cdecl re_M8_PadPage(void)
         ".att_syntax prefix\n"
     );
 }
+#endif

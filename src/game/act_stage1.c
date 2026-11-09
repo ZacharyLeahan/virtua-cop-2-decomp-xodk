@@ -286,6 +286,12 @@ __attribute__((used)) void __cdecl act_State41edc0(StageObj *o, uint32_t stale)
     o->rot[0] = Angle40e9a0(U32(w, 0x18), 0x4622f983);
     StageObj_Draw((uint8_t *)o);
 }
+#ifdef VC2_WASM
+void __cdecl re_Obj_State41edc0(StageObj *o)
+{
+    act_State41edc0(o, 0);
+}
+#else
 __attribute__((naked)) void __cdecl re_Obj_State41edc0(StageObj *o)
 {
     __asm__ volatile("movl -8(%esp), %eax\n\t"
@@ -295,12 +301,19 @@ __attribute__((naked)) void __cdecl re_Obj_State41edc0(StageObj *o)
                      "addl $8, %esp\n\t"
                      "ret");
 }
+#endif
 
 /* 0x422d90: init (stage 1 entry 3): work +2 = 0 (word), +0x2c = 0, +4 = pointer by variant (0x468fa8 / 0x4519e8 / 0x4b4cb0 /
  * 0x4b5288), +0 = 0x40; savedMode = mode, hidden, fn = 0x422e90, b0b = 0x1b + variant; 0x4231c0(o, w); then mode bit 1 is cleared
  * (variant 1 also sets b09 = 10).
  * Naked asm, a verbatim port of the original: it has a 0x20-byte local table + 3 saved regs, so 0x4231c0 runs 0x20 bytes lower
  * on the stack and reads stale slots there (freeplay-beginner t11076, g_stageObjs+0x2ea0). A C version has a smaller frame. */
+#ifdef VC2_WASM
+void __cdecl re_Obj_Init422d90(StageObj *o)
+{
+    port_naked_todo("re_Obj_Init422d90");
+}
+#else
 __attribute__((naked)) void __cdecl re_Obj_Init422d90(StageObj *o)
 {
     __asm__ volatile(
@@ -392,9 +405,23 @@ __attribute__((naked)) void __cdecl re_Obj_Init422d90(StageObj *o)
                      "add $0x20,%esp\n\t"
                      "ret");
 }
+#endif
 
 /* 0x422e90: state of 0x422d90 objects: 0x422ef0 twice, 0x423200, 0x41b030, 0x423260, hidden bit from w+0, draw 0x41d780.
  * Naked asm with the original's frame (see 0x41c2a0): the callees read stale stack slots. */
+#ifdef VC2_WASM
+void __cdecl re_Obj_State422e90(StageObj *o)
+{
+    uint8_t *w = (uint8_t *)o + 0x730;
+    CALL(void, __cdecl, 0x422ef0, (void *, void *))(o, w);
+    CALL(void, __cdecl, 0x422ef0, (void *, void *))(o, w);
+    CALL(void, __cdecl, 0x423200, (void *, void *))(o, w);
+    CALL(void, __cdecl, 0x41b030, (void *))(o);
+    CALL(void, __cdecl, 0x423260, (void *, void *))(o, w);
+    *(uint32_t *)o |= (uint32_t)(w[0] & 0x40);
+    CALL(void, __cdecl, 0x41d780, (void *))(o);
+}
+#else
 __attribute__((naked)) void __cdecl re_Obj_State422e90(StageObj *o)
 {
     __asm__ volatile("pushl %esi\n\t" "pushl %edi\n\t"
@@ -408,3 +435,4 @@ __attribute__((naked)) void __cdecl re_Obj_State422e90(StageObj *o)
                      "pushl %edi\n\t" "movl %ecx, (%edi)\n\t" "movl $0x41d780, %eax\n\t" "call *%eax\n\t" "addl $4, %esp\n\t"
                      "popl %edi\n\t" "popl %esi\n\t" "ret");
 }
+#endif

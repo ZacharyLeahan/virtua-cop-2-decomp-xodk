@@ -71,6 +71,15 @@ void __cdecl re_Mode_SoftReset(void)
 /* Written as naked asm because the original is a plain call + tail jump: the handlers run at Game_Frame's stack depth, and
  * the game logic below them reads stale stack bytes (docs/decomp-sys.md section 6), so no frame may be added here.
  * C equivalent:  if (Mode_CheckSoftReset() == 0) ModeHandlers[g_gameMode & 0xff](); */
+#ifdef VC2_WASM
+void __cdecl re_Game_ModeDispatch(void)
+{
+    if (CALL(int, __cdecl, 0x436e70, (void))() == 0) {
+        uint32_t fn = M32(0x4afcb0 + (uint32_t)(M16(0x4cf1b4) & 0xff) * 4);
+        ((void (*)(void))(uintptr_t)fn)();
+    }
+}
+#else
 __attribute__((naked)) void __cdecl re_Game_ModeDispatch(void)
 {
     __asm__ volatile(
@@ -84,6 +93,7 @@ __attribute__((naked)) void __cdecl re_Game_ModeDispatch(void)
         "1:\n\t"
         "ret");
 }
+#endif
 
 /* mode 0: first tick.  (0x41a6c0, 0x41a6a0 and 0x426aa0 are empty stubs and are skipped.) */
 void __cdecl re_Mode_Boot(void)
@@ -240,6 +250,27 @@ void __cdecl re_Mode_DemoInit(void)
  *   ++g_demoTicks;  if (any start/fire edge) substate = 4;  table[substate]();
  *   phase = |tick & 15| (sign-folded);  if (phase in 2..11) { pos = {0, substate-of-course==6 ? 96 : 72, ?, 1};
  *   if (substate != 4) Text_DrawCentered(pos, 0x4c8ec8, 0x12e, 0x1d); } */
+#ifdef VC2_WASM
+void __cdecl re_Mode_Demo(void)
+{
+    float v[4] = {0, 0, 0, 0};
+    uint32_t phase;
+    int32_t t;
+    M32(0x4dcdb4)++;
+    if ((M16(0x52b8fe) & 0x800) || (M16(0x52b94e) & 0x800) || (M16(0x52b8fe) & 0x400) || (M16(0x52b94e) & 0x400)) M16(0x4cf120) = 4;
+    ((void (*)(void))(uintptr_t)M32(0x48f4d0 + (uint32_t)(int32_t)(int16_t)M16(0x4cf120) * 4))();
+    t = (int32_t)M32(0x4cf168);
+    phase = (uint32_t)(t < 0 ? -t : t) & 0xf;
+    if (t < 0) phase = (uint32_t)(-(int32_t)phase) & 0xff;
+    if (phase >= 2 && phase < 12) {
+        v[1] = 72.0f;
+        if (*(int16_t *)(M32(0x4cf164) + 0x18) == 6) v[1] = 96.0f;
+        v[3] = 1.0f;
+        if ((int16_t)M16(0x4cf120) != 4)
+            CALL(void, __cdecl, 0x4248b0, (void *, uint32_t, uint32_t, uint32_t))(v, 0x4c8ec8, 0x12e, 0x1d);
+    }
+}
+#else
 __attribute__((naked)) void __cdecl re_Mode_Demo(void)
 {
     __asm__ volatile(
@@ -293,10 +324,19 @@ __attribute__((naked)) void __cdecl re_Mode_Demo(void)
         "addl $0x10, %esp\n\t"
         "ret");
 }
+#endif
 
 /* mode 7: arcade game.  The sub-state selects a handler from 0x47ff70 (jumped to, like the original); a null entry
  * leaves the mode.  Naked for the same reason as Game_ModeDispatch.
  * C equivalent:  fn = Table[substate & 0x1f]; if (fn) fn(); else { g_gameMode = 0; substate = 0; } */
+#ifdef VC2_WASM
+void __cdecl re_Mode_Arcade(void)
+{
+    uint32_t fn = M32(0x47ff70 + (uint32_t)(M16(0x4cf120) & 0x1f) * 4);
+    if (fn) ((void (*)(void))(uintptr_t)fn)();
+    else { M16(0x4cf1b4) = 0; M16(0x4cf120) = 0; }
+}
+#else
 __attribute__((naked)) void __cdecl re_Mode_Arcade(void)
 {
     __asm__ volatile(
@@ -312,6 +352,7 @@ __attribute__((naked)) void __cdecl re_Mode_Arcade(void)
         "1:\n\t"
         "jmp *%eax");
 }
+#endif
 
 /* mode 8: set up the menu block at the start of event RAM (0x4dbda0) from the settings at 0x4cf944..0x4cfa0d */
 void __cdecl re_Mode_MenuInit(void)
@@ -398,12 +439,19 @@ void __cdecl re_Mode_StageLoad(void)
 }
 
 /* mode 12: stage play, table 0x489cc8[substate] (naked tail jump, see Game_ModeDispatch) */
+#ifdef VC2_WASM
+void __cdecl re_Mode_StagePlay(void)
+{
+    ((void (*)(void))(uintptr_t)M32(0x489cc8 + (uint32_t)(int32_t)(int16_t)M16(0x4cf120) * 4))();
+}
+#else
 __attribute__((naked)) void __cdecl re_Mode_StagePlay(void)
 {
     __asm__ volatile(
         "movswl 0x4cf120, %eax\n\t"
         "jmp *0x489cc8(,%eax,4)");
 }
+#endif
 
 /* ---------------------------------------------------------------------------------------------
  * Sub-state handlers of the title (mode 4: table 0x45fc08) and the attract demo (mode 6: table 0x48f4d0)
@@ -496,6 +544,23 @@ void __cdecl re_Demo_State0(void)
  * C equivalent: see the call list below (0x416dc0, 0x417150, then either 0x416e10 or the per-tick skeleton, then
  * 0x4171d0, 0x4172b0, 0x446600). */
 #define NK_CALL(a) "movl $" #a ", %eax\n\tcall *%eax\n\t"
+#ifdef VC2_WASM
+void __cdecl re_Demo_State1(void)
+{
+#define DC(a) CALL(void, __cdecl, a, (void))()
+    DC(0x416dc0); DC(0x417150);
+    if (M8(0x52b453) == 1) DC(0x416e10);
+    else {
+        M32(0x4cf1b0)++;
+        DC(0x4296d0); DC(0x416e80);
+        CALL(void, __cdecl, 0x40f770, (uint32_t))(0x52b8f0);
+        DC(0x440cd0); DC(0x41ad60); DC(0x4178c0); DC(0x4146b0); DC(0x414b10); DC(0x41bfe0); DC(0x440d50); DC(0x416920);
+        DC(0x425b10); DC(0x41c010); DC(0x440df0); DC(0x431920); DC(0x42db10); DC(0x40d300); DC(0x401f10);
+    }
+    DC(0x4171d0); DC(0x4172b0); DC(0x446600);
+#undef DC
+}
+#else
 __attribute__((naked)) void __cdecl re_Demo_State1(void)
 {
     __asm__ volatile(
@@ -533,6 +598,7 @@ __attribute__((naked)) void __cdecl re_Demo_State1(void)
         NK_CALL(0x446600)
         "ret");
 }
+#endif
 
 /* demo sub-state 2: next demo stage (3 of them, 0x536012 cycles 0..2) */
 void __cdecl re_Demo_State2(void)

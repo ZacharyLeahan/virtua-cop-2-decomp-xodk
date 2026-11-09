@@ -130,6 +130,12 @@ void __cdecl re_Menu_ItemCommit(uint8_t *o)
 }
 
 /* 0x40cd10 Menu_ItemUpdate(o): normal mode runs repeat + commit + the kind-specific updater 0x40f770; otherwise only 0x40f870. */
+#ifdef VC2_WASM
+void __cdecl re_Menu_ItemUpdate(void)
+{
+    port_naked_todo("re_Menu_ItemUpdate");
+}
+#else
 __attribute__((naked)) void __cdecl re_Menu_ItemUpdate(void)
 {
     __asm__ volatile("pushl %esi\n\t"
@@ -154,8 +160,15 @@ __attribute__((naked)) void __cdecl re_Menu_ItemUpdate(void)
                      "popl %esi\n\t"
                      "ret");
 }
+#endif
 
 /* 0x40cd50 Menu_DrawVolume(o): the item with a number (digits at 0x457808): HUD sprite pieces, then repeat + commit (normal mode) and 0x40f970. */
+#ifdef VC2_WASM
+void __cdecl re_Menu_DrawVolume(void)
+{
+    port_naked_todo("re_Menu_DrawVolume");
+}
+#else
 __attribute__((naked)) void __cdecl re_Menu_DrawVolume(void)
 {
     __asm__ volatile("pushl %esi\n\t"
@@ -201,8 +214,15 @@ __attribute__((naked)) void __cdecl re_Menu_DrawVolume(void)
                      "popl %esi\n\t"
                      "ret");
 }
+#endif
 
 /* 0x40d030 / 0x40d090: same shape without the number (sprite frame 4 / 3, scale 0x1c / 0x1b, updater 0x410070 / 0x40ff40). */
+#ifdef VC2_WASM
+void __cdecl re_Menu_DrawItemFrame4(void)
+{
+    port_naked_todo("re_Menu_DrawItemFrame4");
+}
+#else
 __attribute__((naked)) void __cdecl re_Menu_DrawItemFrame4(void)
 {
     __asm__ volatile("pushl %esi\n\t"
@@ -234,7 +254,14 @@ __attribute__((naked)) void __cdecl re_Menu_DrawItemFrame4(void)
                      "popl %esi\n\t"
                      "ret");
 }
+#endif
 
+#ifdef VC2_WASM
+void __cdecl re_Menu_DrawItemFrame3(void)
+{
+    port_naked_todo("re_Menu_DrawItemFrame3");
+}
+#else
 __attribute__((naked)) void __cdecl re_Menu_DrawItemFrame3(void)
 {
     __asm__ volatile("pushl %esi\n\t"
@@ -266,6 +293,7 @@ __attribute__((naked)) void __cdecl re_Menu_DrawItemFrame3(void)
                      "popl %esi\n\t"
                      "ret");
 }
+#endif
 
 /* ---------------------------------------------------------------------------------------------------------------------------------
  * Start-up helpers
@@ -397,6 +425,12 @@ void __cdecl re_Locale_InitDefault(void)
  * ------------------------------------------------------------------------------------------------------------------------------- */
 
 /* 0x40e890 / 0x40e8b0: Fade/Scene start with fixed parameters via 0x424140(a, b, c, d, e). */
+#ifdef VC2_WASM
+void __cdecl re_Scene_KickA(void)
+{
+    CALL(void, __cdecl, 0x424140, (uint32_t, uint32_t, uint32_t, uint32_t, uint32_t))(0, 0, 0, 0, 0xffffffe0);
+}
+#else
 __attribute__((naked)) void __cdecl re_Scene_KickA(void)
 {
     __asm__ volatile("pushl $0xffffffe0\n\t"
@@ -408,7 +442,14 @@ __attribute__((naked)) void __cdecl re_Scene_KickA(void)
                      "addl $0x14, %esp\n\t"
                      "ret");
 }
+#endif
 
+#ifdef VC2_WASM
+void __cdecl re_Scene_KickB(void)
+{
+    CALL(void, __cdecl, 0x424140, (uint32_t, uint32_t, uint32_t, uint32_t, uint32_t))(0, 0, 0xbc83126f, 0, 0);
+}
+#else
 __attribute__((naked)) void __cdecl re_Scene_KickB(void)
 {
     __asm__ volatile("pushl $0\n\t"
@@ -420,9 +461,25 @@ __attribute__((naked)) void __cdecl re_Scene_KickB(void)
                      "addl $0x14, %esp\n\t"
                      "ret");
 }
+#endif
 
 /* 0x40e920 Stage_OutroStep: drift the camera target (x += 0.3f, y16 -= 5), at stage clock 0x80 start the fade 0x40edb0(0x40) and when the
  * scene step 0x424380 reports done tear down (0x418b50, 0x437bc0(0,0,0), 0x437bb0(0x57), 0x412710) and switch the mode word to 0x18. */
+#ifdef VC2_WASM
+void __cdecl re_Stage_OutroStep(void)
+{
+    *(float *)(uintptr_t)0x4db8b8 = (float)((long double)*(float *)(uintptr_t)0x4db8b8 + *(float *)(uintptr_t)0x44d240);
+    *(uint16_t *)(uintptr_t)0x4db8b2 -= 5;
+    if (*(int32_t *)(uintptr_t)0x4db984 == 0x80) CALL(void, __cdecl, 0x40edb0, (uint32_t))(0x40);
+    if (CALL(int, __cdecl, 0x424380, (void))() != 0) {
+        CALL(void, __cdecl, 0x418b50, (void))();
+        CALL(void, __cdecl, 0x437bc0, (uint32_t, uint32_t, uint32_t))(0, 0, 0);
+        CALL(void, __cdecl, 0x437bb0, (uint32_t))(0x57);
+        CALL(void, __cdecl, 0x412710, (void))();
+        *(uint16_t *)(uintptr_t)0x4cf120 = 0x18;
+    }
+}
+#else
 __attribute__((naked)) void __cdecl re_Stage_OutroStep(void)
 {
     __asm__ volatile("flds 0x4db8b8\n\t"
@@ -452,6 +509,7 @@ __attribute__((naked)) void __cdecl re_Stage_OutroStep(void)
                      "movw $0x18, 0x4cf120\n"
                      "2:\tret");
 }
+#endif
 
 /* 0x40e990 Math_FloatToInt(f): __ftol of a float argument (the original is fld + tail jump to __ftol 0x448808).
  * __ftol truncates through a 64-bit fistp and keeps the low dword. */
@@ -494,6 +552,17 @@ void __cdecl re_Cursor_Place(uint8_t *c)
 
 /* 0x40ee70 Hud_BlinkIcon: set the colour-cycle entry (0x4518f0[tick % 31], quotient kept in the high half) via 0x4125c0, put the sprite
  * cursor at (10, 0x17) and either draw it (first 2 ticks of every 20, tail jump to 0x429ac0) or show animation frame 1 of 0x486788. */
+#ifdef VC2_WASM
+void __cdecl re_Hud_BlinkIcon(void)
+{
+    int32_t tick = *(int32_t *)(uintptr_t)0x4cf168;
+    uint32_t arg = ((uint32_t)(tick / 31) & 0xffff0000u) | *(uint8_t *)(uintptr_t)(0x4518f0 + tick % 31);
+    CALL(void, __cdecl, 0x4125c0, (uint32_t, uint32_t))(2, arg);
+    CALL(void, __cdecl, 0x429900, (uint32_t, uint32_t, uint32_t))(0xa, 0x17, 0);
+    if (tick % 20 < 2) { CALL(void, __cdecl, 0x429ac0, (void))(); return; }
+    CALL(void, __cdecl, 0x429a20, (uint32_t, uint32_t))(0x486788, 1);
+}
+#else
 __attribute__((naked)) void __cdecl re_Hud_BlinkIcon(void)
 {
     __asm__ volatile("movl $0x1f, %ecx\n\t"
@@ -525,3 +594,4 @@ __attribute__((naked)) void __cdecl re_Hud_BlinkIcon(void)
                      "addl $8, %esp\n\t"
                      "ret");
 }
+#endif

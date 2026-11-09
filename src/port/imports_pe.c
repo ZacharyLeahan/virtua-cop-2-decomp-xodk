@@ -7,6 +7,9 @@
 #include <string.h>
 #include <strings.h>
 #include <sys/mman.h>
+#ifdef VC2_WASM
+#include <stdint.h>
+#endif
 #include "plat.h"
 
 #pragma pack(push, 1)
@@ -55,10 +58,15 @@ void *plat_pe_load(const char *path)
     if (fh->machine != 0x14c || oh->magic != 0x10b) { free(file); return NULL; }
     sh = (SecHdr *)((uint8_t *)oh + fh->optsz);
     /* port-replay: plat_pe_hint (set by core_replay.c in replay mode) asks for a fixed base, to reproduce Wine's PG_STG placement */
+#ifdef VC2_WASM
+    img = (uint8_t *)calloc(1, oh->imagesz);   /* wasm: plain heap block (relocations below fix the absolute addresses) */
+    if (!img) { free(file); return NULL; }
+#else
     img = plat_pe_hint ? (uint8_t *)mmap((void *)(uintptr_t)plat_pe_hint, oh->imagesz, PROT_READ | PROT_WRITE | PROT_EXEC, MAP_PRIVATE | MAP_ANONYMOUS | MAP_FIXED_NOREPLACE, -1, 0) : MAP_FAILED;
     if (img == MAP_FAILED)
         img = (uint8_t *)mmap(NULL, oh->imagesz, PROT_READ | PROT_WRITE | PROT_EXEC, MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
     if (img == MAP_FAILED) { free(file); return NULL; }
+#endif
     memcpy(img, file, oh->hdrsz);
     for (i = 0; i < fh->nsec; i++)
         if (sh[i].rawsize && sh[i].rawptr + sh[i].rawsize <= (uint32_t)n)
@@ -100,6 +108,58 @@ void *plat_pe_load(const char *path)
     return m;
 }
 
+#ifdef VC2_WASM
+/* ---- wasm: PG_STG*.DLL's GetPGDLLInfo(PgStgInfo *) as portable C (docs/decomp-sys.md 2.7) ----------------------------------------------
+ * x86 DLL code cannot run in wasm. The function is a straight line of stores into the 0x88-byte record (mov [ecx+d], imm / ax,
+ * add ecx, call wsprintfA(name, fmt, arg)): data pointers are the DLL's own (already relocated) addresses. A 25-opcode interpreter over
+ * the exported function's bytes in the mapped image fills the record, so the DLL data section is read in place and no game data is embedded. */
+static int pe_getinfo(PeMod *m, uint32_t *rec_unused, uint8_t *rec0)
+{
+    const uint8_t *ip = (const uint8_t *)rec_unused;   /* function entry */
+    uint32_t r[8] = {0}, stack[16]; int sp = 0;       /* eax ecx edx ebx esp ebp esi edi */
+    (void)m;
+    for (int guard = 0; guard < 400; guard++) {
+        uint8_t op = *ip; int o16 = 0;
+        if (op == 0x66) { o16 = 1; op = *++ip; }
+        #define IMM32(p) (*(const uint32_t *)(p))
+        #define MEMW(a) (*(uint32_t *)(uintptr_t)(a))
+        if (op == 0xc2) return 1;                                              /* ret n */
+        if (op == 0xc3) return 1;
+        if (op >= 0xb8 && op <= 0xbf) { r[op - 0xb8] = IMM32(ip + 1); ip += 5; continue; }   /* mov r32, imm32 */
+        if (op >= 0x50 && op <= 0x57) { stack[sp++] = r[op - 0x50]; ip += 1; continue; }     /* push r32 */
+        if (op == 0x68) { stack[sp++] = IMM32(ip + 1); ip += 5; continue; }                  /* push imm32 */
+        if (op == 0xff && ip[1] == 0x15) {                                                   /* call [abs] = wsprintfA(dst, fmt, arg) */
+            uint32_t dst = stack[sp - 1], fmt = stack[sp - 2], a = stack[sp - 3]; sp -= 3;
+            snprintf((char *)(uintptr_t)dst, 32, (const char *)(uintptr_t)fmt, (uint32_t)a);
+            ip += 6; continue;
+        }
+        if (op == 0x83 && ip[1] == 0xc4) { ip += 3; continue; }                             /* add esp, imm8 */
+        if (op == 0x83 && (ip[1] & 0xf8) == 0xc0) { r[ip[1] & 7] += (int8_t)ip[2]; ip += 3; continue; }  /* add r32, imm8 */
+        if (op == 0x03 && (ip[1] & 0xc0) == 0xc0) { r[(ip[1] >> 3) & 7] += r[ip[1] & 7]; ip += 2; continue; }   /* add r32, r32 */
+        if (op == 0x33 && (ip[1] & 0xc0) == 0xc0) { r[(ip[1] >> 3) & 7] ^= r[ip[1] & 7]; ip += 2; continue; }
+        /* modrm forms: 8b (load), 89 (store), c7 (store imm) */
+        if (op == 0x8b || op == 0x89 || op == 0xc7) {
+            uint8_t mr = ip[1]; int mod = mr >> 6, reg = (mr >> 3) & 7, rm = mr & 7; const uint8_t *q = ip + 2; uint32_t addr;
+            if (mod == 0 && rm == 5) { addr = IMM32(q); q += 4; }
+            else if (rm == 4) { uint8_t sib = *q++; (void)sib; addr = 0; if (mod == 1) q++; addr = 0xffffffffu; }   /* [esp+4]: the record pointer argument */
+            else { addr = r[rm]; if (mod == 1) { addr += (int8_t)*q; q++; } else if (mod == 2) { addr += IMM32(q); q += 4; } }
+            if (op == 0x8b) { r[reg] = (addr == 0xffffffffu) ? (uint32_t)(uintptr_t)rec0 : MEMW(addr); }
+            else if (op == 0x89) { if (o16) *(uint16_t *)(uintptr_t)addr = (uint16_t)r[reg]; else MEMW(addr) = r[reg]; }
+            else { if (o16) { *(uint16_t *)(uintptr_t)addr = *(const uint16_t *)q; q += 2; } else { MEMW(addr) = IMM32(q); q += 4; } }
+            ip = q; continue;
+        }
+        plat_log("PE: GetPGDLLInfo emulation: unknown opcode %02x at %p", op, (const void *)ip);
+        return 0;
+    }
+    return 0;
+}
+#define PGI_N 8
+static PeMod *g_pgi_mod[PGI_N]; static const uint8_t *g_pgi_fn[PGI_N];
+#define PGI_STUB(i) static int pgi_stub_##i(uint8_t *rec) { return pe_getinfo(g_pgi_mod[i], (uint32_t *)g_pgi_fn[i], rec); }
+PGI_STUB(0) PGI_STUB(1) PGI_STUB(2) PGI_STUB(3) PGI_STUB(4) PGI_STUB(5) PGI_STUB(6) PGI_STUB(7)
+static int (*const g_pgi_stubs[PGI_N])(uint8_t *) = { pgi_stub_0, pgi_stub_1, pgi_stub_2, pgi_stub_3, pgi_stub_4, pgi_stub_5, pgi_stub_6, pgi_stub_7 };
+#endif
+
 void *plat_pe_export(void *module, const char *name)
 {
     PeMod *m = (PeMod *)module;
@@ -110,7 +170,15 @@ void *plat_pe_export(void *module, const char *name)
     ords = (uint16_t *)(m->base + m->exp->aoo);
     funcs = (uint32_t *)(m->base + m->exp->aof);
     for (i = 0; i < m->exp->nnames; i++)
-        if (!strcmp((const char *)(m->base + names[i]), name)) return m->base + funcs[ords[i]];
+        if (!strcmp((const char *)(m->base + names[i]), name)) {
+#ifdef VC2_WASM
+            for (int k = 0; k < PGI_N; k++)
+                if (!g_pgi_mod[k] || g_pgi_mod[k] == m) { g_pgi_mod[k] = m; g_pgi_fn[k] = m->base + funcs[ords[i]]; return (void *)g_pgi_stubs[k]; }
+            return NULL;
+#else
+            return m->base + funcs[ords[i]];
+#endif
+        }
     return NULL;
 }
 
@@ -118,6 +186,11 @@ void plat_pe_free(void *module)
 {
     PeMod *m = (PeMod *)module;
     if (!m) return;
+#ifdef VC2_WASM
+    for (int k = 0; k < PGI_N; k++) if (g_pgi_mod[k] == m) g_pgi_mod[k] = NULL;
+    free(m->base);
+#else
     munmap(m->base, m->size);
+#endif
     free(m);
 }

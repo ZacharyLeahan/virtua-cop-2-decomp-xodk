@@ -452,6 +452,7 @@ void __cdecl re_Obj_MultiPart_Update(uint8_t *e)
 
 /* verbatim naked port of 0x421c70 (generated from the disassembly like misc_fix3.c: absolute callees via mpu_ slots, dead return slot kept) */
 /* absolute call targets in the EXE (indirect calls keep every register untouched) */
+#ifndef VC2_WASM
 __asm__(".data\n\t"
     ".align 4\n\tmpu_4041b0: .long 0x4041b0\n\t"
     ".align 4\n\tmpu_404640: .long 0x404640\n\t"
@@ -470,8 +471,15 @@ __asm__(".data\n\t"
     ".align 4\n\tmpu_441a90: .long 0x441a90\n\t"
     ".align 4\n\tmpu_448808: .long 0x448808\n\t"
     ".text\n\t");
+#endif
 
 /* verbatim port of the original at 0x00421c70 */
+#ifdef VC2_WASM
+void re_Obj_MultiPart_Update(void)
+{
+    port_naked_todo("re_Obj_MultiPart_Update");
+}
+#else
 __attribute__((naked)) void re_Obj_MultiPart_Update(void)
 {
     __asm__ volatile(
@@ -718,6 +726,7 @@ __attribute__((naked)) void re_Obj_MultiPart_Update(void)
         "ret\n\t"
     );
 }
+#endif
 
 /* 0x422130 Obj_Debris_Update: state 0: when ready, count the +0xf life down (switch on the new value: 0 -> model 0x657540 and
  * rec+4 = 0xf; 1 -> model 0x657530, parts +0x40..0x48 = 0x657540; 2 -> model 0x657590, angle +0x27a += 0x500), state 1; state 3:
@@ -835,6 +844,12 @@ void __cdecl re_Obj_Spin_Update(uint8_t *e)
 /* 0x4229b0 Obj_Launch_Update: state 0 waits for the asset; state 1 loads the launch row (12 bytes at 0x475d30 + 12 * variant:
  * +1 first part, +2 last part, +4 mask, +8 data) into +0x18 and 0x41b0e0, plays a sound; state 2 runs 0x41b160 (arg: z - y) on the row's
  * parts until the mask +0x18 equals the row's last-part byte; state 3 deactivates.  Ends in 0x41aec0. */
+#ifdef VC2_WASM
+void __cdecl re_Obj_Launch_Update(uint8_t *e)
+{
+    port_naked_todo("re_Obj_Launch_Update");
+}
+#else
 __attribute__((naked)) void __cdecl re_Obj_Launch_Update(uint8_t *e)
 {
     /* Naked asm with the original frame (push ebx, push esi, then each callee called at that depth): 0x41aec0 reads stale stack
@@ -868,6 +883,7 @@ __attribute__((naked)) void __cdecl re_Obj_Launch_Update(uint8_t *e)
         "pushl %esi\n\t" "movl $0x41aec0, %ecx\n\t" "call *%ecx\n\t" "addl $4, %esp\n\t"
         "popl %esi\n\t" "popl %ebx\n\t" "ret");
 }
+#endif
 
 /* 0x422aa0 Obj_Fall_Update: ballistic fall.  When anchor z(+0x24) + K6c0 is above y(+0x90): damp the velocity (+0x17c..0x184 *=
  * K6c4/K6c8/K6c4), snap y to that height and count +9 down (at zero switch to 0x422e90).  Then velocity += gravity (+0x26c..0x274),

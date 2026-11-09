@@ -489,6 +489,12 @@ void __cdecl re_Result_DrawPlayerFrame(int8_t n)
 /* call targets for the naked port below: indirect through memory so that no register (ebx!) is disturbed */
 uint32_t re_b42_tbl[3] = { 0x429900, 0x429c30, 0x436720 };
 
+#ifdef VC2_WASM
+void __cdecl re_Result_DrawPlayerStats(uint8_t *p)
+{
+    port_naked_todo("re_Result_DrawPlayerStats");
+}
+#else
 __attribute__((naked)) void __cdecl re_Result_DrawPlayerStats(uint8_t *p)
 {
     __asm__ volatile (
@@ -613,6 +619,7 @@ __attribute__((naked)) void __cdecl re_Result_DrawPlayerStats(uint8_t *p)
         ".att_syntax\n"
     );
 }
+#endif
 #endif
 
 /* 0x4142d0 Result_ClearPlayer(n): clears the frame cells drawn by Result_DrawPlayerFrame and blanks the stats column (rows 9..19). */

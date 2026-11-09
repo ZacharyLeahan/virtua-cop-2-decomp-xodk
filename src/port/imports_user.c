@@ -170,21 +170,8 @@ INT_PTR PSTD DialogBoxParamA(HINSTANCE i, LPCSTR t, HWND p, DLGPROC proc, LPARAM
 /* ------------------------------------------------------------------ WINMM */
 DWORD PSTD timeGetTime(void) { return plat_ticks_ms(); }
 
-/* MIDI streaming and MCI CD audio are not implemented: the game treats an error from midiStreamOpen / mciSendCommand as "no music device".
- * TODO(audio): MIDS songs via a software synth, CD tracks via ripped files. */
-#define MMSYSERR_NODRIVER 6
-#define MCIERR_DEVICE_NOT_INSTALLED 0x113
+/* MIDI streaming (midiStream*, midiOut*) and MCI CD audio live in audio_music.c. */
 #define JOYERR_UNPLUGGED 167
 #define JOYERR_NODEVICE 165
-UINT PSTD midiStreamOpen(void *ph, UINT *pid, DWORD n, DWORD cb, DWORD inst, DWORD fl) { (void)ph; (void)pid; (void)n; (void)cb; (void)inst; (void)fl; return MMSYSERR_NODRIVER; }
-UINT PSTD midiStreamClose(void *h) { (void)h; return 0; }
-UINT PSTD midiStreamPause(void *h) { (void)h; return 0; }
-UINT PSTD midiStreamRestart(void *h) { (void)h; return 0; }
-UINT PSTD midiStreamOut(void *h, void *hdr, UINT n) { (void)h; (void)hdr; (void)n; return MMSYSERR_NODRIVER; }
-UINT PSTD midiStreamProperty(void *h, uint8_t *p, DWORD f) { (void)h; (void)p; (void)f; return MMSYSERR_NODRIVER; }
-UINT PSTD midiOutPrepareHeader(void *h, void *hdr, UINT n) { (void)h; (void)hdr; (void)n; return MMSYSERR_NODRIVER; }
-UINT PSTD midiOutUnprepareHeader(void *h, void *hdr, UINT n) { (void)h; (void)hdr; (void)n; return 0; }
-UINT PSTD midiOutReset(void *h) { (void)h; return 0; }
-DWORD PSTD mciSendCommandA(UINT dev, UINT msg, DWORD flags, DWORD parm) { (void)dev; (void)msg; (void)flags; (void)parm; return MCIERR_DEVICE_NOT_INSTALLED; }
 UINT PSTD joyGetDevCapsA(UINT id, void *caps, UINT n) { (void)id; (void)caps; (void)n; return JOYERR_NODEVICE; }
 UINT PSTD joyGetPosEx(UINT id, void *info) { (void)id; (void)info; return JOYERR_UNPLUGGED; }

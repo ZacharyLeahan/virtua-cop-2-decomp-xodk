@@ -14,6 +14,7 @@
 #define C1(a, x)   CALL(void, __cdecl, a, (uint32_t))(x)
 
 /* absolute call targets in the EXE (indirect calls keep every register untouched) */
+#ifndef VC2_WASM
 __asm__(".data\n\t"
     ".align 4\n\tfx3_404560: .long 0x404560\n\t"
     ".align 4\n\tfx3_405fc0: .long 0x405fc0\n\t"
@@ -34,6 +35,7 @@ __asm__(".data\n\t"
     ".align 4\n\tfx3_436720: .long 0x436720\n\t"
     ".align 4\n\tfx3_437bc0: .long 0x437bc0\n\t"
     ".text\n\t");
+#endif
 
 #define PTR(a)     (MEM(uint8_t *, a))
 #define S(a)             ((const char *)(uintptr_t)(a))
@@ -255,6 +257,12 @@ LEAF void __cdecl re_Config_ReadBookKeep(uint8_t *dest, LPCSTR ini, LPCSTR secti
 #define PRINT(v)         CALL(void, __cdecl, 0x429c30, (uint32_t, uint32_t, uint32_t))(0x4578f0, (uint32_t)(v), 0x46cbf0)
 
 /* verbatim port of the original at 0x00414160 */
+#ifdef VC2_WASM
+void re_Result_DrawPlayerStats414160(void)
+{
+    port_naked_todo("re_Result_DrawPlayerStats414160");
+}
+#else
 __attribute__((naked)) void re_Result_DrawPlayerStats414160(void)
 {
     __asm__ volatile(
@@ -389,6 +397,7 @@ __attribute__((naked)) void re_Result_DrawPlayerStats414160(void)
         "ret\n\t"
     );
 }
+#endif
 
 /* 0x414370 Result_Update(): while the result overlay timer 0x4dcdb2 runs (<= 0x96 shows it) draws the player cells; at the end
  * clears the player counters 0x4cf1d8.. and blanks everything.  Frameless like the original (it has no saved registers). */
@@ -486,6 +495,12 @@ LEAF void __cdecl re_Obj_ClampPos_A(uint8_t *e)
 
 /* verbatim port of the original at 0x0041f090: stays naked, the C version (Body_Init + C state call) diverges freeplay-all t27311:
  * 3 stale bytes at slot10+0x7c5 (body+0x95..0x97) take other residue (0x46a128.. instead of a stack address) */
+#ifdef VC2_WASM
+void re_Obj_Init41f090(void)
+{
+    port_naked_todo("re_Obj_Init41f090");
+}
+#else
 __attribute__((naked)) void re_Obj_Init41f090(void)
 {
     __asm__ volatile(
@@ -507,6 +522,7 @@ __attribute__((naked)) void re_Obj_Init41f090(void)
         "ret\n\t"
     );
 }
+#endif
 
 /* 0x41f1e0: body 0x46a2e8 -> state 0x41f210. */
 LEAF void __cdecl re_Obj_Init41f1e0(uint8_t *o)

@@ -21,17 +21,44 @@
     "fadds  " table_lo "(,%eax,4)\n\t"                                                      \
     "ret\n\t"
 
+#ifdef VC2_WASM
+/* portable C: same interpolation in long double (the x87 single-register concern does not exist off x86) */
+static long double lut_interp(const float *t, short angle)
+{
+    int ang = angle;                         /* movswl: sign-extended */
+    uint32_t i = ((uint32_t)ang & 0xfffc) >> 2;
+    float f = MEM(float, 0x4c8928 + 4 * (ang & 3));   /* g_lutFrac */
+    return ((long double)t[i + 1] - t[i]) * f + t[i];
+}
+long double __cdecl re_Math_SinLut(short angle) { return lut_interp((const float *)0x492a10, angle); }
+long double __cdecl re_Math_CosLut(short angle) { return lut_interp((const float *)0x496a10, angle); }
+#else
+#ifdef VC2_WASM
+long double __cdecl re_Math_SinLut(short angle)
+{
+    port_naked_todo("re_Math_SinLut"); return 0;
+}
+#else
 __attribute__((naked)) long double __cdecl re_Math_SinLut(short angle)
 {
     (void)angle;
     __asm__(LUT_INTERP("0x492a10", "0x492a14"));   /* g_sinTable */
 }
+#endif
 
+#ifdef VC2_WASM
+long double __cdecl re_Math_CosLut(short angle)
+{
+    port_naked_todo("re_Math_CosLut"); return 0;
+}
+#else
 __attribute__((naked)) long double __cdecl re_Math_CosLut(short angle)
 {
     (void)angle;
     __asm__(LUT_INTERP("0x496a10", "0x496a14"));   /* g_cosTable */
 }
+#endif
+#endif
 
 /* Linear congruential generator (the classic 1103515245 / 12345). Returns the new seed in eax. */
 uint32_t __cdecl re_Rng_Next(void)
@@ -51,9 +78,14 @@ short __cdecl re_Math_Atan2(float a, float b)
 {
     static const uint32_t kMulBits = 0x46fffe00u, kDivBits = 0x40490fdcu;   /* 32767.0f, 3.1415930f (not the nearest float pi) */
     short out;
+#ifdef VC2_WASM
+    { float mul, div; memcpy(&mul, &kMulBits, 4); memcpy(&div, &kDivBits, 4);
+      return (short)(int)__builtin_rintl(__builtin_atan2l(a, b) * mul / div); }
+#else
     __asm__ ("flds %2\n\tflds %1\n\tfpatan\n\tfmuls %3\n\tfdivs %4\n\tfistps %0"
              : "=m"(out) : "m"(a), "m"(b), "m"(kMulBits), "m"(kDivBits) : "st", "st(1)");
     return out;
+#endif
 }
 
 /* out = (x, y, z) transformed by the current matrix (rotation + translation). Same result as the
@@ -90,7 +122,11 @@ long double __cdecl re_Vec_Dot(const float *a, const float *b)
 long double __cdecl re_Math_Sqrtf(float x)
 {
     long double r = x;
+#ifdef VC2_WASM
+    r = __builtin_sqrtl(r);
+#else
     __asm__ ("fsqrt" : "+t"(r));
+#endif
     float f = r;
     return f;
 }

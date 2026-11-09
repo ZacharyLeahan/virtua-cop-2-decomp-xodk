@@ -327,6 +327,12 @@ void __cdecl re_Cutscene_Tick(void)
 }
 
 /* 0x424140 Cutscene_Offset(dx, dy, dz, dax, day): add to the camera step values, then tail-jump to Cutscene_StepTick (0x424380). */
+#ifdef VC2_WASM
+void __cdecl re_Cutscene_Offset(float dx, float dy, float dz, int16_t dax, int16_t day)
+{
+    port_naked_todo("re_Cutscene_Offset");
+}
+#else
 __attribute__((naked)) void __cdecl re_Cutscene_Offset(float dx, float dy, float dz, int16_t dax, int16_t day)
 {
     __asm__ volatile("flds 4(%esp)\n\t"
@@ -346,6 +352,7 @@ __attribute__((naked)) void __cdecl re_Cutscene_Offset(float dx, float dy, float
                      "movl $0x424380, %edx\n\t"
                      "jmp *%edx");
 }
+#endif
 
 /* 0x424190 Stage_BuildActorTable(): build the 8-byte-per-entry table at 0x52b330 from the stage's actor list, register each
  * actor in the actor array (0x52bbe0, 0x5d0 each), and apply per-course tweaks (stage 6). */

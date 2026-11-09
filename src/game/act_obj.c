@@ -91,6 +91,12 @@ __attribute__((used)) void __cdecl act_Init41e950(StageObj *o, uint32_t staleDam
     SETFN(o, 0x41e9c0);
 }
 /* entry esp - 0x10 is the original's local that is only written for variants 0 / 1 */
+#ifdef VC2_WASM
+void __cdecl re_Obj_Init41e950(StageObj *o)
+{
+    act_Init41e950(o, 0);
+}
+#else
 __attribute__((naked)) void __cdecl re_Obj_Init41e950(StageObj *o)
 {
     __asm__ volatile("movl -0x10(%esp), %eax\n\t"
@@ -100,6 +106,7 @@ __attribute__((naked)) void __cdecl re_Obj_Init41e950(StageObj *o)
                      "addl $8, %esp\n\t"
                      "ret");
 }
+#endif
 
 /* 0x422980: mode = byte at 0x475d30 + variant * 12 (12-byte per-variant records) -> state 0x4229b0 */
 void __cdecl re_Obj_InitDrawFlagsByVariant(StageObj *o)
@@ -247,6 +254,12 @@ __attribute__((used)) void __cdecl act_Init41ed70(StageObj *o, uint32_t staleKy)
     SETFN(o, 0x41edc0);
     o->b09 = 0;
 }
+#ifdef VC2_WASM
+void __cdecl re_Obj_Init41ed70(StageObj *o)
+{
+    act_Init41ed70(o, 0);
+}
+#else
 __attribute__((naked)) void __cdecl re_Obj_Init41ed70(StageObj *o)
 {
     __asm__ volatile("movl -8(%esp), %eax\n\t"
@@ -256,6 +269,7 @@ __attribute__((naked)) void __cdecl re_Obj_Init41ed70(StageObj *o)
                      "addl $8, %esp\n\t"
                      "ret");
 }
+#endif
 
 /* 0x41a9d0: copy a spawn record into a slot; fn = tbl_StageObjInit[stage][rec->behaviour].  Leaf: no stale locals.
  * Under ACT_COVERAGE it logs each (stage, behaviour) pair once ("COV spawn s<stage> b<behaviour> fn <addr>"). */

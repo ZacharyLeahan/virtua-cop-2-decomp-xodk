@@ -174,16 +174,46 @@ int plat_gl_create(void)
 }
 void plat_gl_destroy(void)
 {
-    if (g_glok) rgl_shutdown();
+    if (g_glok) { plat_ov_shutdown(); rgl_shutdown(); }
     if (g_ctx) SDL_GL_DeleteContext(g_ctx);
     g_ctx = NULL; g_glok = 0;
+}
+
+/* screenshot requested by the HGL Flip: written from the window's back buffer after the overlay, i.e. what the user sees */
+static char g_shot_path[512];
+
+static int g_splash_active;                          /* the PAUSE bitmap is up (window deactivated) */
+
+static void shot_flush(int cw, int ch)
+{
+    uint8_t *px;
+    if (!g_shot_path[0]) return;
+    if (!plat_ov_read_back(&px, cw, ch)) {
+        if (plat_write_png(g_shot_path, px, cw, ch)) plat_log("cannot write %s", g_shot_path); else plat_log("shot %s (%dx%d)", g_shot_path, cw, ch);
+        free(px);
+    }
+    g_shot_path[0] = 0;
 }
 
 void plat_present(void)
 {
     int cw, ch;
     if (!g_glok || !plat_client_size(&cw, &ch)) return;
+    g_splash_active = 0;
     rgl_present(cw, ch);
+    plat_ov_text_draw(cw, ch);                      /* slot 7 debug text (FPS), when queued */
+    shot_flush(cw, ch);
+    SDL_GL_SwapWindow(g_win);
+}
+
+/* splash bitmap (0 = PAUSE, 1 = PLEASE WAIT) over the whole window */
+static void splash_show(int which)
+{
+    int cw, ch;
+    if (!g_glok || !plat_client_size(&cw, &ch)) return;
+    if (!plat_ov_splash(which, cw, ch)) return;
+    g_splash_active = which == 0;
+    shot_flush(cw, ch);
     SDL_GL_SwapWindow(g_win);
 }
 
@@ -272,11 +302,29 @@ static void to_game(int x, int y, int *gx, int *gy)
     if (*gy < 0) *gy = 0; if (*gy > 479) *gy = 479;
 }
 
+extern void music_pump(void);
+extern void plat_ov_set_bmps(const char **names);
+extern int  plat_ov_splash(int which, int ww, int wh);
+extern void plat_ov_text_add(const char *s);
+extern void plat_ov_text_draw(int ww, int wh);
+extern int  plat_ov_read_back(uint8_t **rgba, int ww, int wh);
+extern void plat_ov_shutdown(void);
+extern int  plat_write_png(const char *path, const uint8_t *rgba, int w, int h);
+extern void music_report(void);
 int plat_pump(void)
 {
     SDL_Event e;
     if (!g_inited) return plat_input.quit;
     plat_autoplay_step();
+    music_pump();
+    if (g_splash_active) {                          /* no frames are flipped while the PAUSE bitmap is up: serve scripted screenshots here */
+        const char *sh = plat_autoplay_shot_request(plat_frame_count());
+        if (sh) { snprintf(g_shot_path, sizeof g_shot_path, "%s", sh); splash_show(0); }
+    }
+    {
+        static int fps_done;
+        if (!fps_done) { fps_done = 1; if (getenv("VC2_SHOWFPS")) plat_post_message(0x0111 /* WM_COMMAND */, 0x9c52 /* toggle FPS */, 0); }
+    }
     SDL_PumpEvents();
     while (SDL_PollEvent(&e)) {
         switch (e.type) {
@@ -290,6 +338,7 @@ int plat_pump(void)
         case SDL_KEYDOWN: case SDL_KEYUP: {
             int dik = sdl_to_dik(e.key.keysym.scancode), down = e.type == SDL_KEYDOWN;
             if (dik) plat_input.keys[dik] = down ? 0x80 : 0;
+            if (down && !e.key.repeat && e.key.keysym.sym == SDLK_F3) plat_post_message(0x0111 /* WM_COMMAND */, 0x9c52 /* toggle FPS text */, 0);
             if (down && !e.key.repeat && e.key.keysym.sym == SDLK_RETURN && (e.key.keysym.mod & KMOD_ALT))
                 plat_post_message(0x0104 /* WM_SYSKEYDOWN */, 0x0d, 1 << 29);     /* Alt+Enter: MainWndProc toggles the display mode */
             break;
@@ -313,6 +362,7 @@ int plat_pump(void)
 
 void plat_shutdown(void)
 {
+    music_report();
     plat_audio_close();
     plat_window_destroy();
     if (g_inited) { SDL_Quit(); g_inited = 0; }
@@ -334,13 +384,15 @@ void plat_prof_report(uint32_t frames)
 
 static int PSTD s_Init(void *inst, void *hwnd, const char **bmpNames, HglInfo *info)
 {
-    (void)inst; (void)hwnd; (void)bmpNames;
+    (void)inst; (void)hwnd;
     g_info = info;
     if (info) g_initInfo = *info;
-    g_fullscreen = info ? info->fullscreen : 0;
+    g_fullscreen = info ? info->fullscreen : 0;      /* logical mode the game sees via GetInfo (hashed game state); the window itself opens windowed, see s_SetDisplayMode */
     if (!g_win && plat_window_create(g_cfg.window_w, g_cfg.window_h, "Virtua Cop 2") != 0) return 1;
     if (plat_gl_create()) { HG_LOG("GL init failed"); plat_gl_destroy(); return 1; }
     HG_LOG("Init %s", rgl_info());
+    plat_ov_set_bmps(bmpNames);
+    splash_show(1);                   /* PLEASE WAIT while the game loads */
     return 0;
 }
 static int PSTD s_Shutdown(void)
@@ -350,17 +402,21 @@ static int PSTD s_Shutdown(void)
     r_shutdown();
     return 0;
 }
+/* The initial call (before the first Flip) carries the ini's mode: the game keeps seeing that value through GetInfo, but the window opens windowed
+ * (640x480, resizable) unless VC2_FULLSCREEN=1. Later calls come from Alt+Enter: they toggle the real window state and the logical mode follows it. */
+static int g_real_fs;
 static int PSTD s_SetDisplayMode(int fullscreen)
 {
     if (!g_win) return 1;
-    if (fullscreen) SDL_SetWindowFullscreen(g_win, SDL_WINDOW_FULLSCREEN_DESKTOP);
+    if (g_frame == 0) { g_fullscreen = fullscreen != 0; g_real_fs = env_int("VC2_FULLSCREEN", 0) != 0; }
+    else { g_real_fs = !g_real_fs; g_fullscreen = g_real_fs; }
+    if (g_real_fs) SDL_SetWindowFullscreen(g_win, SDL_WINDOW_FULLSCREEN_DESKTOP);
     else { SDL_SetWindowFullscreen(g_win, 0); SDL_SetWindowSize(g_win, g_cfg.window_w, g_cfg.window_h); }
-    g_fullscreen = fullscreen != 0;
     return 0;
 }
-static int PSTD s_Suspend(int n) { (void)n; return 0; }
-/* TODO: opening.bmp / please.bmp splash (Paint(n>=1)): needs a textured blit; for now black/last frame. */
-static int PSTD s_Paint(int n) { (void)n; plat_present(); return 0; }
+/* Suspend(1) (window deactivated) and Paint(1) show opening.bmp ("PAUSE..."); Paint(0) repaints the last frame. */
+static int PSTD s_Suspend(int n) { if (n) splash_show(0); return 0; }
+static int PSTD s_Paint(int n) { if (n) splash_show(0); else if (g_frame) plat_present(); return 0; }
 static int PSTD s_ConfigDialog(int x) { (void)x; return 0; }
 static int PSTD s_GetInfo(HglInfo *info)
 {
@@ -372,7 +428,7 @@ static int PSTD s_GetInfo(HglInfo *info)
     info->tex_table = (uint32_t)(uintptr_t)r_tex_table();
     return 0;
 }
-static int PSTD s_DrawText(const char *s) { return strlen(s) > 255; }       /* debug text (FPS): not drawn */
+static int PSTD s_DrawText(const char *s) { plat_ov_text_add(s); return 0; }      /* debug text (FPS): drawn by plat_present */
 static int PSTD s_BeginFrame(void) { r_begin_frame(); return 0; }
 static int PSTD s_Flip(int showText)
 {
@@ -388,10 +444,7 @@ static int PSTD s_Flip(int showText)
     t1 = SDL_GetPerformanceCounter();
     rgl_draw(f);
     t2 = SDL_GetPerformanceCounter();
-    if ((shot = plat_autoplay_shot_request(g_frame)) != NULL) {
-        uint8_t *px; int w, h;
-        if (!rgl_read(&px, &w, &h)) { if (plat_write_png(shot, px, w, h)) HG_LOG("cannot write %s", shot); else HG_LOG("shot %s", shot); free(px); }
-    }
+    if ((shot = plat_autoplay_shot_request(g_frame)) != NULL) snprintf(g_shot_path, sizeof g_shot_path, "%s", shot);   /* taken in plat_present */
     if (g_cfg.dump_frames[0] && (unsigned)atoi(g_cfg.dump_frames) == g_frame) {
         uint8_t *px; int w, h;
         if (!rgl_read(&px, &w, &h)) {

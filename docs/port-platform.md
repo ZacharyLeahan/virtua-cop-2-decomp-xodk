@@ -57,8 +57,8 @@ after quit), `plat_present()`, `plat_ticks_ms()` (= `timeGetTime`), `plat_sleep_
 
 ## 3. Not done / blockers for port-core
 
-1. **Music.** `midiStream*` / `mciSendCommandA` return "no driver": no MIDS songs, no CD-audio tracks (TODO: a small software synth or pre-rendered files).
-2. **HGL extras.** `opening.bmp` / `please.bmp` splash (slots 3/4 with n >= 1) and slot 7 FPS text are not drawn; slot 5 (config dialog) is a no-op.
+1. **Music.** Done in batch 3 (section 8): MIDS songs through TinySoundFont when `VC2_SOUNDFONT` is set, CD tracks from ripped files when `VC2_CDMUSIC` is set; silent otherwise.
+2. **HGL extras.** Done in batch 3 (section 9): splash bitmaps, FPS text, 640x480 window. Slot 5 (config dialog) is still a no-op.
 3. **Dialogs/menus.** `DialogBoxParamA` returns 0 without showing anything (settings, statistics, netplay dialogs); menu calls are accepted and ignored.
 4. **Time.** `timeGetTime` is `SDL_GetTicks`; the original WinMain busy-waits on it. A port main loop should `plat_sleep_ms` instead.
 5. **COMCTL32 ord 17 (InitCommonControls)** and all CRT slots are "unused" (a logging stub); WinMain-only imports are implemented (window, messages)
@@ -248,8 +248,7 @@ Config_SaveIni, exit code 0).
   right = reload, **middle = START**; the cursor is relative (about 1.4 x / 2 x the raw delta in x / y).
   Screens verified correct: SEGA logo, AM2 logo, attract demo with the tutorial captions, "PRESS START BUTTON", title (Virtua Squad 2 / Arcade Game / Proving Ground),
   STAGE SELECT (three file pictures, cursor, CREDITS), stage 1 briefing, in-stage 3D with enemies, sight ring, ammo drum, life marks, RELOAD, credits, game over / continue flow.
-  Visibly missing or different: no opening.bmp/please.bmp splash (slots 3/4 with n >= 1), no FPS text (slot 7), the window opens at the desktop size (1024x768, fullscreen) because
-  the game asks for display mode 1 and no window manager exists; music and CD audio silent (section 8).
+  Visibly missing at that time (all fixed in batch 3, sections 8 and 9): splash bitmaps, FPS text, window opened fullscreen at the desktop size, music and CD audio silent.
 * **Bugs found on the way (all in the platform layer)**:
   1. **Implicit declarations of stdcall imports are cdecl**: `TranslateMessage`, `RegisterClassA`, `CreateWindowExA`, ... were not declared in plat_win32.h, gcc called them as cdecl while
      the callee pops its arguments, so the stack crept up 4 bytes per message-loop turn and the process died (return to 0x5000 = HWND, or a stack pointer stored in g_nextTickTime) as soon as
@@ -259,20 +258,37 @@ Config_SaveIni, exit code 0).
   4. thunk 0x401c90 (a 5-byte jump to a `ret` stub, called by Scene_Switch) had no entry: core_main plants a `ret` there and `port_resolve` accepts a ret byte.
   5. Locals of port_winmain live in registers: the loop state is `static volatile` and game functions are called through a wrapper that saves ebx/esi/edi/ebp/esp.
 
-## 8. Music (not implemented; findings and proposal)
+## 8. Audio / music (batch 3, port-audio)
 
-What the game plays (src/game/misc_b21.c `Music_PlayTrack`, loaders_mids.c):
-* ids 0x00..0x2c: **Redbook CD audio tracks** through MCI (`mciSendCommandA`: set time format, status length, play from track start to track end; WM_TIMER 1 polls `Cd_Play` to loop).
-  The data is not on the install (BIN/, SE/ only): it lives on the CD.
-* ids >= 0x2d: **MIDI songs**, `SE\SONGn.MDS` (`SONG1.MDS` 97 KB, `SONG2.MDS` 14 KB are present), RIFF 'MIDS' streams of MIDIEVENT blocks played with `midiStreamOpen/Out/Restart`
-  (`Song_Play` 0x4475a0, completion callback `Midi_StreamProc` 0x447560 posts the next buffer). Currently every midiStream* call returns "no driver", so the game treats it as having no music.
-* SFX are separate (SOUNDnn.WVP through the DirectSound mixer) and already work.
+Source: `src/port/audio_music.c` (new), `imports_dsound.c` (calls `music_mix`), `plat_sdl.c` (`music_pump`, report), vendored `src/port/third_party/` (tsf.h MIT, stb_vorbis.c MIT/PD, with licences).
+No game data, soundfont or audio is in the repo.
 
-Proposal (no new dependency yet):
-1. MIDS player: implement `midiStreamOpen/Out/Restart/Pause/Stop/Close/Property` in imports_user.c as a timer-less state machine fed from the SDL audio callback: walk MIDIEVENT
-   (`dwDeltaTime` in ticks, `dwEvent` high byte MEVT_SHORTMSG/TEMPO/LONGMSG/NOP), advance by `ticks_per_quarter` and the current tempo per output sample, call the game's `MOM_DONE` callback
-   (dwCallback/CALLBACK_FUNCTION or window) when a buffer is exhausted. This keeps the original streaming contract (no changes in src/game).
-2. Synth: one single-header SoundFont renderer (TinySoundFont, MIT, ~3k lines, SDL-friendly) mixed into `dsound_mix`; the soundbank is a user-supplied `.sf2` (e.g. GeneralUser GS) looked up as
-   `VC2_SOUNDFONT` or `<game>/gm.sf2`, never committed. Without a bank the player still runs the clock (so completion callbacks fire) but is silent.
-3. CD tracks: map `mciSendCommandA` open/set/status/play to files `<game>/MUSIC/trackNN.(ogg|wav)` (the user rips the disc), decoded with stb_vorbis / dr_wav (single headers) and streamed
-   by SDL; report track lengths from the file for the TMSF maths in `Music_PlayTrack`. If a file is missing, fail the MCI call like an empty drive (the game continues silently).
+What the game plays: CD ids 0x00..0x2c are MCI "cdaudio" tracks (the track number is the id; audio starts at track 2), ids >= 0x2d are `SE\SONGn.MDS`
+(`Song_Play` / `Midi_StreamPlay`, only reached in Proving Ground: 0x2d = PG start, 0x2e = PG menu). SFX are DirectSound (section 2) and unchanged.
+
+* **MIDS songs** (`midiStreamOpen/Property/Out/Restart/Pause`, `midiOutPrepareHeader/UnprepareHeader/Reset`; IAT slots 0x80747c..0x80749c, no changes in src/game).
+  `VC2_SOUNDFONT=<file.sf2>` (any General MIDI bank) is loaded on the first `midiStreamOpen` (tsf, 64 voices, -9 dB). Without it `midiStreamOpen` returns MMSYSERR_NODRIVER exactly as before and the game plays no songs.
+  The stream is a clock inside the audio callback: queued MIDIHDRs are walked event by event (MIDIEVENT delta * tempo / timediv, converted to output frames, split at every event so notes are sample-accurate);
+  short messages go to tsf channels (note on/off, CC, program, pitch bend; channel 9 is the drum bank), MEVT_TEMPO changes the tempo, long messages are skipped. A finished header gets MHDR_DONE and its
+  `MOM_DONE` is delivered to the game's `Midi_StreamProc` (0x447560) by `music_pump()` on the game thread once per `plat_pump` (never from the audio thread, so game code stays single threaded);
+  `midiOutReset` (what the game uses as "stop") returns all headers synchronously. Looping works through the game's own requeue in the callback (a one-frame gap at most).
+* **CD audio** (`mciSendCommandA`: OPEN, CLOSE, SET time format, STATUS length/position/mode, PLAY from track, PAUSE, STOP, RESUME).
+  `VC2_CDMUSIC=<dir>` with `trackNN.ogg` or `trackNN.wav` (NN = MCI track number, 02, 03, ..., 16 bit PCM wav or any ogg; any rate, resampled to 44.1 kHz stereo). A track is decoded in full when the game asks for its length
+  (STATUS_LENGTH always precedes PLAY), played from the mixer, and reports mode playing/paused/stopped for the game's pause/resume logic; the game's own loop timer replays it. Missing files fail the MCI call
+  (the game continues silently). Without `VC2_CDMUSIC` MCI open fails as before ("no drive"). Rip the disc to the files with any tool (the droplet test used a python script over the .bin/.cue + ffmpeg to ogg).
+* Replay mode (`core_replay.c`) overrides these IAT slots with its own fakes, so the hashed state is unchanged (verify_port.sh arcade-stage1: state identical).
+* **Proof (droplet vc2-re-4, headless, `SDL_AUDIODRIVER=disk`, GM bank TimGM6mb.sf2 from the Debian package timgm6mb-soundfont, GPL, test only; ids from the track rip of the game's own disc image):**
+  `VC2_PLAT_LOG=1` prints per-second RMS of the MIDI and CD contributions at shutdown (`music: midi rms per second:`) plus event/note/MOM_DONE counters.
+  Title -> Proving Ground (auto7.txt, 2700 ticks, 90 s): CD track 2 on the title (RMS 2.7k..4.8k for 8 s), `midiStreamOpen` at flip 662 and MIDI RMS 2.6k..6.8k for the rest of the run (3626 events, 1739 notes, the song loops, 16 MOM_DONE).
+  Arcade run (auto4.txt, 1300 ticks): CD tracks 2, 5, 6, 10 played (flips 0, 662, 974, 1132), RMS 1.5k..3.2k per second while playing, 0 between; with both variables unset the same run is silent apart from SFX.
+
+## 9. Visuals (batch 3)
+
+Source: `src/port/plat_overlay.c` (new), `plat_sdl.c`. All drawing is `glBlitFramebuffer` from a texture-backed FBO to the window (no shaders), after the render core's own present.
+
+* **Window.** Opens windowed at `window_width x window_height` (hgl_gl.ini, default 640x480; `VC2_WINDOW_W/H`), resizable, 4:3 letter/pillar-boxed (`aspect=keep`), `VC2_FULLSCREEN=1` for a fullscreen start, Alt+Enter toggles (slot 2).
+  The first `SetDisplayMode` call (the ini's mode) is only recorded as the logical mode the game reads back through `GetInfo` (it is hashed game state); later calls toggle the real window state.
+* **Splash.** `OPENING.BMP` ("PAUSE...") and `PLEASE.BMP` ("PLEASE WAIT...") are loaded from the install via the `bmpNames` of slot 0 (8/24/32 bit BMP). `Suspend(1)` / `Paint(1)` draw PAUSE (the game only suspends when its logical mode is
+  windowed and the window loses focus); PLEASE WAIT is drawn at Init. Autoplay got `blur` / `focus` commands to test it, and scripted shots are served while paused.
+* **FPS text.** Slot 7 `DrawText` queues lines (<= 32) drawn at the top-left as a 2x white-on-black box using `stb_easy_font.h` (public domain, vendored). The game shows it after menu 0x9c52: F3 toggles it, or `VC2_SHOWFPS=1` at start.
+* Screenshots (`VC2_SHOT_DIR`) are now read from the window's back buffer after the overlay, so they show splash, letterbox and text. Checked: title -> stage select with "30 FPS", pause bitmap, 800x480 window pillarboxed, fullscreen toggle.

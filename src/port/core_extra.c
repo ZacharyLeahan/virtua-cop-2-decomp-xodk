@@ -80,9 +80,14 @@ static void __cdecl port_Pk_StageEndTail(void)
 extern void __cdecl re_Pk_ContinueTick(void);
 
 /* 0x448808: the exe's CRT __ftol (naked asm in src/game calls it through a pointer to the original address): truncating fistp, edx:eax result. */
+#ifdef VC2_WASM
+/* wasm: the naked asm that called this is replaced by C; keep the table slot callable (value passed as a double, 64-bit truncation). */
+int64_t port_crt_ftol(double x) { return (int64_t)x; }
+#else
 extern char port_crt_ftol[];
 __asm__(".text\n.globl port_crt_ftol\nport_crt_ftol:\n\tpush %ebp\n\tmov %esp,%ebp\n\tadd $-12,%esp\n\tfnstcw -2(%ebp)\n\tfwait\n\tmov -2(%ebp),%ax\n\tor $0xc,%ah\n\tmov %ax,-4(%ebp)\n"
         "\tfldcw -4(%ebp)\n\tfistpll -12(%ebp)\n\tfldcw -2(%ebp)\n\tmov -12(%ebp),%eax\n\tmov -8(%ebp),%edx\n\tleave\n\tret\n");
+#endif
 
 /* 0x411900: task init (table entry at 0x461670, missing from the function list): copy the template 0x452858 into the object's +0x730 block,
  * then switch the object's state function to 0x411960. cdecl(o). */
