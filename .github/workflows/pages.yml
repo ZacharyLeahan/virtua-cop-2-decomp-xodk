@@ -1,0 +1,36 @@
+# Builds the WebAssembly port (no game data) and publishes it to GitHub Pages.
+# Players load their own Virtua Cop 2 install folder in the page; nothing from the game is in this build.
+name: pages
+on:
+  push:
+    branches: [main]
+    paths: ['src/**', 'cmake/**', 'CMakeLists.txt', '.github/workflows/pages.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency: { group: pages, cancel-in-progress: true }
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: mymindstorm/setup-emsdk@v14
+        with: { version: 3.1.74 }
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ninja-build
+      - name: build (unoptimised on purpose: -O1+ breaks 16-bit argument passing, see docs/port.md "Web builds")
+        run: |
+          emcmake cmake -G Ninja -S . -B build-wasm -DVC2_WASM=ON
+          ninja -j4 -C build-wasm
+          mkdir site && cp build-wasm/index.html build-wasm/vc2port.js build-wasm/vc2port.wasm site/
+          touch site/.nojekyll
+      - uses: actions/upload-pages-artifact@v3
+        with: { path: site }
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment: { name: github-pages, url: '${{ steps.d.outputs.page_url }}' }
+    steps:
+      - id: d
+        uses: actions/deploy-pages@v4

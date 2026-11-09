@@ -244,3 +244,16 @@ Width audit (grep, nothing to fix): no `long double` in structs/unions/statics, 
 it is fp128, results can differ in the last float bit from 64-bit-mantissa x87). Remaining risks to keep in mind: float->int casts saturate on wasm while x87 `fistp`/`__ftol` wrap (r3d_ftol goes through int64, fine up to 2^63),
 `(uint32_t)float` and `(short)(int)rintl` out-of-range cases, uninitialised locals (port_stale sites).
 Shared files edited (hook build text unchanged; all guarded): src/game/math.c (Atan2 fix + PORTM guard on 3 sites), src/game/misc_b2.c, src/game/r3d.h, src/game/r3d_model.c, cmake/port.cmake.
+
+## Web builds (2026-11-10)
+* **GitHub Pages** (`.github/workflows/pages.yml`): every push to main that touches src/cmake builds the WASM port with emsdk 3.1.74 and publishes
+  index.html + vc2port.js + vc2port.wasm. No game data: the page asks for the player's own install folder (read in the browser, optionally kept in
+  IndexedDB for the next visit).
+* **web.example.org** (pro, private network only): same page plus the game files under `game/` with `game/manifest.json`; the page sees the
+  manifest and offers "Play". Deploy with `tools/port/deploy_pro.sh BUILD_DIR GAME_DIR` (nginx vhost /etc/nginx/sites-available/web.example.org,
+  root /var/www/web.example.org).
+* **Unoptimised on purpose.** -O1/-O2 builds run ~2.2x faster but diverge (draw from t730 on menus/arcade-stage1): many callers pass 16-bit
+  arguments through 32-bit `CALL(...)` prototypes (e.g. B26_RECT -> re_Hud_DrawSpriteRect(int16_t...)), and clang's wasm ABI lets an optimised callee
+  trust that small-int parameters are already sign/zero-extended, so a zero-extended negative coordinate becomes 65535-ish. Fix before optimising:
+  make CALL prototypes match the callee's parameter types (generator check), or take such parameters as int32_t and narrow inside.
+  `-sGLOBAL_BASE=16777216` (not `-Wl,--global-base`) keeps the exe image region free at every -O level.

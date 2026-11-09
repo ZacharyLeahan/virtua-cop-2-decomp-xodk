@@ -15,7 +15,7 @@ target_compile_options(vc2port PRIVATE ${VC2_WASM_CFLAGS})
 # Memory layout: the exe data image lives at linear addresses 0x400000..0x830000 (MEM()/GF() use the original VAs as pointers), so
 # static data/stack start above it (--global-base=0x1000000, stack after the data), initial memory is big enough to contain the image.
 target_link_options(vc2port PRIVATE -sUSE_SDL=2 -sFULL_ES3=1 -sMIN_WEBGL_VERSION=2 -sMAX_WEBGL_VERSION=2
-    -sALLOW_MEMORY_GROWTH=1 -sINITIAL_MEMORY=268435456 -sSTACK_SIZE=1048576 -Wl,--global-base=16777216
+    -sALLOW_MEMORY_GROWTH=1 -sINITIAL_MEMORY=268435456 -sSTACK_SIZE=1048576 -sGLOBAL_BASE=16777216
     -sALLOW_TABLE_GROWTH=1 -sEMULATE_FUNCTION_POINTER_CASTS=1 --profiling-funcs -Wl,--wrap=SDL_GL_SetAttribute -Wl,--wrap=LoadLibraryA -Wl,--wrap=GetProcAddress -Wl,--wrap=FreeLibrary -Wl,--wrap=mciSendCommandA -sNO_EXIT_RUNTIME=1 -sASSERTIONS=1 -sERROR_ON_UNDEFINED_SYMBOLS=0 -sWARN_ON_UNDEFINED_SYMBOLS=1
     -sFORCE_FILESYSTEM=1 -lnodefs.js -sENVIRONMENT=web,worker,node -sEXPORTED_FUNCTIONS=_main -sEXPORTED_RUNTIME_METHODS=FS,callMain)
 target_link_options(vc2port PRIVATE --pre-js ${CMAKE_SOURCE_DIR}/src/port/wasm_pre.js)   # node: mount $VC2_GAMEDIR_HOST (NODEFS) at /game, forward VC2_* env
