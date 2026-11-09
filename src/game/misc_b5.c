@@ -147,10 +147,60 @@ void __cdecl re_Sprite_FlushBuckets(void)
  * Kept as a verbatim copy of the original code (naked asm): the digit buffer / locals it leaves below esp are read as
  * uninitialised stack by a later draw call, and a C frame changed the draw stream (misc-b5, arcade-stage1 tick 1301).
  * The only edits: direct calls go through a register (ecx, or eax for the 0x429a20 call) and jumps use local labels. */
-#ifdef VC2_WASM
-void re_SprCache_PrintNumber(void)
+#if defined(VC2_WASM) || defined(VC2_PORTC)
+void __cdecl re_SprCache_PrintNumber(uint32_t table, uint32_t number, const char *fmt)
 {
-    port_naked_todo("re_SprCache_PrintNumber");
+    char buf[16];
+    uint32_t n = 0, bcd, w;
+    int16_t step;
+    char pad;
+    uint16_t savedX;
+    const char *s;
+    if (fmt == 0) return;
+    w = (uint8_t)(fmt[0] - '0');
+    if (w > 8) return;
+    step = (int16_t)(uint16_t)((uint8_t)fmt[1] - 0x30);
+    pad = ((uint8_t)fmt[2] == ':') ? '0' : ':';
+    if (number == 0) {
+        int32_t cnt = (int32_t)w - 1;
+        uint8_t i = 0;
+        if (cnt > 0)
+            do { buf[i++] = pad; } while ((int32_t)i < cnt);
+        buf[i] = '0';
+        buf[i + 1] = 0;
+    } else {
+        bcd = CALL(uint32_t, __cdecl, 0x404f50, (uint32_t))(number);
+        if ((((uint16_t)step) >> 8) == 0) {   /* non-negative step: strip leading zeros, width ignored */
+            uint8_t c;
+            for (c = 8; c != 0; c--) {
+                uint32_t top = bcd & 0xf0000000u;
+                if (top || n) buf[n++] = (char)((top >> 28) + '0');
+                bcd <<= 4;
+            }
+        } else {                              /* negative step: right-align the last w digits */
+            int32_t lim = 8 - (int32_t)w;
+            uint8_t flag = 0, i;
+            for (i = 0; i < 8; i++) {
+                uint32_t top = bcd & 0xf0000000u;
+                if ((int32_t)i < lim) {
+                    if (top) flag = 1;
+                } else if (top == 0 && !flag) {
+                    buf[n++] = pad;
+                } else {
+                    flag = 1;
+                    buf[n++] = (char)((top >> 28) + '0');
+                }
+                bcd <<= 4;
+            }
+        }
+        buf[n] = 0;
+    }
+    savedX = MEM(uint16_t, 0x4db8a4);
+    for (s = buf; *s; s++) {
+        if (*s != ':') CALL(void, __cdecl, 0x429a20, (uint32_t, uint32_t))(table, (uint32_t)(uint8_t)*s - 0x30);
+        MEM(uint16_t, 0x4db8a4) = (uint16_t)(MEM(uint16_t, 0x4db8a4) + (uint16_t)step);
+    }
+    MEM(uint16_t, 0x4db8a4) = savedX;
 }
 #else
 __attribute__((naked)) void re_SprCache_PrintNumber(void)

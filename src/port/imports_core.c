@@ -336,12 +336,15 @@ BOOL PSTD FindClose(HANDLE h)
 /* ------------------------------------------------------------------ drives: no CD-ROM; the install is addressed through the base dir */
 /* Cd_FindDrive looks for a type-5 drive holding VCOP2\PROJECT\PPJ2DD.EXE: report drive Z: as a CD-ROM; "Z:\VCOP2\..." maps to the install
  * (plat_resolve_path), so g_cdRoot = "Z:\vcop2\" works for the game's fallback BIN\/SE\ lookups and Cd_CheckDisc never shows its dialog. */
-DWORD PSTD GetLogicalDrives(void) { return 1u << 25; }
-UINT  PSTD GetDriveTypeA(LPCSTR root) { return root && (root[0] == 'Z' || root[0] == 'z') ? 5 : 1; }
+extern int port_replay_active(void) __attribute__((weak));   /* core_replay.c; absent in the plat_test isolation build */
+/* port-fix: replay mode reports the CD as drive D: (what the Wine baselines have, g_cdRoot = "D:\vcop2\" is hashed state); otherwise Z: */
+static int cd_letter(void) { return port_replay_active && port_replay_active() ? 'D' : 'Z'; }
+DWORD PSTD GetLogicalDrives(void) { return 1u << (cd_letter() - 'A'); }
+UINT  PSTD GetDriveTypeA(LPCSTR root) { return root && (root[0] == cd_letter() || root[0] == cd_letter() + 32) ? 5 : 1; }
 
 DWORD PSTD GetModuleFileNameA(HMODULE m, LPSTR buf, DWORD n)
 {
-    static const char vp[] = "C:\\VCOP2\\PROJECT\\PPJ2DD.EXE";
+    static const char vp[] = "C:\\vcop2\\PROJECT\\PPJ2DD.EXE";   /* same case as the Wine baselines: the exe derives the ini path (hashed) from it */
     (void)m;
     if (n == 0) return 0;
     strncpy(buf, vp, n);
@@ -550,9 +553,25 @@ BOOL PSTD WritePrivateProfileStringA(LPCSTR sec, LPCSTR key, LPCSTR val, LPCSTR 
 }
 
 /* ------------------------------------------------------------------ modules: LoadLibrary / GetProcAddress / FreeLibrary */
-enum { MK_HGL = 1, MK_STUB, MK_PE };
+enum { MK_HGL = 1, MK_STUB, MK_PE, MK_DP };
 typedef struct { int kind; void *pe; } Mod;
 static Mod g_mod[32];
+
+/* port-fix, replay mode only: DPCTRL.DLL (DirectPlay lobby) stand-in. Under Wine the real DLL opens its own session dialog ("New Game / Connect / Cancel"); the recorded
+ * scripts cancel it, InitialDirectPlay returns without a session. Every export returns DP_RC; stdcall arg counts for the four the exe calls in the lobby path (the others are
+ * only reached in a running net game, which the port never has). */
+#ifndef DP_RC
+#define DP_RC 0
+#endif
+static int PSTD dp_1(void *a) { (void)a; return DP_RC; }
+static int PSTD dp_2(void *a, void *b) { (void)a; (void)b; return DP_RC; }
+static int dp_0(void) { return DP_RC; }
+static FARPROC dp_export(const char *n)
+{
+    if (!strcmp(n, "InitialDirectPlay") || !strcmp(n, "DestroyDirectPlay")) return (FARPROC)dp_1;
+    if (!strcmp(n, "SendDirectPlay") || !strcmp(n, "ReceiveDirectPlay")) return (FARPROC)dp_2;
+    return (FARPROC)dp_0;
+}
 
 HMODULE PSTD LoadLibraryA(LPCSTR name)
 {
@@ -565,6 +584,7 @@ HMODULE PSTD LoadLibraryA(LPCSTR name)
     if (i == 32) return NULL;
     if (strcasecmp(base, BUILTIN_HGL) == 0) g_mod[i].kind = MK_HGL;
     else if (strcasecmp(base, "USER32.DLL") == 0 || strcasecmp(base, "KERNEL32.DLL") == 0) g_mod[i].kind = MK_STUB;
+    else if (strcasecmp(base, "DPCTRL.DLL") == 0 && port_replay_active && port_replay_active()) g_mod[i].kind = MK_DP;   /* replay only: see dp_* below */
     else if (strncasecmp(base, "PG_STG", 6) == 0) {         /* playfield data DLLs: pure data + GetPGDLLInfo, mapped by our PE loader */
         void *m;
         plat_resolve_path(name, hp, sizeof hp);
@@ -593,6 +613,7 @@ FARPROC PSTD GetProcAddress(HMODULE h, LPCSTR name)
         return NULL;
     }
     if (m->kind == MK_PE) return (FARPROC)plat_pe_export(m->pe, name);
+    if (m->kind == MK_DP) return dp_export(name);
     return NULL;                   /* USER32!WINNLSEnableIME etc.: absent, the callers handle NULL */
 }
 

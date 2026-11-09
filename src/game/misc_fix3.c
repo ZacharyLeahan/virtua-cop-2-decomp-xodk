@@ -257,10 +257,21 @@ LEAF void __cdecl re_Config_ReadBookKeep(uint8_t *dest, LPCSTR ini, LPCSTR secti
 #define PRINT(v)         CALL(void, __cdecl, 0x429c30, (uint32_t, uint32_t, uint32_t))(0x4578f0, (uint32_t)(v), 0x46cbf0)
 
 /* verbatim port of the original at 0x00414160 */
-#ifdef VC2_WASM
-void re_Result_DrawPlayerStats414160(void)
+#if defined(VC2_WASM) || defined(VC2_PORTC)
+void __cdecl re_Result_DrawPlayerStats414160(uint8_t *r)
 {
-    port_naked_todo("re_Result_DrawPlayerStats414160");
+    uint32_t pct = 0;
+    int32_t x;
+    if (U32(r, 0x18) != 0)
+        pct = (U32(r, 0x20) * 1000u / U32(r, 0x18)) / 10u;
+    x = (int16_t)((int8_t)r[0] * 0x16 - 0x10);
+    CURSOR(x, 9, 1);   PRINT(U32(r, 0x10));
+    CURSOR(x, 0xb, 1); PRINT(U16(r, 0x34));
+    CURSOR(x, 0xd, 1); PRINT((int32_t)(int16_t)U16(r, 0x26));
+    CURSOR(x, 0xf, 1); PRINT(U32(r, 0x18));
+    CURSOR(x, 0x11, 1); PRINT(U32(r, 0x20));
+    CALL(void, __cdecl, 0x436720, (int32_t, int32_t, uint32_t, int32_t))(x, 0x13, 0x46cbe4, 1);
+    CURSOR(x, 0x13, 1); PRINT(pct);
 }
 #else
 __attribute__((naked)) void re_Result_DrawPlayerStats414160(void)
@@ -495,10 +506,12 @@ LEAF void __cdecl re_Obj_ClampPos_A(uint8_t *e)
 
 /* verbatim port of the original at 0x0041f090: stays naked, the C version (Body_Init + C state call) diverges freeplay-all t27311:
  * 3 stale bytes at slot10+0x7c5 (body+0x95..0x97) take other residue (0x46a128.. instead of a stack address) */
-#ifdef VC2_WASM
-void re_Obj_Init41f090(void)
+#if defined(VC2_WASM) || defined(VC2_PORTC)
+void __cdecl re_Obj_Init41f090(uint8_t *p)
 {
-    port_naked_todo("re_Obj_Init41f090");
+    CALL(void, __cdecl, 0x404560, (void *, void *, uint32_t))(p, p + 0x730, 0x46a128);
+    U32(p, 0x38) = 0x41ef80;
+    C1(0x41ef80, p);
 }
 #else
 __attribute__((naked)) void re_Obj_Init41f090(void)

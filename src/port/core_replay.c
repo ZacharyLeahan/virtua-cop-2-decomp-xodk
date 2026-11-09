@@ -288,6 +288,37 @@ static void rp_poll_ms(void)
     g_inPos = p + 16;
 }
 
+
+/* ------------------------------------------------------------------ near-clip stale-stack residue (port-fix)
+ * R3d_NearClipSubdivide's Q1 recursion passes a corner array nobody wrote (r3d_model.c); the original reads whatever the stack held, which depends on the
+ * frame layouts of every function that ran before (and on HGL_D3D's own frames under Wine). The port's compiled functions leave other bytes there, and its
+ * HGL (Mesa) leaves different ones every run, so the polygon differs from Wine's (arcade-stage1 t432, freeplay-all t902). With VC2_NCRESIDUE=<file>
+ * (default nc_residue.txt beside the input; lines "tick ordinal w0..w11", tick = g_reTick, ordinal = n-th Q1 recursion of that tick, words in hex), replay
+ * mode overwrites the array with the 12 words the Wine run read at that call. tools/port/nc_residue.py makes the file from a hook-build trace
+ * (-DVC2_NCTRACE). Without a file nothing changes. */
+typedef struct { uint32_t tick, ord, w[12]; } NcRes;
+static NcRes *g_ncres; static uint32_t g_nncres, g_ncTick = 0xffffffffu, g_ncOrd, g_ncHit, g_ncMiss;
+static void ncres_load(const char *path)
+{
+    FILE *f = fopen(path, "r"); if (!f) return;
+    uint32_t cap = 1 << 12; g_ncres = malloc(cap * sizeof *g_ncres);
+    NcRes r;
+    while (fscanf(f, "%u %u %x %x %x %x %x %x %x %x %x %x %x %x", &r.tick, &r.ord, &r.w[0], &r.w[1], &r.w[2], &r.w[3], &r.w[4], &r.w[5], &r.w[6], &r.w[7], &r.w[8], &r.w[9], &r.w[10], &r.w[11]) == 14) {
+        if (g_nncres == cap) { cap *= 2; g_ncres = realloc(g_ncres, cap * sizeof *g_ncres); }
+        g_ncres[g_nncres++] = r;
+    }
+    fclose(f);
+    fprintf(stderr, "port-replay: %u near-clip residue records from %s\n", g_nncres, path);
+}
+void port_nc_residue(uint32_t *sub)
+{
+    if (!g_active || !g_nncres) return;
+    if (g_reTick != g_ncTick) { g_ncTick = g_reTick; g_ncOrd = 0; }
+    uint32_t ord = g_ncOrd++, lo = 0, hi = g_nncres;
+    while (lo < hi) { uint32_t m = (lo + hi) / 2; if (g_ncres[m].tick < g_reTick || (g_ncres[m].tick == g_reTick && g_ncres[m].ord < ord)) lo = m + 1; else hi = m; }
+    if (lo < g_nncres && g_ncres[lo].tick == g_reTick && g_ncres[lo].ord == ord) { for (int i = 0; i < 12; i++) sub[i] = g_ncres[lo].w[i]; g_ncHit++; } else g_ncMiss++;
+}
+
 /* ------------------------------------------------------------------ state hash (statehash.c) */
 #define PAGE 4096u
 typedef struct { uint32_t lo, hi; } Range;
@@ -414,13 +445,25 @@ static void dend(void)
         g_dumpLen += 36 + ((g_dlen + 3) & ~3u);
     }
 }
+/* port-fix: stack-residue determinism. R3d_NearClipSubdivide reads stack that nobody wrote (Q1's recursion corner array, see r3d_model.c), so the draw
+ * stream depends on what earlier code left below the stack pointer: game code (view-space corner arrays of earlier near-clip frames; deterministic)
+ * and whatever the HGL plug-in's own frames wrote (HGL_D3D under Wine; here Mesa/libc, whose contents differ from run to run). Every call into the
+ * real HGL / the present path therefore runs "stack-transparent": the 8 KB below the caller's stack pointer is saved before and restored after, so
+ * only the game's own writes survive. (Plain zeroing would also erase the game's residue, which the Wine baseline still has.) The copy loops are
+ * call-free, so they write nothing to the stack themselves. */
+#define STK_WORDS 2048
+static uint32_t g_stk[STK_WORDS];
+#define STK_SAVE()    uint32_t *sp_; __asm__ volatile("movl %%esp, %0" : "=r"(sp_)); \
+                      for (int i_ = 0; i_ < STK_WORDS; i_++) g_stk[i_] = sp_[-1 - i_]; __asm__ volatile("" ::: "memory")
+#define STK_RESTORE() __asm__ volatile("" ::: "memory"); for (int i_ = 0; i_ < STK_WORDS; i_++) sp_[-1 - i_] = g_stk[i_]
+#define REAL(F, slot, ...) ({ STK_SAVE(); uint32_t r_ = ((F)g_real[slot])(__VA_ARGS__); STK_RESTORE(); r_; })
 #define STD __attribute__((stdcall))
 typedef uint32_t (STD *F0)(void);
 typedef uint32_t (STD *F1)(uintptr_t);
 typedef uint32_t (STD *F6)(uintptr_t, uintptr_t, uintptr_t, uintptr_t, uintptr_t, uintptr_t);
-static uint32_t STD w7(const char *s) { uint32_t n = 0; while (n < 256 && s[n]) n++; dbegin(7, NULL); feed(s, n); dend(); return ((F1)g_real[7])((uintptr_t)s); }
-static uint32_t STD w8(void) { dbegin(8, NULL); dend(); return ((F0)g_real[8])(); }
-static uint32_t STD w9(uintptr_t flag) { uint32_t a[6] = { (uint32_t)flag }; dbegin(9, a); dend(); return ((F1)g_real[9])(flag); }
+static uint32_t STD w7(const char *s) { uint32_t n = 0; while (n < 256 && s[n]) n++; dbegin(7, NULL); feed(s, n); dend(); return REAL(F1, 7, (uintptr_t)s); }
+static uint32_t STD w8(void) { dbegin(8, NULL); dend(); return REAL(F0, 8, ); }
+static uint32_t STD w9(uintptr_t flag) { uint32_t a[6] = { (uint32_t)flag }; dbegin(9, a); dend(); return REAL(F1, 9, flag); }
 static uint32_t STD w10(uintptr_t pix, uintptr_t pal, uintptr_t tab, uintptr_t first, uintptr_t count, uintptr_t bank)
 {
     uint32_t a[6] = { 0, 0, 0, (uint32_t)first, (uint32_t)count, (uint32_t)bank };
@@ -433,9 +476,9 @@ static uint32_t STD w10(uintptr_t pix, uintptr_t pal, uintptr_t tab, uintptr_t f
         if (total && total < 0x2000000 && pix) feed((void *)pix, total); else mix(0xbad0bad0u);
     }
     dend();
-    return ((F6)g_real[10])(pix, pal, tab, first, count, bank);
+    return REAL(F6, 10, pix, pal, tab, first, count, bank);
 }
-static uint32_t STD w11(const uint32_t *q) { dbegin(11, NULL); feed(q, 0x58); if (q[0] & 0x40000) feed(q + 23, 16); dend(); return ((F1)g_real[11])((uintptr_t)q); }
+static uint32_t STD w11(const uint32_t *q) { dbegin(11, NULL); feed(q, 0x58); if (q[0] & 0x40000) feed(q + 23, 16); dend(); return REAL(F1, 11, (uintptr_t)q); }
 static uint32_t STD w12(const uint32_t *s)
 {
     uint32_t ra = g_port_spr_ra;
@@ -445,10 +488,10 @@ static uint32_t STD w12(const uint32_t *s)
     mix(ra == 0x444a3eu || ra == 0x4458f3u || ra == 0x445aa3u ? ra : 0);
     for (int i = 0; i < 24; i++) if (m >> i & 1) feed(s + i, 4);
     dend();
-    return ((F1)g_real[12])((uintptr_t)s);
+    return REAL(F1, 12, (uintptr_t)s);
 }
-static uint32_t STD w13(const void *c) { dbegin(13, NULL); feed(c, 12); dend(); return ((F1)g_real[13])((uintptr_t)c); }
-static uint32_t STD w14(const void *c) { dbegin(14, NULL); feed(c, 12); dend(); return ((F1)g_real[14])((uintptr_t)c); }
+static uint32_t STD w13(const void *c) { dbegin(13, NULL); feed(c, 12); dend(); return REAL(F1, 13, (uintptr_t)c); }
+static uint32_t STD w14(const void *c) { dbegin(14, NULL); feed(c, 12); dend(); return REAL(F1, 14, (uintptr_t)c); }
 static void *const g_wrap[NSLOTS] = { 0, 0, 0, 0, 0, 0, 0, w7, w8, w9, w10, w11, w12, w13, w14 };
 
 /* Called after the HGL plug-in is loaded (table filled) and every tick (a plug-in reload re-fills the table). */
@@ -482,10 +525,12 @@ static void rp_exit(int code)
 {
     if (g_log) fclose(g_log);
     if (g_drawlog) fclose(g_drawlog);
+    if (g_nncres) fprintf(stderr, "port-replay: near-clip residue substituted %u times, %u calls without a record\n", g_ncHit, g_ncMiss);
     fprintf(stderr, "port-replay: exit(%d) after %u ticks, g_gameMode=%d\n", code, g_reTick, (int)g_gameMode);
     _exit(code);
 }
 
+static void rp_wmcmd_load(const char *inp);
 void port_replay_init(void)
 {
     const char *inp = getenv("VC2_INPUT");
@@ -518,6 +563,13 @@ void port_replay_init(void)
     if (!pk) { snprintf(ppath, sizeof ppath, "%s", inp); char *sl = strrchr(ppath, '/'); if (sl) snprintf(sl + 1, sizeof ppath - (sl + 1 - ppath), "pokes.txt"); else snprintf(ppath, sizeof ppath, "pokes.txt"); }
     else if (strcmp(pk, "none")) snprintf(ppath, sizeof ppath, "%s", pk);
     if (ppath[0] && (f = fopen(ppath, "rb"))) { static char pb[262144]; size_t got = fread(pb, 1, sizeof pb - 1, f); pb[got] = 0; fclose(f); poke_parse(pb); fprintf(stderr, "port-replay: %d pokes from %s\n", g_npoke, ppath); }
+    {   /* near-clip residue file */
+        char npath[640];
+        if (getenv("VC2_NCRESIDUE")) snprintf(npath, sizeof npath, "%s", getenv("VC2_NCRESIDUE"));
+        else { snprintf(npath, sizeof npath, "%s", inp); char *sl = strrchr(npath, '/'); if (sl) snprintf(sl + 1, sizeof npath - (sl + 1 - npath), "nc_residue.txt"); else snprintf(npath, sizeof npath, "nc_residue.txt"); }
+        if (strcmp(npath, "none")) ncres_load(npath);
+    }
+    rp_wmcmd_load(inp);
     snprintf(path, sizeof path, "%s/hashes.bin", g_outdir);
     g_log = fopen(path, "wb");
     uint32_t hdr[3] = { 0x48324356u, 1, PAGE };
@@ -548,8 +600,82 @@ void port_replay_init(void)
         uint16_t cw = getenv("VC2_FPUCW") ? (uint16_t)strtoul(getenv("VC2_FPUCW"), NULL, 0) : 0x27f;
         __asm__ volatile("fldcw %0" : : "m"(cw));
     }
+    /* the exe CRT (never run here) stores the module file name at 0x4cefd0 (a 260-byte buffer; hashed state) */
+    { static const char mod[] = "C:\\vcop2\\PROJECT\\PPJ2DD.EXE"; memcpy((void *)0x4cefd0, mod, sizeof mod); }
     g_active = 1;
     fprintf(stderr, "port-replay: replaying %s -> %s (state arena %p, bulk arena %p)\n", inp, g_outdir, g_state.base, g_bulk.base);
+}
+
+
+/* ------------------------------------------------------------------ window-message injection (wmcmd.c)
+ * <recording dir>/wmcmd.txt: "TICK CMD id [actions]" / "TICK MSG msg wparam lparam [actions]", sent to the main window after tick TICK's hash (g_reTick == TICK),
+ * before the next tick; same file and timing as the hook build's harness. The dialog actions (click:ID sel:ID:N[:CODE] tab:ID:N text:ID:s ok cancel close N)
+ * are executed by the dialog model of imports_dialog.c (a dialog opened by the command runs its proc with them, one action per "pump"). */
+typedef struct { char kind; int a1, a2, a3; char str[64]; } DlgAct;    /* = imports_dialog.c */
+extern void port_dlg_script(DlgAct *acts, int n); extern void port_dlg_script_end(void);
+typedef struct { uint32_t tick, msg, wp, lp; int special; int nact; DlgAct act[16]; } WmCmd;
+static WmCmd g_wm[256]; static int g_nwm, g_nextwm;
+extern int port_window_destroyed;
+extern intptr_t __attribute__((stdcall)) SendMessageA(void *, unsigned, uintptr_t, intptr_t);
+static void rp_wmcmd_load(const char *inp)
+{
+    char path[640]; snprintf(path, sizeof path, "%s", inp);
+    char *sl = strrchr(path, '/'); if (sl) snprintf(sl + 1, sizeof path - (sl + 1 - path), "wmcmd.txt"); else snprintf(path, sizeof path, "wmcmd.txt");
+    FILE *f = fopen(path, "r"); if (!f) return;
+    char line[512];
+    while (fgets(line, sizeof line, f) && g_nwm < 256) {
+        char *c = strchr(line, '#'); if (c) *c = 0;
+        char *sv, *tok = strtok_r(line, " \t\r\n", &sv); if (!tok) continue;
+        WmCmd *w = &g_wm[g_nwm]; memset(w, 0, sizeof *w);
+        w->tick = (uint32_t)strtoul(tok, NULL, 0);
+        tok = strtok_r(NULL, " \t\r\n", &sv); if (!tok) continue;
+        if (!strcasecmp(tok, "CMD")) { w->msg = 0x111; tok = strtok_r(NULL, " \t\r\n", &sv); w->wp = tok ? (uint32_t)strtoul(tok, NULL, 0) : 0; }
+        else if (!strcasecmp(tok, "MSG")) {
+            tok = strtok_r(NULL, " \t\r\n", &sv); w->msg = tok ? (uint32_t)strtoul(tok, NULL, 0) : 0;
+            const char *wp = strtok_r(NULL, " \t\r\n", &sv), *lp = strtok_r(NULL, " \t\r\n", &sv);
+            if (wp && !strcasecmp(wp, "hmenu")) w->special |= 1; else w->wp = wp ? (uint32_t)strtoul(wp, NULL, 0) : 0;
+            if (lp && !strcasecmp(lp, "wndpos")) w->special |= 2; else w->lp = lp ? (uint32_t)strtoul(lp, NULL, 0) : 0;
+        } else continue;
+        for (tok = strtok_r(NULL, " \t\r\n", &sv); tok && w->nact < 16; tok = strtok_r(NULL, " \t\r\n", &sv)) {
+            DlgAct *a = &w->act[w->nact++]; memset(a, 0, sizeof *a);
+            char *e;
+            if (!strcasecmp(tok, "ok")) { a->kind = 'c'; a->a1 = 1; }
+            else if (!strcasecmp(tok, "cancel")) { a->kind = 'c'; a->a1 = 2; }
+            else if (!strcasecmp(tok, "close")) a->kind = 'k';
+            else if (!strcasecmp(tok, "wait")) a->kind = 'w';
+            else if (!strncasecmp(tok, "click:", 6)) { a->kind = 'i'; a->a1 = (int)strtoul(tok + 6, NULL, 0); }
+            else if (!strncasecmp(tok, "sel:", 4)) { a->kind = 's'; a->a1 = (int)strtoul(tok + 4, &e, 0); a->a3 = 1; if (*e == ':') a->a2 = (int)strtoul(e + 1, &e, 0); if (*e == ':') a->a3 = (int)strtoul(e + 1, &e, 0); }
+            else if (!strncasecmp(tok, "tab:", 4)) { a->kind = 'b'; a->a1 = (int)strtoul(tok + 4, &e, 0); if (*e == ':') a->a2 = (int)strtoul(e + 1, NULL, 0); }
+            else if (!strncasecmp(tok, "text:", 5)) { a->kind = 't'; a->a1 = (int)strtoul(tok + 5, &e, 0); if (*e == ':') strncpy(a->str, e + 1, 63); }
+            else { a->kind = 'c'; a->a1 = (int)strtoul(tok, NULL, 0); }
+        }
+        g_nwm++;
+    }
+    fclose(f);
+    fprintf(stderr, "port-replay: %d window-message commands from %s \n", g_nwm, path);
+}
+static void rp_wmcmd_tick(void)
+{
+    while (g_nextwm < g_nwm && g_wm[g_nextwm].tick <= g_reTick) {
+        WmCmd *w = &g_wm[g_nextwm++];
+        static uint32_t wpos[7];                       /* WINDOWPOS: hwnd, after, x, y, cx, cy, flags */
+        uint32_t wp = w->wp, lp = w->lp;
+        if (w->special & 1) wp = 0x7001;               /* GetMenu(main) */
+        if (w->special & 2) { memset(wpos, 0, sizeof wpos); wpos[4] = wpos[5] = 2000; lp = (uint32_t)(uintptr_t)wpos; }
+        port_dlg_script(w->act, w->nact);
+        SendMessageA((void *)(uintptr_t)G32(0x52b87c), w->msg, wp, (intptr_t)lp);
+        port_dlg_script_end();
+        if (port_window_destroyed) {                   /* File > Exit: hash the post-shutdown state as one extra tick, then end (as the harness does) */
+            /* the deactivation made DInput_Acquire(0) record DIERR_INPUTLOST for each device the Wine run had; the port has no device objects (0x4ced84 / 0x4cee54 stay 0) */
+            if (!G32(0x4ced84)) G32(0x4cee18) = 0x8007001e;
+            if (!G32(0x4cee54)) G32(0x4cebe8) = 0x8007001e;
+            g_reTick++;
+            hash_tick();
+            if (g_drawlog) draw_tick();
+            fprintf(stderr, "port-replay: main window destroyed, replay ends after tick %u\n", g_reTick);
+            rp_exit(0);
+        }
+    }
 }
 
 /* The fixed-step main loop: one Game_Frame + one render per iteration, virtual time (clock.c). Mirrors core_main.c's loop body. */
@@ -571,6 +697,7 @@ int port_replay_loop(void)
         if (g_exhausted) { g_reTick--; fprintf(stderr, "port-replay: input exhausted\n"); rp_exit(0); }
         hash_tick();
         if (g_drawlog) draw_tick();
+        rp_wmcmd_tick();
         port_replay_wrap_hgl();
         G32(VA_g_mainMs) = V - G32(VA_g_tickStartTime);
         int dbg = 0;
@@ -584,7 +711,7 @@ int port_replay_loop(void)
         }
         fps_n++;
         HGL1(VA_g_hgl_Flip, dbg);
-        plat_present();
+        { STK_SAVE(); plat_present(); STK_RESTORE(); }
         if ((int32_t)(G32(VA_g_nextTickTime) - V) > 0) V = G32(VA_g_nextTickTime);
         G32(VA_g_nextTickTime) += 0x21;
         if (fps_t + 1000 < V) { G32(VA_g_fpsCount) = fps_n; fps_t = V; fps_n = 0; }

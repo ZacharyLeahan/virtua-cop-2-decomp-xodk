@@ -308,10 +308,26 @@ __attribute__((naked)) void __cdecl re_Obj_State41edc0(StageObj *o)
  * (variant 1 also sets b09 = 10).
  * Naked asm, a verbatim port of the original: it has a 0x20-byte local table + 3 saved regs, so 0x4231c0 runs 0x20 bytes lower
  * on the stack and reads stale slots there (freeplay-beginner t11076, g_stageObjs+0x2ea0). A C version has a smaller frame. */
-#ifdef VC2_WASM
+#if defined(VC2_WASM) || defined(VC2_PORTC)
 void __cdecl re_Obj_Init422d90(StageObj *o)
 {
-    port_naked_todo("re_Obj_Init422d90");
+    static const uint32_t ptrs[4] = { 0x468fa8, 0x4519e8, 0x4b4cb0, 0x4b5288 };
+    uint8_t *p = (uint8_t *)o;
+    uint8_t *w = p + 0x730;
+    int32_t v = (int8_t)p[7];
+    *(uint16_t *)(w + 2) = 0;
+    *(uint32_t *)(w + 0x2c) = 0;
+    *(uint32_t *)(w + 4) = ptrs[v & 3];
+    w[0] = 0x40;
+    *(uint32_t *)(p + 0x1c) = *(uint32_t *)(p + 0x18);
+    *(uint32_t *)p |= 0x40;
+    *(uint32_t *)(p + 0x38) = 0x422e90;
+    p[0xb] = (uint8_t)(0x1b + (v & 3));
+    CALL(void, __cdecl, 0x4231c0, (void *, void *))(o, w);
+    if (v >= 0 && v <= 3) {
+        if (v == 1) p[9] = 10;
+        *(uint32_t *)(p + 0x18) &= 0xfffffffdu;
+    }
 }
 #else
 __attribute__((naked)) void __cdecl re_Obj_Init422d90(StageObj *o)

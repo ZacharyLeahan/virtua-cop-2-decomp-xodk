@@ -327,10 +327,15 @@ void __cdecl re_Cutscene_Tick(void)
 }
 
 /* 0x424140 Cutscene_Offset(dx, dy, dz, dax, day): add to the camera step values, then tail-jump to Cutscene_StepTick (0x424380). */
-#ifdef VC2_WASM
+#if defined(VC2_WASM) || defined(VC2_PORTC)
 void __cdecl re_Cutscene_Offset(float dx, float dy, float dz, int16_t dax, int16_t day)
 {
-    port_naked_todo("re_Cutscene_Offset");
+    MEM(float, 0x4db8b8) = MEM(float, 0x4db8b8) + dx;
+    MEM(float, 0x4db8bc) = MEM(float, 0x4db8bc) + dy;
+    MEM(float, 0x4db8c0) = MEM(float, 0x4db8c0) + dz;
+    MEM(uint16_t, 0x4db8b2) = (uint16_t)(MEM(uint16_t, 0x4db8b2) + (uint16_t)dax);
+    MEM(uint16_t, 0x4db8b4) = (uint16_t)(MEM(uint16_t, 0x4db8b4) + (uint16_t)day);
+    CALL(void, __cdecl, 0x424380, (void))();
 }
 #else
 __attribute__((naked)) void __cdecl re_Cutscene_Offset(float dx, float dy, float dz, int16_t dax, int16_t day)

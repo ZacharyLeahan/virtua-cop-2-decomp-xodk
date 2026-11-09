@@ -1,14 +1,14 @@
 # Byte ranges of PPJ2DD.EXE state that cannot match between the Linux port and the Wine baseline (environment, not game logic).
 # Used for BOTH runs: the port via VC2_EXCLUDE=<this file>, the Wine baseline via VC2RE_EXCLUDE=Z:\...\port_exclude.txt (statehash.c zeroes
 # the ranges before hashing). Format as tools/m1/vc2re_exclude.txt. Keep this list as short as possible; every entry says why.
-0x455648 1 g_cdRoot drive letter ('D' under Wine, 'Z' in the port)
+# removed (port-fix): 0x455648 is now reproduced by the port (drive D:, C:\vcop2\ module name, module file name written at replay init)
 0x456b84 4 a Win32 handle value
 0x459638 4 a Win32 handle value (asset file)
 0x4cd930-0x4ce800 the exe's own CRT state: atexit/onexit table filled by _cinit, small-block heap map (the port never runs the exe's CRT)
-0x4cead0-0x4ceae8 environment strings copied by the CRT
+# removed (port-fix): 0x4cead0-0x4ceae8 is now reproduced by the port (drive D:, C:\vcop2\ module name, module file name written at replay init)
 0x4ced84 4 g_diMouse COM pointer
 0x4cee54 12 g_diKeyboard / g_dinput COM pointers
-0x4cefd0 0x20 module file name (GetModuleFileName: C:\vcop2\... under Wine)
+# removed (port-fix): 0x4cefd0 is now reproduced by the port (drive D:, C:\vcop2\ module name, module file name written at replay init)
 0x4d4440-0x4d4520 code pointers handed out by the HGL_D3D/DDGL plug-in (absent in the built-in renderer)
 0x52b840-0x52b85c g_hgl slots 0..6: plug-in code pointers
 0x52b87c 4 g_hWnd window handle
@@ -275,3 +275,4 @@
 0x4ea128 4 stage object 24 (stride 0x858) +0x788: body block dword left over from stack residue (garbage in the original, repeatable only under Wine)
 0x4ea134 4 stage object 24 (stride 0x858) +0x794: body block dword left over from stack residue (garbage in the original, repeatable only under Wine)
 0x4ea148 4 stage object 24 (stride 0x858) +0x7a8: body block dword left over from stack residue (garbage in the original, repeatable only under Wine)
+0x489d9c 4 g_dpCtrlModule: DPCTRL.DLL module handle (Net_StartLobby; Wine's image base, the port has a stand-in module). Zero in every recording that never opens the lobby

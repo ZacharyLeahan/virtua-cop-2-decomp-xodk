@@ -822,10 +822,16 @@ __attribute__((naked)) void __cdecl re_Obj_StageDropState(uint8_t *o)
 
 /* 0x431110 Obj_TableBodyState(o): run the per-variant callback from the table at 0x48ae1c (stride 8), step the rigid body in
  * the sub-struct (+0x730), update the facing flag and draw the body (and its second layer unless hidden). */
-#ifdef VC2_WASM
+#if defined(VC2_WASM) || defined(VC2_PORTC)
 void __cdecl re_Obj_TableBodyState(uint8_t *o)
 {
-    port_naked_todo("re_Obj_TableBodyState");
+    uint8_t *b = o + 0x730;
+    CALL(void, __cdecl, MEM(uint32_t, 0x48ae1c + (int32_t)(int8_t)o[7] * 8), (void *))(o);
+    CALL(void, __cdecl, 0x404640, (void *, void *))(o, b);
+    CALL(void, __cdecl, 0x41b030, (void *))(o);
+    CALL(void, __cdecl, 0x41bc40, (void *, void *))(o, b);
+    if (!(U32(o, 0) & 0x40))
+        CALL(void, __cdecl, 0x41bd40, (void *, void *, uint32_t))(o, b, 1);
 }
 #else
 __attribute__((naked)) void __cdecl re_Obj_TableBodyState(uint8_t *o)

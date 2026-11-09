@@ -40,6 +40,7 @@
 
 #define C1(a, p)         CALL(void, __cdecl, (a), (uint32_t))((uint32_t)(p))
 #define C2(a, p, q)      CALL(void, __cdecl, (a), (uint32_t, uint32_t))((uint32_t)(p), (uint32_t)(q))
+#define C3(a, p, q, r)   CALL(void, __cdecl, (a), (uint32_t, uint32_t, uint32_t))((uint32_t)(p), (uint32_t)(q), (uint32_t)(r))
 
 /* "call X" with the call target in edx */
 #define CALLA(a) "movl $" #a ",%edx\n\t" "call *%edx\n\t"
@@ -130,10 +131,16 @@ void __cdecl re_Menu_ItemCommit(uint8_t *o)
 }
 
 /* 0x40cd10 Menu_ItemUpdate(o): normal mode runs repeat + commit + the kind-specific updater 0x40f770; otherwise only 0x40f870. */
-#ifdef VC2_WASM
-void __cdecl re_Menu_ItemUpdate(void)
+#if defined(VC2_WASM) || defined(VC2_PORTC)
+void __cdecl re_Menu_ItemUpdate(uint8_t *o)
 {
-    port_naked_todo("re_Menu_ItemUpdate");
+    if (MEM(uint8_t, 0x4dcdb9) == 0) {
+        C1(0x40cb20, o);
+        C1(0x40cbf0, o);
+        C1(0x40f770, o);
+    } else {
+        C1(0x40f870, o);
+    }
 }
 #else
 __attribute__((naked)) void __cdecl re_Menu_ItemUpdate(void)
@@ -163,10 +170,19 @@ __attribute__((naked)) void __cdecl re_Menu_ItemUpdate(void)
 #endif
 
 /* 0x40cd50 Menu_DrawVolume(o): the item with a number (digits at 0x457808): HUD sprite pieces, then repeat + commit (normal mode) and 0x40f970. */
-#ifdef VC2_WASM
-void __cdecl re_Menu_DrawVolume(void)
+#if defined(VC2_WASM) || defined(VC2_PORTC)
+void __cdecl re_Menu_DrawVolume(uint8_t *o)
 {
-    port_naked_todo("re_Menu_DrawVolume");
+    int16_t col = (int8_t)U8(o, 0);
+    C3(0x429900, (uint16_t)(int16_t)(col * 0x1b - 0x16), 0x18, 1);
+    C2(0x429a20, 0x4577f0, 0);
+    C3(0x429900, (uint16_t)(int16_t)(col * 0x1e - 0x19), 0x15, 1);
+    C3(0x429c30, 0x457808, (int32_t)S16(o, 0x28), 0x459598);
+    if (MEM(uint8_t, 0x4dcdb9) == 0) {
+        C1(0x40cb20, o);
+        C1(0x40cbf0, o);
+    }
+    C1(0x40f970, o);
 }
 #else
 __attribute__((naked)) void __cdecl re_Menu_DrawVolume(void)
@@ -217,10 +233,17 @@ __attribute__((naked)) void __cdecl re_Menu_DrawVolume(void)
 #endif
 
 /* 0x40d030 / 0x40d090: same shape without the number (sprite frame 4 / 3, scale 0x1c / 0x1b, updater 0x410070 / 0x40ff40). */
-#ifdef VC2_WASM
-void __cdecl re_Menu_DrawItemFrame4(void)
+#if defined(VC2_WASM) || defined(VC2_PORTC)
+void __cdecl re_Menu_DrawItemFrame4(uint8_t *o)
 {
-    port_naked_todo("re_Menu_DrawItemFrame4");
+    int16_t col = (int8_t)U8(o, 0);
+    C3(0x429900, (uint16_t)(int16_t)(col * 0x1c - 0x17), 0x18, 1);
+    C2(0x429a20, 0x4577f0, 4);
+    if (MEM(uint8_t, 0x4dcdb9) == 0) {
+        C1(0x40cb20, o);
+        C1(0x40cbf0, o);
+    }
+    C1(0x410070, o);
 }
 #else
 __attribute__((naked)) void __cdecl re_Menu_DrawItemFrame4(void)
@@ -256,10 +279,17 @@ __attribute__((naked)) void __cdecl re_Menu_DrawItemFrame4(void)
 }
 #endif
 
-#ifdef VC2_WASM
-void __cdecl re_Menu_DrawItemFrame3(void)
+#if defined(VC2_WASM) || defined(VC2_PORTC)
+void __cdecl re_Menu_DrawItemFrame3(uint8_t *o)
 {
-    port_naked_todo("re_Menu_DrawItemFrame3");
+    int16_t col = (int8_t)U8(o, 0);
+    C3(0x429900, (uint16_t)(int16_t)(col * 0x1b - 0x16), 0x18, 1);
+    C2(0x429a20, 0x4577f0, 3);
+    if (MEM(uint8_t, 0x4dcdb9) == 0) {
+        C1(0x40cb20, o);
+        C1(0x40cbf0, o);
+    }
+    C1(0x40ff40, o);
 }
 #else
 __attribute__((naked)) void __cdecl re_Menu_DrawItemFrame3(void)

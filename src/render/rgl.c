@@ -258,6 +258,7 @@ static void fit43(int w, int h, int *x, int *y, int *vw, int *vh)
 void rgl_draw(const RFrame *f)
 {
     int b, x, y, vw, vh;
+    { static int stat = -1, n; if (stat < 0) stat = getenv("VC2_DRAWSTAT") != NULL; if (stat && ++n % 15 == 0) { extern int g_dbg_notex; fprintf(stderr, "drawstat: poly %d sprite %d overlay %d skipped %d quads %d notex %d\n", f->n_poly, f->n_sprite, f->n_overlay, f->n_skipped, f->nquads, g_dbg_notex); g_dbg_notex = 0; } }
     sync_pages();
     G(glBindFramebuffer)(GL_FRAMEBUFFER, g_fboMs ? g_fboMs : g_fboRes);
     G(glDisable)(GL_SCISSOR_TEST);

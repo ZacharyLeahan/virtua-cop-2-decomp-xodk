@@ -351,10 +351,33 @@ __asm__(".data\n\t"
 /* 0x41a910: spawn the stage objects of the current script entry (records of 0x18 bytes: -3 = clear the slot, -2 = skip).
  * Stays a verbatim naked call skeleton: the five callees (0x41a9d0, 0x41aae0, 0x41ab40, 0x41ac60, 0x41ace0) read stack residue, so the
  * original frame depth and the dead return-address slot after each call are kept; a C version (explicit stale constant 0x41a93e for InitPartModels) passes freeplay-all/arcade but diverges rec7-b t2263: 3 padding bytes of a part object (obj7+0x7a8) take other callee-frame residue. */
-#ifdef VC2_WASM
-void re_StageObj_SpawnBatch(void)
+#if defined(VC2_WASM) || defined(VC2_PORTC)
+void __cdecl re_StageObj_SpawnBatch(void)
 {
-    port_naked_todo("re_StageObj_SpawnBatch");
+    uint8_t n = 0;
+    uint8_t *obj = (uint8_t *)0x4dd160;
+    uint8_t *rec = MEM(uint8_t *, MEM(uint32_t, 0x4ea1f8) + 4);
+    if (U8(rec, 0) != 0xff) {
+        uint8_t next;
+        do {
+            int32_t k = (int8_t)U8(rec, 0);
+            if (k == -3) {
+                U32(obj, 0) &= 0xffffff7fu;
+            } else if (k != -2) {
+                U8(obj, 4) = n;
+                CALL(void, __cdecl, 0x41a9d0, (void *, void *))(obj, rec);
+                CP(0x41aae0, obj);
+                CP(0x41ab40, obj);
+                CP(0x41ac60, obj);
+                CP(0x41ace0, obj);
+            }
+            next = U8(rec, 0x18);
+            rec += 0x18; obj += 0x858; n++;
+        } while (next != 0xff);
+    }
+    MEM(uint8_t, 0x4ea1fc) = n;
+    for (uint32_t i = n; i < 0x19; i++)
+        U32((uint8_t *)0x4dd160 + i * 0x858, 0) &= 0xffffff7fu;
 }
 #else
 __attribute__((naked)) void re_StageObj_SpawnBatch(void)
@@ -467,10 +490,30 @@ __asm__(".data\n\t"
     ".text\n\t");
 #endif
 /* verbatim port of the original at 0x0041ad60 */
-#ifdef VC2_WASM
-void re_StageObj_RunAll(void)
+#if defined(VC2_WASM) || defined(VC2_PORTC)
+void __cdecl re_StageObj_RunAll(void)
 {
-    port_naked_todo("re_StageObj_RunAll");
+    uint8_t *o;
+    uint8_t i;
+    MEM(uint32_t, 0x4ea218) = 0;
+    C0(0x441ac0);
+    C1(0x441d00, MEM(uint16_t, 0x4db8b6));
+    C1(0x441c00, MEM(uint16_t, 0x4db8b4));
+    C1(0x441af0, MEM(uint16_t, 0x4db8b2));
+    CALL(void, __cdecl, 0x404ea0, (uint32_t, uint32_t, uint32_t, uint32_t))(0, 0, 0x3f800000, 0x4db8f0);
+    C0(0x441a70);
+    for (i = 0; i < 6; i++) {
+        uint32_t r = CALL(uint32_t, __cdecl, 0x4050b0, (void))();
+        MEM(float, 0x4ea200 + i * 4) = (float)((double)(int32_t)r * (double)MEM(float, 0x44d54c));
+    }
+    if (MEM(uint16_t, 0x4db8d8) == U16(MEM(uint8_t *, 0x4ea1f8), 0)) {
+        C0(0x41a910);
+        MEM(uint32_t, 0x4ea1f8) += 8;
+    }
+    o = (uint8_t *)0x4dd160;
+    for (i = 0; MEM(uint8_t, 0x4ea1fc) > i; i++, o += 0x858)
+        if (U32(o, 0) & 0x80)
+            CP(U32(o, 0x38), o);
 }
 #else
 __attribute__((naked)) void re_StageObj_RunAll(void)
@@ -595,10 +638,14 @@ __asm__(".data\n\t"
     ".align 4\n\tvc_41f490: .long 0x41f490\n\t"
     ".text\n\t");
 #endif
-#ifdef VC2_WASM
-void re_Obj_Init41f550(void)
+#if defined(VC2_WASM) || defined(VC2_PORTC)
+void __cdecl re_Obj_Init41f550(uint8_t *p)
 {
-    port_naked_todo("re_Obj_Init41f550");
+    uint32_t v[3];
+    v[0] = 0x42700000; v[1] = 0; v[2] = 0x42a00000;
+    CALL(void, __cdecl, 0x410820, (void *, void *, uint32_t))(p + 0x730, v, 0x3f7c07f5);
+    U32(p, 0x38) = 0x41f490;
+    CP(0x41f490, p);
 }
 #else
 __attribute__((naked)) void re_Obj_Init41f550(void)
@@ -641,10 +688,22 @@ __asm__(".data\n\t"
     ".text\n\t");
 #endif
 /* verbatim port of the original at 0x0041f5a0 */
-#ifdef VC2_WASM
-void re_Obj_State41f5a0(void)
+#if defined(VC2_WASM) || defined(VC2_PORTC)
+void __cdecl re_Obj_State41f5a0(uint8_t *p)
 {
-    port_naked_todo("re_Obj_State41f5a0");
+    uint8_t *b = p + 0x730;
+    if (CALL(uint8_t, __cdecl, 0x41b770, (void *))(p)) {
+        uint32_t v[3];
+        float x = (float)((long double)MEM(float, 0x4ea200) - MEM(float, 0x44d5f0));
+        float z = (float)((long double)MEM(float, 0x4ea204) - MEM(float, 0x44d5f0));
+        memcpy(&v[0], &x, 4); v[1] = 0; memcpy(&v[2], &z, 4);
+        CALL(void, __cdecl, 0x410870, (void *, void *, void *))(b, b + 0x18, v);
+        C0(0x41bfa0);
+    }
+    CP(0x4108b0, b);
+    U16(p, 0x27c) = (uint16_t)CALL(uint32_t, __cdecl, 0x40e9a0, (uint32_t, uint32_t))(U32(b, 0x20), 0x4622f983);
+    U16(p, 0x278) = (uint16_t)CALL(uint32_t, __cdecl, 0x40e9a0, (uint32_t, uint32_t))(U32(b, 0x18), 0x4622f983);
+    CP(0x41aec0, p);
 }
 #else
 __attribute__((naked)) void re_Obj_State41f5a0(void)

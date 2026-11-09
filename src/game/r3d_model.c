@@ -118,6 +118,30 @@ void __cdecl re_R3d_DrawModelAlt(const void *obj, const float *view, void *scree
     draw_model(obj, view, screen, 1);
 }
 
+#ifdef VC2_NCTRACE
+#ifdef VC2_PORT
+#include <fcntl.h>
+#include <unistd.h>
+#include <stdlib.h>
+static int nc_fd = -1;
+static void __attribute__((constructor)) nc_open(void) { const char *p = getenv("VC2_NCTRACE_FILE"); if (p) nc_fd = open(p, O_WRONLY | O_CREAT | O_TRUNC, 0644); }
+static void nc_write(const char *b, unsigned n) { if (nc_fd >= 0) { if (write(nc_fd, b, n)) {} } }
+#else
+#include <windows.h>
+static HANDLE nc_fd = INVALID_HANDLE_VALUE;
+static void __attribute__((constructor)) nc_open(void) { nc_fd = CreateFileA("Z:\\work\\port-plat\\nctrace.txt", GENERIC_WRITE, FILE_SHARE_READ, NULL, CREATE_ALWAYS, 0, NULL); }
+static void nc_write(const char *b, unsigned n) { DWORD w; if (nc_fd != INVALID_HANDLE_VALUE) WriteFile(nc_fd, b, n, &w, NULL); }
+#endif
+/* called on the game's private near-clip stack: no printf, hand-made hex */
+static void nc_trace_rec(uint32_t tick, int depth, const uint32_t *sub)
+{
+    char b[16 * 9 + 8]; unsigned n = 0;
+    const uint32_t v[2 + 12] = { tick, (uint32_t)(uintptr_t)sub,  sub[0], sub[1], sub[2], sub[3], sub[4], sub[5], sub[6], sub[7], sub[8], sub[9], sub[10], sub[11] };
+    for (int i = 0; i < 14; i++) { for (int k = 28; k >= 0; k -= 4) b[n++] = "0123456789abcdef"[v[i] >> k & 15]; b[n++] = ' '; }
+    b[n++] = '\n';
+    nc_write(b, n);
+}
+#endif
 /* Kinds 1..3 of R3d_DrawObject: models that may cross the near plane (0x443c90).
  * Points are transformed and projected as in R3d_TransformVerts. A polygon with all four points in
  * front of the near plane goes the R3d_DrawModel way (visibility first, then the backface test; no
@@ -223,7 +247,7 @@ void __cdecl re_R3d_DrawModelNearClip(const void *objp, int depthBias)
 void __cdecl r3d_nc_body(uint8_t *F);
 static uint8_t r3d_nc_stack[0x10000] __attribute__((aligned(16)));
 uint8_t *r3d_nc_top = r3d_nc_stack + sizeof r3d_nc_stack;      /* 4 KB of private stack per level */
-#ifdef VC2_WASM
+#if defined(VC2_WASM) || defined(VC2_PORTNC)
 /* wasm: no machine stack to rebuild; the body gets a zeroed 0x210-byte frame with the five arguments at the original offsets (+0x1f4..). */
 void __cdecl re_R3d_NearClipSubdivide(const float *cn, const void *poly, const void *attr, int32_t depth, int32_t bias)
 {
@@ -309,7 +333,15 @@ void __cdecl r3d_nc_body(uint8_t *F)
                 c = (R3dFrameCall){ (void *)VA_R3d_PolyShade, 1, { (uint32_t)poly } };
                 shade = (int16_t)r3d_call_at_sp(F, &c);
             }
-        } else {
+        }
+#if defined(VC2_WASM) || defined(VC2_PORTNC)
+        /* wasm-b2: no persistent private stack to reproduce the original bug (Q1's recursion reading stale stack): give Q1 its own corners
+         * too (the evident intent). The zeroed frame made every Q1 recursion degenerate and dropped most near-plane ground polygons. */
+        if (1)
+#else
+        else
+#endif
+        {
             for (int i = 0; i < 4; i++)
                 nc_copy3(sub + 3 * i, view + 3 * quad[q][i]);
         }
@@ -333,6 +365,12 @@ void __cdecl r3d_nc_body(uint8_t *F)
             c = (R3dFrameCall){ MEM(void *, VA_g_hgl_DrawPoly), 1, { (uint32_t)hp } };
             r3d_call_at_sp(F, &c);                  /* HGL slot 11 (stdcall) */
         } else if (inFront != 0) {
+#ifdef VC2_NCTRACE   /* debug only (not defined in any shipped build): log the stale corner array a Q1 recursion reads */
+            if (q == 0) { extern uint32_t g_reTick; nc_trace_rec(g_reTick, (int)depth, (const uint32_t *)sub); }
+#endif
+#ifdef VC2_PORT      /* port replay: the array is uninitialised stack; replay mode substitutes the value the Wine run saw (core_replay.c, docs/port.md) */
+            if (q == 0) { extern void port_nc_residue(uint32_t *sub12); port_nc_residue((uint32_t *)sub); }
+#endif
             c = (R3dFrameCall){ (void *)VA_R3d_NearClipSubdivide, 5,
                                 { (uint32_t)sub, (uint32_t)poly, (uint32_t)attr, (uint32_t)(depth * 2), (uint32_t)bias } };
             r3d_call_at_sp(F, &c);                  /* Q1: sub[] not written yet (original bug) */

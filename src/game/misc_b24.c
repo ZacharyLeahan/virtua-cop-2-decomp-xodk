@@ -620,10 +620,15 @@ __attribute__((naked)) void __cdecl re_Obj_State41f490(StageObj *o)
 /* 0x41f440 Obj_Init41f440(o): Spring_Init(o+0x730, k = (0.06, <stale y>, 0.1), 0.985); state 0x41f370, run once.
  * Verbatim naked port: the stale y is the return-address slot of its own Spring_Init call, which the inner state call then
  * reads again at the same frame depth. */
-#ifdef VC2_WASM
+#if defined(VC2_WASM) || defined(VC2_PORTC)
 void __cdecl re_Obj_Init41f440(StageObj *o)
 {
-    port_naked_todo("re_Obj_Init41f440");
+    uint32_t v[3];
+    uint8_t *p = (uint8_t *)o;
+    v[0] = 0x3d75c28f; v[1] = 0; v[2] = 0x3dcccccd;
+    CALL(void, __cdecl, 0x410820, (void *, void *, uint32_t))(p + 0x730, v, 0x3f7c07f5);
+    *(uint32_t *)(p + 0x38) = 0x41f370;
+    CALL(void, __cdecl, 0x41f370, (void *))(o);
 }
 #else
 __attribute__((naked)) void __cdecl re_Obj_Init41f440(StageObj *o)

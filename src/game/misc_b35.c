@@ -262,7 +262,7 @@ void __cdecl re_StageObj_State41f7d0(uint8_t *p)
 /* 0x41fa20 StageObj_State41fa20(p): like 0x41f7d0 with the spring record 0x4dcde0 + slot * 0x48: on 0x41b770 the spring is kicked from
  * (r0 - K, stale y, r2 - K), a body kick and the trigger 0xa0112bff. Oscillator, body update, facing flag; the model is drawn when flag
  * 0x40 is clear and +0x18 & 1. Angles from the record: Z (+0x20) -> +0x27c, X (+0x18) -> +0x278. `stale` is the unwritten y slot. */
-#if 0 /* DIVERGES on proving-ground-f2 t5290 (bisected; body rot[4] low mantissa): the original frame is stack residue seen by the Body_* callees; verbatim naked port below (fix-b5) */
+#ifdef VC2_WASM /* (native: disabled, DIVERGES on proving-ground-f2 t5290 (bisected; body rot[4] low mantissa): the original frame is stack residue seen by the Body_* callees; verbatim naked port below (fix-b5); wasm has no stack residue, so this C version is used there) */
 __attribute__((used)) void __cdecl b35_State41fa20(uint8_t *p, uint32_t stale)
 {
     uint8_t *b = p + 0x730;
@@ -345,12 +345,7 @@ __asm__(".data\n\t"
 #endif
 
 /* verbatim port of the original at 0x0041fa20 */
-#ifdef VC2_WASM
-void re_StageObj_State41fa20(void)
-{
-    port_naked_todo("re_StageObj_State41fa20");
-}
-#else
+#ifndef VC2_WASM
 __attribute__((naked)) void re_StageObj_State41fa20(void)
 {
     __asm__ volatile(

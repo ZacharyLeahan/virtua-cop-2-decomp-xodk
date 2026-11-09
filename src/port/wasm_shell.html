@@ -22,6 +22,7 @@ var Module = {
   print: log, printErr: log,
   vc2env: q.get('env') || '',   // wasm_pre.js copies these into the C environment
   onRuntimeInitialized: function(){ window.vc2_ready = true; },
+  onExit: function(){ window.vc2_exited = true; },
 };
 function putFile(rel, data){
   const p = '/game/' + rel.replace(/\\/g,'/'); const d = p.slice(0, p.lastIndexOf('/'));
@@ -35,6 +36,9 @@ async function start(){
 async function fromServer(prefix){
   const m = await (await fetch('manifest.json')).json();
   for (const f of m) putFile(f, new Uint8Array(await (await fetch(prefix + f)).arrayBuffer()));
+  // test mode: ?auto=<url> is an autoplay script (plat_autoplay.c) written to /auto.txt; shots land in /shots (read back by tools/port/wasm_cdp.js)
+  if (q.get('auto')) Module.FS.writeFile('/auto.txt', new Uint8Array(await (await fetch(q.get('auto'))).arrayBuffer()));
+  Module.FS.mkdirTree('/shots');
   log('loaded ' + m.length + ' files'); window.vc2_loaded = true; start();
 }
 const dir = document.getElementById('dir'), go = document.getElementById('go');

@@ -23,6 +23,7 @@ void (*g_port_poll_ms_hook)(void);
 void *re_bulk_alloc_rp(uint32_t n) { (void)n; return NULL; }
 void re_bulk_free_rp(void *p) { (void)p; }
 int  port_replay_active(void) { return 0; }
+void port_nc_residue(uint32_t *sub12) { (void)sub12; }   /* port-fix added the hook in core_replay.c (replay residue substitution): no-op here, r3d_model.c fills Q1's corners itself */
 void port_replay_init(void) {}
 int  port_replay_loop(void) { return 0; }
 void port_replay_wrap_hgl(void) {}

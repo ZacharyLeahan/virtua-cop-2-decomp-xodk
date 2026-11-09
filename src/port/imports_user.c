@@ -60,10 +60,12 @@ LRESULT PSTD DefWindowProcA(HWND h, UINT msg, WPARAM w, LPARAM l)
     if (msg == WM_CLOSE) DestroyWindow(h);        /* default WM_CLOSE: destroy -> WM_DESTROY -> PostQuitMessage */
     return 0;
 }
+extern int PSTD port_dlg_is_ctl(void *h); extern intptr_t PSTD port_dlg_SendMessage(void *h, unsigned msg, uintptr_t w, intptr_t l); extern int port_dlg_show(void *h, int cmd);
 LRESULT PSTD SendMessageA(HWND h, UINT msg, WPARAM w, LPARAM l)
 {
     if (h == HWND_MAIN && g_proc) return g_proc(h, msg, w, l);
-    return 0;                       /* dialog controls: no dialogs are shown */
+    if (port_dlg_is_ctl(h)) return port_dlg_SendMessage(h, msg, w, l);   /* dialog controls (imports_dialog.c) */
+    return 0;
 }
 BOOL PSTD PostMessageA(HWND h, UINT msg, WPARAM w, LPARAM l) { (void)h; plat_post_message(msg, w, l); return TRUE; }
 
@@ -100,12 +102,14 @@ HWND PSTD CreateWindowExA(DWORD ex, LPCSTR cls, LPCSTR title, DWORD style, int x
     if (g_proc && g_proc(HWND_MAIN, WM_CREATE, 0, (LPARAM)(intptr_t)&cs) == -1) return NULL;
     return HWND_MAIN;
 }
+int port_window_destroyed;   /* port-fix: replay mode ends the run after a command (File > Exit) destroyed the window */
 BOOL PSTD DestroyWindow(HWND h)
 {
     static int destroyed;
     (void)h;
     if (destroyed) return TRUE;
-    destroyed = 1;
+    destroyed = 1; port_window_destroyed = 1;
+    if (g_proc) { g_proc(HWND_MAIN, 6 /* WM_ACTIVATE */, 0, 0); g_proc(HWND_MAIN, 0x1c /* WM_ACTIVATEAPP */, 0, 0); }   /* Windows deactivates the destroyed active window first (g_appActive := 0) */
     if (g_proc) g_proc(HWND_MAIN, WM_DESTROY, 0, 0);
     plat_window_destroy();
     return TRUE;
@@ -115,7 +119,7 @@ void plat_request_close(void)
 {
     if (g_proc) plat_post_message(WM_CLOSE, 0, 0); else plat_input.quit = 1;
 }
-BOOL PSTD ShowWindow(HWND h, int cmd) { (void)h; plat_show(cmd != 0); return TRUE; }
+BOOL PSTD ShowWindow(HWND h, int cmd) { if (port_dlg_is_ctl(h)) return port_dlg_show(h, cmd); plat_show(cmd != 0); return TRUE; }
 BOOL PSTD UpdateWindow(HWND h) { (void)h; return TRUE; }
 BOOL PSTD SetWindowTextA(HWND h, LPCSTR t) { (void)h; plat_set_title(t); return TRUE; }
 BOOL PSTD SetForegroundWindow(HWND h) { (void)h; return TRUE; }
@@ -154,18 +158,7 @@ BOOL  PSTD InsertMenuA(HMENU m, UINT p, UINT f, UINT id, LPCSTR s) { (void)m; (v
 DWORD PSTD CheckMenuItem(HMENU m, UINT id, UINT f) { (void)m; (void)id; (void)f; return 0; }
 BOOL  PSTD EnableMenuItem(HMENU m, UINT id, UINT f) { (void)m; (void)id; (void)f; return 0; }
 BOOL  PSTD DrawMenuBar(HWND h) { (void)h; return TRUE; }
-BOOL  PSTD EnableWindow(HWND h, BOOL e) { (void)h; (void)e; return TRUE; }
-HWND  PSTD GetDlgItem(HWND d, int id) { (void)d; return (HWND)(uintptr_t)(0x8000 + id); }
-BOOL  PSTD SetDlgItemTextA(HWND d, int id, LPCSTR s) { (void)d; (void)id; (void)s; return TRUE; }
-BOOL  PSTD CheckRadioButton(HWND d, int a, int b, int c) { (void)d; (void)a; (void)b; (void)c; return TRUE; }
-BOOL  PSTD EndDialog(HWND d, INT_PTR r) { (void)d; (void)r; return TRUE; }
-/* A dialog box is never shown: report "cancelled" (0). Callers (Cd_CheckDisc, the settings dialog) are not reached on the normal path. */
-INT_PTR PSTD DialogBoxParamA(HINSTANCE i, LPCSTR t, HWND p, DLGPROC proc, LPARAM l)
-{
-    (void)i; (void)t; (void)p; (void)proc; (void)l;
-    plat_log("DialogBoxParamA ignored");
-    return 0;
-}
+/* dialog boxes, controls, EndDialog, EnableWindow, GetDlgItem, SetDlgItemTextA, CheckRadioButton: imports_dialog.c (port-fix) */
 
 /* ------------------------------------------------------------------ WINMM */
 DWORD PSTD timeGetTime(void) { return plat_ticks_ms(); }

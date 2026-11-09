@@ -375,7 +375,7 @@ void __cdecl re_Obj_ClampPos_B(uint8_t *e) { clamp_pos(e, 0x40eccccd, 0x4109999a
  * table at 0x48b010 (20-byte rows), plays a sound and selects the model (+0x3c) by variant/stage; state 2 runs 0x41b160 until the
  * mask +0x18 reaches 3; state 3 resets to 0 and selects the idle models.  Each tick then clamps (variant 1: B; variant 0/2: A),
  * updates and draws. */
-#if 0 /* C version: diverges on proving-ground-f2 t5290 (needs both this and 0x41fa20 to be verbatim; body rot[4] low mantissa, stack residue) */
+#ifdef VC2_WASM /* native: disabled; C version diverges on proving-ground-f2 t5290 (needs both this and 0x41fa20 to be verbatim; body rot[4] low mantissa, stack residue) */
 /* (stack residue seen by the Body_* callees); replaced by the verbatim naked port below (fix-b5). */
 void __cdecl re_Obj_MultiPart_Update(uint8_t *e)
 {
@@ -474,12 +474,7 @@ __asm__(".data\n\t"
 #endif
 
 /* verbatim port of the original at 0x00421c70 */
-#ifdef VC2_WASM
-void re_Obj_MultiPart_Update(void)
-{
-    port_naked_todo("re_Obj_MultiPart_Update");
-}
-#else
+#ifndef VC2_WASM
 __attribute__((naked)) void re_Obj_MultiPart_Update(void)
 {
     __asm__ volatile(
@@ -844,10 +839,35 @@ void __cdecl re_Obj_Spin_Update(uint8_t *e)
 /* 0x4229b0 Obj_Launch_Update: state 0 waits for the asset; state 1 loads the launch row (12 bytes at 0x475d30 + 12 * variant:
  * +1 first part, +2 last part, +4 mask, +8 data) into +0x18 and 0x41b0e0, plays a sound; state 2 runs 0x41b160 (arg: z - y) on the row's
  * parts until the mask +0x18 equals the row's last-part byte; state 3 deactivates.  Ends in 0x41aec0. */
-#ifdef VC2_WASM
+#if defined(VC2_WASM) || defined(VC2_PORTC)
 void __cdecl re_Obj_Launch_Update(uint8_t *e)
 {
-    port_naked_todo("re_Obj_Launch_Update");
+    uint8_t *row = (uint8_t *)0x475d30 + (int32_t)(int8_t)e[7] * 12;
+    switch (e[8]) {
+    case 0:
+        if (CALL(uint8_t, __cdecl, 0x41b770, (void *))(e)) e[8]++;
+        break;
+    case 1:
+        U32(e, 0x18) = U32(row, 4);
+        CALL(void, __cdecl, 0x41b0e0, (void *, uint32_t, uint32_t, uint32_t))(e, U32(row, 8), U8(row, 1), (uint8_t)(e[6] - 1));
+        SOUND(0xa01609ff);
+        e[8]++;
+        break;
+    case 2: {
+        float d = (float)((long double)FL(e, 0x24) - (long double)FL(e, 0x90));
+        uint32_t db;
+        memcpy(&db, &d, 4);
+        CALL(void, __cdecl, 0x41b160, (void *, uint32_t, uint32_t, uint32_t))(e, db, U8(row, 1), (uint8_t)(e[6] - 1));
+        if (U32(e, 0x18) == U8(row, 2)) e[8]++;
+        break;
+    }
+    case 3:
+        U32(e, 0) &= 0xffffff7fu;
+        break;
+    default:
+        break;
+    }
+    CALL(void, __cdecl, 0x41aec0, (void *))(e);
 }
 #else
 __attribute__((naked)) void __cdecl re_Obj_Launch_Update(uint8_t *e)

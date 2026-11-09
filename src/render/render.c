@@ -372,6 +372,7 @@ static void set_uv(RVertex *v, const RTex *t, int psize, float inset, int hflip,
     v[2].u = u1; v[2].v = v1;  v[3].u = u0; v[3].v = v1;
 }
 
+int g_dbg_notex;
 const RFrame *r_build_frame(void)
 {
     RFrame *f = &g_frame;
@@ -413,7 +414,7 @@ const RFrame *r_build_frame(void)
             t = &g_tex[q->tex];
             page = t->page;
         } else {
-            page = white_page(R_PASS_3D);
+            page = white_page(R_PASS_3D); g_dbg_notex++;
         }
         v = &g_vtx[f->nquads * 4];
         for (j = 0; j < 4; j++) {

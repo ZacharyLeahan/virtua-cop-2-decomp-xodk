@@ -96,6 +96,7 @@ int port_image_load(const char *path)
  * Needs -sALLOW_TABLE_GROWTH; the table is grown to 0x449000 entries (~4.5 M, within the engines' 10 M limit). */
 EM_JS(void, vc2_table_reserve, (int n), { if (wasmTable.length < n) wasmTable.grow(n - wasmTable.length); });
 EM_JS(void, vc2_table_alias, (int va, int fn), { wasmTable.set(va, wasmTable.get(fn)); });
+static void port_ret_stub(void) {}   /* wasm-b2 */
 EM_JS(int, vc2_table_has, (int va), { return va < wasmTable.length && wasmTable.get(va) !== null ? 1 : 0; });
 void port_install_stubs(void)
 {
@@ -231,6 +232,10 @@ void port_bind_imports(void)
             uint32_t slot = U32(g_file + 0x400 + (iat_thunks[i] - 0x401000) + 2);
             vc2_table_alias((int)iat_thunks[i], (int)U32((uintptr_t)slot));
         }
+        /* wasm-b2: the exe's bare `ret` stubs (0x401c90 is a jmp to 0x401c70) are called through the table too (Scene_Switch, ...) */
+        static const uint32_t ret_stubs[] = {0x401c70, 0x401c80, 0x401c90, 0x403650, 0x41a6a0, 0x429e50};
+        for (unsigned i = 0; i < sizeof ret_stubs / sizeof *ret_stubs; i++)
+            vc2_table_alias((int)ret_stubs[i], (int)(uintptr_t)port_ret_stub);
     }
 #endif
 }

@@ -435,10 +435,125 @@ void __cdecl re_Cur_DrawStateAnim(uint8_t *p)
 #undef ANIM
 }
 uint32_t re_M8_PadPage_tbl[] = { 0x409370, 0x40ebc0, 0x4093d0, 0x409400, 0x4093a0, 0x4092a0, 0x404140, 0x40c480, 0x410ce0, 0x431ee0, 0x409340, 0x4092c0, 0x409160 };
-#ifdef VC2_WASM
-void __cdecl re_M8_PadPage(void)
+#if defined(VC2_WASM) || defined(VC2_PORTC)
+void __cdecl re_M8_PadPage(uint32_t arg)
 {
-    port_naked_todo("re_M8_PadPage");
+    uint32_t side = arg & 0xff;
+    uint8_t *port = PORT(side);
+    uint8_t kind = 0xff, found = 5, i;
+    uint16_t idxA = 0, idxB = 0, idxC = 0;
+    int16_t x0 = 0, y0 = 0, mark = 0;
+    uint8_t *cfg;
+    if (port[1] == 0xff && G8(0x4ceb88 + side) == 0) {
+        CALL1(0x409370, side);
+        CALL(void, __cdecl, 0x40ebc0, (void *))(port);
+        CALL1(0x4093d0, side);
+        G8(0x4ceb88 + side) = 1;
+        U16(0x4ceb8c + side * 2) = 3;
+    }
+    for (i = 0; i < 5; i++)
+        if (G8(0x456b48 + i) == port[1]) { kind = i; found = i; break; }
+    if (kind == 0 && U16(0x4ceb8c + side * 2) == 2)
+        CALL1(0x409370, side);
+    if (found < 4) {
+        y0 = 0x32;
+        x0 = G16(0x456b28 + (kind + side * 4) * 2);
+        CALL(void, __cdecl, 0x409400, (uint32_t, uint32_t, uint32_t, uint32_t))(kind, side, (uint16_t)x0, 0x32);
+        G8(0x4ceb88 + side) = 0;
+    }
+    if (found < 3) {
+        int32_t t, s;
+        int32_t iA, iB, tblA = 0;
+        cfg = (uint8_t *)(uintptr_t)G32(0x4cfb70 + side * 4);
+        if (kind != 0 && *(int16_t *)(cfg + 6) == *(int16_t *)(cfg + 8)) {
+            *(uint16_t *)(cfg + 4) = 0x400;
+            *(uint16_t *)(cfg + 8) = 0x100;
+            *(uint16_t *)(cfg + 6) = 0x200;
+        }
+        t = G32(0x4cf168);
+        s = t >> 31;
+        if ((((t ^ s) - s) & 0xf ^ s) - s < 8) CALL1(0x4093a0, side);
+        else CALL1(0x4093d0, side);
+        cfg = (uint8_t *)(uintptr_t)G32(0x4cfb70 + side * 4);
+        for (i = 0; i < 8; i++) {
+            int16_t v = G16(0x456b38 + i * 2);
+            if (*(int16_t *)(cfg + 4) == v) idxA = i;
+            if (*(int16_t *)(cfg + 6) == v) idxB = i;
+            if (*(int16_t *)(cfg + 8) == v) idxC = i;
+        }
+        if (kind == 1 && (idxA > 2 || idxB > 2 || idxC > 2)) {
+            idxA = 0; idxC = 1; idxB = 2;
+            *(uint16_t *)(cfg + 4) = 0x400;
+            *(uint16_t *)(cfg + 8) = 0x100;
+            *(uint16_t *)(cfg + 6) = 0x200;
+        }
+        mark = 0;
+        if (idxC == idxB) {
+            mark = 9;
+            if (kind == 1 || idxC > 2) mark = -9;
+        }
+        iA = (kind * 8 + idxA) * 4;
+        iB = (kind * 8 + idxB) * 4;
+        MENU_DRAW((int16_t)(G16(0x456a68 + iA) + x0), (int16_t)(G16(0x456a6a + iA) + y0), 0x476698);
+        MENU_DRAW((int16_t)(G16(0x456a68 + iB) + x0), (int16_t)(G16(0x456a6a + iB) + y0), 0x476688);
+        if (kind == 0) {
+            int32_t iC = idxC * 4;
+            MENU_DRAW((int16_t)(G16(0x456a68 + iC) + x0), (int16_t)(G16(0x456a6a + iC) + y0 + mark), 0x4766a8);
+        }
+        tblA = (kind == 1) ? 3 : 0;
+        MENU_DRAW((int16_t)(G16(0x456ac8 + iA) + x0), (int16_t)(G16(0x456aca + iA) + y0), G32(0x456a48 + (idxA + tblA) * 4));
+        MENU_DRAW((int16_t)(G16(0x456ac8 + iB) + x0), (int16_t)(G16(0x456aca + iB) + y0), G32(0x456a48 + (tblA + idxB) * 4));
+        if (kind == 0) {
+            int32_t iC = idxC * 4;
+            MENU_DRAW((int16_t)(G16(0x456ac8 + iC) + x0), (int16_t)(G16(0x456aca + iC) + y0), G32(0x456a48 + idxC * 4));
+        }
+        if ((kind == 1 || kind == 2) && U16(0x4ceb8c + side * 2) == 2) {
+            if (port[0xd] & 1) {
+                G8(0x52b8e5) = (G8(0x52b8f3) == 1 && G8(0x52b943) == 1) ? 1 : 0;
+                CALL(void, __cdecl, 0x40c480, (void *))(port);
+                return;
+            }
+            CALL(void, __cdecl, 0x40ebc0, (void *))(port);
+            {
+                int16_t sv = (int16_t)((int16_t)side * 0x16 + 0xb);
+                *(int16_t *)(port + 0x10) = sv;
+                *(int16_t *)(port + 0x14) = (int16_t)(sv * 8 - 0xb0);
+                *(uint16_t *)(port + 0x12) = 0xf;
+                *(int16_t *)(port + 0x16) = (int16_t)(*(int16_t *)(port + 0x1a) + 4);
+                port[3] = 0;
+            }
+        }
+        CALL(void, __cdecl, 0x410ce0, (void *))(port);
+        if (G8(0x52b489 + side * 4) != 0) {
+            uint16_t *st = (uint16_t *)(uintptr_t)(0x4ceb8c + side * 2);
+            int16_t sum;
+            SND(0xa01103ff);
+            CALL1(0x4093d0, side);
+            sum = (int16_t)((int8_t)G8(0x52b489 + side * 4) + (int16_t)*st);
+            *st = (uint16_t)sum;
+            if (sum < 0) *st = 3;
+            if ((int16_t)*st > 3) *st = 0;
+            if (kind == 1 || kind == 2) {
+                if (*st == 2) CALL1(0x409340, side);
+                else CALL1(0x409370, side);
+            }
+        }
+        if ((kind == 1 || kind == 2) && U16(0x4ceb8c + side * 2) == 2) {
+            CALL1(0x4092c0, side);
+            return;
+        }
+        if (*(uint16_t *)(port + 0xe) & 0x7f8) {
+            uint8_t n = 0, b;
+            for (b = 0; b < 0x10; b++)
+                if (*(uint16_t *)(port + 0xe) & (1u << b)) n++;
+            if (n == 1)
+                CALL(void, __cdecl, 0x409160, (uint32_t, uint32_t))(side, kind);
+        }
+    } else {
+        CALL1(0x4093a0, side);
+        if (*(uint16_t *)(port + 0xe) != 0)
+            CALL0(0x4092a0);
+    }
 }
 #else
 __attribute__((naked)) void __cdecl re_M8_PadPage(void)

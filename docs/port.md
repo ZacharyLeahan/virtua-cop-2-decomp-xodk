@@ -71,10 +71,36 @@ Wine run's ini strings, so `verify_port.sh` reads them from the baseline's `dump
 droplets (no audio device: nothing allocated, `Snd_Init` returns 0); MCI cdaudio opens (device 1) and every later MCI command fails; `fps_n` residue register 0x7bb90000; the 0x1e0-byte DirectSound scratch.
 
 Differences that cannot match and are excluded in BOTH runs (`tools/port/port_exclude.txt`, each entry says why): Win32 handle values, COM pointers, the exe's own CRT state (the port never runs the CRT),
-HGL plug-in code pointers/enumeration (Wine D3D+DD vs built-in OpenGL), module file name/drive letter, and ten dwords per stage object (`+0x734+12*j`, j=0..8, and `+0x7a8`, stride 0x858) of the 'body' block
+HGL plug-in code pointers/enumeration (Wine D3D+DD vs built-in OpenGL), the DPCTRL module handle, and ten dwords per stage object (`+0x734+12*j`, j=0..8, and `+0x7a8`, stride 0x858) of the 'body' block
 (`0x404560` Body_Ini) that hold uninitialised stack residue (the original copies stack garbage there; Wine happens to repeat it, a native stack does not).
 The exclusions zero those bytes in the hash, so they are **not** covered by this proof. Everything else in `.data` and the state heap is.
 
+
+### port-fix (batch 4): the replay proof tightened
+Tooling: `tools/port/verify_port.sh` takes `BASES` (root of the `pb-<rec>` baselines), `EXCL` (exclusion list), `NCRES`, `DUMPS`/`VC2_DUMPTICK` (raw byte diff at a tick); `wine_baseline.sh` takes `NAME` and `EXCLUDE_FILE`
+(an empty file = no exclusion, for raw dumps). A private Wine prefix is `cp -a` of a lane prefix + `M1_ROOT=/work/port-plat/m1` (+ `vcop2.ini.pinned`, `reg.pinned`); the hook DLL there is the lane's (HOOKS=none baselines).
+1. **Windowed default.** The game sees the ini's mode (`GetInfo` reports the logical `g_fullscreen`, `s_SetDisplayMode` only changes the real window), so `verify_port.sh` matches with default settings (no `VC2_FULLSCREEN=1`).
+2. **Window messages and pokes.** `core_replay.c` reads `<rec>/wmcmd.txt` (same format and timing as `src/harness/wmcmd.c`: `TICK CMD id|MSG msg wp lp [actions]`, sent through `SendMessageA` to the main window after tick TICK's hash)
+   and `<rec>/pokes.txt`. A command that destroys the window (0x9c44) hashes the post-shutdown state as one extra tick and ends the run, like the harness. Dialogs: `src/port/imports_dialog.c` is a small model of modal dialogs:
+   the template is parsed from the exe's `.rsrc`, controls keep class/style/text/check/combo items/tab items/enabled, `DialogBoxParamA` runs the exe's own dialog proc (WM_INITDIALOG, then the wmcmd actions one per "pump":
+   `click:` = BM_CLICK + WM_COMMAND, `sel:` = CB/LB_SETCURSEL + WM_COMMAND(code), `tab:` = TCM_SETCURSEL + WM_NOTIFY, `text:`, `ok`/`cancel`/`close`/number; when the script is used up Cancel, OK, WM_CLOSE in turn). Outside
+   a scripted command a dialog is cancelled at once (WM_COMMAND IDCANCEL).
+   Wine-side facts reproduced for the two dialog recordings: the lobby command (0x9c50) loads DPCTRL.DLL, whose own session dialog the script cancels; in replay mode `LoadLibraryA("DPCTRL.DLL")` gives a stand-in module whose exports
+   return 0 (`imports_core.c`, `DP_RC`), and its module handle (0x489d9c) is excluded; `DestroyWindow` sends WM_ACTIVATE(0) and WM_ACTIVATEAPP(0) first (g_appActive := 0 in the post-shutdown tick) and the replay's final tick sets
+   the two DInput HRESULTs to DIERR_INPUTLOST like `DInput_Acquire(0)` does for the devices the port does not have. Trackbar (TBM_*) messages are modelled; other control messages are logged with `VC2_PLAT_LOG=1`.
+3. **Draw determinism and the near-clip residue.** Cause of the t432 / t902 draw difference, measured with a trace build (`-DVC2_NCTRACE` in r3d_model.c: the 12 floats every Q1 recursion reads, written with a plain `write`/`WriteFile` on the
+   private near-clip stack so the trace does not touch the game stack): the array is *game* data in both worlds (view-space corner arrays of earlier near-clip frames, left on the stack for several ticks; in Wine the first two words of
+   the first call at t431 are zero, the other ten are the previous polygon's corners), but which bytes survive in that window depends on the frame layouts of every function that ran before, and the port's compiled C has other frames
+   than the original asm. (HGL_D3D's own frames are not the source: restoring the stack around the HGL calls changes nothing at those words.) So the value cannot be derived, only observed. Two measures:
+   (a) every real HGL call and the present path run *stack-transparent* in replay mode (8 KB below the stack pointer is saved before and restored after), so Mesa/libc frames never leave residue: two port runs of freeplay-all (1000 ticks)
+   give identical `draw.bin` and `hashes.bin`; (b) `VC2_NCRESIDUE` (default `nc_residue.txt` beside the input): lines `tick ordinal w0..w11`, made by `tools/port/nc_residue.py` from the hook build's trace of the Wine run
+   (cmake `-DCMAKE_C_FLAGS=-DVC2_NCTRACE`, HOOKS=all, `$GAMEDIR/../nctrace.txt`); replay mode overwrites the array with the words Wine read at that call (`port_nc_residue`, hook in r3d_model.c under `VC2_PORT`).
+   With it the draw stream equals Wine's on every tick. This is an oracle for undefined behaviour of the original, not game logic; without the file the port is deterministic but differs at the known ticks.
+4. **port_exclude.txt.** Reproduced by the port now (entries removed): the CD drive letter 0x455648 (replay reports the CD as D:, as the Wine baselines), the module name `C:\vcop2\PROJECT\PPJ2DD.EXE` (case: the exe derives the ini path
+   at 0x4ceadb from it) and the CRT's copy of it at 0x4cefd0 (written at replay init). Raw byte diff at tick 3000 (arcade-stage1, empty exclusion list) classifies the rest as environment: Win32 handle values (0x456b84, 0x459638,
+   0x4ea240, 0x4eb0e4, 0x52b87c, 0x52b8c4: Wine's depend on its handle table and even differ between two Wine runs), COM pointers (0x4ced84, 0x4cee54), the exe CRT state (0x4cd930-0x4ce800, 0x806a00-0x806d00: never run here),
+   HGL plug-in code pointers / enumeration / configured plug-in name (0x4d4440-0x4d4520, 0x52b840-0x52b8d8, 0x52f600-0x52fc80, 0x5356f0, 0x786a50: Wine loads HGL_DD/HGL_D3D, the port has one built-in renderer), and the ten stage-object
+   dwords per object (stack residue of `Body_Ini`, same class as the near-clip array but with no cheap oracle: not reproducible without the original frame layouts). The state heap needed no exclusion.
 
 ## port-wnd batch 2 (window procedure, Cd check, pacing, proof of play)
 See docs/port-platform.md sections 7 and 8. Summary: `src/port/core_main.c` is now the full WinMain + MainWndProc (no game headers; the game is called by address through the
@@ -85,16 +111,16 @@ no src/game or src/harness change (hook build untouched). Rule found: every stdc
 Results, 2026-11-09 (port at HEAD of this batch vs Wine HOOKS=none, exclusions applied; `RESULT identical` = state hash and draw stream identical for every tick):
 | recording | ticks | state hash | draw stream |
 |---|---|---|---|
-| proving-ground-f2, proving-ground-f3 | 9501 | identical | identical |
-| arcade-stage1/2/3, rec7-a/b, menu8, padhud (pokes) | 6212/6191/6203/6191/6212/5601/2476 | identical | identical except tick 432 (below) |
-| freeplay-all | 76268 | identical | identical |
-| freeplay-beginner | 32522 | identical | identical except tick 432 |
-| menus, rec7-d | not run | | need `wmcmd.txt` window-message injection (Win32 dialogs): not implemented in the port |
+| proving-ground, -f2, -f3 | 9001/9501/9501 | identical | identical |
+| arcade-stage1/2/3, freeplay-beginner | 6212/6191/6203/32522 | identical | identical (with the near-clip residue file, below) |
+| freeplay-all | 76268 | identical | identical (residue file) |
+| menus, rec7-d (wmcmd.txt + dialogs; rec7-d also pokes.txt) | 991/986 | identical | identical |
+| menu8, padhud, rec7-a, rec7-b | 5601/2476/6191/6212 | identical | identical |
+
+(port-fix, batch 4: all 14 recordings of docs/PAUSE-STATE.md, default window settings, fresh Wine baselines made with the shrunk exclusion list; the earlier "identical except tick 432" came from the near-clip residue, see port-fix below.)
 
 **Draw stream, tick 432 (arcade-style intro scene, every recording that has it).** One DrawPoly of the original (hash dbb94e66) is 3 DrawPolys in the port. Cause: the documented stale-stack read in
-`R3d_NearClipSubdivide` (Q1's recursion reads the corner array at `[esp+0x8c]` that was never written, i.e. whatever deeper calls left on the stack, among them the HGL plug-in's frames, see r3d_model.c).
-The port's residue comes from its own HGL (Mesa, libc), Wine's from HGL_D3D, so the polygon differs; the value is not stable between two port runs either (606 vs 608 draw calls). Every other tick matches (1 of ~5800).
-Fixing it would mean making the near-clip recursion read defined data, which changes the original behaviour: left as is.
+`R3d_NearClipSubdivide` (Q1's recursion reads the corner array at `[esp+0x8c]` that was never written). Solved for replay by the residue file of port-fix (below); without it the port differs from Wine at those ticks only.
 
 Bugs found and fixed on the way (port, not game logic): `CALL()` on a runtime pointer (an IAT value such as lstrlenA) aborted in `port_resolve`; four table-entry chunks that the hook build runs from the original
 bytes had no C (0x427260, 0x4095b0, 0x42aad0, 0x42c000, 0x436530; core_extra.c), plus the table functions 0x411900 and 0x4318d0 and the `__ftol` at 0x448808 and the `add esp,4; ret` return-address target 0x438f1a (core_extra.c);
@@ -152,3 +178,17 @@ Env vars reach the C side through `Module.vc2env` / NODEFS (`src/port/wasm_pre.j
 2. Perf: `long double`, EMULATE_FUNCTION_POINTER_CASTS and per-call table dispatch; measure fps in a real browser. 3. Mouse as gun (SDL mouse events are already the native input path), audio (SDL audio worked at init), pointer lock.
 4. Replay proof for wasm (node cannot do GL; the replay loop is GL-free but needs core_replay.c without mmap/personality). 5. IndexedDB cache for the user's files, `--closure`/size trimming, a CI step for the emsdk build.
 6. `overlay: cannot resolve opening.bmp` appears once in node/Chrome logs before the splash is found (case-insensitive resolve on MEMFS works on the second try).
+
+### wasm-b2 (batch 4): naked stubs replaced, play in the browser, perf
+* **Stubs**: 19 of the 21 `port_naked_todo` functions are now portable C under `#if defined(VC2_WASM) || defined(VC2_PORTC)` (misc_b38 Menu_ItemUpdate/DrawVolume/DrawItemFrame4/3; misc_b33 StageObj_SpawnBatch/RunAll,
+  Obj_Init41f550, Obj_State41f5a0; misc_fix3 Result_DrawPlayerStats414160, Obj_Init41f090; misc_b24 Obj_Init41f440; misc_b25 Obj_Launch_Update + the old C Obj_MultiPart_Update; misc_b35 State41fa20 (old C, wasm only);
+  act_stage1 Obj_Init422d90; misc_b31 Obj_TableBodyState; misc_b5 SprCache_PrintNumber (rewritten from the asm); misc_b26 Cutscene_Offset; misc_b51 M8_PadPage from the Ghidra decompile + asm call sites).
+  Stale-stack locals are 0 (kind index 0xff when unmatched in M8_PadPage). `-DVC2_PORTC` compiles the same C natively (cmake `-DCMAKE_C_FLAGS=-DVC2_PORTC`) for the replay check. Mat_LoadSinCos/Epilog A/B/C are jump-in
+  fragments of the rotate-matrix functions that are C; nothing in the port can reach them (left as logging stubs). Result_DrawPlayerStats (misc_b42) is inside `#if 0`.
+* **Ret stubs**: `0x401c70/80/90, 0x403650, 0x41a6a0, 0x429e50` (bare `ret` in the exe, called through the table by Scene_Switch etc.) get a no-op table entry (core.c). Before that the first stage entry trapped with `null function`.
+* **Near-clip**: the wasm `re_R3d_NearClipSubdivide` zero frame made every Q1 recursion degenerate (the original reads stale stack there; native keeps a private stack). `r3d_nc_body` now fills Q1's corners too under
+  `VC2_WASM || VC2_PORTNC`. `port_nc_residue` (port-fix, replay) is a no-op in core_wasm.c.
+* **Browser run**: `tools/port/run_wasm_cdp.sh <env> <secs> <outdir> [autoplay.txt] [shotEverySecs]` starts Chrome (real time, SwiftShader) and `tools/port/wasm_cdp.js` drives it over CDP (node from emsdk): the page
+  loads `?auto=auto.txt` into MEMFS `/auto.txt` (VC2_AUTOPLAY) and `VC2_SHOT_DIR=/shots`; PNGs written by the game are read back from MEMFS, plus Page.captureScreenshot and the console log. Script used:
+  middle-click START at flips 1300, 1500, 1700, 1900, 2100 (title -> menu -> Arcade -> stage select -> stage 1). `VC2_DRAWSTAT=1` prints polys/quads/notex every 15 flips (rgl.c/render.c, debug only).
+* **Perf** (Chrome headless/SwiftShader on a loaded 4-core droplet): Game_Frame 6-9 ms/tick in attract and stage 1 (budget 33 ms), Flip build+draw 0.2-0.7 ms, ~30 flips/s sustained. `long double` / fpcast cost not isolated (headroom is 4x).
