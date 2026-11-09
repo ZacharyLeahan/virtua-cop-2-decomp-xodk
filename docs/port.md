@@ -257,3 +257,6 @@ Shared files edited (hook build text unchanged; all guarded): src/game/math.c (A
   trust that small-int parameters are already sign/zero-extended, so a zero-extended negative coordinate becomes 65535-ish. Fix before optimising:
   make CALL prototypes match the callee's parameter types (generator check), or take such parameters as int32_t and narrow inside.
   `-sGLOBAL_BASE=16777216` (not `-Wl,--global-base`) keeps the exe image region free at every -O level.
+* **Music** (all builds): with VC2_CDMUSIC / VC2_SOUNDFONT unset, the port looks in `<game dir>/MUSIC/` for `trackNN.ogg|wav` (CD audio the player
+  ripped from their disc) and the first `*.sf2` (General MIDI soundfont for the SE/SONGn.MDS songs). The pro deployment bundles the user's ripped
+  tracks (extract/audio) and TimGM6mb.sf2 there; GitHub Pages players add their own MUSIC folder to the install folder they pick.

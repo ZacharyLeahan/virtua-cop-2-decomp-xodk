@@ -45,6 +45,8 @@
   <h2>Load your game files</h2>
   <p>This site doesn't include the game. Choose the folder of your own Virtua Cop 2 PC install, the one that contains <code>PROJECT</code>, <code>BIN</code> and <code>SE</code>.
      The files are read in your browser and never uploaded.</p>
+  <p>For music, add a <code>MUSIC</code> folder to it with the CD audio tracks ripped from your disc (<code>track02.ogg</code>, <code>track03.ogg</code>, …),
+     plus any General MIDI soundfont (<code>.sf2</code>) for the MIDI songs.</p>
   <button id="pick">Choose folder…</button>
   <button id="playSaved" class="ghost" hidden>Play with saved files</button>
   <input id="dir" type="file" webkitdirectory multiple>
@@ -120,7 +122,7 @@ $('dir').onchange = async () => {
   $('prog').hidden = false; $('prog').max = files.length; $('prog').value = 0;
   for (const f of files) {
     let rel = f.webkitRelativePath.split('/').slice(1).join('/');
-    const i = rel.search(/(^|\/)(PROJECT|BIN|SE)\//i); if (i > 0) rel = rel.slice(rel[i] === '/' ? i + 1 : i);   // tolerate picking a parent folder
+    const i = rel.search(/(^|\/)(PROJECT|BIN|SE|MUSIC)\//i); if (i > 0) rel = rel.slice(rel[i] === '/' ? i + 1 : i);   // tolerate picking a parent folder
     if (rel) list.push([rel, new Uint8Array(await f.arrayBuffer())]);
     $('prog').value++;
   }

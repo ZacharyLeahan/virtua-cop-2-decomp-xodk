@@ -52,14 +52,35 @@ typedef struct {
 static MidiStream M;
 static int g_midi_log_songs;
 
+
+/* Default music location when the env vars are unset: <game dir>/MUSIC holds trackNN.ogg|wav (CD audio ripped by the player) and
+ * optionally one *.sf2 General MIDI soundfont. The web page and the native build use the same layout. */
+#include <dirent.h>
+#include <strings.h>
+static const char *music_dir(void)
+{
+    static char d[512]; static int done;
+    if (!done) { const char *g = plat_game_dir(); done = 1; snprintf(d, sizeof d, "%s/MUSIC", g && *g ? g : "."); }
+    return d;
+}
+static int music_find_sf2(char *out, size_t n)
+{
+    DIR *dir = opendir(music_dir()); struct dirent *e; int ok = 0;
+    if (!dir) return 0;
+    while ((e = readdir(dir))) { size_t l = strlen(e->d_name); if (l > 4 && !strcasecmp(e->d_name + l - 4, ".sf2")) { snprintf(out, n, "%s/%s", music_dir(), e->d_name); ok = 1; break; } }
+    closedir(dir);
+    return ok;
+}
+
 static void sf_load_once(void)
 {
     const char *p;
     if (g_sf_tried) return;
     g_sf_tried = 1;
     p = getenv("VC2_SOUNDFONT");
-    if (!p || !*p) return;
-    snprintf(g_sf_path, sizeof g_sf_path, "%s", p);
+    if (p && *p) snprintf(g_sf_path, sizeof g_sf_path, "%s", p);
+    else if (!music_find_sf2(g_sf_path, sizeof g_sf_path)) return;
+    p = g_sf_path;
     g_sf = tsf_load_filename(p);
     if (!g_sf) { plat_log("music: cannot load soundfont %s", p); return; }
     tsf_set_output(g_sf, TSF_STEREO_INTERLEAVED, OUT_RATE, -9.0f);
@@ -278,6 +299,7 @@ static void cd_env(void)
     g_cd_tried = 1;
     d = getenv("VC2_CDMUSIC");
     if (d && *d) { snprintf(CDS.dir, sizeof CDS.dir, "%s", d); CDS.avail = 1; }
+    else { DIR *t = opendir(music_dir()); if (t) { closedir(t); snprintf(CDS.dir, sizeof CDS.dir, "%s", music_dir()); CDS.avail = 1; } }
 }
 
 static uint8_t *read_file(const char *path, size_t *n)
