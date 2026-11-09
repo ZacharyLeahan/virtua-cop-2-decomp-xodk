@@ -1,0 +1,4 @@
+# hooked/stub addresses whose re_<Name> has no definition in src/game/*.c
+0x0040d5a0 WinMain
+0x0040d950 MainWndProc
+0x0041786f Stub_41786f

@@ -7,7 +7,13 @@
 /* Lvalue of type T at a fixed address in PPJ2DD.EXE. */
 #define MEM(T, addr) (*(T *)(uintptr_t)(addr))
 /* Call whatever lives at addr: CALL(void, __cdecl, 0x441840, (void *))(ptr) */
+#ifdef VC2_PORT
+/* native port: exe addresses resolve to our re_ functions (generated/port_calls.h, tools/gen_port_calls.py) */
+#include "port_calls.h"
+#define CALL(R, CC, addr, ARGS) ((R (CC *) ARGS)port_fn((uint32_t)(addr)))
+#else
 #define CALL(R, CC, addr, ARGS) ((R (CC *) ARGS)(uintptr_t)(addr))
+#endif
 
 /* ---- functions: 1683 ---- */
 #define VA_FUN_00401000 0x00401000u

@@ -209,7 +209,13 @@ def main():
     w("/* Lvalue of type T at a fixed address in PPJ2DD.EXE. */")
     w("#define MEM(T, addr) (*(T *)(uintptr_t)(addr))")
     w("/* Call whatever lives at addr: CALL(void, __cdecl, 0x441840, (void *))(ptr) */")
+    w("#ifdef VC2_PORT")
+    w("/* native port: exe addresses resolve to our re_ functions (generated/port_calls.h, tools/gen_port_calls.py) */")
+    w('#include "port_calls.h"')
+    w("#define CALL(R, CC, addr, ARGS) ((R (CC *) ARGS)port_fn((uint32_t)(addr)))")
+    w("#else")
     w("#define CALL(R, CC, addr, ARGS) ((R (CC *) ARGS)(uintptr_t)(addr))")
+    w("#endif")
     w("")
     w("/* ---- functions: %d ---- */" % len(funcs))
     nproto = 0

@@ -2,6 +2,11 @@ cmake_minimum_required(VERSION 3.20)
 # Configure with: cmake -G Ninja -B build -DCMAKE_TOOLCHAIN_FILE=cmake/toolchain-i686-mingw.cmake
 project(vc2re C)
 
+option(VC2_PORT "Build the native Linux i386 port (target vc2port) instead of the mingw hook DLL" OFF)
+if(VC2_PORT)
+  include(cmake/port.cmake)
+  return()
+endif()
 if(NOT CMAKE_SIZEOF_VOID_P EQUAL 4)
   message(FATAL_ERROR "vc2re must be built for 32-bit x86 (use cmake/toolchain-i686-mingw.cmake)")
 endif()

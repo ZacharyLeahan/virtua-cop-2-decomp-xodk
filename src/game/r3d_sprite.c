@@ -24,6 +24,10 @@ static inline uint32_t attr_flags(const uint16_t *a) { return (uint32_t)a[2] << 
 static void hgl_draw_sprite_as_445aa3(HglSprite *spr)
 {
     void *fn = MEM(void *, VA_g_hgl_DrawSprite);
+#ifdef VC2_PORT
+    ((int (__stdcall *)(HglSprite *))fn)(spr);   /* native port: no exe epilogue to return through (drawhash shim is harness-only) */
+    return;
+#endif
     __asm__ volatile(
         "push $1f\n\t"
         "sub $0x84, %%esp\n\t"
@@ -39,6 +43,10 @@ static void hgl_draw_sprite_as_445aa3(HglSprite *spr)
 static void hgl_draw_sprite_as_4458f3(HglSprite *spr)
 {
     void *fn = MEM(void *, VA_g_hgl_DrawSprite);
+#ifdef VC2_PORT
+    ((int (__stdcall *)(HglSprite *))fn)(spr);   /* native port: no exe epilogue to return through (drawhash shim is harness-only) */
+    return;
+#endif
     __asm__ volatile(
         "push $1f\n\t"
         "sub $0x84, %%esp\n\t"
@@ -219,6 +227,10 @@ void __cdecl re_Hud_DrawSpritePair(int16_t x)
 static void hgl_draw_sprite_as_444a3e(HglSprite *spr)
 {
     void *fn = MEM(void *, VA_g_hgl_DrawSprite);
+#ifdef VC2_PORT
+    ((int (__stdcall *)(HglSprite *))fn)(spr);   /* native port: no exe epilogue to return through (drawhash shim is harness-only) */
+    return;
+#endif
     __asm__ volatile(
         "push $1f\n\t"
         "sub $0x144, %%esp\n\t"

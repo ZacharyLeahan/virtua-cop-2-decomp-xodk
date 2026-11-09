@@ -38,7 +38,21 @@ typedef struct SoundFile { int32_t id; const char *name; } SoundFile;
 #define WVP_HEADER ((uint8_t *)(uintptr_t)0x4cfbe0)   /* 12-byte header read here */
 
 typedef struct { void **vtbl; } ComObj;
+#ifdef VC2_PORT
+/* gcc ignores __stdcall on variadic function types (it calls them cdecl), which leaves the stack skewed after a real COM call (callee pops).
+ * The hook build never reached a real IDirectSound (Wine headless), the native port does: fixed-arity casts. */
+#define VC_FN(obj, slot) ((void *)(uintptr_t)(*(void ***)(obj))[slot])
+#define VC_A(x) (uintptr_t)(x)
+#define VC_N(a,b,c,d,e,f,g,n,...) n
+#define VC_CAT(a,b) a##b
+#define VC_CAT2(a,b) VC_CAT(a,b)
+#define VC_CALL3(o,s,a,b,c)           ((HRESULT (__stdcall *)(void *, uintptr_t, uintptr_t, uintptr_t))VC_FN(o, s))((o), VC_A(a), VC_A(b), VC_A(c))
+#define VC_CALL4(o,s,a,b,c,d)         ((HRESULT (__stdcall *)(void *, uintptr_t, uintptr_t, uintptr_t, uintptr_t))VC_FN(o, s))((o), VC_A(a), VC_A(b), VC_A(c), VC_A(d))
+#define VC_CALL7(o,s,a,b,c,d,e,f,g)   ((HRESULT (__stdcall *)(void *, uintptr_t, uintptr_t, uintptr_t, uintptr_t, uintptr_t, uintptr_t, uintptr_t))VC_FN(o, s))((o), VC_A(a), VC_A(b), VC_A(c), VC_A(d), VC_A(e), VC_A(f), VC_A(g))
+#define VCALL(obj, slot, ...) VC_CAT2(VC_CALL, VC_N(__VA_ARGS__, 7,6,5,4,3,2,1,0))(obj, slot, __VA_ARGS__)
+#else
 #define VCALL(obj, slot, ...) ((HRESULT (__stdcall *)(void *, ...))(uintptr_t)(*(void ***)(obj))[slot])((obj), ##__VA_ARGS__)
+#endif
 
 int __cdecl re_Snd_LoadWvp(int bank)
 {
