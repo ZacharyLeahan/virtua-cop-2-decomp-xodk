@@ -508,6 +508,21 @@ void __cdecl re_Cursor_UpdateMouse(InputPort *p)
         }
         p->curY = (int16_t)(p->cellY * 8 - 0x70 + p->subY);
     }
+#ifdef VC2_PORT
+    {   /* port: player 1's crosshair follows the OS cursor (plat_sdl.c plat_abs_mouse); cursor px = cell*8 + sub - (0xa8 | 0x70), 2 screen px per unit */
+        extern int plat_abs_mouse(int *gx, int *gy);
+        int gx, gy;
+        if ((int8_t)p->player == 0 && plat_abs_mouse(&gx, &gy)) {
+            int ux = gx / 2 + 8, uy = gy / 2 - 8;       /* -> cursor units + 0xa8 / + 0x70 (screen centre 160,120 -> curX/curY 0) */
+            if (ux < 0) ux = 0; if (ux > 0x29 * 8 + 7) ux = 0x29 * 8 + 7;
+            if (uy < 8) uy = 8; if (uy > 0x1a * 8 + 7) uy = 0x1a * 8 + 7;
+            p->cellX = (int16_t)(ux >> 3); p->subX = (int16_t)(ux & 7);
+            p->cellY = (int16_t)(uy >> 3); p->subY = (int16_t)(uy & 7);
+            p->curX = (int16_t)(p->cellX * 8 - 0xa8 + p->subX);
+            p->curY = (int16_t)(p->cellY * 8 - 0x70 + p->subY);
+        }
+    }
+#endif
     Cursor_Draw(p);
     p->active = 1;
 }

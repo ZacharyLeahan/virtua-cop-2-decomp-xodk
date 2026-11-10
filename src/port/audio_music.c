@@ -60,7 +60,15 @@ static int g_midi_log_songs;
 static const char *music_dir(void)
 {
     static char d[512]; static int done;
-    if (!done) { const char *g = plat_game_dir(); done = 1; snprintf(d, sizeof d, "%s/MUSIC", g && *g ? g : "."); }
+    if (!done) {   /* plat_game_dir() is the PROJECT folder; MUSIC sits next to it in the install root */
+        const char *g = plat_game_dir(); size_t n;
+        char root[480];
+        done = 1;
+        snprintf(root, sizeof root, "%s", g && *g ? g : ".");
+        n = strlen(root);
+        if (n >= 8 && !strcasecmp(root + n - 8, "/PROJECT")) root[n - 8] = 0;
+        snprintf(d, sizeof d, "%s/MUSIC", root[0] ? root : "/");
+    }
     return d;
 }
 static int music_find_sf2(char *out, size_t n)

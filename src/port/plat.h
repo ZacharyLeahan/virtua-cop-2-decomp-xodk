@@ -17,6 +17,7 @@ void plat_set_game_dir(const char *project_dir);
 const char *plat_game_dir(void);
 
 int      plat_init(void);               /* SDL_Init(video, audio, timer). 0 = ok. Idempotent. */
+int      plat_abs_mouse(int *gx, int *gy);   /* 1 + OS cursor in 640x480 game pixels when the crosshair follows the OS cursor */
 int      plat_pump(void);               /* poll SDL events into plat_input + the message queue; returns 1 once quit was requested */
 void     plat_present(void);            /* rgl_present + SDL_GL_SwapWindow of the game window (no-op before the GL context exists) */
 uint32_t plat_ticks_ms(void);           /* milliseconds since plat_init (timeGetTime) */

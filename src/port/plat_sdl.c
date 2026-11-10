@@ -263,9 +263,24 @@ void plat_audio_close(void)
 }
 
 /* ------------------------------------------------------------------ input */
+/* Absolute mouse (default): the gun crosshair follows the OS cursor position (and so the OS pointer speed). The game only reads relative
+ * DInput deltas, so Cursor_UpdateMouse (input_decode.c, VC2_PORT) places the player-1 cursor from plat_abs_mouse() instead.
+ * VC2_RELMOUSE=1 restores the original relative mouse (captured, game-side sensitivity). Never in replay/headless runs. */
+int port_replay_active(void) __attribute__((weak));   /* core_replay.c; absent in plat_test */
+int plat_abs_mouse(int *gx, int *gy)
+{
+    static int mode = -1;
+    if (mode < 0) { const char *e = getenv("VC2_RELMOUSE"); mode = !(e && *e && *e != '0'); }
+    if (!mode || !g_win || plat_headless() || (port_replay_active && port_replay_active())) return 0;
+    *gx = plat_input.mouse_x; *gy = plat_input.mouse_y;
+    return 1;
+}
+
 void plat_mouse_capture(int on)
 {
+    int gx, gy;
     if (!g_win || plat_headless()) return;
+    if (plat_abs_mouse(&gx, &gy)) { SDL_ShowCursor(on ? SDL_DISABLE : SDL_ENABLE); return; }
     SDL_SetRelativeMouseMode(on ? SDL_TRUE : SDL_FALSE);   /* may fail on some headless servers: ignore */
 }
 

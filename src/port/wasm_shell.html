@@ -56,9 +56,9 @@
  <div class="card">
   <h2>Controls</h2>
   <ul class="keys">
-   <li>Click the game to capture the mouse. The mouse is the gun.</li>
+   <li>The mouse is the gun: the crosshair follows your cursor.</li>
    <li><b>Left click</b> shoots. <b>Right click</b> reloads.</li>
-   <li><kbd>Esc</kbd> releases the mouse. The <b>Fullscreen</b> button is in the top-right corner.</li>
+   <li><kbd>F11</kbd> or the <b>Fullscreen</b> button (top-right corner) toggles fullscreen.</li>
   </ul>
  </div>
  <div id="status"></div><progress id="prog" hidden></progress>
@@ -69,7 +69,6 @@
 <div id="stage">
  <canvas id="canvas" width="640" height="480" tabindex="-1" oncontextmenu="event.preventDefault()"></canvas>
  <div id="bar"><button class="ghost" id="fs">Fullscreen</button></div>
- <div id="hint">Click to capture the mouse</div>
 </div>
 
 <script>
@@ -169,9 +168,10 @@ async function testMode(prefix){
 }
 
 // ---- stage chrome ----
-$('fs').onclick = () => { const s = $('stage'); (document.fullscreenElement ? document.exitFullscreen() : s.requestFullscreen()).catch(() => {}); };
-document.addEventListener('pointerlockchange', () => { $('hint').hidden = document.pointerLockElement === $('canvas'); });
-$('canvas').addEventListener('click', () => { if (document.pointerLockElement !== $('canvas')) $('canvas').requestPointerLock(); });
+function toggleFs(){ const s = $('stage'); (document.fullscreenElement ? document.exitFullscreen() : s.requestFullscreen()).catch(() => {}); $('canvas').focus(); }
+$('fs').onclick = toggleFs;
+// F11 = our fullscreen (the stage, not the browser chrome); capture phase so the game (SDL) never sees it
+window.addEventListener('keydown', e => { if (e.key === 'F11' && $('stage').classList.contains('on')) { e.preventDefault(); e.stopImmediatePropagation(); toggleFs(); } }, true);
 
 // ---- boot ----
 (async () => {
