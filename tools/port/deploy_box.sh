@@ -10,6 +10,6 @@ T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
 mkdir -p "$T/site/game"
 cp "$B/index.html" "$B/vc2port.js" "$B/vc2port.wasm" "$T/site/"
 rsync -a --exclude manifest.json "$G/" "$T/site/game/"
-(cd "$T/site/game" && find . -type f | sed 's|^\./||' | sort | python3 -c 'import sys,json; print(json.dumps([l.strip() for l in sys.stdin]))' > manifest.json)
+(cd "$T/site/game" && find . -type f ! -name manifest.json | sed 's|^\./||' | sort | python3 -c 'import sys,json; print(json.dumps([l.strip() for l in sys.stdin]))' > manifest.json)
 rsync -az --delete "$T/site/" "$HOST:$W/"
 echo "deployed: $(python3 -c "import json;print(len(json.load(open('$T/site/game/manifest.json'))))") game files -> https://bundled.example.org/ (basic auth)"
