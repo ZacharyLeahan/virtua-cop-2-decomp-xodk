@@ -142,8 +142,8 @@ void __cdecl re_Sprite_FlushBuckets(void)
  * the cursor, advancing the cursor x by a step after each; the sprite shown for a digit d is table[d].  fmt is a 3-char string:
  *   fmt[0] - '0' = field width (> 8 = nothing drawn), fmt[1] - '0' = x step (16-bit, may be negative),
  *   fmt[2] == ':' pads with '0', anything else pads with ':' (= advance without drawing).
- * A non-negative step ignores the width and strips leading zeros; a negative step right-aligns the last `width` digits with
- * padding in front.  Zero prints `width-1` pad characters and a '0'.  The cursor x is restored afterwards.
+ * The last `width` digits are right-aligned with `pad` in front (always, whatever the step's sign; see the wasm-exact note in the
+ * portable C).  Zero prints `width-1` pad characters and a '0'.  The cursor x is restored afterwards.
  * Kept as a verbatim copy of the original code (naked asm): the digit buffer / locals it leaves below esp are read as
  * uninitialised stack by a later draw call, and a C frame changed the draw stream (misc-b5, arcade-stage1 tick 1301).
  * The only edits: direct calls go through a register (ecx, or eax for the 0x429a20 call) and jumps use local labels. */
@@ -170,14 +170,10 @@ void __cdecl re_SprCache_PrintNumber(uint32_t table, uint32_t number, const char
         buf[i + 1] = 0;
     } else {
         bcd = CALL(uint32_t, __cdecl, 0x404f50, (uint32_t))(number);
-        if ((((uint16_t)step) >> 8) == 0) {   /* non-negative step: strip leading zeros, width ignored */
-            uint8_t c;
-            for (c = 8; c != 0; c--) {
-                uint32_t top = bcd & 0xf0000000u;
-                if (top || n) buf[n++] = (char)((top >> 28) + '0');
-                bcd <<= 4;
-            }
-        } else {                              /* negative step: right-align the last w digits */
+        /* wasm-exact: the original tests [esp+0x13] right after `call Num_ToBcd` and BEFORE `add esp,4`, i.e. the pad byte
+         * (nonzero: ':' or '0'), not the step's high byte; so it ALWAYS takes the right-align branch (the leading-zero strip
+         * loop at 0x429cd1 is dead code) and the pad cells at the front advance the cursor even for a positive step. */
+        {
             int32_t lim = 8 - (int32_t)w;
             uint8_t flag = 0, i;
             for (i = 0; i < 8; i++) {

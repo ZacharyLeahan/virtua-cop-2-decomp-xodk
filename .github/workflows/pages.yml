@@ -19,9 +19,9 @@ jobs:
       - uses: mymindstorm/setup-emsdk@v14
         with: { version: 3.1.74 }
       - run: sudo apt-get update -qq && sudo apt-get install -y -qq ninja-build
-      - name: 'build (unoptimised on purpose, see docs/port.md "Web builds")'
+      - name: 'build (-O2, proven identical to -O0 on all recordings, see docs/port.md "web-opt")'
         run: |
-          emcmake cmake -G Ninja -S . -B build-wasm -DVC2_WASM=ON
+          emcmake cmake -G Ninja -S . -B build-wasm -DVC2_WASM=ON -DVC2_WASM_OPT=-O2 -DVC2_WASM_ASSERTIONS=0
           ninja -j4 -C build-wasm
           mkdir site && cp build-wasm/index.html build-wasm/vc2port.js build-wasm/vc2port.wasm site/
           touch site/.nojekyll

@@ -252,7 +252,9 @@ Shared files edited (hook build text unchanged; all guarded): src/game/math.c (A
 * **web.example.org** (pro, private network only): same page plus the game files under `game/` with `game/manifest.json`; the page sees the
   manifest and offers "Play". Deploy with `tools/port/deploy_pro.sh BUILD_DIR GAME_DIR` (nginx vhost /etc/nginx/sites-available/web.example.org,
   root /var/www/web.example.org).
-* **Unoptimised on purpose.** -O1/-O2 builds run ~2.2x faster but diverge (draw from t730 on menus/arcade-stage1): many callers pass 16-bit
+* **bundled.example.org** (box, a public host): the same bundled setup behind HTTP basic auth (an htpasswd file), since a public
+  host must not hand out the game data. Deploy with `tools/port/deploy_box.sh BUILD_DIR GAME_DIR` (one rsync; box rate-limits repeated ssh connections).
+* **Was unoptimised on purpose** (fixed by web-opt below: the default is now -O2). -O1/-O2 builds ran ~2.2x faster but diverged (draw from t730 on menus/arcade-stage1): many callers pass 16-bit
   arguments through 32-bit `CALL(...)` prototypes (e.g. B26_RECT -> re_Hud_DrawSpriteRect(int16_t...)), and clang's wasm ABI lets an optimised callee
   trust that small-int parameters are already sign/zero-extended, so a zero-extended negative coordinate becomes 65535-ish. Fix before optimising:
   make CALL prototypes match the callee's parameter types (generator check), or take such parameters as int32_t and narrow inside.
@@ -260,3 +262,68 @@ Shared files edited (hook build text unchanged; all guarded): src/game/math.c (A
 * **Music** (all builds): with VC2_CDMUSIC / VC2_SOUNDFONT unset, the port looks in `<game dir>/MUSIC/` for `trackNN.ogg|wav` (CD audio the player
   ripped from their disc) and the first `*.sf2` (General MIDI soundfont for the SE/SONGn.MDS songs). The pro deployment bundles the user's ripped
   tracks (extract/audio) and TimGM6mb.sf2 there; GitHub Pages players add their own MUSIC folder to the install folder they pick.
+
+## web-opt (batch 6): safe optimised WASM build, saved settings and scores
+**Default WASM build is now -O2, no ASSERTIONS**, proven draw- and state-identical to the -O0 build on all 16 recordings (`VC2_WASM_OPT` / `VC2_WASM_ASSERTIONS` cmake cache vars;
+`VC2_WASM_O0="regex;regex"` compiles matching sources at -O0, the bisect aid used below). pages.yml passes `-O2`.
+Shared src/game edits (all `#ifdef VC2_WASM`, hook build and native port text unchanged): `r3d.h` (`r3d_fistp`, `r3d_ftol`), `r3d_model.c` (`re_R3d_DrawModelNearClip`), `r3d_proj.c` (`re_R3d_DrawObject`).
+
+### 1. Narrow-argument ABI (the reason -O1/-O2 diverged on the menus from t730)
+* `tools/port/check_call_abi.py` (+ `tools/port/abi_lib.py`, the prototype parser) lists every `CALL(R, CC, va|VA_FUN_x, (types))` use (also through the CALL0/CALLFN/PUSHCALL*/... wrapper macros and the `FUN_xxx` macros) whose
+  address resolves to a `re_` function and whose parameter/return types disagree with the definition. Argument hazard = the callee has an int8/int16/bool parameter; return hazard = the CALLER declares a narrow return and the
+  callee returns something else. 2543 resolved uses: 143 `re_` functions have narrow parameters (134 hooked ones are reachable from an exe address).
+* **Fix without touching src/game:** `tools/gen_port_calls.py` now emits, under `#ifdef VC2_WASM` in `port_table.c`, a wrapper `pw_<va>(int32_t a0, ...)` for each of those 134 functions that narrows explicitly
+  (`re_X((int16_t)a0, ...)`, extension happens in the wrapper's TU) and puts the wrapper (not `re_X`) in `port_fn_table`, which is what core.c installs at the VA in the wasm indirect table. So every CALL site and every
+  function-pointer VA stored in exe data reaches the callee with correct extensions. Native port: unchanged entries (`#else` branch).
+* Proof the wrappers are what matters: the same -O2 build without them diverges from -O0 at t730 on menus and rec7-d (draw only); with them `menus` and all others are identical.
+* Residual return hazards listed by the checker (10 sites: Math_MulFtol, StageObj_TestPort, Enemy_Spawn, Math_Atan2 u16-vs-s16, R3d_IsOriginVisible, StageObj_UpdateFacingFlag, CheckTaskZone, Mn_ClickRow; callee returns a wider/other
+  type than the narrow type the caller declares) are not wrapped; they are boolean/index results and the differential test below does not show them.
+* The two `-O0`-only bugs that then showed up (found with the per-file `VC2_WASM_O0` bisect and `VC2_DRAWDUMP`), both fixed for every opt level:
+  1. **Stack buffers below the frame.** `re_R3d_DrawObject` and `re_R3d_DrawModelNearClip` placed their view/screen/HglPoly buffers at the original esp-relative offsets via `__builtin_frame_address(0) - 0x36b0/0x3cf8`.
+     On wasm that memory is the free shadow stack below the function, which the callees (DrawPoly slot, ...) overwrite: junk vertices in polygons after the first DrawPoly of a model, different at every -O level (rec7-a/arcade-stage2 t899, padhud t1052).
+     Now `uint8_t area[...]` inside the frame (same relative layout). This is also a real artifact fix of the -O0 build.
+  2. **fistp/__ftol out of range.** wasm `(int32_t)__builtin_rintl(x)` saturates at -O0 but the optimiser turns it into lrintl (different value), flipping the back-face test of far polygons (proving-ground-f3 t777).
+     `r3d_fistp` now returns 0x80000000 for out-of-range like x87 `fistp`; `r3d_ftol` returns 0 above 2^63.
+
+### 2. Differential proof (no Wine): -O2 vs -O0
+`tools/port/diff_wasm_opt.sh REC...` (env REF/CAND build dirs, OUT, JOBS, MAXTICKS, REFONLY/CANDONLY): per recording the node replay of both builds (headless, state hash + draw hash) and `tools/replay_diff.py cand ref`.
+Results (vc2-re-6, node 18/emsdk 3.1.74, final sources; ref = -O0 + ASSERTIONS, cand = -O2): **all 16 recordings identical, state and draw, full length** (freeplay-all 76268 ticks, freeplay-beginner 32522, proving-ground* 9001-9501,
+arcade-* 4556-6212, rec7-a/b/d, menu8, menus, padhud, legacy-play-route). Wall time of the replay incl. the per-tick 3.9 MB state hash: arcade-stage1 78.5 s -> 36.1 s, freeplay-all 955 s -> 435 s, freeplay-beginner 438 s -> 220 s (2.0-2.2x; the hash is
+a fixed cost of both, so game logic alone gains more). Chrome 150 headless (SwiftShader, replay of arcade-stage1, 2400 ticks, hash on): -O0 8.6 ms/tick, -O2 4.7 ms/tick. wasm size 2.90 MB -> 1.56 MB.
+-O3 (1.60 MB) and -Os (1.45 MB) measure the same as -O2 within noise (Chrome 11.5 s / 12.0 s vs 11.3 s for 2400 ticks), so -O2 stays; -O1 is no faster. ASSERTIONS=0 is the default (no separate measurement; it only removes JS-side checks).
+How it was bisected (kept as method): same 16-recording diff with `VC2_WASM_O0` compiling one directory/file at -O0 (all of src/ at -O0 with a -O2 link was identical, so the divergence was in codegen, not wasm-opt), then `__attribute__((optnone))` per function,
+then `VC2_DRAWDUMP=<tick+1>` draw dumps of both builds to see which polygons exist in only one.
+Run: `tools/port/diff_wasm_opt.sh $(ls /work/recordings)` with `REF=<-O0 build> CAND=<-O2 build>`.
+
+### 3. Saved settings and scores (IndexedDB), both page modes
+* The game writes exactly one file: `PROJECT/vcop2.ini` (settings, key/pad config, per-mode ranking tables, book keeping), and only from the window-close path (`Config_SaveIni`, 0x406eb0), which a browser tab never takes.
+  `core_wasm.c` exports `vc2_save_config()` (calls Config_SaveIni; no-op until 90 flips so a half-initialised config never overwrites the player's file).
+* `wasm_shell.html`: IndexedDB v2 has a second store `saves` (path relative to the install folder -> bytes). Before `callMain` (both bundled-manifest and own-folder/"play with saved files" modes) `restoreSaves()` writes them over the
+  freshly loaded install; `FS.close` is wrapped (emscripten's `trackingDelegate` is FS_DEBUG-only) so every file closed after being opened for writing under `/game` is queued; `saveNow()` (every 20 s, `visibilitychange` hidden, `pagehide`) calls
+  `vc2_save_config()` and flushes changed files to IDB. A "Clear saved settings and scores" button appears when saves exist. Test mode (`?src=`) neither restores nor saves.
+* Tested in headless Chrome 150 on the droplet (bundled page and own-folder page via a synthetic FileList + "Play with saved files"): set DeviceSelect `2P` in game memory, save, reload the page (same profile), the restored ini gives `2P=3` and the value is read back from the game's memory after init (`ptest.js`/`ptest2.js` style: PASS in both modes).
+  Not tested: finishing a real run (no real-time bot here), but ranking/book keeping live in the same ini written by the same function.
+
+## wasm-exact (batch 6): the browser build's C matches the original
+Baselines (vc2-re-5): Wine HOOKS=none port-format baselines (`tools/port/wine_baseline.sh`, `M1_ROOT=/work/lane-act`, display :93, Wine is fast: arcade-stage1 40 s, freeplay-all 10 min) and near-clip residue files
+(hook build with `-DVC2_NCTRACE`, `HOOKS=all`, lane-sys; the trace path is hard-coded `Z:\work\port-plat\nctrace.txt`, so one run at a time; `nc_residue.py`) for all 16 recordings. The default native port replays
+identical on arcade-stage1, proving-ground, menus, arcade-stage2, rec7-b (sanity of the new baselines).
+Fixes (the wasm build now replays state+draw identical, see the table; native PORTC+PORTNC state-identical on all but rec7-b, see below):
+1. **`re_SprCache_PrintNumber` portable C (misc_b5.c), the t1301 divergence.** The original tests `[esp+0x13]` right after `call Num_ToBcd` and *before* `add esp,4`, i.e. the pad byte (always nonzero), not the step's high byte. So it ALWAYS takes the
+   right-align branch (the leading-zero strip loop is dead code) and pads advance the cursor even for a positive step. The C had assumed the sign test. Not a stale-stack read.
+2. **x87 semantics on wasm** (the wasm-only divergences). (a) The original runs at cw 0x27f (53-bit mantissa, extended exponent) and evaluates float expressions in extended precision; clang/wasm uses f32 per op and binary128 `long double`.
+   `cmake/port_wasm.cmake`: `-ffp-eval-method=extended` for src/game (FLT_EVAL_METHOD 2, like gcc -mfpmath=387) plus `--wrap=__addtf3/__subtf3/__multf3/__divtf3` onto `src/port/wasm_x87.c`, which rounds each binary128 result to 53 bits (nearest-even,
+   `VC2_X87_BITS`) and returns the x87 "real indefinite" NaN (sign set, float 0xffc00000) for invalid operations (0/0: Osc_Step, arcade-stage3 t3063 / rec7-b t1802). (b) musl's binary128 `rintl/atan2l/sqrtl` are written in long double
+   arithmetic (`x + 2^112 - 2^112`), which the rounding wrap breaks: `vc2_rintl/vc2_atan2l/vc2_sqrtl` (double based) in wasm_x87.c, used by Math_Atan2, Math_Sqrtf, r3d_fistp. (c) `Math_Atan2` returns 0x8000 for NaN / out of range like `fistps`
+   (Enemy_AimAtCamera divides by sin(yaw)=0 -> NaN; proving-ground t2144, f2 t2040, f3 t5682).
+   Performance did not change measurably (arcade-stage1 6212 ticks: 35 s with and without).
+Method that worked: byte-diff `dump_N.bin` of the native default port (= Wine) against the wasm run (`VC2_DUMPTICK`), `gdb` hardware watchpoint on the divergent address in the native PORTC+PORTNC build (`apt install gdb` on the droplet), then
+`fprintf` of the intermediates in a scratch copy of the tree, wasm vs native, diffed.
+Native PORTC+PORTNC is not a faithful proxy any more for draw: its near-clip path (asm entry + private stack) leaves junk polygons on arcade-stage2/padhud/rec7-a/legacy-play-route/freeplay-beginner (draw only; state identical) where the wasm
+build (persistent frames) is draw-identical. Use the wasm build for the draw bar.
+Shared src/game edits (all inside VC2_WASM / VC2_PORTC / VC2_PORTM guards, hook build text unchanged): misc_b5.c (PrintNumber C), math.c (decls + vc2_* use + Atan2 0x8000), r3d.h (`vc2_rintl` in r3d_fistp, wasm branch).
+New/changed port files: src/port/wasm_x87.c (new), cmake/port_wasm.cmake (eval-method + wraps).
+
+Results, wasm build (-O2 default of web-opt, node, headless, nc_residue, 2026-11-10): **state AND draw identical to Wine on 15 of 16 recordings**: menus, menu8, rec7-a, rec7-d, padhud, legacy-play-route, arcade-autoselect, arcade-stage1/2/3,
+proving-ground/-f2/-f3, freeplay-beginner (32522 ticks, 216 s). Not covered: freeplay-all (76k ticks, not run to the end). Remaining: **rec7-b** state diverges at t1841 (draw identical): one byte of `g_stageObjs+0x29d0` (obj 5 +0x18, the
+stack-residue bits of `obj->mode`) is 0x0f in Wine and 0x0d here: the same stale-stack class as InitPartModels (docs/decomp-act.md misc-b33), a spawn path whose callee-frame residue the wasm wrapper does not reproduce; needs a `port_stale` oracle, not done.

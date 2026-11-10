@@ -61,6 +61,7 @@
    <li><kbd>F11</kbd> or the <b>Fullscreen</b> button (top-right corner) toggles fullscreen.</li>
   </ul>
  </div>
+ <p style="margin:0 0 12px"><button id="resetSaves" class="ghost" hidden>Clear saved settings and scores</button></p>
  <div id="status"></div><progress id="prog" hidden></progress>
  <div id="log"></div>
  <footer>Virtua Cop 2 is © SEGA. This project contains no game data.</footer>
@@ -95,7 +96,8 @@ function putFile(rel, data){
   const p = '/game/' + rel.replace(/\\/g, '/'); const d = p.slice(0, p.lastIndexOf('/'));
   Module.FS.mkdirTree(d); Module.FS.writeFile(p, data);
 }
-function start(){
+async function start(){
+  if (!q.get('src')) { await restoreSaves(); trackSaves(); }   // test mode (?src=) leaves saved state alone
   status(''); $('prog').hidden = true;
   $('intro').hidden = true; $('stage').classList.add('on');
   Module.FS.mkdirTree('/game'); Module.FS.mkdirTree('/shots');
@@ -104,14 +106,63 @@ function start(){
 }
 
 // ---- saved files (IndexedDB, per browser) ----
-const DB = 'vc2web', STORE = 'files';
-function idb(){ return new Promise((res, rej) => { const r = indexedDB.open(DB, 1); r.onupgradeneeded = () => r.result.createObjectStore(STORE); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }); }
+const DB = 'vc2web', STORE = 'files', SAVES = 'saves';
+function idb(){ return new Promise((res, rej) => { const r = indexedDB.open(DB, 2);
+  r.onupgradeneeded = () => { for (const n of [STORE, SAVES]) if (!r.result.objectStoreNames.contains(n)) r.result.createObjectStore(n); };
+  r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }); }
 async function saveFiles(list){ try { const db = await idb(); const tx = db.transaction(STORE, 'readwrite'); const st = tx.objectStore(STORE); st.clear(); for (const [k, v] of list) st.put(v, k); await new Promise(r => tx.oncomplete = r); } catch (e) { log('save failed: ' + e); } }
 async function loadSaved(){ try { const db = await idb(); const tx = db.transaction(STORE); const st = tx.objectStore(STORE);
   const keys = await new Promise(r => { const g = st.getAllKeys(); g.onsuccess = () => r(g.result); });
   const vals = await new Promise(r => { const g = st.getAll(); g.onsuccess = () => r(g.result); });
   return keys.map((k, i) => [k, vals[i]]); } catch (e) { return []; } }
 const hasExe = list => list.some(([k]) => /^project\/ppj2dd\.exe$/i.test(k));
+
+// ---- saved settings and scores (web-opt) ----
+// The only file the game writes is PROJECT/vcop2.ini (settings, ranking tables, book keeping), and only from its window-close path, which a tab never takes:
+// the C side exports vc2_save_config() (= Config_SaveIni), called every 20 s and when the page is hidden/closed. Every file the game closes after writing under /game is copied to
+// the IndexedDB store 'saves' (key = path relative to the install folder) and put back into MEMFS before main(), in both page modes.
+const saved = { dirty: new Set(), last: new Map(), timer: 0, on: false };
+async function loadSaves(){ try { const db = await idb(); const st = db.transaction(SAVES).objectStore(SAVES);
+  const keys = await new Promise(r => { const g = st.getAllKeys(); g.onsuccess = () => r(g.result); });
+  const vals = await new Promise(r => { const g = st.getAll(); g.onsuccess = () => r(g.result); });
+  return keys.map((k, i) => [k, vals[i]]); } catch (e) { return []; } }
+async function restoreSaves(){
+  const list = await loadSaves();
+  for (const [k, v] of list) { putFile(k, v); saved.last.set(k, v.join ? v.join() : ''); }
+  if (list.length) log('restored ' + list.length + ' saved file(s): ' + list.map(x => x[0]).join(', '));
+  $('resetSaves').hidden = !list.length;
+}
+async function flushSaves(){
+  clearTimeout(saved.timer); saved.timer = 0;
+  const paths = [...saved.dirty]; saved.dirty.clear(); const put = [];
+  for (const p of paths) {
+    let d; try { d = Module.FS.readFile(p); } catch (e) { continue; }
+    const rel = p.slice(6), sig = d.join();
+    if (d.length > (8 << 20) || saved.last.get(rel) === sig) continue;
+    saved.last.set(rel, sig); put.push([rel, d.slice()]);
+  }
+  if (!put.length) return;
+  try { const db = await idb(); const tx = db.transaction(SAVES, 'readwrite'); for (const [k, v] of put) tx.objectStore(SAVES).put(v, k);
+    await new Promise((r, j) => { tx.oncomplete = r; tx.onerror = () => j(tx.error); }); window.vc2_saves = (window.vc2_saves || 0) + 1; log('saved ' + put.map(x => x[0]).join(', ')); }
+  catch (e) { log('save failed: ' + e); }
+}
+function saveNow(){ if (!saved.on) return; try { if (Module._vc2_save_config) Module._vc2_save_config(); } catch (e) { log('save_config: ' + e); } return flushSaves(); }
+function trackSaves(){
+  const FS = Module.FS; saved.on = true;
+  // emscripten's FS.trackingDelegate exists only in FS_DEBUG builds, so wrap FS.close: a stream opened for writing under /game marks its file dirty
+  const close0 = FS.close;
+  FS.close = function (stream) {
+    const p = stream && (stream.flags & 3) !== 0 && stream.path;
+    try { return close0.apply(this, arguments); }
+    finally { if (p && p.startsWith('/game/')) { saved.dirty.add(p); if (!saved.timer) saved.timer = setTimeout(flushSaves, 1000); } }
+  };
+  setInterval(saveNow, 20000);
+  addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveNow(); });
+  addEventListener('pagehide', saveNow);
+}
+$('resetSaves').onclick = async () => { try { const db = await idb(); const tx = db.transaction(SAVES, 'readwrite'); tx.objectStore(SAVES).clear(); await new Promise(r => tx.oncomplete = r); } catch (e) {}
+  $('resetSaves').hidden = true; status('Saved settings and scores cleared.'); };
+window.vc2_saveNow = saveNow;
 
 // ---- bring your own files ----
 $('pick').onclick = () => $('dir').click();
@@ -177,6 +228,7 @@ window.addEventListener('keydown', e => { if (e.key === 'F11' && $('stage').clas
 (async () => {
   const s = document.createElement('script'); s.src = 'vc2port.js'; document.body.appendChild(s);
   if (q.get('src')) { testMode(q.get('src')); return; }
+  loadSaves().then(l => { $('resetSaves').hidden = !l.length; });
   let manifest = null;
   try { const r = await fetch('game/manifest.json', { cache: 'no-cache' }); if (r.ok) manifest = await r.json(); } catch (e) {}
   if (manifest && manifest.length) { $('bundled').hidden = false; $('playBundled').onclick = () => playBundled('game/', manifest); }

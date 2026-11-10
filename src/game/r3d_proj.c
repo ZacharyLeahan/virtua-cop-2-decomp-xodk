@@ -141,7 +141,13 @@ void __cdecl re_R3d_ProjectVertex(const float *v, void *outp, int depthBias)
 void __cdecl re_R3d_DrawObject(const void *objp)
 {
     const R3dModel *obj = objp;
+#ifdef VC2_WASM   /* web-opt: the buffers must be INSIDE our frame. Below the frame address they are free stack, which the callees' frames (shadow stack) overwrite:
+                   * junk vertices after the first DrawPoly of a model, different at every optimisation level. */
+    uint8_t area[0x36c0] __attribute__((aligned(16)));
+    uint8_t *ret = area + 0x36b8;
+#else
     uint8_t *ret = (uint8_t *)__builtin_frame_address(0) + 4;   /* where our return address is */
+#endif
     uint8_t *sp = ret - 0x36b4;                                  /* original esp after `push esi` */
     float *view = (float *)(ret - 0x1770);                       /* 5996 bytes */
     R3dScreenVert *screen = (R3dScreenVert *)(ret - 0x36b0);     /* 8000 bytes */

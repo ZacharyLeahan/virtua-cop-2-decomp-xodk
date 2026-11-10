@@ -1,5 +1,13 @@
 /* Math helpers, 0x404000-0x405100. */
 #include "r3d.h"   /* FP rules (excess-precision=standard) and helpers */
+#if defined(VC2_WASM) || defined(VC2_PORTM)
+long double vc2_rintl(long double); long double vc2_atan2l(long double, long double); long double vc2_sqrtl(long double);   /* wasm-exact: src/port/wasm_x87.c (PORTM natively: wasm_x87.c is not built, so these are macros below) */
+#ifndef VC2_WASM
+#define vc2_rintl(x) __builtin_rintl(x)
+#define vc2_atan2l(y, x) __builtin_atan2l((y), (x))
+#define vc2_sqrtl(x) __builtin_sqrtl(x)
+#endif
+#endif
 
 /* The angle is a 16-bit binary angle (0x10000 = 360 deg). The sine table has one float per 4 angle
  * units (g_sinTable, 0x492a10); cos reads the same table a quarter turn further on (0x496a10).
@@ -80,7 +88,8 @@ short __cdecl re_Math_Atan2(float a, float b)
     short out;
 #if defined(VC2_WASM) || defined(VC2_PORTM)   /* wasm-render: PORTM = compile the portable math natively. fpatan: ST1=b, ST0=a -> atan(b/a) = atan2l(y=b, x=a) (was swapped: wrong view angle, polys culled) */
     { float mul, div; memcpy(&mul, &kMulBits, 4); memcpy(&div, &kDivBits, 4);
-      return (short)(int)__builtin_rintl(__builtin_atan2l(b, a) * mul / div); }
+      long double r = vc2_rintl(vc2_atan2l(b, a) * mul / div);   /* wasm-exact: fistps of NaN / out of range stores the indefinite 0x8000 (Enemy_AimAtCamera divides by sin = 0) */
+      return (r >= -32768.0L && r <= 32767.0L) ? (short)(int)r : (short)0x8000; }
 #else
     __asm__ ("flds %2\n\tflds %1\n\tfpatan\n\tfmuls %3\n\tfdivs %4\n\tfistps %0"
              : "=m"(out) : "m"(a), "m"(b), "m"(kMulBits), "m"(kDivBits) : "st", "st(1)");
@@ -123,7 +132,7 @@ long double __cdecl re_Math_Sqrtf(float x)
 {
     long double r = x;
 #if defined(VC2_WASM) || defined(VC2_PORTM)
-    r = __builtin_sqrtl(r);
+    r = vc2_sqrtl(r);
 #else
     __asm__ ("fsqrt" : "+t"(r));
 #endif

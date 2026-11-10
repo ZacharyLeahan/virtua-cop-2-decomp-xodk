@@ -165,15 +165,25 @@ static inline void r3d_probe_stack(const uint8_t *hi, const uint8_t *lo)
     (void)*(const volatile uint8_t *)lo;
 }
 
+#ifdef VC2_WASM
+long double vc2_rintl(long double);   /* src/port/wasm_x87.c */
+#endif
 /* MSVC __ftol: truncate through a 64-bit fistp and keep the low dword (out-of-range values give
  * the low half of the 64-bit result, not 0x80000000). */
+#ifdef VC2_WASM   /* web-opt: x87 out-of-range fistp gives 0x8000000000000000 (low dword 0), not a saturated value */
+static inline int32_t r3d_ftol(long double x) { return (x > -9223372036854775808.0L && x < 9223372036854775808.0L) ? (int32_t)(int64_t)x : 0; }
+#else
 static inline int32_t r3d_ftol(long double x) { return (int32_t)(int64_t)x; }
+#endif
 
 /* fistp with the current rounding mode (round to nearest in the game). */
 static inline int32_t r3d_fistp(long double x)
 {
 #ifdef VC2_WASM
-    return (int32_t)__builtin_rintl(x);
+    /* web-opt: fistp of an out-of-range value stores the "integer indefinite" 0x80000000. A bare (int32_t)rintl(x) is saturating (INT_MAX for +huge) at -O0
+     * but the optimiser turns it into lrintl, which differs: the back-face test of far polygons (`<= 0`) came out differently at -O2 (proving-ground-f3 t777). */
+    long double r = vc2_rintl(x);   /* wasm-exact: musl's rintl is a long double add/sub trick that the 53-bit x87 rounding of wasm_x87.c would destroy */
+    return (r >= -2147483648.0L && r < 2147483648.0L) ? (int32_t)r : (int32_t)0x80000000u;
 #else
     int32_t r;
     __asm__ ("fistpl %0" : "=m"(r) : "t"(x) : "st");

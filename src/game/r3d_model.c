@@ -155,7 +155,12 @@ static void nc_trace_rec(uint32_t tick, int depth, const uint32_t *sub)
 void __cdecl re_R3d_DrawModelNearClip(const void *objp, int depthBias)
 {
     const R3dModel *obj = objp;
+#ifdef VC2_WASM   /* web-opt: buffers inside our frame (see re_R3d_DrawObject): callee frames must not overwrite view/scr/hp */
+    uint8_t area[0x3d00] __attribute__((aligned(16)));
+    uint8_t *ret = area + 0x3cf8;
+#else
     uint8_t *ret = (uint8_t *)__builtin_frame_address(0) + 4;
+#endif
     uint8_t *base = ret - 0x3cf8;                         /* esp after the original's 4 pushes */
     float *view = (float *)(base + 0xd0);                 /* 3 floats per point */
     R3dScreenVert *scr = (R3dScreenVert *)(base + 0x1a98);

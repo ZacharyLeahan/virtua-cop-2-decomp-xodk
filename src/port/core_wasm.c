@@ -6,6 +6,9 @@
 #include <stdint.h>
 #include <string.h>
 #include <SDL2/SDL.h>
+#include <emscripten.h>
+#include "port_calls.h"
+uint32_t plat_frame_count(void);   /* plat.h (not included: its plat_imp.h clashes with port.h) */
 
 /* plat_sdl.c asks for a desktop GL 3.3 core context; Emscripten's SDL2 only knows ES (-> WebGL2 = GLES 3.0). Translate those attributes
  * (link-time --wrap=SDL_GL_SetAttribute, cmake/port_wasm.cmake) so plat_sdl.c needs no change. */
@@ -26,5 +29,15 @@ void port_naked_todo(const char *name)
     for (int i = 0; i < n; i++) if (seen[i] == name || !strcmp(seen[i], name)) return;
     if (n < 256) seen[n++] = name;
     port_log("port: naked-asm function without a portable body called: %s (returns 0)", name);
+}
+
+/* web-opt: the game writes vcop2.ini (settings, ranking tables, book keeping, all of it) only from its window-close path (Config_SaveIni, 0x406eb0);
+ * a browser tab is never "closed" that way, so the page calls this periodically and on visibilitychange/pagehide, then copies the file to IndexedDB
+ * (wasm_shell.html). Not before the game has finished loading (the config globals would still be defaults and overwrite the player's file). */
+EMSCRIPTEN_KEEPALIVE int vc2_save_config(void)
+{
+    if (plat_frame_count() < 90) return 0;
+    ((int (*)(void))port_fn(0x406eb0))();
+    return 1;
 }
 #endif
