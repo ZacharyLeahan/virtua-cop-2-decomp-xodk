@@ -64,6 +64,13 @@ void plat_request_close(void);          /* SDL_QUIT / window close: posts WM_CLO
 void plat_prof_report(uint32_t frames); /* prints and resets the HGL Flip phase timers (VC2_PORT_PROF) */
 uint32_t plat_frame_count(void);        /* number of HGL Flips so far */
 
+/* ---- m7-interp: display-rate presentation between ticks (plat_sdl.c, interp.c); all no-ops unless VC2_INTERP=1 and a GL window is up ---- */
+int  plat_interp_active(void);          /* a blended picture can be shown for the current tick */
+int  plat_interp_frame(void);           /* draw+present one frame at the alpha of "now" (wasm rAF); 0 = nothing drawn */
+void plat_interp_wait(uint32_t until_ms);   /* native: present at the display rate until plat_ticks_ms() reaches until_ms (plain sleep when inactive) */
+void plat_interp_report(void);          /* VC2_PORT_PROF: blend / draw / present time per blended frame */
+void plat_interp_enable(int on);        /* page toggle (wasm) */
+
 /* ---- DirectInput backend (imports_user.c) ---- */
 void plat_mouse_capture(int on);
 

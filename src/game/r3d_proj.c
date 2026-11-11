@@ -141,7 +141,8 @@ void __cdecl re_R3d_ProjectVertex(const float *v, void *outp, int depthBias)
 void __cdecl re_R3d_DrawObject(const void *objp)
 {
     const R3dModel *obj = objp;
-#ifdef VC2_WASM   /* web-opt: the buffers must be INSIDE our frame. Below the frame address they are free stack, which the callees' frames (shadow stack) overwrite:
+#if defined(VC2_WASM) || defined(VC2_PORTNC)   /* wasm-stale: PORTNC (plain calls on the real stack) needs it too */
+  /* web-opt: the buffers must be INSIDE our frame. Below the frame address they are free stack, which the callees' frames (shadow stack) overwrite:
                    * junk vertices after the first DrawPoly of a model, different at every optimisation level. */
     uint8_t area[0x36c0] __attribute__((aligned(16)));
     uint8_t *ret = area + 0x36b8;

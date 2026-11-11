@@ -324,7 +324,7 @@ void __cdecl re_Obj_Init422d90(StageObj *o)
     *(uint32_t *)(p + 0x38) = 0x422e90;
     p[0xb] = (uint8_t)(0x1b + (v & 3));
     CALL(void, __cdecl, 0x4231c0, (void *, void *))(o, w);
-    if (v >= 0 && v <= 3) {
+    if (v >= 0 && v <= 2) {   /* wasm-stale: the asm tests variants 0, 1, 2 only (variant 3 keeps mode bit 1; was <= 3: rec7-b t1841 obj 5) */
         if (v == 1) p[9] = 10;
         *(uint32_t *)(p + 0x18) &= 0xfffffffdu;
     }

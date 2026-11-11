@@ -155,7 +155,7 @@ static void nc_trace_rec(uint32_t tick, int depth, const uint32_t *sub)
 void __cdecl re_R3d_DrawModelNearClip(const void *objp, int depthBias)
 {
     const R3dModel *obj = objp;
-#ifdef VC2_WASM   /* web-opt: buffers inside our frame (see re_R3d_DrawObject): callee frames must not overwrite view/scr/hp */
+#if defined(VC2_WASM) || defined(VC2_PORTNC) /* wasm-stale: PORTNC too */   /* web-opt: buffers inside our frame (see re_R3d_DrawObject): callee frames must not overwrite view/scr/hp */
     uint8_t area[0x3d00] __attribute__((aligned(16)));
     uint8_t *ret = area + 0x3cf8;
 #else

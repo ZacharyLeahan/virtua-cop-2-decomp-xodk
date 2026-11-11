@@ -27,6 +27,7 @@
  #bar{position:fixed;top:8px;right:8px;display:flex;gap:6px;opacity:.25;transition:opacity .2s}
  #bar:hover{opacity:1}
  #bar button{padding:6px 10px;font-size:13px}
+ #bar label{display:flex;align-items:center;gap:4px;font-size:13px;color:#fff;padding:0 6px;cursor:pointer}
  #hint{position:fixed;bottom:10px;left:0;right:0;text-align:center;color:#fff8;font-size:13px;pointer-events:none}
  footer{color:var(--dim);font-size:12px;margin-top:24px}
  #log{display:none;white-space:pre-wrap;font:12px monospace;max-height:12em;overflow:auto;background:#000;padding:8px;margin-top:12px;border-radius:6px}
@@ -69,7 +70,7 @@
 
 <div id="stage">
  <canvas id="canvas" width="640" height="480" tabindex="-1" oncontextmenu="event.preventDefault()"></canvas>
- <div id="bar"><button class="ghost" id="fs">Fullscreen</button></div>
+ <div id="bar"><label title="Draw in-between pictures at your display's refresh rate (the game itself runs at 30 ticks per second)"><input type="checkbox" id="smooth"> Smooth motion</label><button class="ghost" id="fs">Fullscreen</button></div>
 </div>
 
 <script>
@@ -82,10 +83,17 @@ function log(s){ s = '[+' + Math.round(performance.now() - T0) + 'ms] ' + s; con
 function status(s, err){ $('status').textContent = s; $('status').className = err ? 'err' : ''; }
 if (q.has('debug')) logEl.style.display = 'block';
 
+// m7-interp: "Smooth motion" = interpolated presentation at the display rate (VC2_INTERP=1), saved per browser in localStorage (default: on)
+let smoothOn = true;
+try { smoothOn = localStorage.getItem('vc2.smooth') !== '0'; } catch (e) {}
+if (q.get('src')) smoothOn = false;   // droplet test mode keeps the plain 30 Hz path unless ?smooth=1
+if (q.has('smooth')) smoothOn = q.get('smooth') !== '0';
+$('smooth').checked = smoothOn;
+$('smooth').onchange = () => { smoothOn = $('smooth').checked; try { localStorage.setItem('vc2.smooth', smoothOn ? '1' : '0'); } catch (e) {} if (Module._vc2_set_interp) Module._vc2_set_interp(smoothOn ? 1 : 0); $('canvas').focus(); };
 var Module = {
   noInitialRun: true, canvas: $('canvas'),
   print: log, printErr: log,
-  vc2env: q.get('env') || '',   // wasm_pre.js copies these into the C environment
+  vc2env: (q.get('env') || '') + (smoothOn && !/VC2_INTERP=/.test(q.get('env') || '') ? ',VC2_INTERP=1' : ''),   // wasm_pre.js copies these into the C environment
   onRuntimeInitialized(){ window.vc2_ready = true; },
   onExit(){ window.vc2_exited = true; },
   onAbort(w){ status('The game stopped: ' + w, true); $('stage').classList.remove('on'); },
@@ -217,6 +225,9 @@ async function testMode(prefix){
   }
   log('loaded ' + m.length + ' files'); window.vc2_loaded = true; start();
 }
+
+// ?rafstat: log the display's requestAnimationFrame rate every 4 s (m7-interp: the rate the smooth path can reach)
+if (q.has('rafstat')) { let n = 0, t = performance.now(); const f = () => { n++; const d = performance.now() - t; if (d >= 4000) { log('raf ' + (n * 1000 / d).toFixed(1) + '/s'); n = 0; t = performance.now(); } requestAnimationFrame(f); }; requestAnimationFrame(f); }
 
 // ---- stage chrome ----
 function toggleFs(){ const s = $('stage'); (document.fullscreenElement ? document.exitFullscreen() : s.requestFullscreen()).catch(() => {}); $('canvas').focus(); }

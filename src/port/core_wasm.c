@@ -31,6 +31,10 @@ void port_naked_todo(const char *name)
     port_log("port: naked-asm function without a portable body called: %s (returns 0)", name);
 }
 
+/* m7-interp: the page's "smooth motion" toggle */
+void plat_interp_enable(int on);
+EMSCRIPTEN_KEEPALIVE void vc2_set_interp(int on) { plat_interp_enable(on); }
+
 /* web-opt: the game writes vcop2.ini (settings, ranking tables, book keeping, all of it) only from its window-close path (Config_SaveIni, 0x406eb0);
  * a browser tab is never "closed" that way, so the page calls this periodically and on visibilitychange/pagehide, then copies the file to IndexedDB
  * (wasm_shell.html). Not before the game has finished loading (the config globals would still be defaults and overwrite the player's file). */

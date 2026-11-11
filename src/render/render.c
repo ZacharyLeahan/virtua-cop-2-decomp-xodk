@@ -212,6 +212,7 @@ static int      g_nskip;
 static RVertex *g_vtx;   static int g_capv;
 static RBatch  *g_bat;   static int g_capb;
 static uint32_t *g_idx, *g_idx2; static int g_capi, g_capi2;
+static int *g_qsrc; static uint32_t *g_qsig; static int g_capqs, g_capqg;   /* m7-interp */
 static RFrame   g_frame;
 
 void r_init(const ROptions *o)
@@ -233,7 +234,7 @@ void r_shutdown(void)
 {
     int i;
     for (i = 0; i < R_MAX_PAGES; i++) if (g_pages[i].live) page_free(&g_pages[i]);
-    free(g_q); free(g_ov); free(g_vtx); free(g_bat); free(g_idx); free(g_idx2);
+    free(g_q); free(g_ov); free(g_vtx); free(g_bat); free(g_idx); free(g_idx2); free(g_qsrc); free(g_qsig); g_qsrc = NULL; g_qsig = NULL; g_capqs = g_capqg = 0;
     g_q = NULL; g_ov = NULL; g_vtx = NULL; g_bat = NULL; g_idx = g_idx2 = NULL;
     g_capq = g_capov = g_capv = g_capb = g_capi = g_capi2 = 0;
     g_nq = g_nov = 0;
@@ -387,7 +388,8 @@ const RFrame *r_build_frame(void)
         !grow((void **)&g_bat, &g_capb, need, sizeof *g_bat) ||
         !grow((void **)&g_idx, &g_capi, g_nq + 1, sizeof *g_idx) ||
         !grow((void **)&g_idx2, &g_capi2, g_nq + 1, sizeof *g_idx2)) return f;
-    f->verts = g_vtx; f->batches = g_bat;
+    if (!grow((void **)&g_qsrc, &g_capqs, need, sizeof *g_qsrc) || !grow((void **)&g_qsig, &g_capqg, need, sizeof *g_qsig)) return f;
+    f->verts = g_vtx; f->batches = g_bat; f->qsrc = g_qsrc; f->qsig = g_qsig;
     f->view_w = g_opt.view_w; f->view_h = g_opt.view_h;
 
     /* light. HGL_D3D cannot add colour (specular is disabled), so it special-cases the red hit flash
@@ -448,6 +450,7 @@ const RFrame *r_build_frame(void)
             for (j = 0; j < 4; j++) { v[j].u = c; v[j].v = c; }
         }
         put_batch(page, R_PASS_3D);
+        g_qsrc[f->nquads] = (int)g_idx[k]; g_qsig[f->nquads] = (q->flags * 2654435761u) ^ (q->tex * 40503u + 1u) ^ (q->sprite ? 0x80000000u : 0u);
         f->nquads++;
         if (q->sprite) f->n_sprite++; else f->n_poly++;
     }
@@ -463,6 +466,7 @@ const RFrame *r_build_frame(void)
             v[j].add[0] = v[j].add[1] = v[j].add[2] = 0; v[j].add[3] = 1;
         }
         put_batch(page, R_PASS_3D);
+        g_qsrc[f->nquads] = -1; g_qsig[f->nquads] = 0;
         f->nquads++;
     }
     /* software-sprite overlay ("dynamic" textures): priority 3 first, 0 last (front). DDGL adds the
@@ -501,6 +505,7 @@ const RFrame *r_build_frame(void)
                 for (j = 0; j < 4; j++) { v[j].u -= su; v[j].v -= sv; }
             }
             put_batch(t->page, R_PASS_2D);
+            g_qsrc[f->nquads] = 0x100000 + i; g_qsig[f->nquads] = (o->flags * 2654435761u) ^ ((uint32_t)(int)(o->x1 - o->x0) * 40503u + 7u) ^ ((uint32_t)(int)(o->y1 - o->y0) * 69069u) ^ ((uint32_t)o->prio << 28);   /* size, not texture id: software sprites change texture slot between ticks */
             f->nquads++;
             f->n_overlay++;
         }

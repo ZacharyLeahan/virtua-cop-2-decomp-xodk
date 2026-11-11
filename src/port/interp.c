@@ -1,0 +1,188 @@
+/* m7-interp: interpolated presentation (docs/port.md "m7-interp").
+ *
+ * The game projects in software and hands screen-space quads to the HGL slots at the tick rate (33 ms). r_build_frame() sorts them by depth,
+ * so consecutive ticks cannot be matched by output position. render.c therefore also reports, per output quad, the index of the draw call it
+ * came from (qsrc, increasing with the game's own traversal order) and a signature of its flags + texture (qsig). Here:
+ *   push:  copy the new tick's frame; walk the previous and the new quads in draw-call order and pair equal signatures (greedy, a small look-ahead
+ *          re-synchronises after a quad appears or disappears); drop pairs whose vertices moved further than a bound (cut, teleport, clip flip).
+ *   blend: out = newest frame, with x/y/w of every paired quad replaced by lerp(previous, newest, alpha).
+ * Overlay (software-sprite/HUD) quads and unpaired quads are the newest tick's, unchanged. */
+#include "interp.h"
+#include <stdlib.h>
+#include <string.h>
+#include <math.h>
+#include <stdio.h>
+#include <time.h>
+static double now_ms(void) { struct timespec t; clock_gettime(CLOCK_MONOTONIC, &t); return t.tv_sec * 1000.0 + t.tv_nsec / 1e6; }
+
+typedef struct Slot {
+    RVertex  *v;  int capv;
+    RBatch   *b;  int capb;
+    int      *src; uint32_t *sig; int capq;
+    int      *ord; int cap_ord;     /* output indices of the 3D quads in draw-call order, then (from nord) the overlay/HUD quads in theirs */
+    int       nord, nov;
+    RFrame    f;
+} Slot;
+
+static Slot g_s[2];                 /* g_s[g_cur] = newest tick, the other = previous */
+static int g_cur, g_have;           /* g_have: number of pushed frames (0, 1, 2+) */
+static int g_on = -1;
+static RVertex *g_out; static int g_capout;
+static RFrame g_of;
+static int *g_pair; static int g_cappair, g_npair;   /* pairs: [2k] = index in newest, [2k+1] = index in previous */
+static int *g_scr; static int g_capscr;
+static int g_n3d;                                    /* pairs [0, g_n3d) are 3D quads, the rest HUD quads */
+static int g_lerp_ok;                                /* this interval may be blended */
+static int g_st_match, g_st_total, g_st_rej;
+static double g_tot[8];   /* pushes, blended pushes, 3D quads, 3D pairs, rejected pairs, cut frames, HUD pairs, push ms */
+
+int interp_on(void)
+{
+    if (g_on < 0) { const char *e = getenv("VC2_INTERP"); g_on = e && *e ? atoi(e) : 0; }   /* 1 = live smooth presentation, 2 = proof mode (blend built in replay too, never shown) */
+    return g_on;
+}
+void interp_set(int on) { g_on = on; }
+
+static void *grow_(void *p, int *cap, int need, size_t el)
+{
+    if (need <= *cap) return p;
+    int n = *cap ? *cap : 2048;
+    while (n < need) n *= 2;
+    p = realloc(p, (size_t)n * el);
+    *cap = n;
+    return p;
+}
+
+#define SRC_OV 0x100000
+/* fill s->ord: the 3D quads of s in draw-call order, followed by the overlay quads in theirs */
+static void order_quads(Slot *s, int nq)
+{
+    int i, pass, maxsrc, n = 0;
+    s->ord = (int *)grow_(s->ord, &s->cap_ord, nq + 1, sizeof *s->ord);
+    for (pass = 0; pass < 2; pass++) {
+        int base = pass ? SRC_OV : 0;
+        maxsrc = -1;
+        for (i = 0; i < nq; i++) if (s->src[i] >= base && (pass || s->src[i] < SRC_OV) && s->src[i] - base > maxsrc) maxsrc = s->src[i] - base;
+        g_scr = (int *)grow_(g_scr, &g_capscr, maxsrc + 2, sizeof *g_scr);
+        for (i = 0; i <= maxsrc; i++) g_scr[i] = -1;
+        for (i = 0; i < nq; i++) if (s->src[i] >= base && (pass || s->src[i] < SRC_OV)) g_scr[s->src[i] - base] = i;
+        for (i = 0; i <= maxsrc; i++) if (g_scr[i] >= 0) s->ord[n++] = g_scr[i];
+        if (!pass) s->nord = n;
+    }
+    s->nov = n - s->nord;
+}
+
+#define LOOK 16
+/* pair the quads ord[o0 .. o0+n) of both ticks; appends to g_pair, returns the pair count */
+static int pair_seq(const Slot *p, int po, int pn, const Slot *c, int co, int cn, int n)
+{
+    int i = 0, j = 0, d;
+    while (i < pn && j < cn) {
+        uint32_t sj = c->sig[c->ord[co + j]];
+        if (p->sig[p->ord[po + i]] == sj) { g_pair[2 * n] = c->ord[co + j]; g_pair[2 * n + 1] = p->ord[po + i]; n++; i++; j++; continue; }
+        for (d = 1; d <= LOOK; d++) {   /* quads of the previous tick that vanished, or new quads in this one: the smaller gap wins */
+            if (i + d < pn && p->sig[p->ord[po + i + d]] == sj) { i += d; break; }
+            if (j + d < cn && c->sig[c->ord[co + j + d]] == p->sig[p->ord[po + i]]) { j += d; break; }
+        }
+        if (d > LOOK) { i++; j++; }
+    }
+    return n;
+}
+static void pair_quads(const Slot *p, const Slot *c, float maxd)
+{
+    int n;
+    g_pair = (int *)grow_(g_pair, &g_cappair, 2 * (c->nord + c->nov + 1), sizeof *g_pair);
+    n = pair_seq(p, 0, p->nord, c, 0, c->nord, 0);
+    g_n3d = n;
+    n = pair_seq(p, p->nord, p->nov, c, c->nord, c->nov, n);
+    /* reject pairs that moved too far or deformed (near-plane flips, cuts, teleports) */
+    {
+        int k, m = 0, m3 = 0, n3 = g_n3d;
+        for (k = 0; k < n; k++) {
+            const RVertex *cv = &c->v[g_pair[2 * k] * 4], *pv = &p->v[g_pair[2 * k + 1] * 4];
+            float mx = 0, my = 0, dx[4], dy[4];
+            int a, ok = 1;
+            for (a = 0; a < 4; a++) {
+                dx[a] = cv[a].x - pv[a].x; dy[a] = cv[a].y - pv[a].y;
+                mx += dx[a]; my += dy[a];
+                if (!(fabsf(dx[a]) < maxd && fabsf(dy[a]) < maxd)) ok = 0;          /* also rejects NaN */
+                if (!(fabsf(cv[a].x) < 8192.f && fabsf(cv[a].y) < 8192.f)) ok = 0;
+            }
+            mx *= 0.25f; my *= 0.25f;
+            for (a = 0; a < 4 && ok; a++) if (fabsf(dx[a] - mx) > maxd * 0.5f || fabsf(dy[a] - my) > maxd * 0.5f) ok = 0;
+            if (ok) { g_pair[2 * m] = g_pair[2 * k]; g_pair[2 * m + 1] = g_pair[2 * k + 1]; m++; if (k < n3) m3++; }
+        }
+        g_st_rej = n - m; n = m; g_n3d = m3;
+    }
+    g_npair = n;
+}
+
+void interp_report(void);
+void interp_push(const RFrame *f, double dt_ms)
+{
+    Slot *c, *p;
+    double t0 = now_ms();
+    static int reg;
+    if (!reg) { reg = 1; if (getenv("VC2_INTERP_STATS") || getenv("VC2_PORT_PROF")) { atexit(interp_report); reg = 2; } }
+    int nq = f->nquads;
+    g_cur ^= 1;
+    c = &g_s[g_cur]; p = &g_s[g_cur ^ 1];
+    c->v = (RVertex *)grow_(c->v, &c->capv, nq * 4 + 4, sizeof *c->v);
+    c->b = (RBatch *)grow_(c->b, &c->capb, f->nbatches + 1, sizeof *c->b);
+    c->src = (int *)grow_(c->src, &c->capq, nq + 1, sizeof *c->src);
+    { int cq = c->capq; c->sig = (uint32_t *)realloc(c->sig, (size_t)(cq ? cq : 1) * sizeof *c->sig); }
+    if (nq) { memcpy(c->v, f->verts, (size_t)nq * 4 * sizeof *c->v); memcpy(c->src, f->qsrc, (size_t)nq * sizeof *c->src); memcpy(c->sig, f->qsig, (size_t)nq * sizeof *c->sig); }
+    if (f->nbatches) memcpy(c->b, f->batches, (size_t)f->nbatches * sizeof *c->b);
+    c->f = *f; c->f.verts = c->v; c->f.batches = c->b; c->f.qsrc = c->src; c->f.qsig = c->sig;
+    order_quads(c, nq);
+    g_out = (RVertex *)grow_(g_out, &g_capout, nq * 4 + 4, sizeof *g_out);
+    if (nq) memcpy(g_out, c->v, (size_t)nq * 4 * sizeof *g_out);
+    g_of = c->f; g_of.verts = g_out;
+    g_have++;
+    g_npair = 0; g_st_match = g_st_rej = 0; g_st_total = c->nord;
+    g_lerp_ok = g_have >= 2 && dt_ms > 5.0 && dt_ms < 75.0;
+    if (g_lerp_ok) {
+        float maxd = 120.0f * (f->view_w ? f->view_w / 640.0f : 1.0f);
+        pair_quads(p, c, maxd);
+        if (c->nord >= 16 && g_n3d * 4 < c->nord) g_npair = g_n3d = 0;     /* barely any overlap with the last tick: a cut, show the new scene whole */
+        if (g_npair == 0 && g_st_total >= 16) g_tot[5]++;
+        g_st_match = g_n3d;
+        g_tot[1]++; g_tot[3] += g_n3d; g_tot[4] += g_st_rej; g_tot[6] += g_npair - g_n3d;   /* (a cut tick zeroes g_npair, not g_n3d) */
+    }
+    g_tot[0]++; g_tot[2] += g_st_total; g_tot[7] += now_ms() - t0;
+    if (reg == 2 && g_tot[0] >= 2000) interp_report();   /* stats runs: a line every 2000 ticks (replay exits with _exit, no atexit) */
+}
+
+void interp_report(void)
+{
+    if (g_tot[0] > 0)
+        fprintf(stderr, "port-prof: interp %.0f ticks (%.0f blendable): 3D quads/tick %.0f, paired %.1f%%, delta-rejected %.2f/tick, cut ticks %.0f, HUD pairs/tick %.1f, push (copy+pair) %.3f ms/tick\n",
+                g_tot[0], g_tot[1], g_tot[2] / g_tot[0], g_tot[2] ? 100.0 * g_tot[3] / g_tot[2] : 0.0, g_tot[1] ? g_tot[4] / g_tot[1] : 0.0, g_tot[5], g_tot[1] ? g_tot[6] / g_tot[1] : 0.0, g_tot[7] / g_tot[0]);
+    memset(g_tot, 0, sizeof g_tot);
+}
+
+const RFrame *interp_blend(float alpha)
+{
+    const Slot *c = &g_s[g_cur], *p = &g_s[g_cur ^ 1];
+    int k, a;
+    if (!g_have) return NULL;
+    if (alpha < 0.f) alpha = 0.f;
+    if (alpha > 1.f) alpha = 1.f;
+    for (k = 0; k < g_npair; k++) {
+        const RVertex *cv = &c->v[g_pair[2 * k] * 4], *pv = &p->v[g_pair[2 * k + 1] * 4];
+        RVertex *o = &g_out[g_pair[2 * k] * 4];
+        for (a = 0; a < 4; a++) {
+            o[a].x = pv[a].x + (cv[a].x - pv[a].x) * alpha;
+            o[a].y = pv[a].y + (cv[a].y - pv[a].y) * alpha;
+            o[a].w = pv[a].w + (cv[a].w - pv[a].w) * alpha;
+        }
+    }
+    return &g_of;
+}
+
+void interp_stats(int *matched, int *total3d, int *rejected)
+{
+    if (matched) *matched = g_st_match;
+    if (total3d) *total3d = g_st_total;
+    if (rejected) *rejected = g_st_rej;
+}

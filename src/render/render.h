@@ -70,6 +70,10 @@ typedef struct RFrame {
     int      nquads;
     RBatch  *batches;
     int      nbatches;
+    /* m7-interp: per output quad, the draw-call index it came from (0x100000 + overlay sprite index for the HUD layer, -1 = flash) and a signature of its flags+texture; the port's
+     * display-rate interpolation (src/port/interp.c) matches quads of consecutive ticks with them. Read-only extras, nothing else uses them. */
+    const int      *qsrc;
+    const uint32_t *qsig;
     /* stats */
     int      n_poly, n_sprite, n_overlay, n_skipped;
 } RFrame;

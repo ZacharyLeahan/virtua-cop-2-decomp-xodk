@@ -15,6 +15,8 @@ const char *plat_autoplay_shot_request(uint32_t frame);
 int plat_write_png(const char *path, const uint8_t *rgba, int w, int h);
 #include "../render/render.h"
 #include "../render/rgl.h"
+#include "interp.h"   /* m7-interp */
+int port_replay_active(void);
 
 PlatInput plat_input;
 
@@ -459,6 +461,99 @@ static int PSTD s_GetInfo(HglInfo *info)
 }
 static int PSTD s_DrawText(const char *s) { plat_ov_text_add(s); return 0; }      /* debug text (FPS): drawn by plat_present */
 static int PSTD s_BeginFrame(void) { r_begin_frame(); return 0; }
+/* ---- m7-interp: presentation at the display rate between two ticks ---- */
+#define INTERP_TICK_MS 33.0     /* the game's tick (0x21 ms, core_main.c) */
+static uint64_t g_flip_pc;      /* perf counter at the newest tick's Flip */
+static int g_ip_live;           /* a blended frame exists for the current tick */
+static double g_ip_acc[4];      /* blend, rgl_draw, present, frames (VC2_PORT_PROF / VC2_INTERP_STATS) */
+static int plat_interp_live(void) { return !plat_headless() && g_glok && interp_on() == 1 && !port_replay_active(); }
+static double pc_ms(uint64_t a, uint64_t b) { return (double)(b - a) * 1000.0 / (double)SDL_GetPerformanceFrequency(); }
+/* draw + present the picture `alpha` of the way from the previous tick's frame to the newest */
+static void interp_draw(float alpha)
+{
+    uint64_t t0 = SDL_GetPerformanceCounter(), t1, t2, t3;
+    const RFrame *b = interp_blend(alpha);
+    int cw, ch;
+    if (!b) return;
+    t1 = SDL_GetPerformanceCounter();
+    if (g_cfg.render_w <= 0 && plat_client_size(&cw, &ch)) rgl_resize(cw, ch);
+    rgl_draw(b);
+    t2 = SDL_GetPerformanceCounter();
+    plat_present();
+    t3 = SDL_GetPerformanceCounter();
+    g_ip_acc[0] += pc_ms(t0, t1); g_ip_acc[1] += pc_ms(t1, t2); g_ip_acc[2] += pc_ms(t2, t3); g_ip_acc[3] += 1;
+}
+int plat_interp_active(void) { return plat_interp_live() && g_ip_live; }
+/* one more frame for the current tick (wasm: called from every requestAnimationFrame that does not run a tick); 0 = nothing drawn */
+int plat_interp_frame(void)
+{
+    double a;
+    if (!plat_interp_active()) return 0;
+    a = pc_ms(g_flip_pc, SDL_GetPerformanceCounter()) / INTERP_TICK_MS;
+    interp_draw((float)a);
+    return 1;
+}
+/* native: instead of sleeping until the next tick is due, keep presenting (vsync paces; without vsync a sleep caps the rate at the display's) */
+static double g_ip_minframe = -1;
+void plat_interp_wait(uint32_t until_ms)
+{
+    if (!plat_interp_active()) { uint32_t n = plat_ticks_ms(); if (n < until_ms) plat_sleep_ms(until_ms - n); return; }
+    if (g_ip_minframe < 0) {
+        SDL_DisplayMode dm; double hz = env_int("VC2_INTERP_HZ", 0);
+        if (hz <= 0) hz = (g_win && SDL_GetWindowDisplayMode(g_win, &dm) == 0 && dm.refresh_rate > 0) ? dm.refresh_rate : 60;
+        g_ip_minframe = 1000.0 / hz;
+        HG_LOG("interp: presenting at <= %.0f Hz (vsync %d)", hz, g_cfg.vsync);
+    }
+    while (plat_ticks_ms() < until_ms) {
+        uint64_t t0 = SDL_GetPerformanceCounter();
+        double el;
+        interp_draw((float)(pc_ms(g_flip_pc, t0) / INTERP_TICK_MS));
+        el = pc_ms(t0, SDL_GetPerformanceCounter());
+        if (el < g_ip_minframe - 0.5) {     /* the swap did not block (no vsync): cap the rate */
+            uint32_t ms = (uint32_t)(g_ip_minframe - el);
+            uint32_t left = until_ms - plat_ticks_ms();
+            if (ms > left) ms = left;
+            if (ms) plat_sleep_ms(ms);
+        }
+    }
+}
+void plat_interp_enable(int on) { interp_set(on ? 1 : 0); if (!on) g_ip_live = 0; }
+void plat_interp_report(void)
+{
+    if (g_ip_acc[3] > 0) fprintf(stderr, "port-prof: interp %.0f blended frames: blend %.3f ms, rgl_draw %.2f ms, present %.2f ms (mean per frame)\n", g_ip_acc[3], g_ip_acc[0] / g_ip_acc[3], g_ip_acc[1] / g_ip_acc[3], g_ip_acc[2] / g_ip_acc[3]);
+    memset(g_ip_acc, 0, sizeof g_ip_acc);
+}
+
+/* VC2_INTERP_DUMP=<flip>[,<flip>...]: at those Flips write off.ppm (the frame as without interpolation) and a0..a4.ppm (alpha 0, .25, .5, .75, 1) to VC2_INTERP_DUMP_DIR (default .) */
+static void ppm_write(const char *name)
+{
+    uint8_t *px; int w, h;
+    if (rgl_read(&px, &w, &h)) return;
+    const char *dir = getenv("VC2_INTERP_DUMP_DIR");
+    char path[600]; snprintf(path, sizeof path, "%s/%s", dir && *dir ? dir : ".", name);
+    FILE *o = fopen(path, "wb");
+    if (o) {
+        int y, x;
+        fprintf(o, "P6\n%d %d\n255\n", w, h);
+        for (y = h - 1; y >= 0; y--) for (x = 0; x < w; x++) fwrite(px + ((size_t)y * w + x) * 4, 1, 3, o);
+        fclose(o);
+    }
+    free(px);
+}
+static void interp_dump(const RFrame *f)
+{
+    const char *e = getenv("VC2_INTERP_DUMP");
+    char name[64]; int i, m, t, r;
+    if (!e || !*e) return;
+    for (const char *p = e; p && *p; p = strchr(p, ',') ? strchr(p, ',') + 1 : NULL) if ((unsigned)atoi(p) == g_frame) goto hit;
+    return;
+hit:
+    rgl_draw(f); snprintf(name, sizeof name, "f%u_off.ppm", g_frame); ppm_write(name);
+    for (i = 0; i < 5; i++) { rgl_draw(interp_blend(i / 4.0f)); snprintf(name, sizeof name, "f%u_a%d.ppm", g_frame, i); ppm_write(name); }
+    interp_stats(&m, &t, &r);
+    HG_LOG("interp dump flip %u: %d of %d 3D quads paired (%d rejected by the delta bound)", g_frame, m, t, r);
+    (void)r;
+}
 static int PSTD s_Flip(int showText)
 {
     const RFrame *f;
@@ -472,7 +567,15 @@ static int PSTD s_Flip(int showText)
     f = r_build_frame();
     if (g_cfg.render_w <= 0 && plat_client_size(&cw, &ch)) rgl_resize(cw, ch);
     t1 = SDL_GetPerformanceCounter();
-    rgl_draw(f);
+    if (interp_on() && !plat_headless()) {   /* m7-interp: remember this tick's frame; the picture shown is the previous tick's (alpha 0), later frames move toward this one */
+        static uint64_t last_pc;
+        double dt = last_pc ? pc_ms(last_pc, t1) : 1000.0;
+        last_pc = t1;
+        interp_push(f, dt);
+        if (plat_interp_live()) { g_flip_pc = t1; g_ip_live = 1; rgl_draw(interp_blend(0.f)); }
+        else { rgl_draw(interp_blend(0.5f)); rgl_draw(f); }   /* VC2_INTERP=2 (replay/proof): exercise the blend, then draw the real frame as without it */
+        interp_dump(f);
+    } else rgl_draw(f);
     t2 = SDL_GetPerformanceCounter();
     if ((shot = plat_autoplay_shot_request(g_frame)) != NULL) snprintf(g_shot_path, sizeof g_shot_path, "%s", shot);   /* taken in plat_present */
     if (g_cfg.dump_frames[0] && (unsigned)atoi(g_cfg.dump_frames) == g_frame) {

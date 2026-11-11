@@ -324,6 +324,7 @@ static LRESULT PSTD port_wndproc(HWND hw, UINT msg, WPARAM wp, LPARAM lp)
 static void flush_prof(uint32_t frames)
 {
     plat_prof_report(frames);
+    plat_interp_report();
     fprintf(stderr, "port-prof: %u frames: Game_Frame %.2f ms, Sprite_Flush %.2f ms, Flip(build+draw) %.2f ms, present(swap) %.2f ms, sleep %.2f ms, pump %.2f ms (per frame)\n",
             frames, prof_acc[0] / frames, prof_acc[1] / frames, prof_acc[2] / frames, prof_acc[3] / frames, prof_acc[4] / frames, prof_acc[5] / frames);
 }
@@ -347,7 +348,7 @@ static int port_loop_step(void)
     {
         static volatile uint64_t t0;
 #ifdef VC2_WASM
-        if (g_wait_until && plat_ticks_ms() < g_wait_until) return 0;   /* ahead of schedule: let the browser come back */
+        if (g_wait_until && plat_ticks_ms() < g_wait_until) { plat_interp_frame(); return 0; }   /* ahead of schedule: m7-interp draws the in-between picture, else let the browser come back */
         g_wait_until = 0;
 #endif
         BOOL pk;
@@ -396,7 +397,7 @@ static int port_loop_step(void)
 #ifdef VC2_WASM
                     if (n < want) g_wait_until = want;
 #else
-                    if (n < want) plat_sleep_ms(want - n);
+                    if (n < want) plat_interp_wait(want);   /* m7-interp: presents at the display rate until the next tick is due (= plat_sleep_ms when VC2_INTERP is off) */
 #endif
                     if (g_prof) prof_acc[4] += (now_us() - a) / 1000.0;
                 }
