@@ -20,6 +20,8 @@ typedef struct Slot {
     RBatch   *b;  int capb;
     int      *src; uint32_t *sig; int capq;
     uint8_t  *tag; int capt;      /* 1 + player for the gun-sight quads */
+    uint32_t *id; int capid;      /* model polygon identity (render.h RFrame.qid), 0 = none */
+    uint32_t *obj; int capobj;    /* model instance (RFrame.qobj), 0 = none */
     int      *ord; int cap_ord;     /* output indices of the 3D quads in draw-call order, then (from nord) the overlay/HUD quads in theirs */
     int       nord, nov;
     RFrame    f;
@@ -28,7 +30,7 @@ typedef struct Slot {
 static Slot g_s[2];                 /* g_s[g_cur] = newest tick, the other = previous */
 static int g_cur, g_have;           /* g_have: number of pushed frames (0, 1, 2+) */
 static int g_on = -1;
-static int g_dbg = -1;   /* VC2_INTERP_DBG bits (experiments): 1 = no UV signature, 2 = no coherence check, 4 = no shape check */
+static int g_dbg = -1;   /* VC2_INTERP_DBG bits (experiments): 1 = no UV signature, 2 = no coherence check, 4 = no shape check, 8 = no polygon identities */
 static RVertex *g_out; static int g_capout;
 static RFrame g_of;
 static int *g_pair; static int g_cappair, g_npair;   /* pairs: [2k] = index in newest, [2k+1] = index in previous */
@@ -39,7 +41,7 @@ static int g_hide_sight;                             /* 1: the player-1 sight is
 static int g_n3d;                                    /* pairs [0, g_n3d) are 3D quads, the rest HUD quads */
 static int g_lerp_ok;                                /* this interval may be blended */
 static int g_st_match, g_st_total, g_st_rej, g_st_shape;
-static double g_tot[9];   /* pushes, blended pushes, 3D quads, 3D pairs, rejected pairs, cut frames, HUD pairs, push ms, shape-rejected */
+static double g_tot[10];   /* pushes, blended pushes, 3D quads, 3D pairs, rejected pairs, cut frames, HUD pairs, push ms, shape-rejected */
 
 int interp_on(void)
 {
@@ -79,18 +81,46 @@ static void order_quads(Slot *s, int nq)
 }
 
 #define LOOK 16
-/* pair the quads ord[o0 .. o0+n) of both ticks; appends to g_pair, returns the pair count */
-static int pair_seq(const Slot *p, int po, int pn, const Slot *c, int co, int cn, int n)
+/* pair the quads pord[0..pn) / cord[0..cn) (output indices in draw-call order) of both ticks by signature; appends to g_pair, returns the pair count */
+static int pair_seq(const Slot *p, const int *pord, int pn, const Slot *c, const int *cord, int cn, int n)
 {
     int i = 0, j = 0, d;
     while (i < pn && j < cn) {
-        uint32_t sj = c->sig[c->ord[co + j]];
-        if (p->sig[p->ord[po + i]] == sj) { g_pair[2 * n] = c->ord[co + j]; g_pair[2 * n + 1] = p->ord[po + i]; n++; i++; j++; continue; }
+        uint32_t sj = c->sig[cord[j]];
+        if (p->sig[pord[i]] == sj) { g_pair[2 * n] = cord[j]; g_pair[2 * n + 1] = pord[i]; n++; i++; j++; continue; }
         for (d = 1; d <= LOOK; d++) {   /* quads of the previous tick that vanished, or new quads in this one: the smaller gap wins */
-            if (i + d < pn && p->sig[p->ord[po + i + d]] == sj) { i += d; break; }
-            if (j + d < cn && c->sig[c->ord[co + j + d]] == p->sig[p->ord[po + i]]) { j += d; break; }
+            if (i + d < pn && p->sig[pord[i + d]] == sj) { i += d; break; }
+            if (j + d < cn && c->sig[cord[j + d]] == p->sig[pord[i]]) { j += d; break; }
         }
         if (d > LOOK) { i++; j++; }
+    }
+    return n;
+}
+/* exact pairing by polygon identity (r3d_model.c: model, its draw count in the frame, polygon index): the same polygon in both ticks, whatever
+ * appeared or vanished around it, so neighbours share their in-between vertices (no seams) and look-alike faces (wheels, shadows) never cross.
+ * Pairs go to g_pair in the newest tick's draw order; the quads without an identity are left in g_rp / g_rc (draw order) for pair_seq. */
+static int *g_rp, *g_rc, g_caprp, g_caprc, g_nrp, g_nrc, g_nid;
+static int pair_ids(const Slot *p, const Slot *c)
+{
+    static int *ht; static int capht;
+    int size = 1, k, n = 0;
+    while (size < 2 * p->nord + 2) size <<= 1;
+    ht = (int *)grow_(ht, &capht, size, sizeof *ht);
+    for (k = 0; k < size; k++) ht[k] = -1;
+    g_rp = (int *)grow_(g_rp, &g_caprp, p->nord + 1, sizeof *g_rp);
+    g_rc = (int *)grow_(g_rc, &g_caprc, c->nord + 1, sizeof *g_rc);
+    g_nrp = g_nrc = 0;
+    for (k = 0; k < p->nord; k++) {
+        int q = p->ord[k]; uint32_t id = p->id[q], h;
+        if (!id) { g_rp[g_nrp++] = q; continue; }
+        for (h = (id * 2654435761u) & (uint32_t)(size - 1); ht[h] >= 0; h = (h + 1) & (uint32_t)(size - 1)) if (p->id[ht[h]] == id) break;
+        if (ht[h] < 0) ht[h] = q;   /* (a duplicate identity keeps the first) */
+    }
+    for (k = 0; k < c->nord; k++) {
+        int q = c->ord[k]; uint32_t id = c->id[q], h;
+        if (!id) { g_rc[g_nrc++] = q; continue; }
+        for (h = (id * 2654435761u) & (uint32_t)(size - 1); ht[h] >= 0; h = (h + 1) & (uint32_t)(size - 1))
+            if (p->id[ht[h]] == id) { g_pair[2 * n] = q; g_pair[2 * n + 1] = ht[h]; n++; break; }
     }
     return n;
 }
@@ -98,12 +128,13 @@ static void pair_quads(const Slot *p, const Slot *c, float maxd)
 {
     int n;
     g_pair = (int *)grow_(g_pair, &g_cappair, 2 * (c->nord + c->nov + 1), sizeof *g_pair);
-    n = pair_seq(p, 0, p->nord, c, 0, c->nord, 0);
+    n = g_nid = pair_ids(p, c);
+    n = pair_seq(p, g_rp, g_nrp, c, g_rc, g_nrc, n);
     g_n3d = n;
-    n = pair_seq(p, p->nord, p->nov, c, c->nord, c->nov, n);
+    n = pair_seq(p, p->ord + p->nord, p->nov, c, c->ord + c->nord, c->nov, n);
     /* reject pairs that moved too far or deformed (near-plane flips, cuts, teleports) */
     {
-        int k, m = 0, m3 = 0, n3 = g_n3d;
+        int k, m = 0, m3 = 0, mid = 0, n3 = g_n3d;
         for (k = 0; k < n; k++) {
             const RVertex *cv = &c->v[g_pair[2 * k] * 4], *pv = &p->v[g_pair[2 * k + 1] * 4];
             float mx = 0, my = 0, dx[4], dy[4];
@@ -116,7 +147,19 @@ static void pair_quads(const Slot *p, const Slot *c, float maxd)
             }
             mx *= 0.25f; my *= 0.25f;
             for (a = 0; a < 4 && ok; a++) if (fabsf(dx[a] - mx) > maxd * 0.5f || fabsf(dy[a] - my) > maxd * 0.5f) ok = 0;
-            if (ok && !(g_dbg & 4)) {   /* shape: a true pair keeps its edges (length + direction) and winding between two ticks; a mismatch (a wheel/tire face, a shadow
+            if (ok && k < g_nid) {   /* identity pair: the same polygon. Rejected only when it flipped (turned away, crossed the near plane) or spun so far
+                                      * (> ~35 degrees an edge) that a straight-line blend would visibly shrink it; perspective growth is fine */
+                float ac = 0, ap = 0, px2 = maxd * (3.0f / 120.0f);
+                for (a = 0; a < 4 && ok; a++) {
+                    int b2 = (a + 1) & 3;
+                    float ecx = cv[b2].x - cv[a].x, ecy = cv[b2].y - cv[a].y, epx = pv[b2].x - pv[a].x, epy = pv[b2].y - pv[a].y;
+                    float lc = sqrtf(ecx * ecx + ecy * ecy), lp = sqrtf(epx * epx + epy * epy);
+                    if (lc > px2 && lp > px2 && ecx * epx + ecy * epy < 0.82f * lc * lp) ok = 0;
+                    ac += cv[a].x * cv[b2].y - cv[b2].x * cv[a].y; ap += pv[a].x * pv[b2].y - pv[b2].x * pv[a].y;
+                }
+                if (ok && (ac > 0) != (ap > 0) && fabsf(ac) > 8.f && fabsf(ap) > 8.f) ok = 0;
+                if (!ok) g_st_shape++;
+            } else if (ok && !(g_dbg & 4)) {   /* shape: a true pair keeps its edges (length + direction) and winding between two ticks; a mismatch (a wheel/tire face, a shadow
                          * piece, a re-clipped poly paired with a differently oriented one) lerps into a twisted bow-tie = black spikes / flickering textures */
                 float ac = 0, ap = 0, px2 = maxd * (3.0f / 120.0f);
                 for (a = 0; a < 4 && ok; a++) {
@@ -129,9 +172,9 @@ static void pair_quads(const Slot *p, const Slot *c, float maxd)
                 if (ok && ((ac > 0) != (ap > 0) || fabsf(ac) > 2.5f * fabsf(ap) + 8.f || fabsf(ap) > 2.5f * fabsf(ac) + 8.f)) ok = 0;
                 if (!ok) g_st_shape++;
             }
-            if (ok) { g_pair[2 * m] = g_pair[2 * k]; g_pair[2 * m + 1] = g_pair[2 * k + 1]; m++; if (k < n3) m3++; }
+            if (ok) { g_pair[2 * m] = g_pair[2 * k]; g_pair[2 * m + 1] = g_pair[2 * k + 1]; m++; if (k < n3) m3++; if (k < g_nid) mid++; }
         }
-        g_st_rej = n - m; n = m; g_n3d = m3;
+        g_st_rej = n - m; n = m; g_n3d = m3; g_nid = mid;
     }
     /* coherence: a 3D pair whose displacement disagrees with both neighbours in draw order (same object, as a rule) is a mismatch (repeated texture,
      * sequence shifted by a quad that appeared/vanished): drop it; it then moves with its neighbours (estimate below) instead of sliding to another tile */
@@ -147,7 +190,7 @@ static void pair_quads(const Slot *p, const Slot *c, float maxd)
         }
         for (k = 0; k < n; k++) {
             int keep = 1;
-            if (k < n3 && n3 >= 3 && !(g_dbg & 2)) {
+            if (k >= g_nid && k < n3 && n3 >= 3 && !(g_dbg & 2)) {   /* (identity pairs are exact) */
                 int a = k > 0 ? k - 1 : k + 2, b = k + 1 < n3 ? k + 1 : k - 2;
                 int fa = fabsf(dd[2 * k] - dd[2 * a]) > tol || fabsf(dd[2 * k + 1] - dd[2 * a + 1]) > tol;
                 int fb = fabsf(dd[2 * k] - dd[2 * b]) > tol || fabsf(dd[2 * k + 1] - dd[2 * b + 1]) > tol;
@@ -181,9 +224,10 @@ static void estimate(const Slot *p, const Slot *c, int nq)
     for (k = 0; k < c->nord; k++) {
         int q = c->ord[k], d, src = -1;
         if (pi[q] >= 0) continue;
-        for (d = 1; d <= 8 && src < 0; d++) {
-            if (k - d >= 0 && pi[c->ord[k - d]] >= 0) src = c->ord[k - d];
-            else if (k + d < c->nord && pi[c->ord[k + d]] >= 0) src = c->ord[k + d];
+        uint32_t ob = c->obj[q];   /* a model polygon borrows only from its own model instance (never from the next object in draw order) */
+        for (d = 1; d <= (ob ? 64 : 8) && src < 0; d++) {
+            if (k - d >= 0 && pi[c->ord[k - d]] >= 0 && c->obj[c->ord[k - d]] == ob) src = c->ord[k - d];
+            else if (k + d < c->nord && pi[c->ord[k + d]] >= 0 && c->obj[c->ord[k + d]] == ob) src = c->ord[k + d];
         }
         if (src >= 0) { g_est[3 * q] = g_est[3 * src]; g_est[3 * q + 1] = g_est[3 * src + 1]; g_est[3 * q + 2] = 2.f; }
     }
@@ -206,6 +250,10 @@ void interp_push(const RFrame *f, double dt_ms)
     c->tag = (uint8_t *)grow_(c->tag, &c->capt, nq + 1, sizeof *c->tag);
     if (nq) { memcpy(c->v, f->verts, (size_t)nq * 4 * sizeof *c->v); memcpy(c->src, f->qsrc, (size_t)nq * sizeof *c->src); memcpy(c->sig, f->qsig, (size_t)nq * sizeof *c->sig); }
     if (nq) { if (f->qtag) memcpy(c->tag, f->qtag, (size_t)nq); else memset(c->tag, 0, (size_t)nq); }
+    c->id = (uint32_t *)grow_(c->id, &c->capid, nq + 1, sizeof *c->id);
+    if (nq) { if (f->qid && !(g_dbg > 0 && (g_dbg & 8))) memcpy(c->id, f->qid, (size_t)nq * sizeof *c->id); else memset(c->id, 0, (size_t)nq * sizeof *c->id); }
+    c->obj = (uint32_t *)grow_(c->obj, &c->capobj, nq + 1, sizeof *c->obj);
+    if (nq) { if (f->qobj && !(g_dbg > 0 && (g_dbg & 8))) memcpy(c->obj, f->qobj, (size_t)nq * sizeof *c->obj); else memset(c->obj, 0, (size_t)nq * sizeof *c->obj); }
     if (g_dbg < 0) { const char *e = getenv("VC2_INTERP_DBG"); g_dbg = e && *e ? atoi(e) : 0; }
     if (!(g_dbg & 1)) {   /* signature += the quad's texture coordinates: tiles sharing a texture (walls, road) differ in UVs, so a shifted sequence no longer pairs neighbours */
         int i, a;
@@ -220,7 +268,7 @@ void interp_push(const RFrame *f, double dt_ms)
         }
     }
     if (f->nbatches) memcpy(c->b, f->batches, (size_t)f->nbatches * sizeof *c->b);
-    c->f = *f; c->f.verts = c->v; c->f.batches = c->b; c->f.qsrc = c->src; c->f.qsig = c->sig; c->f.qtag = c->tag;
+    c->f = *f; c->f.verts = c->v; c->f.batches = c->b; c->f.qsrc = c->src; c->f.qsig = c->sig; c->f.qtag = c->tag; c->f.qid = c->id; c->f.qobj = c->obj;
     order_quads(c, nq);
     g_out = (RVertex *)grow_(g_out, &g_capout, nq * 4 + 4, sizeof *g_out);
     if (nq) memcpy(g_out, c->v, (size_t)nq * 4 * sizeof *g_out);
@@ -237,15 +285,15 @@ void interp_push(const RFrame *f, double dt_ms)
         g_st_match = g_n3d;
         g_tot[1]++; g_tot[3] += g_n3d; g_tot[4] += g_st_rej; g_tot[6] += g_npair - g_n3d;   /* (a cut tick zeroes g_npair, not g_n3d) */
     }
-    g_tot[0]++; g_tot[2] += g_st_total; g_tot[7] += now_ms() - t0; g_tot[8] += g_st_shape; g_st_shape = 0;
+    g_tot[0]++; g_tot[2] += g_st_total; g_tot[7] += now_ms() - t0; g_tot[8] += g_st_shape; g_st_shape = 0; if (g_lerp_ok) g_tot[9] += g_nid;
     if (reg == 2 && g_tot[0] >= 2000) interp_report();   /* stats runs: a line every 2000 ticks (replay exits with _exit, no atexit) */
 }
 
 void interp_report(void)
 {
     if (g_tot[0] > 0)
-        fprintf(stderr, "port-prof: interp %.0f ticks (%.0f blendable): 3D quads/tick %.0f, paired %.1f%%, delta-rejected %.2f/tick, cut ticks %.0f, HUD pairs/tick %.1f, push (copy+pair) %.3f ms/tick, shape-rejected %.1f/tick\n",
-                g_tot[0], g_tot[1], g_tot[2] / g_tot[0], g_tot[2] ? 100.0 * g_tot[3] / g_tot[2] : 0.0, g_tot[1] ? g_tot[4] / g_tot[1] : 0.0, g_tot[5], g_tot[1] ? g_tot[6] / g_tot[1] : 0.0, g_tot[7] / g_tot[0], g_tot[1] ? g_tot[8] / g_tot[1] : 0.0);
+        fprintf(stderr, "port-prof: interp %.0f ticks (%.0f blendable): 3D quads/tick %.0f, paired %.1f%%, delta-rejected %.2f/tick, cut ticks %.0f, HUD pairs/tick %.1f, push (copy+pair) %.3f ms/tick, shape-rejected %.1f/tick, identity pairs %.1f/tick\n",
+                g_tot[0], g_tot[1], g_tot[2] / g_tot[0], g_tot[2] ? 100.0 * g_tot[3] / g_tot[2] : 0.0, g_tot[1] ? g_tot[4] / g_tot[1] : 0.0, g_tot[5], g_tot[1] ? g_tot[6] / g_tot[1] : 0.0, g_tot[7] / g_tot[0], g_tot[1] ? g_tot[8] / g_tot[1] : 0.0, g_tot[1] ? g_tot[9] / g_tot[1] : 0.0);
     memset(g_tot, 0, sizeof g_tot);
 }
 
@@ -276,7 +324,10 @@ const RFrame *interp_blend(float alpha)
     for (k = 0; k < c->f.nquads; k++) {   /* the player-1 gun sight: newest position + live pointer offset, never blended (g_hide_sight: moved off screen, the page shows a hardware crosshair cursor instead) */
         if (c->tag[k] != 1) continue;
         if (g_hide_sight) { for (a = 0; a < 4; a++) { g_out[k * 4 + a].x = -100000.f; g_out[k * 4 + a].y = -100000.f; } continue; }
-        for (a = 0; a < 4; a++) { g_out[k * 4 + a].x = c->v[k * 4 + a].x + g_cdx; g_out[k * 4 + a].y = c->v[k * 4 + a].y + g_cdy; g_out[k * 4 + a].w = c->v[k * 4 + a].w; }
+        {   /* g_cdx/g_cdy are Saturn units (352x240 across the view, r3d_sprite.c sat_x/sat_y) */
+            float sx = (float)(c->f.view_w ? c->f.view_w : 640) * (1.0f / 352.0f), sy = (float)(c->f.view_h ? c->f.view_h : 480) * (1.0f / 240.0f);
+            for (a = 0; a < 4; a++) { g_out[k * 4 + a].x = c->v[k * 4 + a].x + g_cdx * sx; g_out[k * 4 + a].y = c->v[k * 4 + a].y + g_cdy * sy; g_out[k * 4 + a].w = c->v[k * 4 + a].w; }
+        }
     }
     return &g_of;
 }

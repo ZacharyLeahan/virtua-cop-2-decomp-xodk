@@ -453,6 +453,19 @@ void __cdecl re_Cursor_UpdatePad(InputPort *p)
 
 /* ids 0x16 / 0xe3: relative movement.  dX / dY (already scaled) are divided by a per-port
  * divisor table and accumulated into the sub-cell offset; carries move the cell. */
+#ifdef VC2_PORT
+/* port: pointer (640x480 game px) -> cursor units ux = cell*8 + sub, uy likewise. The gun sight is the 16x16 box Cursor_Place (0x40eb20) draws
+ * with Gfx_DrawSaturnRect at (ux+2, uy+2)-(ux+18, uy+18) in Saturn units (352x240 across the screen: 640/352 px per unit across, 2 down),
+ * so its centre (ux+10, uy+10) is put under the pointer. Clamped to the cursor's cell range (0..41, 1..26). Also used by the live sight (plat_sdl.c). */
+void port_pointer_cell(int gx, int gy, int *ux, int *uy)
+{
+    int x = (gx * 11 + 10) / 20 - 10, y = gy / 2 - 10;
+    if (x < 0) x = 0; if (x > 0x29 * 8 + 7) x = 0x29 * 8 + 7;
+    if (y < 8) y = 8; if (y > 0x1a * 8 + 7) y = 0x1a * 8 + 7;
+    *ux = x; *uy = y;
+}
+#endif
+
 void __cdecl re_Cursor_UpdateMouse(InputPort *p)
 {
     SYS_COV();
@@ -509,13 +522,11 @@ void __cdecl re_Cursor_UpdateMouse(InputPort *p)
         p->curY = (int16_t)(p->cellY * 8 - 0x70 + p->subY);
     }
 #ifdef VC2_PORT
-    {   /* port: player 1's crosshair follows the OS cursor (plat_sdl.c plat_abs_mouse); cursor px = cell*8 + sub - (0xa8 | 0x70), 2 screen px per unit */
+    {   /* port: player 1's crosshair (port 0: its player byte is 1, the HUD's cursor kind) follows the OS cursor (plat_sdl.c plat_abs_mouse) */
         extern int plat_abs_mouse(int *gx, int *gy);
-        int gx, gy;
-        if ((int8_t)p->player == 0 && plat_abs_mouse(&gx, &gy)) {
-            int ux = gx / 2 + 8, uy = gy / 2 - 8;       /* -> cursor units + 0xa8 / + 0x70 (screen centre 160,120 -> curX/curY 0) */
-            if (ux < 0) ux = 0; if (ux > 0x29 * 8 + 7) ux = 0x29 * 8 + 7;
-            if (uy < 8) uy = 8; if (uy > 0x1a * 8 + 7) uy = 0x1a * 8 + 7;
+        int gx, gy, ux, uy;
+        if (p == INPUT_PORT(0) && plat_abs_mouse(&gx, &gy)) {
+            port_pointer_cell(gx, gy, &ux, &uy);
             p->cellX = (int16_t)(ux >> 3); p->subX = (int16_t)(ux & 7);
             p->cellY = (int16_t)(uy >> 3); p->subY = (int16_t)(uy & 7);
             p->curX = (int16_t)(p->cellX * 8 - 0xa8 + p->subX);
@@ -719,19 +730,8 @@ void __cdecl re_Cursor_DrawSprite(uint8_t *p)
     v[1] = (float)y;
     v[2] = depth;
     v[3] = 1.0f;
-#ifdef VC2_PORT
-    {   /* port: tag the gun-sight quads (1 + player) so the presentation can move them to the live pointer (render.h r_quad_tag; drawing only, never hashed) */
-        extern int r_quad_tag, r_sight_xy[3];
-        r_quad_tag = 1 + p[0];
-        if (p[0] == 0) { r_sight_xy[0] = x; r_sight_xy[1] = y; r_sight_xy[2]++; }
-        if (style == 4) SPRITE_DRAW(v, M32(0x459528), 0);
-        else SPRITE_DRAW(v, M32(0x459528 + (uint32_t)(int32_t)(int8_t)p[0] * 4), 0);
-        r_quad_tag = 0;
-    }
-#else
     if (style == 4) SPRITE_DRAW(v, M32(0x459528), 0);
     else SPRITE_DRAW(v, M32(0x459528 + (uint32_t)(int32_t)(int8_t)p[0] * 4), 0);
-#endif
 }
 
 /* 0x40d300: draw the cursor sprite for each player whose cursor mode (byte +1) is 2 */

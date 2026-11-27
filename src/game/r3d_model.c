@@ -3,6 +3,21 @@
  * Input: the model's view-space points (3 floats each) and their projections (R3dScreenVert),
  * produced by R3d_TransformVerts. See r3d.h for the FP rules. */
 #include "r3d.h"
+#ifdef VC2_PORT
+/* m7-interp: polygon identity for the display-rate interpolation (render.h r_quad_id): (model, its draw count this frame, polygon index).
+ * Drawing only: nothing is hashed or verified from it. */
+extern uint32_t r_quad_id, r_quad_obj;
+uint32_t r_model_base(const void *model);
+#define QID_BASE(obj)       uint32_t qid_base = (r_quad_obj = r_model_base(obj))
+#define QID_SET(i)          (r_quad_id = qid_base ? ((qid_base ^ ((uint32_t)(i) + 1u) * 0x9e3779b1u) | 1u) : 0u)
+#define QID_SUB(i)          (r_quad_id = qid_base ? ((qid_base ^ ((uint32_t)(i) + 1u) * 0x9e3779b1u ^ 0x5bd1e995u) | 1u) : 0u)   /* near-plane sub-quads */
+#define QID_END()           (r_quad_id = 0, r_quad_obj = 0)
+#else
+#define QID_BASE(obj)       (void)0
+#define QID_SET(i)          (void)0
+#define QID_SUB(i)          (void)0
+#define QID_END()           (void)0
+#endif
 
 static const double k256 = 256.0;   /* .rdata 0x44de60 */
 static const double k03 = 0.3;      /* .rdata 0x44de68 (a double constant: keep it out of long double folding) */
@@ -75,10 +90,12 @@ static void draw_model(const R3dModel *obj, const float *view, const R3dScreenVe
 {
     const R3dPolygon *poly = (const R3dPolygon *)obj->polys;
     const R3dAttr *attr = (const R3dAttr *)obj->attrs;
-    uint32_t n = obj->flags & 0xfff;
+    uint32_t n = obj->flags & 0xfff, n0 = n;
+    QID_BASE(obj);
     for (; n != 0; n--, poly++, attr++) {
         HglPoly hp;
         g_polyCount++;
+        QID_SET(n0 - n);
         if (scr[poly->v[0]].w <= 0 || scr[poly->v[1]].w <= 0 || scr[poly->v[2]].w <= 0 || scr[poly->v[3]].w <= 0)
             continue;
         if ((R3d_PolyFacing(poly, view) | (attr->flagsLo & 0x8000)) == 0)
@@ -104,6 +121,7 @@ static void draw_model(const R3dModel *obj, const float *view, const R3dScreenVe
         }
         R3D_HGL_DRAWPOLY(&hp);
     }
+    QID_END();
 }
 
 /* Shading only when [System] Shading is on and the polygon allows it (attr flag 0x40000000). */
@@ -182,7 +200,10 @@ void __cdecl re_R3d_DrawModelNearClip(const void *objp, int depthBias)
 
     const R3dPolygon *poly = (const R3dPolygon *)obj->polys;
     const R3dAttr *attr = (const R3dAttr *)obj->attrs;
-    for (uint32_t n = obj->flags & 0xfff; n != 0; n--, poly++, attr++) {
+    QID_BASE(obj);
+    uint32_t n0 = obj->flags & 0xfff;
+    for (uint32_t n = n0; n != 0; n--, poly++, attr++) {
+        QID_SET(n0 - n);
         for (int i = 0; i < 4; i++)
             hp->v[i] = *(const HglVtx *)&scr[poly->v[i]];
         int inFront = (hp->v[0].w > 0) + (hp->v[1].w > 0) + (hp->v[2].w > 0) + (hp->v[3].w > 0);
@@ -219,11 +240,13 @@ void __cdecl re_R3d_DrawModelNearClip(const void *objp, int depthBias)
                 uint32_t *dst = (uint32_t *)(corners + 3 * i);
                 dst[0] = src[0]; dst[1] = src[1]; dst[2] = src[2];
             }
+            QID_SUB(n0 - n);
             c = (R3dFrameCall){ (void *)0x442930, 5,
                                 { (uint32_t)corners, (uint32_t)poly, (uint32_t)attr, 2, (uint32_t)depthBias } };
             r3d_call_at_sp(base, &c);               /* near-plane subdivision, depth 2 */
         }
     }
+    QID_END();
 }
 
 /* 0x442930 R3d_NearClipSubdivide(corners, poly, attr, depth, depthBias): recursive split of a quad

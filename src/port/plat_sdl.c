@@ -502,9 +502,10 @@ static int plat_interp_live(void)
     if (rp < 0) rp = env_int("VC2_INTERP_REPLAY", 0);
     return !plat_headless() && g_glok && (m == 1 || m == 3) && (rp || !port_replay_active());
 }
-/* live gun sight: the player-1 sight quads are drawn where the game put them this tick (r_sight_xy, game units); move them to where the pointer is
- * NOW, with the game's own mapping (input_decode.c re_Cursor_UpdateMouse: ux = gx/2+8, uy = gy/2-8, clamped; curX = ux-0xa8, curY = uy-0x70;
- * 1 game unit = 2 screen pixels). Display only: shots still use the tick's position. */
+/* live gun sight: the player-1 sight quads are drawn where the game put them this tick (r_sight_xy: cursor units, misc_b38.c re_Cursor_Place); move
+ * them to where the pointer is NOW, with the same mapping the cursor uses (input_decode.c port_pointer_cell; Saturn units, 640/352 px across, 2 down).
+ * Display only: shots still use the tick's position. */
+void port_pointer_cell(int gx, int gy, int *ux, int *uy);
 static int live_pointer(int *gx, int *gy)
 {
 #ifdef __EMSCRIPTEN__
@@ -519,10 +520,9 @@ static void sight_offset(void)
     float dx = 0, dy = 0;
     int gx, gy, ax, ay;
     if (plat_abs_mouse(&ax, &ay) && live_pointer(&gx, &gy)) {   /* (no tagged quads in the frame when the sight is not drawn: the offset is unused) */
-        int ux = gx / 2 + 8, uy = gy / 2 - 8;
-        if (ux < 0) ux = 0; if (ux > 0x29 * 8 + 7) ux = 0x29 * 8 + 7;
-        if (uy < 8) uy = 8; if (uy > 0x1a * 8 + 7) uy = 0x1a * 8 + 7;
-        dx = 2.f * (float)((ux - 0xa8) - r_sight_xy[0]); dy = 2.f * (float)((uy - 0x70) - r_sight_xy[1]);
+        int ux, uy;
+        port_pointer_cell(gx, gy, &ux, &uy);
+        dx = (float)(ux - r_sight_xy[0]); dy = (float)(uy - r_sight_xy[1]);   /* Saturn units: interp_blend scales them to the frame */
     }
     interp_set_cursor_offset(dx, dy);
 }

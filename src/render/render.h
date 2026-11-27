@@ -75,6 +75,8 @@ typedef struct RFrame {
     const int      *qsrc;
     const uint32_t *qsig;
     const uint8_t  *qtag;  /* per output quad: 1 + player for the gun-sight sprite (live cursor at presentation), else 0 */
+    const uint32_t *qobj;  /* per output quad: the model instance it belongs to (r_quad_obj), 0 = none */
+    const uint32_t *qid;   /* per output quad: identity of the model polygon it came from (model, polygon, instance, sub-quad; r_quad_id), 0 = none */
     /* stats */
     int      n_poly, n_sprite, n_overlay, n_skipped;
 } RFrame;
@@ -99,8 +101,11 @@ void r_set_back_color(const int32_t rgb[4]);
 void r_set_light(const int32_t rgb[4]);
 /* slot 9: sort, shade and batch everything queued since r_begin_frame */
 const RFrame *r_build_frame(void);
-extern int r_quad_tag;
-extern int r_sight_xy[3];   /* port: tag for quads queued from now on (0 = none) */
+extern uint32_t r_quad_obj;  /* port: model instance of the polygons queued from now on (r_model_base), 0 = none */
+extern uint32_t r_quad_id;  /* port: identity of the polygon(s) queued from now on (r3d_model.c), 0 = none; repeats get a running sub-index */
+uint32_t r_model_base(const void *model);   /* port: identity base for this draw of `model` = (model, how many times it was drawn before in this frame) */
+extern int r_quad_tag;      /* port: tag for quads queued from now on (0 = none; 1 = player-1 gun sight, 2 = player 2) */
+extern int r_sight_xy[3];   /* port: player-1 sight position, cursor units (misc_b38.c re_Cursor_Place), + draw counter */
 
 RPage *r_page(int i);   /* NULL if out of range */
 int    r_num_pages(void);

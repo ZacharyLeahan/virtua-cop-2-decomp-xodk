@@ -195,6 +195,7 @@ typedef struct RQuad {
     int32_t  c[3], g[4];
     int      sprite;
     int      tag;          /* web/port: r_quad_tag when queued (1 + player for the gun sight sprite), 0 = none */
+    uint32_t id, obj;      /* r_quad_id (+ sub-index) and r_quad_obj when queued */
 } RQuad;
 
 typedef struct ROver {
@@ -202,6 +203,7 @@ typedef struct ROver {
     int      prio;
     float    x0, y0, x1, y1;
     int32_t  c[3];
+    int      tag;          /* as RQuad.tag (the gun sight's texture can be a dynamic one: it is drawn through this path) */
 } ROver;
 
 static RQuad   *g_q;     static int g_nq, g_capq;
@@ -215,8 +217,27 @@ static RBatch  *g_bat;   static int g_capb;
 static uint32_t *g_idx, *g_idx2; static int g_capi, g_capi2;
 static int *g_qsrc; static uint32_t *g_qsig; static int g_capqs, g_capqg;   /* m7-interp */
 static uint8_t *g_qtag; static int g_capqt;
-int r_sight_xy[3];   /* port: player-1 gun sight curX, curY (game units, re_Cursor_DrawSprite) and a counter bumped each time it is drawn */
-int r_quad_tag;   /* set by the port around the player's gun-sight sprite (input_decode.c re_Cursor_DrawSprite); copied into each quad queued meanwhile */
+static uint32_t *g_qid; static int g_capqi;
+static uint32_t *g_qobj; static int g_capqo;
+int r_sight_xy[3];   /* port: player-1 gun sight position in cursor units (cell*8 + sub, misc_b38.c re_Cursor_Place) and a counter bumped each time it is drawn */
+uint32_t r_quad_id, r_quad_obj;
+static uint32_t g_lastid, g_subid;
+/* per-frame draw count of each model (open addressing on the pointer, stamped with the frame number) */
+#define MINST 2048
+static struct { const void *m; uint32_t gen, n; } g_minst[MINST];
+static uint32_t g_mgen = 1;
+uint32_t r_model_base(const void *model)
+{
+    uint32_t h = (uint32_t)(uintptr_t)model * 2654435761u, i = h >> 21, k;
+    for (k = 0; k < MINST; k++, i = (i + 1) & (MINST - 1)) {
+        if (g_minst[i].gen != g_mgen) { g_minst[i].gen = g_mgen; g_minst[i].m = model; g_minst[i].n = 0; break; }
+        if (g_minst[i].m == model) break;
+    }
+    if (k == MINST) return 0;
+    k = g_minst[i].n++;
+    return (h ^ (k * 0x85ebca6bu)) | 1u;
+}
+int r_quad_tag;   /* set by the port around the player's gun-sight sprite (misc_b38.c re_Cursor_Place); copied into each quad queued meanwhile */
 static RFrame   g_frame;
 
 void r_init(const ROptions *o)
@@ -238,7 +259,7 @@ void r_shutdown(void)
 {
     int i;
     for (i = 0; i < R_MAX_PAGES; i++) if (g_pages[i].live) page_free(&g_pages[i]);
-    free(g_q); free(g_ov); free(g_vtx); free(g_bat); free(g_idx); free(g_idx2); free(g_qsrc); free(g_qsig); free(g_qtag); g_qsrc = NULL; g_qsig = NULL; g_qtag = NULL; g_capqs = g_capqg = g_capqt = 0;
+    free(g_q); free(g_ov); free(g_vtx); free(g_bat); free(g_idx); free(g_idx2); free(g_qsrc); free(g_qsig); free(g_qtag); free(g_qid); free(g_qobj); g_qobj = NULL; g_capqo = 0; g_qsrc = NULL; g_qsig = NULL; g_qtag = NULL; g_qid = NULL; g_capqs = g_capqg = g_capqt = g_capqi = 0;
     g_q = NULL; g_ov = NULL; g_vtx = NULL; g_bat = NULL; g_idx = g_idx2 = NULL;
     g_capq = g_capov = g_capv = g_capb = g_capi = g_capi2 = 0;
     g_nq = g_nov = 0;
@@ -260,6 +281,7 @@ static int grow(void **p, int *cap, int need, size_t elem)
 void r_begin_frame(void)
 {
     g_nq = 0; g_nov = 0; g_prevKey = 0; g_nskip = 0;
+    g_mgen++; g_lastid = 0; g_subid = 0;
 }
 
 void r_set_back_color(const int32_t rgb[4]) { memcpy(g_back, rgb, sizeof g_back); }
@@ -288,6 +310,8 @@ int r_draw_poly(const HglPoly *p)
     if (!grow((void **)&g_q, &g_capq, g_nq + 1, sizeof *g_q)) return 1;
     q = &g_q[g_nq++];
     q->flags = p->flags; q->tex = p->tex; q->col555 = p->col555; q->sprite = 0; q->tag = r_quad_tag;
+    if (r_quad_id) { if (r_quad_id == g_lastid) g_subid++; else { g_lastid = r_quad_id; g_subid = 0; } q->id = r_quad_id + g_subid * 0x632be5abu; } else q->id = 0;
+    q->obj = r_quad_obj;
     for (i = 0; i < 4; i++) { q->x[i] = p->v[i].x; q->y[i] = p->v[i].y; q->w[i] = w4[i] = p->v[i].w; }
     for (i = 0; i < 3; i++)   /* HGL_D3D: value*2-0x20, or value/2 for colour-only polys */
         q->c[i] = (p->flags & HGL_PF_NOTEX) ? p->c[i] / 2 : p->c[i] * 2 - 0x20;
@@ -303,7 +327,7 @@ int r_draw_sprite(const HglSprite *s)
         ROver *o;
         if (!grow((void **)&g_ov, &g_capov, g_nov + 1, sizeof *g_ov)) return 1;
         o = &g_ov[g_nov++];
-        o->flags = s->flags; o->tex = s->tex;
+        o->flags = s->flags; o->tex = s->tex; o->tag = r_quad_tag;
         o->prio = s->w0 < 0 ? 0 : (s->w0 > 2 ? 3 : s->w0);
         o->x0 = s->x0; o->y0 = s->y0; o->x1 = s->x1; o->y1 = s->y1;
         for (i = 0; i < 3; i++) o->c[i] = s->c[i];
@@ -313,7 +337,7 @@ int r_draw_sprite(const HglSprite *s)
         int32_t w2[2];
         if (!grow((void **)&g_q, &g_capq, g_nq + 1, sizeof *g_q)) return 1;
         q = &g_q[g_nq++];
-        q->flags = s->flags & ~HGL_PF_GOURAUD; q->tex = s->tex; q->col555 = s->col555; q->sprite = 1; q->tag = r_quad_tag;
+        q->flags = s->flags & ~HGL_PF_GOURAUD; q->tex = s->tex; q->col555 = s->col555; q->sprite = 1; q->tag = r_quad_tag; q->id = 0; q->obj = 0;
         q->x[0] = s->x0; q->y[0] = s->y0;  q->x[1] = s->x1; q->y[1] = s->y0;
         q->x[2] = s->x1; q->y[2] = s->y1;  q->x[3] = s->x0; q->y[3] = s->y1;
         for (i = 0; i < 4; i++) { q->w[i] = s->w0; q->g[i] = 0; }
@@ -392,8 +416,8 @@ const RFrame *r_build_frame(void)
         !grow((void **)&g_bat, &g_capb, need, sizeof *g_bat) ||
         !grow((void **)&g_idx, &g_capi, g_nq + 1, sizeof *g_idx) ||
         !grow((void **)&g_idx2, &g_capi2, g_nq + 1, sizeof *g_idx2)) return f;
-    if (!grow((void **)&g_qsrc, &g_capqs, need, sizeof *g_qsrc) || !grow((void **)&g_qsig, &g_capqg, need, sizeof *g_qsig) || !grow((void **)&g_qtag, &g_capqt, need, sizeof *g_qtag)) return f;
-    f->verts = g_vtx; f->batches = g_bat; f->qsrc = g_qsrc; f->qsig = g_qsig; f->qtag = g_qtag;
+    if (!grow((void **)&g_qsrc, &g_capqs, need, sizeof *g_qsrc) || !grow((void **)&g_qsig, &g_capqg, need, sizeof *g_qsig) || !grow((void **)&g_qtag, &g_capqt, need, sizeof *g_qtag) || !grow((void **)&g_qid, &g_capqi, need, sizeof *g_qid) || !grow((void **)&g_qobj, &g_capqo, need, sizeof *g_qobj)) return f;
+    f->verts = g_vtx; f->batches = g_bat; f->qsrc = g_qsrc; f->qsig = g_qsig; f->qtag = g_qtag; f->qid = g_qid; f->qobj = g_qobj;
     f->view_w = g_opt.view_w; f->view_h = g_opt.view_h;
 
     /* light. HGL_D3D cannot add colour (specular is disabled), so it special-cases the red hit flash
@@ -454,7 +478,7 @@ const RFrame *r_build_frame(void)
             for (j = 0; j < 4; j++) { v[j].u = c; v[j].v = c; }
         }
         put_batch(page, R_PASS_3D);
-        g_qsrc[f->nquads] = (int)g_idx[k]; g_qsig[f->nquads] = (q->flags * 2654435761u) ^ (q->tex * 40503u + 1u) ^ (q->sprite ? 0x80000000u : 0u); g_qtag[f->nquads] = (uint8_t)q->tag;
+        g_qsrc[f->nquads] = (int)g_idx[k]; g_qsig[f->nquads] = (q->flags * 2654435761u) ^ (q->tex * 40503u + 1u) ^ (q->sprite ? 0x80000000u : 0u); g_qtag[f->nquads] = (uint8_t)q->tag; g_qid[f->nquads] = q->id; g_qobj[f->nquads] = q->obj;
         f->nquads++;
         if (q->sprite) f->n_sprite++; else f->n_poly++;
     }
@@ -470,7 +494,7 @@ const RFrame *r_build_frame(void)
             v[j].add[0] = v[j].add[1] = v[j].add[2] = 0; v[j].add[3] = 1;
         }
         put_batch(page, R_PASS_3D);
-        g_qsrc[f->nquads] = -1; g_qsig[f->nquads] = 0; g_qtag[f->nquads] = 0;
+        g_qsrc[f->nquads] = -1; g_qsig[f->nquads] = 0; g_qtag[f->nquads] = 0; g_qid[f->nquads] = 0; g_qobj[f->nquads] = 0;
         f->nquads++;
     }
     /* software-sprite overlay ("dynamic" textures): priority 3 first, 0 last (front). DDGL adds the
@@ -509,7 +533,7 @@ const RFrame *r_build_frame(void)
                 for (j = 0; j < 4; j++) { v[j].u -= su; v[j].v -= sv; }
             }
             put_batch(t->page, R_PASS_2D);
-            g_qtag[f->nquads] = 0; g_qsrc[f->nquads] = 0x100000 + i; g_qsig[f->nquads] = (o->flags * 2654435761u) ^ ((uint32_t)(int)(o->x1 - o->x0) * 40503u + 7u) ^ ((uint32_t)(int)(o->y1 - o->y0) * 69069u) ^ ((uint32_t)o->prio << 28);   /* size, not texture id: software sprites change texture slot between ticks */
+            g_qtag[f->nquads] = (uint8_t)o->tag; g_qid[f->nquads] = 0; g_qobj[f->nquads] = 0; g_qsrc[f->nquads] = 0x100000 + i; g_qsig[f->nquads] = (o->flags * 2654435761u) ^ ((uint32_t)(int)(o->x1 - o->x0) * 40503u + 7u) ^ ((uint32_t)(int)(o->y1 - o->y0) * 69069u) ^ ((uint32_t)o->prio << 28);   /* size, not texture id: software sprites change texture slot between ticks */
             f->nquads++;
             f->n_overlay++;
         }

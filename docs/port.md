@@ -391,3 +391,15 @@ New: `src/port/interp.c`, `interp.h`. Edited (owned): plat_sdl.c, plat.h, core_m
   game's player-1 sight quads are not drawn. Shots still use the game's tick position (same mapping). The page sets the cursor via a class with `!important`
   because emscripten's SDL writes inline canvas cursors; `plat_mouse_capture` no longer touches the cursor on the web.
 - Build note: `index.html` is copied from `src/port/wasm_shell.html` only when vc2port relinks (POST_BUILD); copy it by hand after an HTML-only change.
+- **Second follow-up (same day)**: "flickering still there; the on-screen cursor doesn't line up with the in-game cursor".
+  - The absolute mouse never ran: `re_Cursor_UpdateMouse` tested `player == 0`, but port 0 (player 1) has player byte 1 (it is the HUD's cursor kind). The
+    sight moved by SDL's relative deltas instead (too fast, drifting off the OS pointer). Now `p == INPUT_PORT(0)`.
+  - Wrong mapping: the gameplay sight is not `re_Cursor_DrawSprite` (that is the shot flash) but the 16x16 box `re_Cursor_Place` (0x40eb20) draws through
+    Gfx_DrawSaturnRect at (ux+2, uy+2)-(ux+18, uy+18), ux = cell*8 + sub, in Saturn units (352x240 across the screen: 640/352 px across, 2 down). The old
+    `gx/2+8` used 2 px across. `port_pointer_cell` (input_decode.c) now puts the box centre (ux+10, uy+10) under the pointer; the live-sight offset uses it too.
+  - Hiding/moving the sight: `re_Cursor_Place` sets `r_quad_tag` (1 = port 0) and `r_sight_xy` (cursor units); overlay sprites (dynamic textures) carry the tag too.
+  - Flicker: model polygons now carry an identity (`r_quad_id`/`r_quad_obj`, r3d_model.c `draw_model` + `R3d_DrawModelNearClip`: model pointer, its draw
+    count in the frame, polygon index; near-plane sub-quads a running sub-index; `RFrame.qid/qobj`). interp.c pairs by identity first (hash), then the old
+    signature sequence for the rest. Identity pairs skip the coherence and edge-length tests, are rejected only on a winding flip or an edge turning > ~35 degrees;
+    an unpaired model polygon borrows motion only from its own model instance. Stage 1 replay, blendable ticks: rejected pairs 27/tick -> 3-7/tick,
+    ~640 identity pairs/tick. `VC2_INTERP_DBG` bit 8 disables identities.

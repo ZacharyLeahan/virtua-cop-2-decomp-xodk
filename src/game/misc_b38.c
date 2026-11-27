@@ -568,6 +568,13 @@ void __cdecl re_Cursor_Place(uint8_t *c)
     if (col < 0 || col > 0x29) return;
     row = S16(c, 0x12);
     if (row < 0 || row > 0x1a) return;
+#ifdef VC2_PORT
+    {   /* port: tag the sight quads (1 = port 0, the mouse player) so the presentation can move them to the live pointer or hide them (render.h r_quad_tag) */
+        extern int r_quad_tag, r_sight_xy[3];
+        r_quad_tag = c == (uint8_t *)(uintptr_t)0x52b8f0u ? 1 : 2;
+        if (r_quad_tag == 1) { r_sight_xy[0] = S16(c, 0x18) + col * 8; r_sight_xy[1] = S16(c, 0x1a) + row * 8; r_sight_xy[2]++; }
+    }
+#endif
     if (U8(c, 0) == 1) {
         C2(0x40ebe0, (uint16_t)(S16(c, 0x18) + col * 8), (uint16_t)(S16(c, 0x1a) + row * 8));
         MEM(int16_t, 0x786ac8) = S16(c, 0x10);
@@ -578,6 +585,9 @@ void __cdecl re_Cursor_Place(uint8_t *c)
         MEM(int16_t, 0x786aca) = S16(c, 0x10);
         MEM(int16_t, 0x786acc) = S16(c, 0x12);
     }
+#ifdef VC2_PORT
+    { extern int r_quad_tag; r_quad_tag = 0; }
+#endif
 }
 
 /* 0x40ee70 Hud_BlinkIcon: set the colour-cycle entry (0x4518f0[tick % 31], quotient kept in the high half) via 0x4125c0, put the sprite
