@@ -98,6 +98,13 @@ var Module = {
   onExit(){ window.vc2_exited = true; },
   onAbort(w){ status('The game stopped: ' + w, true); $('stage').classList.remove('on'); },
 };
+// Gun position: the pointer over the canvas in 640x480 game units, read by the C side every poll (plat_sdl.c). Taken from the canvas's on-screen rect,
+// so it is exact at any size, in or out of fullscreen, at any devicePixelRatio, and follows the OS pointer speed 1:1.
+function trackPointer(e){ const r = $('canvas').getBoundingClientRect(); if (!r.width || !r.height) return;
+  Module.vc2mx = Math.max(0, Math.min(639, Math.floor((e.clientX - r.left) * 640 / r.width)));
+  Module.vc2my = Math.max(0, Math.min(479, Math.floor((e.clientY - r.top) * 480 / r.height))); }
+window.addEventListener('pointermove', trackPointer, { passive: true });
+window.addEventListener('pointerdown', trackPointer, { passive: true });
 const ready = new Promise(res => { const t = setInterval(() => { if (window.vc2_ready) { clearInterval(t); res(); } }, 30); });
 
 function putFile(rel, data){

@@ -16,6 +16,9 @@ int plat_write_png(const char *path, const uint8_t *rgba, int w, int h);
 #include "../render/render.h"
 #include "../render/rgl.h"
 #include "interp.h"   /* m7-interp */
+#ifdef __EMSCRIPTEN__
+#include <emscripten.h>
+#endif
 int port_replay_active(void);
 
 PlatInput plat_input;
@@ -72,7 +75,11 @@ void *plat_sdl_window(void) { return g_win; }
 int plat_window_create(int w, int h, const char *title)
 {
     if (g_win && plat_headless()) return 0;   /* wasm-replay */
+#ifdef __EMSCRIPTEN__
+    if (g_win) return 0;   /* web: fixed backing size, see below */
+#else
     if (g_win) { SDL_SetWindowSize(g_win, w, h); return 0; }
+#endif
     if (plat_init() != 0) return 1;
     if (plat_headless()) { g_win = (SDL_Window *)(uintptr_t)0x5000; g_win_w = w; g_win_h = h; return 0; }   /* wasm-replay: fake window, no SDL */
     SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION, 3);
@@ -80,8 +87,15 @@ int plat_window_create(int w, int h, const char *title)
     SDL_GL_SetAttribute(SDL_GL_CONTEXT_PROFILE_MASK, SDL_GL_CONTEXT_PROFILE_CORE);
     SDL_GL_SetAttribute(SDL_GL_DOUBLEBUFFER, 1);
     SDL_GL_SetAttribute(SDL_GL_ALPHA_SIZE, 8);
+#ifdef __EMSCRIPTEN__
+    /* web: fixed backing store (VC2_WEB_SCALE x 640x480, default 2), NOT resizable: SDL's resizable canvas follows the CSS size, so fullscreen on a
+     * big/HiDPI screen rendered at the full screen resolution (slow, laggy cursor). The page's CSS scales the canvas; the gun position comes from the page. */
+    { int k = 2; const char *e = getenv("VC2_WEB_SCALE"); if (e && *e) k = atoi(e); if (k < 1) k = 1; if (k > 4) k = 4; w = 640 * k; h = 480 * k; }
+    g_win = SDL_CreateWindow(title ? title : "", SDL_WINDOWPOS_UNDEFINED, SDL_WINDOWPOS_UNDEFINED, w, h, SDL_WINDOW_OPENGL | SDL_WINDOW_HIDDEN);
+#else
     g_win = SDL_CreateWindow(title ? title : "", SDL_WINDOWPOS_UNDEFINED, SDL_WINDOWPOS_UNDEFINED, w, h,
                              SDL_WINDOW_OPENGL | SDL_WINDOW_RESIZABLE | SDL_WINDOW_HIDDEN);
+#endif
     if (!g_win) { plat_log("SDL_CreateWindow: %s", SDL_GetError()); return 1; }
     g_win_w = w; g_win_h = h;
     return 0;
@@ -355,6 +369,12 @@ int plat_pump(void)
         if (!fps_done) { fps_done = 1; if (getenv("VC2_SHOWFPS")) plat_post_message(0x0111 /* WM_COMMAND */, 0x9c52 /* toggle FPS */, 0); }
     }
     SDL_PumpEvents();
+#ifdef __EMSCRIPTEN__
+    /* web: the page tracks the pointer over the canvas in 640x480 game units (Module.vc2mx/vc2my, from getBoundingClientRect), independent of
+     * SDL's canvas/CSS scaling. Used instead of the SDL motion coordinates below. */
+    { int jx = EM_ASM_INT({ return (Module.vc2mx === undefined) ? -1 : Module.vc2mx; }), jy = EM_ASM_INT({ return (Module.vc2my === undefined) ? -1 : Module.vc2my; });
+      if (jx >= 0 && jy >= 0) { plat_input.mouse_x = jx; plat_input.mouse_y = jy; } }
+#endif
     while (SDL_PollEvent(&e)) {
         switch (e.type) {
         case SDL_QUIT: plat_request_close(); break;
@@ -374,7 +394,9 @@ int plat_pump(void)
         }
         case SDL_MOUSEMOTION:
             plat_input.mouse_dx += e.motion.xrel; plat_input.mouse_dy += e.motion.yrel;
+#ifndef __EMSCRIPTEN__
             to_game(e.motion.x, e.motion.y, &plat_input.mouse_x, &plat_input.mouse_y);
+#endif
             break;
         case SDL_MOUSEBUTTONDOWN: case SDL_MOUSEBUTTONUP: {
             int down = e.type == SDL_MOUSEBUTTONDOWN, b = e.button.button == SDL_BUTTON_LEFT ? 0 : e.button.button == SDL_BUTTON_RIGHT ? 1 : e.button.button == SDL_BUTTON_MIDDLE ? 2 : 3;
@@ -441,8 +463,12 @@ static int PSTD s_SetDisplayMode(int fullscreen)
     if (plat_headless()) { if (g_frame == 0) g_fullscreen = fullscreen != 0; return 0; }   /* wasm-replay */
     if (g_frame == 0) { g_fullscreen = fullscreen != 0; g_real_fs = env_int("VC2_FULLSCREEN", 0) != 0; }
     else { g_real_fs = !g_real_fs; g_fullscreen = g_real_fs; }
+#ifdef __EMSCRIPTEN__
+    (void)0;   /* web: the page owns fullscreen (F11 / button); the canvas keeps its fixed backing size */
+#else
     if (g_real_fs) SDL_SetWindowFullscreen(g_win, SDL_WINDOW_FULLSCREEN_DESKTOP);
     else { SDL_SetWindowFullscreen(g_win, 0); SDL_SetWindowSize(g_win, g_cfg.window_w, g_cfg.window_h); }
+#endif
     return 0;
 }
 /* Suspend(1) (window deactivated) and Paint(1) show opening.bmp ("PAUSE..."); Paint(0) repaints the last frame. */
