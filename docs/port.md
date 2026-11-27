@@ -382,3 +382,12 @@ New: `src/port/interp.c`, `interp.h`. Edited (owned): plat_sdl.c, plat.h, core_m
   their neighbours and slid across in-between frames. Now: the signature includes the quad's UVs; a pair whose motion disagrees with both draw-order neighbours
   is dropped; unpaired 3D quads move with their nearest paired neighbour (no tears between blended and unblended quads).
 - Not checked: native compile of the VC2_PORT edits (pro has no i386 headers); hook build untouched (#else keeps the original text).
+- **Follow-up (same day)**: user screenshots showed black spikes around car wheels / under cars and partial polygon edges with smooth motion on. Cause: untextured or
+  repeated faces (tires, shadow pieces) whose visible set changes every tick paired with differently oriented faces and lerped into twisted bow-tie quads. Pairs
+  must now keep their shape: each edge within 30% (+3 px) of its length/direction and the same winding / similar area; otherwise the quad moves rigidly with its
+  neighbours. `VC2_INTERP_STATS` reports shape-rejected/tick (stage 1 replay: 7-11/tick). `VC2_INTERP_REPLAY=1` allows the blend during replay (debugging
+  with `VC2_INTERP_DUMP`, which now also takes ':' separators for the page env); `VC2_INTERP_DBG` bits disable the UV signature (1), coherence (2), shape (4).
+- **System crosshair** (page toggle, default on, `VC2_HWCURSOR=1`): the browser's own pointer, a crosshair image, is the gun sight (zero display latency); the
+  game's player-1 sight quads are not drawn. Shots still use the game's tick position (same mapping). The page sets the cursor via a class with `!important`
+  because emscripten's SDL writes inline canvas cursors; `plat_mouse_capture` no longer touches the cursor on the web.
+- Build note: `index.html` is copied from `src/port/wasm_shell.html` only when vc2port relinks (POST_BUILD); copy it by hand after an HTML-only change.

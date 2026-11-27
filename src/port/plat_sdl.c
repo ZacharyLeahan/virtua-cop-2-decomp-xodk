@@ -296,6 +296,9 @@ void plat_mouse_capture(int on)
 {
     int gx, gy;
     if (!g_win || plat_headless()) return;
+#ifdef __EMSCRIPTEN__
+    if (plat_abs_mouse(&gx, &gy)) return;   /* web: the page owns the canvas cursor (hardware crosshair or none) */
+#endif
     if (plat_abs_mouse(&gx, &gy)) { SDL_ShowCursor(on ? SDL_DISABLE : SDL_ENABLE); return; }
     SDL_SetRelativeMouseMode(on ? SDL_TRUE : SDL_FALSE);   /* may fail on some headless servers: ignore */
 }
@@ -492,7 +495,13 @@ static int PSTD s_BeginFrame(void) { r_begin_frame(); return 0; }
 static uint64_t g_flip_pc;      /* perf counter at the newest tick's Flip */
 static int g_ip_live;           /* a blended frame exists for the current tick */
 static double g_ip_acc[4];      /* blend, rgl_draw, present, frames (VC2_PORT_PROF / VC2_INTERP_STATS) */
-static int plat_interp_live(void) { int m = interp_on(); return !plat_headless() && g_glok && (m == 1 || m == 3) && !port_replay_active(); }
+static int plat_interp_live(void)
+{
+    static int rp = -1;   /* VC2_INTERP_REPLAY=1: also during replay (debugging the blend on recorded runs; drawing only, game state and hashes untouched) */
+    int m = interp_on();
+    if (rp < 0) rp = env_int("VC2_INTERP_REPLAY", 0);
+    return !plat_headless() && g_glok && (m == 1 || m == 3) && (rp || !port_replay_active());
+}
 /* live gun sight: the player-1 sight quads are drawn where the game put them this tick (r_sight_xy, game units); move them to where the pointer is
  * NOW, with the game's own mapping (input_decode.c re_Cursor_UpdateMouse: ux = gx/2+8, uy = gy/2-8, clamped; curX = ux-0xa8, curY = uy-0x70;
  * 1 game unit = 2 screen pixels). Display only: shots still use the tick's position. */
@@ -597,7 +606,7 @@ static void interp_dump(const RFrame *f)
     const char *e = getenv("VC2_INTERP_DUMP");
     char name[64]; int i, m, t, r;
     if (!e || !*e) return;
-    for (const char *p = e; p && *p; p = strchr(p, ',') ? strchr(p, ',') + 1 : NULL) if ((unsigned)atoi(p) == g_frame) goto hit;
+    for (const char *p = e; p && *p; p = strpbrk(p, ",:") ? strpbrk(p, ",:") + 1 : NULL)   /* ',' or ':' (the web page's env list is comma separated) */ if ((unsigned)atoi(p) == g_frame) goto hit;
     return;
 hit:
     rgl_draw(f); snprintf(name, sizeof name, "f%u_off.ppm", g_frame); ppm_write(name);

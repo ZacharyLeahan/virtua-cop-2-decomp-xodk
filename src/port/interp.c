@@ -28,19 +28,22 @@ typedef struct Slot {
 static Slot g_s[2];                 /* g_s[g_cur] = newest tick, the other = previous */
 static int g_cur, g_have;           /* g_have: number of pushed frames (0, 1, 2+) */
 static int g_on = -1;
+static int g_dbg = -1;   /* VC2_INTERP_DBG bits (experiments): 1 = no UV signature, 2 = no coherence check, 4 = no shape check */
 static RVertex *g_out; static int g_capout;
 static RFrame g_of;
 static int *g_pair; static int g_cappair, g_npair;   /* pairs: [2k] = index in newest, [2k+1] = index in previous */
 static int *g_scr; static int g_capscr;
 static float *g_est; static int g_capest;           /* per newest quad: mean screen displacement since the previous tick (dx, dy) and a valid flag */
-static float g_cdx, g_cdy;                           /* live gun-sight offset (view units) applied to tag-1 quads at presentation */
+static float g_cdx, g_cdy;
+static int g_hide_sight;                             /* 1: the player-1 sight is not drawn (the page shows the OS cursor as the crosshair: no display latency) */                           /* live gun-sight offset (view units) applied to tag-1 quads at presentation */
 static int g_n3d;                                    /* pairs [0, g_n3d) are 3D quads, the rest HUD quads */
 static int g_lerp_ok;                                /* this interval may be blended */
-static int g_st_match, g_st_total, g_st_rej;
-static double g_tot[8];   /* pushes, blended pushes, 3D quads, 3D pairs, rejected pairs, cut frames, HUD pairs, push ms */
+static int g_st_match, g_st_total, g_st_rej, g_st_shape;
+static double g_tot[9];   /* pushes, blended pushes, 3D quads, 3D pairs, rejected pairs, cut frames, HUD pairs, push ms, shape-rejected */
 
 int interp_on(void)
 {
+    if (g_on < 0) { const char *h = getenv("VC2_HWCURSOR"); g_hide_sight = h && *h && *h != '0'; }
     if (g_on < 0) { const char *e = getenv("VC2_INTERP"); g_on = e && *e ? atoi(e) : 0; }   /* 1 = live smooth presentation, 2 = proof mode (blend built in replay too, never shown), 3 = present at the display rate without blending (live gun sight only) */
     return g_on;
 }
@@ -113,6 +116,19 @@ static void pair_quads(const Slot *p, const Slot *c, float maxd)
             }
             mx *= 0.25f; my *= 0.25f;
             for (a = 0; a < 4 && ok; a++) if (fabsf(dx[a] - mx) > maxd * 0.5f || fabsf(dy[a] - my) > maxd * 0.5f) ok = 0;
+            if (ok && !(g_dbg & 4)) {   /* shape: a true pair keeps its edges (length + direction) and winding between two ticks; a mismatch (a wheel/tire face, a shadow
+                         * piece, a re-clipped poly paired with a differently oriented one) lerps into a twisted bow-tie = black spikes / flickering textures */
+                float ac = 0, ap = 0, px2 = maxd * (3.0f / 120.0f);
+                for (a = 0; a < 4 && ok; a++) {
+                    int b2 = (a + 1) & 3;
+                    float ecx = cv[b2].x - cv[a].x, ecy = cv[b2].y - cv[a].y, epx = pv[b2].x - pv[a].x, epy = pv[b2].y - pv[a].y;
+                    float lc = sqrtf(ecx * ecx + ecy * ecy), lp = sqrtf(epx * epx + epy * epy), dl = sqrtf((ecx - epx) * (ecx - epx) + (ecy - epy) * (ecy - epy));
+                    if (dl > 0.3f * (lc > lp ? lc : lp) + px2) ok = 0;
+                    ac += cv[a].x * cv[b2].y - cv[b2].x * cv[a].y; ap += pv[a].x * pv[b2].y - pv[b2].x * pv[a].y;
+                }
+                if (ok && ((ac > 0) != (ap > 0) || fabsf(ac) > 2.5f * fabsf(ap) + 8.f || fabsf(ap) > 2.5f * fabsf(ac) + 8.f)) ok = 0;
+                if (!ok) g_st_shape++;
+            }
             if (ok) { g_pair[2 * m] = g_pair[2 * k]; g_pair[2 * m + 1] = g_pair[2 * k + 1]; m++; if (k < n3) m3++; }
         }
         g_st_rej = n - m; n = m; g_n3d = m3;
@@ -131,7 +147,7 @@ static void pair_quads(const Slot *p, const Slot *c, float maxd)
         }
         for (k = 0; k < n; k++) {
             int keep = 1;
-            if (k < n3 && n3 >= 3) {
+            if (k < n3 && n3 >= 3 && !(g_dbg & 2)) {
                 int a = k > 0 ? k - 1 : k + 2, b = k + 1 < n3 ? k + 1 : k - 2;
                 int fa = fabsf(dd[2 * k] - dd[2 * a]) > tol || fabsf(dd[2 * k + 1] - dd[2 * a + 1]) > tol;
                 int fb = fabsf(dd[2 * k] - dd[2 * b]) > tol || fabsf(dd[2 * k + 1] - dd[2 * b + 1]) > tol;
@@ -190,7 +206,8 @@ void interp_push(const RFrame *f, double dt_ms)
     c->tag = (uint8_t *)grow_(c->tag, &c->capt, nq + 1, sizeof *c->tag);
     if (nq) { memcpy(c->v, f->verts, (size_t)nq * 4 * sizeof *c->v); memcpy(c->src, f->qsrc, (size_t)nq * sizeof *c->src); memcpy(c->sig, f->qsig, (size_t)nq * sizeof *c->sig); }
     if (nq) { if (f->qtag) memcpy(c->tag, f->qtag, (size_t)nq); else memset(c->tag, 0, (size_t)nq); }
-    {   /* signature += the quad's texture coordinates: tiles sharing a texture (walls, road) differ in UVs, so a shifted sequence no longer pairs neighbours */
+    if (g_dbg < 0) { const char *e = getenv("VC2_INTERP_DBG"); g_dbg = e && *e ? atoi(e) : 0; }
+    if (!(g_dbg & 1)) {   /* signature += the quad's texture coordinates: tiles sharing a texture (walls, road) differ in UVs, so a shifted sequence no longer pairs neighbours */
         int i, a;
         for (i = 0; i < nq; i++) {
             uint32_t h = c->sig[i];
@@ -220,15 +237,15 @@ void interp_push(const RFrame *f, double dt_ms)
         g_st_match = g_n3d;
         g_tot[1]++; g_tot[3] += g_n3d; g_tot[4] += g_st_rej; g_tot[6] += g_npair - g_n3d;   /* (a cut tick zeroes g_npair, not g_n3d) */
     }
-    g_tot[0]++; g_tot[2] += g_st_total; g_tot[7] += now_ms() - t0;
+    g_tot[0]++; g_tot[2] += g_st_total; g_tot[7] += now_ms() - t0; g_tot[8] += g_st_shape; g_st_shape = 0;
     if (reg == 2 && g_tot[0] >= 2000) interp_report();   /* stats runs: a line every 2000 ticks (replay exits with _exit, no atexit) */
 }
 
 void interp_report(void)
 {
     if (g_tot[0] > 0)
-        fprintf(stderr, "port-prof: interp %.0f ticks (%.0f blendable): 3D quads/tick %.0f, paired %.1f%%, delta-rejected %.2f/tick, cut ticks %.0f, HUD pairs/tick %.1f, push (copy+pair) %.3f ms/tick\n",
-                g_tot[0], g_tot[1], g_tot[2] / g_tot[0], g_tot[2] ? 100.0 * g_tot[3] / g_tot[2] : 0.0, g_tot[1] ? g_tot[4] / g_tot[1] : 0.0, g_tot[5], g_tot[1] ? g_tot[6] / g_tot[1] : 0.0, g_tot[7] / g_tot[0]);
+        fprintf(stderr, "port-prof: interp %.0f ticks (%.0f blendable): 3D quads/tick %.0f, paired %.1f%%, delta-rejected %.2f/tick, cut ticks %.0f, HUD pairs/tick %.1f, push (copy+pair) %.3f ms/tick, shape-rejected %.1f/tick\n",
+                g_tot[0], g_tot[1], g_tot[2] / g_tot[0], g_tot[2] ? 100.0 * g_tot[3] / g_tot[2] : 0.0, g_tot[1] ? g_tot[4] / g_tot[1] : 0.0, g_tot[5], g_tot[1] ? g_tot[6] / g_tot[1] : 0.0, g_tot[7] / g_tot[0], g_tot[1] ? g_tot[8] / g_tot[1] : 0.0);
     memset(g_tot, 0, sizeof g_tot);
 }
 
@@ -256,14 +273,16 @@ const RFrame *interp_blend(float alpha)
             o[a].w = pv[a].w + (cv[a].w - pv[a].w) * alpha;
         }
     }
-    for (k = 0; k < c->f.nquads; k++) {   /* the player-1 gun sight: newest position + live pointer offset, never blended */
+    for (k = 0; k < c->f.nquads; k++) {   /* the player-1 gun sight: newest position + live pointer offset, never blended (g_hide_sight: moved off screen, the page shows a hardware crosshair cursor instead) */
         if (c->tag[k] != 1) continue;
+        if (g_hide_sight) { for (a = 0; a < 4; a++) { g_out[k * 4 + a].x = -100000.f; g_out[k * 4 + a].y = -100000.f; } continue; }
         for (a = 0; a < 4; a++) { g_out[k * 4 + a].x = c->v[k * 4 + a].x + g_cdx; g_out[k * 4 + a].y = c->v[k * 4 + a].y + g_cdy; g_out[k * 4 + a].w = c->v[k * 4 + a].w; }
     }
     return &g_of;
 }
 
 void interp_set_cursor_offset(float dx, float dy) { g_cdx = dx; g_cdy = dy; }
+void interp_hide_sight(int on) { g_hide_sight = on; }
 
 void interp_stats(int *matched, int *total3d, int *rejected)
 {

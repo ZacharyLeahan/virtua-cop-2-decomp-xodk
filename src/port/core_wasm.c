@@ -34,6 +34,9 @@ void port_naked_todo(const char *name)
 /* m7-interp: the page's "smooth motion" toggle */
 void plat_interp_enable(int on);
 EMSCRIPTEN_KEEPALIVE void vc2_set_interp(int on) { plat_interp_enable(on); }
+/* the page's "system crosshair" toggle: 1 = the player-1 sight sprite is not drawn, the page shows the OS cursor as a crosshair (no display latency) */
+void interp_hide_sight(int on);
+EMSCRIPTEN_KEEPALIVE void vc2_set_hwcursor(int on) { interp_hide_sight(on); }
 
 /* web-opt: the game writes vcop2.ini (settings, ranking tables, book keeping, all of it) only from its window-close path (Config_SaveIni, 0x406eb0);
  * a browser tab is never "closed" that way, so the page calls this periodically and on visibilitychange/pagehide, then copies the file to IndexedDB

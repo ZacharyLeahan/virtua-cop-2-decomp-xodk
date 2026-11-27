@@ -11,5 +11,6 @@ void interp_push(const RFrame *f, double dt_ms);        /* newest tick's frame; 
 const RFrame *interp_blend(float alpha);                /* alpha 0 = previous tick's picture, 1 = newest; unmatched quads show the newest */
 void interp_stats(int *matched, int *total3d, int *rejected);   /* of the last push */
 void interp_report(void);
-void interp_set_cursor_offset(float dx, float dy);       /* view-unit offset for the player-1 gun-sight quads (live pointer minus the tick's) */                               /* totals since start on stderr (VC2_PORT_PROF / VC2_INTERP_STATS) */
+void interp_set_cursor_offset(float dx, float dy);
+void interp_hide_sight(int on);                          /* 1 = do not draw the player-1 sight (web: hardware crosshair cursor) */       /* view-unit offset for the player-1 gun-sight quads (live pointer minus the tick's) */                               /* totals since start on stderr (VC2_PORT_PROF / VC2_INTERP_STATS) */
 #endif
