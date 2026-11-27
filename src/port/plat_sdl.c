@@ -492,14 +492,40 @@ static int PSTD s_BeginFrame(void) { r_begin_frame(); return 0; }
 static uint64_t g_flip_pc;      /* perf counter at the newest tick's Flip */
 static int g_ip_live;           /* a blended frame exists for the current tick */
 static double g_ip_acc[4];      /* blend, rgl_draw, present, frames (VC2_PORT_PROF / VC2_INTERP_STATS) */
-static int plat_interp_live(void) { return !plat_headless() && g_glok && interp_on() == 1 && !port_replay_active(); }
+static int plat_interp_live(void) { int m = interp_on(); return !plat_headless() && g_glok && (m == 1 || m == 3) && !port_replay_active(); }
+/* live gun sight: the player-1 sight quads are drawn where the game put them this tick (r_sight_xy, game units); move them to where the pointer is
+ * NOW, with the game's own mapping (input_decode.c re_Cursor_UpdateMouse: ux = gx/2+8, uy = gy/2-8, clamped; curX = ux-0xa8, curY = uy-0x70;
+ * 1 game unit = 2 screen pixels). Display only: shots still use the tick's position. */
+static int live_pointer(int *gx, int *gy)
+{
+#ifdef __EMSCRIPTEN__
+    *gx = EM_ASM_INT({ return (Module.vc2mx === undefined) ? -1 : Module.vc2mx; }); *gy = EM_ASM_INT({ return (Module.vc2my === undefined) ? -1 : Module.vc2my; });
+    return *gx >= 0 && *gy >= 0;
+#else
+    int x, y; SDL_GetMouseState(&x, &y); to_game(x, y, gx, gy); return 1;
+#endif
+}
+static void sight_offset(void)
+{
+    float dx = 0, dy = 0;
+    int gx, gy, ax, ay;
+    if (plat_abs_mouse(&ax, &ay) && live_pointer(&gx, &gy)) {   /* (no tagged quads in the frame when the sight is not drawn: the offset is unused) */
+        int ux = gx / 2 + 8, uy = gy / 2 - 8;
+        if (ux < 0) ux = 0; if (ux > 0x29 * 8 + 7) ux = 0x29 * 8 + 7;
+        if (uy < 8) uy = 8; if (uy > 0x1a * 8 + 7) uy = 0x1a * 8 + 7;
+        dx = 2.f * (float)((ux - 0xa8) - r_sight_xy[0]); dy = 2.f * (float)((uy - 0x70) - r_sight_xy[1]);
+    }
+    interp_set_cursor_offset(dx, dy);
+}
 static double pc_ms(uint64_t a, uint64_t b) { return (double)(b - a) * 1000.0 / (double)SDL_GetPerformanceFrequency(); }
 /* draw + present the picture `alpha` of the way from the previous tick's frame to the newest */
 static void interp_draw(float alpha)
 {
     uint64_t t0 = SDL_GetPerformanceCounter(), t1, t2, t3;
-    const RFrame *b = interp_blend(alpha);
+    const RFrame *b;
     int cw, ch;
+    sight_offset();
+    b = interp_blend(alpha);
     if (!b) return;
     t1 = SDL_GetPerformanceCounter();
     if (g_cfg.render_w <= 0 && plat_client_size(&cw, &ch)) rgl_resize(cw, ch);
@@ -543,7 +569,7 @@ void plat_interp_wait(uint32_t until_ms)
         }
     }
 }
-void plat_interp_enable(int on) { interp_set(on ? 1 : 0); if (!on) g_ip_live = 0; }
+void plat_interp_enable(int on) { interp_set(on); if (!on) g_ip_live = 0; }   /* 1 smooth, 3 display-rate redraw without blending (web: smooth motion off) */
 void plat_interp_report(void)
 {
     if (g_ip_acc[3] > 0) fprintf(stderr, "port-prof: interp %.0f blended frames: blend %.3f ms, rgl_draw %.2f ms, present %.2f ms (mean per frame)\n", g_ip_acc[3], g_ip_acc[0] / g_ip_acc[3], g_ip_acc[1] / g_ip_acc[3], g_ip_acc[2] / g_ip_acc[3]);
@@ -598,7 +624,7 @@ static int PSTD s_Flip(int showText)
         double dt = last_pc ? pc_ms(last_pc, t1) : 1000.0;
         last_pc = t1;
         interp_push(f, dt);
-        if (plat_interp_live()) { g_flip_pc = t1; g_ip_live = 1; rgl_draw(interp_blend(0.f)); }
+        if (plat_interp_live()) { g_flip_pc = t1; g_ip_live = 1; sight_offset(); rgl_draw(interp_blend(0.f)); }
         else { rgl_draw(interp_blend(0.5f)); rgl_draw(f); }   /* VC2_INTERP=2 (replay/proof): exercise the blend, then draw the real frame as without it */
         interp_dump(f);
     } else rgl_draw(f);

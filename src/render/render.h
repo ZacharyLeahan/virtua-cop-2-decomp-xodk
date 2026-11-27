@@ -74,6 +74,7 @@ typedef struct RFrame {
      * display-rate interpolation (src/port/interp.c) matches quads of consecutive ticks with them. Read-only extras, nothing else uses them. */
     const int      *qsrc;
     const uint32_t *qsig;
+    const uint8_t  *qtag;  /* per output quad: 1 + player for the gun-sight sprite (live cursor at presentation), else 0 */
     /* stats */
     int      n_poly, n_sprite, n_overlay, n_skipped;
 } RFrame;
@@ -98,6 +99,8 @@ void r_set_back_color(const int32_t rgb[4]);
 void r_set_light(const int32_t rgb[4]);
 /* slot 9: sort, shade and batch everything queued since r_begin_frame */
 const RFrame *r_build_frame(void);
+extern int r_quad_tag;
+extern int r_sight_xy[3];   /* port: tag for quads queued from now on (0 = none) */
 
 RPage *r_page(int i);   /* NULL if out of range */
 int    r_num_pages(void);

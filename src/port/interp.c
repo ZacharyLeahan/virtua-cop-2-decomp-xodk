@@ -19,6 +19,7 @@ typedef struct Slot {
     RVertex  *v;  int capv;
     RBatch   *b;  int capb;
     int      *src; uint32_t *sig; int capq;
+    uint8_t  *tag; int capt;      /* 1 + player for the gun-sight quads */
     int      *ord; int cap_ord;     /* output indices of the 3D quads in draw-call order, then (from nord) the overlay/HUD quads in theirs */
     int       nord, nov;
     RFrame    f;
@@ -31,6 +32,8 @@ static RVertex *g_out; static int g_capout;
 static RFrame g_of;
 static int *g_pair; static int g_cappair, g_npair;   /* pairs: [2k] = index in newest, [2k+1] = index in previous */
 static int *g_scr; static int g_capscr;
+static float *g_est; static int g_capest;           /* per newest quad: mean screen displacement since the previous tick (dx, dy) and a valid flag */
+static float g_cdx, g_cdy;                           /* live gun-sight offset (view units) applied to tag-1 quads at presentation */
 static int g_n3d;                                    /* pairs [0, g_n3d) are 3D quads, the rest HUD quads */
 static int g_lerp_ok;                                /* this interval may be blended */
 static int g_st_match, g_st_total, g_st_rej;
@@ -38,7 +41,7 @@ static double g_tot[8];   /* pushes, blended pushes, 3D quads, 3D pairs, rejecte
 
 int interp_on(void)
 {
-    if (g_on < 0) { const char *e = getenv("VC2_INTERP"); g_on = e && *e ? atoi(e) : 0; }   /* 1 = live smooth presentation, 2 = proof mode (blend built in replay too, never shown) */
+    if (g_on < 0) { const char *e = getenv("VC2_INTERP"); g_on = e && *e ? atoi(e) : 0; }   /* 1 = live smooth presentation, 2 = proof mode (blend built in replay too, never shown), 3 = present at the display rate without blending (live gun sight only) */
     return g_on;
 }
 void interp_set(int on) { g_on = on; }
@@ -114,7 +117,60 @@ static void pair_quads(const Slot *p, const Slot *c, float maxd)
         }
         g_st_rej = n - m; n = m; g_n3d = m3;
     }
+    /* coherence: a 3D pair whose displacement disagrees with both neighbours in draw order (same object, as a rule) is a mismatch (repeated texture,
+     * sequence shifted by a quad that appeared/vanished): drop it; it then moves with its neighbours (estimate below) instead of sliding to another tile */
+    {
+        int k, m = 0, m3 = 0, n3 = g_n3d;
+        float tol = maxd * (12.0f / 120.0f);
+        static float *dd; static int capdd;
+        dd = (float *)grow_(dd, &capdd, 2 * n + 2, sizeof *dd);
+        for (k = 0; k < n; k++) {
+            const RVertex *cv = &c->v[g_pair[2 * k] * 4], *pv = &p->v[g_pair[2 * k + 1] * 4];
+            dd[2 * k] = 0.25f * ((cv[0].x - pv[0].x) + (cv[1].x - pv[1].x) + (cv[2].x - pv[2].x) + (cv[3].x - pv[3].x));
+            dd[2 * k + 1] = 0.25f * ((cv[0].y - pv[0].y) + (cv[1].y - pv[1].y) + (cv[2].y - pv[2].y) + (cv[3].y - pv[3].y));
+        }
+        for (k = 0; k < n; k++) {
+            int keep = 1;
+            if (k < n3 && n3 >= 3) {
+                int a = k > 0 ? k - 1 : k + 2, b = k + 1 < n3 ? k + 1 : k - 2;
+                int fa = fabsf(dd[2 * k] - dd[2 * a]) > tol || fabsf(dd[2 * k + 1] - dd[2 * a + 1]) > tol;
+                int fb = fabsf(dd[2 * k] - dd[2 * b]) > tol || fabsf(dd[2 * k + 1] - dd[2 * b + 1]) > tol;
+                keep = !(fa && fb);
+            }
+            if (keep) { g_pair[2 * m] = g_pair[2 * k]; g_pair[2 * m + 1] = g_pair[2 * k + 1]; m++; if (k < n3) m3++; }
+        }
+        g_st_rej += n - m; n = m; g_n3d = m3;
+    }
     g_npair = n;
+}
+
+/* per newest 3D quad: displacement estimate. Paired: its own mean motion. Unpaired (new, re-clipped, rejected): the nearest paired quad's in draw
+ * order (within 8), so it moves with its object instead of standing at the new position while its neighbours glide (tears, flicker). */
+static void estimate(const Slot *p, const Slot *c, int nq)
+{
+    int i, k;
+    static int *pi; static int cappi;
+    g_est = (float *)grow_(g_est, &g_capest, 3 * nq + 3, sizeof *g_est);
+    pi = (int *)grow_(pi, &cappi, nq + 1, sizeof *pi);
+    for (i = 0; i < nq; i++) { pi[i] = -1; g_est[3 * i + 2] = 0.f; }
+    for (k = 0; k < g_n3d; k++) pi[g_pair[2 * k]] = g_pair[2 * k + 1];
+    for (k = 0; k < c->nord; k++) {
+        int q = c->ord[k], j = pi[q];
+        if (j < 0) continue;
+        const RVertex *cv = &c->v[q * 4], *pv = &p->v[j * 4];
+        g_est[3 * q] = 0.25f * ((cv[0].x - pv[0].x) + (cv[1].x - pv[1].x) + (cv[2].x - pv[2].x) + (cv[3].x - pv[3].x));
+        g_est[3 * q + 1] = 0.25f * ((cv[0].y - pv[0].y) + (cv[1].y - pv[1].y) + (cv[2].y - pv[2].y) + (cv[3].y - pv[3].y));
+        g_est[3 * q + 2] = 1.f;
+    }
+    for (k = 0; k < c->nord; k++) {
+        int q = c->ord[k], d, src = -1;
+        if (pi[q] >= 0) continue;
+        for (d = 1; d <= 8 && src < 0; d++) {
+            if (k - d >= 0 && pi[c->ord[k - d]] >= 0) src = c->ord[k - d];
+            else if (k + d < c->nord && pi[c->ord[k + d]] >= 0) src = c->ord[k + d];
+        }
+        if (src >= 0) { g_est[3 * q] = g_est[3 * src]; g_est[3 * q + 1] = g_est[3 * src + 1]; g_est[3 * q + 2] = 2.f; }
+    }
 }
 
 void interp_report(void);
@@ -131,20 +187,35 @@ void interp_push(const RFrame *f, double dt_ms)
     c->b = (RBatch *)grow_(c->b, &c->capb, f->nbatches + 1, sizeof *c->b);
     c->src = (int *)grow_(c->src, &c->capq, nq + 1, sizeof *c->src);
     { int cq = c->capq; c->sig = (uint32_t *)realloc(c->sig, (size_t)(cq ? cq : 1) * sizeof *c->sig); }
+    c->tag = (uint8_t *)grow_(c->tag, &c->capt, nq + 1, sizeof *c->tag);
     if (nq) { memcpy(c->v, f->verts, (size_t)nq * 4 * sizeof *c->v); memcpy(c->src, f->qsrc, (size_t)nq * sizeof *c->src); memcpy(c->sig, f->qsig, (size_t)nq * sizeof *c->sig); }
+    if (nq) { if (f->qtag) memcpy(c->tag, f->qtag, (size_t)nq); else memset(c->tag, 0, (size_t)nq); }
+    {   /* signature += the quad's texture coordinates: tiles sharing a texture (walls, road) differ in UVs, so a shifted sequence no longer pairs neighbours */
+        int i, a;
+        for (i = 0; i < nq; i++) {
+            uint32_t h = c->sig[i];
+            if (c->src[i] < 0 || c->src[i] >= SRC_OV) continue;
+            for (a = 0; a < 4; a++) {
+                h = (h ^ (uint32_t)(int32_t)lrintf(c->v[i * 4 + a].u * 4096.f)) * 16777619u;
+                h = (h ^ (uint32_t)(int32_t)lrintf(c->v[i * 4 + a].v * 4096.f)) * 16777619u;
+            }
+            c->sig[i] = h;
+        }
+    }
     if (f->nbatches) memcpy(c->b, f->batches, (size_t)f->nbatches * sizeof *c->b);
-    c->f = *f; c->f.verts = c->v; c->f.batches = c->b; c->f.qsrc = c->src; c->f.qsig = c->sig;
+    c->f = *f; c->f.verts = c->v; c->f.batches = c->b; c->f.qsrc = c->src; c->f.qsig = c->sig; c->f.qtag = c->tag;
     order_quads(c, nq);
     g_out = (RVertex *)grow_(g_out, &g_capout, nq * 4 + 4, sizeof *g_out);
     if (nq) memcpy(g_out, c->v, (size_t)nq * 4 * sizeof *g_out);
     g_of = c->f; g_of.verts = g_out;
     g_have++;
     g_npair = 0; g_st_match = g_st_rej = 0; g_st_total = c->nord;
-    g_lerp_ok = g_have >= 2 && dt_ms > 5.0 && dt_ms < 75.0;
+    g_lerp_ok = g_have >= 2 && dt_ms > 5.0 && dt_ms < 75.0 && g_on != 3;
     if (g_lerp_ok) {
         float maxd = 120.0f * (f->view_w ? f->view_w / 640.0f : 1.0f);
         pair_quads(p, c, maxd);
         if (c->nord >= 16 && g_n3d * 4 < c->nord) g_npair = g_n3d = 0;     /* barely any overlap with the last tick: a cut, show the new scene whole */
+        if (g_npair) estimate(p, c, nq);
         if (g_npair == 0 && g_st_total >= 16) g_tot[5]++;
         g_st_match = g_n3d;
         g_tot[1]++; g_tot[3] += g_n3d; g_tot[4] += g_st_rej; g_tot[6] += g_npair - g_n3d;   /* (a cut tick zeroes g_npair, not g_n3d) */
@@ -168,6 +239,14 @@ const RFrame *interp_blend(float alpha)
     if (!g_have) return NULL;
     if (alpha < 0.f) alpha = 0.f;
     if (alpha > 1.f) alpha = 1.f;
+    if (g_npair) {   /* unpaired 3D quads with an estimate: newest position minus the rest of their object's motion */
+        float r = 1.f - alpha;
+        for (k = 0; k < c->nord; k++) {
+            int q = c->ord[k];
+            if (g_est[3 * q + 2] != 2.f) continue;
+            for (a = 0; a < 4; a++) { g_out[q * 4 + a].x = c->v[q * 4 + a].x - r * g_est[3 * q]; g_out[q * 4 + a].y = c->v[q * 4 + a].y - r * g_est[3 * q + 1]; }
+        }
+    }
     for (k = 0; k < g_npair; k++) {
         const RVertex *cv = &c->v[g_pair[2 * k] * 4], *pv = &p->v[g_pair[2 * k + 1] * 4];
         RVertex *o = &g_out[g_pair[2 * k] * 4];
@@ -177,8 +256,14 @@ const RFrame *interp_blend(float alpha)
             o[a].w = pv[a].w + (cv[a].w - pv[a].w) * alpha;
         }
     }
+    for (k = 0; k < c->f.nquads; k++) {   /* the player-1 gun sight: newest position + live pointer offset, never blended */
+        if (c->tag[k] != 1) continue;
+        for (a = 0; a < 4; a++) { g_out[k * 4 + a].x = c->v[k * 4 + a].x + g_cdx; g_out[k * 4 + a].y = c->v[k * 4 + a].y + g_cdy; g_out[k * 4 + a].w = c->v[k * 4 + a].w; }
+    }
     return &g_of;
 }
+
+void interp_set_cursor_offset(float dx, float dy) { g_cdx = dx; g_cdy = dy; }
 
 void interp_stats(int *matched, int *total3d, int *rejected)
 {

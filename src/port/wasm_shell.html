@@ -89,11 +89,11 @@ try { smoothOn = localStorage.getItem('vc2.smooth') !== '0'; } catch (e) {}
 if (q.get('src')) smoothOn = false;   // droplet test mode keeps the plain 30 Hz path unless ?smooth=1
 if (q.has('smooth')) smoothOn = q.get('smooth') !== '0';
 $('smooth').checked = smoothOn;
-$('smooth').onchange = () => { smoothOn = $('smooth').checked; try { localStorage.setItem('vc2.smooth', smoothOn ? '1' : '0'); } catch (e) {} if (Module._vc2_set_interp) Module._vc2_set_interp(smoothOn ? 1 : 0); $('canvas').focus(); };
+$('smooth').onchange = () => { smoothOn = $('smooth').checked; try { localStorage.setItem('vc2.smooth', smoothOn ? '1' : '0'); } catch (e) {} if (Module._vc2_set_interp) Module._vc2_set_interp(smoothOn ? 1 : 3); $('canvas').focus(); };
 var Module = {
   noInitialRun: true, canvas: $('canvas'),
   print: log, printErr: log,
-  vc2env: (q.get('env') || '') + (smoothOn && !/VC2_INTERP=/.test(q.get('env') || '') ? ',VC2_INTERP=1' : ''),   // wasm_pre.js copies these into the C environment
+  vc2env: (q.get('env') || '') + (!/VC2_INTERP=/.test(q.get('env') || '') && !q.get('src') ? (smoothOn ? ',VC2_INTERP=1' : ',VC2_INTERP=3') : (smoothOn && !/VC2_INTERP=/.test(q.get('env') || '') ? ',VC2_INTERP=1' : '')),   // 3 = smooth off: no blending, but redrawn at the display rate so the gun sight follows the pointer live   // wasm_pre.js copies these into the C environment
   onRuntimeInitialized(){ window.vc2_ready = true; },
   onExit(){ window.vc2_exited = true; },
   onAbort(w){ status('The game stopped: ' + w, true); $('stage').classList.remove('on'); },

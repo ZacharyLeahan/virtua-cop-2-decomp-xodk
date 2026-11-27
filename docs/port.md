@@ -370,3 +370,15 @@ New: `src/port/interp.c`, `interp.h`. Edited (owned): plat_sdl.c, plat.h, core_m
 * The picture is one tick (33 ms) behind the simulation while smoothing is on. HUD debug text (FPS box) only shows on the tick frame. HUD elements whose texture slot changes between ticks pair by size, not by texture. No extrapolation, no per-frame crosshair (the crosshair is a HUD sprite blended like the rest).
 * Native default is off; the web page default is on (checkbox "Smooth motion", saved per browser). Not tested on a real GPU or on a 120/144 Hz screen.
 * Tools used (droplet only, not committed): replay and differential scripts in `/work/m7`.
+
+## Web feedback fixes (2026-11-27)
+- **Fullscreen slow/laggy**: SDL's resizable canvas followed the CSS size, so fullscreen rendered at the full (HiDPI) screen resolution. The web window is now a fixed
+  1280x960 backing store (`VC2_WEB_SCALE`, default 2 x 640x480), not resizable; the page CSS scales it; the page owns fullscreen.
+- **Gun position**: the page maps the pointer over the canvas rect to 640x480 (`Module.vc2mx/vc2my`), read every poll; independent of SDL's canvas scaling.
+- **Live gun sight**: `re_Cursor_DrawSprite` (VC2_PORT) tags the player's sight quads (`r_quad_tag`, `RFrame.qtag`) and records its curX/curY (`r_sight_xy`).
+  At presentation the player-1 sight is moved to the live pointer with the game's own mapping (display only; shots use the tick's position).
+  `VC2_INTERP=3` = present at the display rate without blending (the page's "smooth motion" off), so the sight is live with smoothing off too.
+- **Smooth-motion texture flicker**: quads were paired by draw order + flags/texture only, so after a quad appeared/vanished, repeated-texture tiles paired with
+  their neighbours and slid across in-between frames. Now: the signature includes the quad's UVs; a pair whose motion disagrees with both draw-order neighbours
+  is dropped; unpaired 3D quads move with their nearest paired neighbour (no tears between blended and unblended quads).
+- Not checked: native compile of the VC2_PORT edits (pro has no i386 headers); hook build untouched (#else keeps the original text).

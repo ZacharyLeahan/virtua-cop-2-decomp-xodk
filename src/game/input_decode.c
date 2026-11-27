@@ -719,8 +719,19 @@ void __cdecl re_Cursor_DrawSprite(uint8_t *p)
     v[1] = (float)y;
     v[2] = depth;
     v[3] = 1.0f;
+#ifdef VC2_PORT
+    {   /* port: tag the gun-sight quads (1 + player) so the presentation can move them to the live pointer (render.h r_quad_tag; drawing only, never hashed) */
+        extern int r_quad_tag, r_sight_xy[3];
+        r_quad_tag = 1 + p[0];
+        if (p[0] == 0) { r_sight_xy[0] = x; r_sight_xy[1] = y; r_sight_xy[2]++; }
+        if (style == 4) SPRITE_DRAW(v, M32(0x459528), 0);
+        else SPRITE_DRAW(v, M32(0x459528 + (uint32_t)(int32_t)(int8_t)p[0] * 4), 0);
+        r_quad_tag = 0;
+    }
+#else
     if (style == 4) SPRITE_DRAW(v, M32(0x459528), 0);
     else SPRITE_DRAW(v, M32(0x459528 + (uint32_t)(int32_t)(int8_t)p[0] * 4), 0);
+#endif
 }
 
 /* 0x40d300: draw the cursor sprite for each player whose cursor mode (byte +1) is 2 */
