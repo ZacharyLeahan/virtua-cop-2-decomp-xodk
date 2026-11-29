@@ -16,4 +16,4 @@ from the C.
 
 (Resolved by ver-b2, both enabled: naked 0x422d90 port, and Enemy_Hit415840 case 0 attachObj.) Parked during this investigation (single-hook culprits): Obj_Init422d90 (state t11076) and Enemy_Hit415840
 (state t11352, draw t10951).
-Fixed: Math_SinLut/Math_CosLut used 2 x87 stack slots instead of 1 (see docs/batch-agent.md).
+Fixed: Math_SinLut/Math_CosLut used 2 x87 stack slots instead of 1.

@@ -87,7 +87,7 @@ Docs worth starting with:
 - `docs/renderer.md`, `docs/re-notes.md`: the renderer plug-in interface and reverse-engineering notes
 - `docs/decomp-r3d.md`, `docs/decomp-sys.md`, `docs/decomp-act.md`: notes per area of the game code
 - `docs/KNOWN-ISSUES.md`, `docs/coverage-gaps.md`: what is not verified yet
-- `PLAN.md`: the original plan and a survey of related projects
+- `PLAN.md`: status, what is left, and background
 
 The docs are working notes written while the project was under way. They mention build machines and
 paths (`/work/...`, "the droplet") from that setup; adjust them to your own.

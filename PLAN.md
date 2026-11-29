@@ -1,101 +1,86 @@
-# Virtua Cop 2 (PC, 1997) decomp → WASM port: plan & research
+# Virtua Cop 2 (PC, 1997): status and roadmap
 
-Status: **research / planning**, started 2026-10-31.
+The project started on 2026-10-31 as a functional decompilation of the PC game, aimed at a native port and a
+browser port that run faster and smoother than the original. All three exist now. This file has the current
+status, what is left, and the background the work was planned from.
 
-## 1. What we have
+## Status (2026-11-29)
 
-`VirtuaSquad2.bin/.cue` is the US PC CD of *Virtua Squad 2* (the North American name for Virtua Cop 2).
-Publisher SEGASOFT, mastered by "SEEDY LOUNGE". It has 1 data track plus 35 Red Book audio tracks,
-which hold the music.
+| # | Milestone | State |
+|---|---|---|
+| M0 | Environment: data extracted, Ghidra import, game boots under Wine | done |
+| M1 | Harness: injected DLL replaces functions; input record/replay plus per-tick state and draw hashes | done (`docs/harness.md`) |
+| M2 | Renderer boundary: our own GL renderer plug-in runs the original exe | done (`docs/renderer.md`) |
+| M3 | Asset loaders in C | done |
+| M4 | Core game in C, replay identical to the original | done: all 1,589 functions in C. 1,430 (90%) are verified by replay. 159 are written from the disassembly and marked UNVERIFIED because no recording reaches them |
+| M5 | Standalone native build | mostly done: Linux i386 SDL2 + OpenGL build that plays the game, identical to the original on the test recordings. It still loads the data sections of the user's `PPJ2DD.EXE` and keeps some x86 assembly (below) |
+| M6 | WebAssembly build | done: https://awkto.github.io/virtua-cop-2-decomp/, built by `.github/workflows/pages.yml`. Players load their own install folder |
+| M7 | Smooth rendering above 30 fps | done for the web build: in-between pictures blended at the display rate. The game logic stays at its native 30 ticks per second (`docs/port.md`, "m7-interp") |
+
+How correctness is proven: every C function was swapped into the running original game, and replaying
+recorded inputs had to give identical per-tick game state and an identical stream of draw calls. The ports are
+checked the same way against the original running under Wine (`docs/port.md`). The recordings are listed in
+`docs/recordings.md`. They aren't in the repo, because they're made with the game.
+
+## What's left
+
+1. **Exe data image.** The ports copy the non-code sections of the user's `PPJ2DD.EXE` (`.data`, `.rdata`,
+   `.rsrc`) to the addresses the original used. The C still reaches game data through absolute addresses
+   (`MEM()/GF()/M32()` in `src/generated/symbols.h`), and 1,466 `CALL(..., 0x4xxxxx, ...)` sites dispatch through a
+   table keyed by original addresses (`docs/asm-debt.md` section 3). The next step is named globals and structs
+   in place of addresses, and direct calls in place of the address table. That is what a 64-bit or non-x86
+   native build needs. The initial data itself should keep coming from the player's own exe: shipping it
+   would mean shipping game data.
+2. **Assembly in the x86 builds.** The x86 builds still have naked-asm functions: entry stubs that read stack
+   slots left by the original's frames, exact-depth wrappers and x87 precision cases. The web build already
+   uses C for all of them. Making the native build use that C (and dropping the asm) is tracked in
+   `docs/asm-debt.md`.
+3. **UNVERIFIED functions.** 159 functions are never reached by any recording. New recordings would cover them,
+   for example a closed-loop shooting bot for second-stage object states, the Proving Ground end card,
+   two-player play and versus mode. `docs/coverage-gaps.md` groups the unreached code by how a recording could reach it.
+4. **Two-player web HUD.** The Modern HUD assumes player 2's sprites match player 1's. No two-player
+   recording has checked this yet.
+5. **DirectPlay versus mode** is not ported. It could come back later over WebRTC.
+
+## Background
+
+### The game
+
+`VirtuaSquad2.bin/.cue` is the US PC CD of *Virtua Squad 2* (the North American name for Virtua Cop 2),
+published by SEGASOFT. It has one data track plus 35 Red Book audio tracks holding the music.
 
 | File (VCOP2/PROJECT) | Size | Role |
 |---|---|---|
-| `PPJ2DD.EXE` | 992 KB (.text 302 KB, .data 511 KB) | **The whole game**: logic, camera, enemy AI, software T&L, input (DInput), sound (DSound), CD audio (WINMM) |
+| `PPJ2DD.EXE` | 992 KB (.text 302 KB, .data 511 KB) | The whole game: logic, camera, enemy AI, software T&L, input (DInput), sound (DSound), CD audio (WINMM) |
 | `HGL_D3D.DLL` / `HGL_DD.DLL` | 111 / 54 KB | Renderer plug-ins (D3D5 HAL or DirectDraw). Two exports: `hFunc` (fills a function-slot table) and `hGetDLLName` |
 | `DDGL.DLL` | 338 KB | Sega's software rasteriser, used by the HGL plug-ins |
-| `PG_STG1..3.DLL` | 0.5–1 MB | Stage data in a DLL (.text is only 10 KB; export `GetPGDLLInfo`) |
+| `PG_STG1..3.DLL` | 0.5–1 MB | Stage data in a DLL (export `GetPGDLLInfo`) |
 | `DPCTRL.DLL` | 40 KB | DirectPlay versus mode |
-| `WINCPUID.DLL` | Intel CPU-ID helper |
 
 Data in `VCOP2/BIN`: `P_*` models, `T_*` textures, `L_*` palettes, `MOT*` motions, `SCENE*` stage scripts,
-`CAMMOV*` camera rails. Sound effects are `VCOP2/SE/*.WVP` and `SONG*.MDS`.
+`CAMMOV*` camera rails. Sound effects are `VCOP2/SE/*.WVP` and `SONG*.MDS`. The game was built with MSVC
+4.x/5.0, has no debug info, renders at 640×480 and projects geometry itself, so the renderer gets
+screen-space quads. The exact files this was made from are listed by SHA-1 in `hashes.txt`.
 
-Toolchain clues:
-- MSVC C runtime strings (R60xx errors). There is no Rich header, so the linker predates VC6: likely **MSVC 4.x/5.0**.
-- No PDB or debug info. There are a few debug strings (`%2d FPS  Main %4dms`, `FrameSkip`).
-- Build dates: EXE 1997-10-30, HGL_D3D 1997-10-31.
-- Native resolution is 640×480. The game projects geometry itself, so the renderer gets already-transformed
-  screen-space quads.
+### Related projects
 
-SHA1 `PPJ2DD.EXE` = `7ace55e8b269c97c8b61b8ffa6c58187b890b94a`. Other hashes are in `hashes.txt`.
-
-## 2. Existing work (don't redo it)
-
-| Project | What it gives us |
+| Project | What it offers |
 |---|---|
-| [jevarg/re-virtua-cop-2](https://github.com/jevarg/re-virtua-cop-2) | **Same PC build.** Ghidra project (`vc2.gpr`), ImHex patterns for exe/models/palettes, wiki on the P_/T_/L_ formats, TypeScript/three.js asset explorer ([live](https://jevarg.github.io/re-virtua-cop-2/)). On and off; last push 2026-05. **No licence file**, so we can read it and ask the author, but not copy code until they add one. |
-| [NeuralF/Rea-Virtua-Cop-2-VR](https://github.com/NeuralF/Rea-Virtua-Cop-2-VR) (MIT) | A ~9k-line drop-in `HGL_*.DLL` proxy. It maps the **renderer slot table** (init=0, flush=9, texture upload=10, quad=11, sprite=12, light=14), recovers the projection (fov 60, `w` = depth + priority layer) and handles input injection. This is the best map of the game↔renderer boundary. |
-| [sp00nznet/virtuacop](https://github.com/sp00nznet/virtuacop) (MIT) | Static recompilation of the *arcade* VC1 (Model 2, i960 → C) plus `model2recomp`. It's a different target, but a fallback route to VC2 *arcade*. |
-| [vr4all-standalone/vcop2-vr](https://github.com/vr4all-standalone/vcop2-vr) | Arcade VC2 on a patched MAME core. Not a decomp. |
-| celsowm/vf2-decomp, daytona-arcade-recomp | Model 2 decomp/recomp methods, for reference. |
+| [jevarg/re-virtua-cop-2](https://github.com/jevarg/re-virtua-cop-2) | The same PC build: a Ghidra project, ImHex patterns, a wiki on the P_/T_/L_ formats and a three.js asset explorer. It has no licence; this project refers to its format documentation only |
+| [NeuralF/Rea-Virtua-Cop-2-VR](https://github.com/NeuralF/Rea-Virtua-Cop-2-VR) (MIT) | A drop-in `HGL_*.DLL` proxy. It documents the renderer slot table and the projection (credited in `NOTICE`) |
+| [sp00nznet/virtuacop](https://github.com/sp00nznet/virtuacop) (MIT) | Static recompilation of the arcade Virtua Cop 1 (Model 2) |
+| [vr4all-standalone/vcop2-vr](https://github.com/vr4all-standalone/vcop2-vr) | Arcade VC2 on a patched MAME core |
 
-There is **no existing decomp of VC2's game code**, and that is the gap this project fills.
+### Approach
 
-## 3. Strategy
+The decompilation is functional, not byte-matching. Matching would have meant running MSVC 4.x/5.0 and comparing
+every function's machine code. Instead each function is proven by differential testing, in the style of
+isledecomp, re3 and OpenRCT2:
 
-Goal: readable C that runs natively and in WASM, at a framerate above the original's.
-A **byte-matching** decomp is not required for that. Matching would mean finding and running MSVC 4.x/5.0
-and checking every function against the original. That buys accuracy proof but slows everything down.
-
-**Recommended: a functionally equivalent decomp, checked by differential testing (the isledecomp/re3/OpenRCT2 style)**
-
-1. **Ghidra baseline.** Import PPJ2DD.EXE plus all DLLs. Pull in jevarg's labels where useful (after asking the author).
-   Apply MSVC 4/5 CRT signatures (FID) to strip the runtime. Expect roughly 1.5–2.5k functions in the 302 KB of .text.
-2. **Hook harness (Wine/Windows, i686).** `vc2re.dll` is injected into the original EXE. Each decompiled C function
-   replaces the original through a JMP patch at its address. The game keeps running with a mix of old and
-   new code, so each function is tested in place. Build with `i686-w64-mingw32-gcc` or clang-cl.
-3. **Deterministic test oracle.** Record inputs (mouse, buttons, RNG seed) and dump game state each tick
-   (the .data region). Replaying with original vs. replaced functions must give identical state.
-   This replaces byte matching as the correctness proof.
-4. **Decomp order.** Main loop/timing → file I/O and asset loaders (formats already partly documented) →
-   camera/CAMMOV rails → SCENE scripting → enemies/collision/hit-test → HUD/2D → sound/CD audio.
-   Win32/DirectX code is reimplemented rather than decompiled.
-5. **Platform layer.** Once the EXE no longer calls the original code, link it standalone against a thin
-   platform API: SDL2/SDL3 for window, input and audio, a renderer that implements the HGL slot interface
-   in GL/WebGPU, and VFS file loading.
-6. **WASM.** Build with Emscripten against WebGL2 and SDL audio, ship assets as a preloaded pack the user
-   provides (we never distribute game data), and fake CD audio by playing user-ripped tracks as OGG.
-   This needs 32-bit-pointer-clean structs (WASM32 already is) and no inline asm.
-
-## 4. Framerate plan
-
-- The game runs a fixed logic tick, probably 30 Hz with optional frame skip; arcade VC2 ran at 57.5 Hz.
-  **Measure this first** from the main loop and timer (`timeGetTime`, WINMM).
-- Step 1: unlock rendering from the tick in the hook harness, with logic still at its native rate.
-- Step 2: **interpolate** camera and object transforms between ticks. This only works once the software
-  T&L is in our C code, so we can transform at render time instead of drawing the game's pre-projected quads.
-- Step 3, optional: run logic at 60 Hz with time-scaled constants. This is risky for timing-sensitive
-  scripts, so do it only after step 2.
-- Also feasible: widescreen/hi-res (projection constants are known from the VR mod) and perspective-correct
-  filtering in the new renderer.
-
-## 5. Milestones
-
-| # | Milestone | Done when |
-|---|---|---|
-| M0 | Environment | Repo, extracted data, Ghidra headless import of all modules, function list. Game boots under Wine. |
-| M1 | Harness | Injected DLL replaces one trivial function; input record/replay plus state-hash diff works |
-| M2 | Renderer boundary | Our own HGL plug-in (GL) runs the original EXE, including at hi-res and uncapped present |
-| M3 | Asset & loader code | All BIN loaders decomped; assets readable by our C code |
-| M4 | Core game | Main loop, camera, scenes, enemies decomped; replay diff stays clean through stage 1 |
-| M5 | Standalone native | Builds without PPJ2DD.EXE on Linux via SDL |
-| M6 | WASM | Emscripten build, playable in browser with mouse as gun |
-| M7 | Framerate | Interpolated 60/120/144 fps rendering |
-
-## 6. Open questions / risks
-
-- Legal: the decomp source may be public; game data and audio never are. Users supply their own disc.
-- jevarg's repo has no licence. Contact the author before reusing their Ghidra DB, or redo the work independently.
-- Self-modifying code or timing quirks in the EXE: unknown.
-- DirectPlay versus mode: drop it, or redo it later over WebRTC.
-- MSVC 4/5 codegen in Ghidra is generally clean, which suits a functional decomp.
+1. Ghidra import of the exe and DLLs, with the C runtime identified and set aside.
+2. A hook DLL (`src/harness`) injected into the original game under Wine. It replaces each original
+   function with the C version through a jump patch, so old and new code run side by side.
+3. Recorded inputs replayed with original and replaced functions must give identical per-tick state (the
+   `.data` region and the game heap) and identical draw calls.
+4. Win32 and DirectX code is reimplemented, not decompiled. The ports provide it through a platform layer
+   (`src/port`): SDL2 natively and Emscripten/WebGL2 in the browser.

@@ -117,7 +117,7 @@ Results, 2026-11-09 (port at HEAD of this batch vs Wine HOOKS=none, exclusions a
 | menus, rec7-d (wmcmd.txt + dialogs; rec7-d also pokes.txt) | 991/986 | identical | identical |
 | menu8, padhud, rec7-a, rec7-b | 5601/2476/6191/6212 | identical | identical |
 
-(port-fix, batch 4: all 14 recordings of docs/PAUSE-STATE.md, default window settings, fresh Wine baselines made with the shrunk exclusion list; the earlier "identical except tick 432" came from the near-clip residue, see port-fix below.)
+(port-fix, batch 4: all 14 recordings (docs/recordings.md), default window settings, fresh Wine baselines made with the shrunk exclusion list; the earlier "identical except tick 432" came from the near-clip residue, see port-fix below.)
 
 **Draw stream, tick 432 (arcade-style intro scene, every recording that has it).** One DrawPoly of the original (hash dbb94e66) is 3 DrawPolys in the port. Cause: the documented stale-stack read in
 `R3d_NearClipSubdivide` (Q1's recursion reads the corner array at `[esp+0x8c]` that was never written). Solved for replay by the residue file of port-fix (below); without it the port differs from Wine at those ticks only.
