@@ -433,3 +433,12 @@ gitlab.example.org `github/virtua-cop-2-decomp`.
   `f<n>_nohud.ppm` with the HUD and rings left out, for design captures).
 - **Not covered**: player 2's drum / hearts definitions are assumed to be the same families as player 1's (no two-player recording); the native port
   has the tags but no Modern HUD (the page draws it).
+
+### Smooth motion: spinning wheels (2026-11-29)
+
+User: "tires still glitching". A car wheel turns more than ~35 degrees a tick, so some of its faces failed the identity shape test (snapped to the
+newest tick) while the others were blended between two angles: the tire ring slid off the hub and dark slivers showed under the car. Now the decision
+is per model instance (`interp.c` rigid instances): if any identity face of an instance fails the shape test, none of its faces are blended and the
+whole instance shows the newest pose moved by its mean motion (mean over all its matched faces: the rotation cancels, the hub's travel is left), so
+it glides with the car and only its spin steps at 30 Hz. Stage 1 replay: 1-12 such instances on ~950 of 6200 ticks (car wheels, fast-swinging limbs).
+Before/after mid-blend crops at flips 1080, 1100, 2250: the wheels stay whole. `VC2_INTERP_DBG` bit 16 turns it off, bit 32 logs the count per tick.

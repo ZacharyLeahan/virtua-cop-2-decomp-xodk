@@ -30,7 +30,7 @@ typedef struct Slot {
 static Slot g_s[2];                 /* g_s[g_cur] = newest tick, the other = previous */
 static int g_cur, g_have;           /* g_have: number of pushed frames (0, 1, 2+) */
 static int g_on = -1;
-static int g_dbg = -1;   /* VC2_INTERP_DBG bits (experiments): 1 = no UV signature, 2 = no coherence check, 4 = no shape check, 8 = no polygon identities */
+static int g_dbg = -1;   /* VC2_INTERP_DBG bits (experiments): 1 = no UV signature, 2 = no coherence check, 4 = no shape check, 8 = no polygon identities, 16 = no rigid instances, 32 = log rigid instances per tick */
 static RVertex *g_out; static int g_capout;
 static RFrame g_of;
 static int *g_pair; static int g_cappair, g_npair;   /* pairs: [2k] = index in newest, [2k+1] = index in previous */
@@ -127,11 +127,56 @@ static int pair_ids(const Slot *p, const Slot *c)
     }
     return n;
 }
+/* Model instances that spin too fast to blend (a wheel turns > ~35 degrees a tick): if any identity face of an instance fails the shape test,
+ * none of its faces are blended; the whole instance shows the newest pose moved by its mean motion (the mean over all its matched faces:
+ * rotation cancels out, the hub's travel is left), so it glides with its car instead of tearing into half-blended, half-snapped faces. */
+static uint32_t *g_rkey; static float *g_rsum; static int g_caprk, g_caprs, g_rsize, g_nrigid;
+static int rigid_slot(uint32_t ob)
+{
+    uint32_t h = (ob * 2654435761u) & (uint32_t)(g_rsize - 1);
+    while (g_rkey[h] && g_rkey[h] != ob) h = (h + 1) & (uint32_t)(g_rsize - 1);
+    return (int)h;
+}
+static int id_shape_ok(const RVertex *cv, const RVertex *pv, float maxd)
+{
+    float ac = 0, ap = 0, px2 = maxd * (3.0f / 120.0f);
+    int a;
+    for (a = 0; a < 4; a++) {
+        int b2 = (a + 1) & 3;
+        float ecx = cv[b2].x - cv[a].x, ecy = cv[b2].y - cv[a].y, epx = pv[b2].x - pv[a].x, epy = pv[b2].y - pv[a].y;
+        float lc = sqrtf(ecx * ecx + ecy * ecy), lp = sqrtf(epx * epx + epy * epy);
+        if (lc > px2 && lp > px2 && ecx * epx + ecy * epy < 0.82f * lc * lp) return 0;
+        ac += cv[a].x * cv[b2].y - cv[b2].x * cv[a].y; ap += pv[a].x * pv[b2].y - pv[b2].x * pv[a].y;
+    }
+    return !((ac > 0) != (ap > 0) && fabsf(ac) > 8.f && fabsf(ap) > 8.f);
+}
 static void pair_quads(const Slot *p, const Slot *c, float maxd)
 {
     int n;
     g_pair = (int *)grow_(g_pair, &g_cappair, 2 * (c->nord + c->nov + 1), sizeof *g_pair);
     n = g_nid = pair_ids(p, c);
+    {   /* rigid instances (above): per instance the sum of its matched faces' mean motion, and whether any of them spun too far */
+        int k, a;
+        g_rsize = 64; while (g_rsize < 2 * n + 2) g_rsize <<= 1;
+        g_rkey = (uint32_t *)grow_(g_rkey, &g_caprk, g_rsize, sizeof *g_rkey);
+        g_rsum = (float *)grow_(g_rsum, &g_caprs, 4 * g_rsize, sizeof *g_rsum);
+        memset(g_rkey, 0, (size_t)g_rsize * sizeof *g_rkey);
+        g_nrigid = 0;
+        for (k = 0; k < n && !(g_dbg & 16); k++) {
+            int cq = g_pair[2 * k];
+            uint32_t ob = c->obj[cq];
+            const RVertex *cv = &c->v[cq * 4], *pv = &p->v[g_pair[2 * k + 1] * 4];
+            float mx = 0, my = 0; int h, fin = 1;
+            if (!ob) continue;
+            for (a = 0; a < 4; a++) { float dx = cv[a].x - pv[a].x, dy = cv[a].y - pv[a].y; if (!(fabsf(dx) < maxd && fabsf(dy) < maxd)) fin = 0; mx += dx; my += dy; }
+            if (!fin) continue;
+            h = rigid_slot(ob);
+            if (!g_rkey[h]) { g_rkey[h] = ob; g_rsum[4 * h] = g_rsum[4 * h + 1] = g_rsum[4 * h + 2] = g_rsum[4 * h + 3] = 0.f; }
+            g_rsum[4 * h] += 0.25f * mx; g_rsum[4 * h + 1] += 0.25f * my; g_rsum[4 * h + 2] += 1.f;
+            if (g_rsum[4 * h + 3] == 0.f && !id_shape_ok(cv, pv, maxd)) { g_rsum[4 * h + 3] = 1.f; g_nrigid++; }
+        }
+        if ((g_dbg & 32) && g_nrigid) { extern uint32_t plat_frame_count(void); fprintf(stderr, "interp: flip %u: %d rigid instances\n", plat_frame_count(), g_nrigid); }
+    }
     n = pair_seq(p, g_rp, g_nrp, c, g_rc, g_nrc, n);
     g_n3d = n;
     n = pair_seq(p, p->ord + p->nord, p->nov, c, c->ord + c->nord, c->nov, n);
@@ -151,16 +196,10 @@ static void pair_quads(const Slot *p, const Slot *c, float maxd)
             mx *= 0.25f; my *= 0.25f;
             for (a = 0; a < 4 && ok; a++) if (fabsf(dx[a] - mx) > maxd * 0.5f || fabsf(dy[a] - my) > maxd * 0.5f) ok = 0;
             if (ok && k < g_nid) {   /* identity pair: the same polygon. Rejected only when it flipped (turned away, crossed the near plane) or spun so far
-                                      * (> ~35 degrees an edge) that a straight-line blend would visibly shrink it; perspective growth is fine */
-                float ac = 0, ap = 0, px2 = maxd * (3.0f / 120.0f);
-                for (a = 0; a < 4 && ok; a++) {
-                    int b2 = (a + 1) & 3;
-                    float ecx = cv[b2].x - cv[a].x, ecy = cv[b2].y - cv[a].y, epx = pv[b2].x - pv[a].x, epy = pv[b2].y - pv[a].y;
-                    float lc = sqrtf(ecx * ecx + ecy * ecy), lp = sqrtf(epx * epx + epy * epy);
-                    if (lc > px2 && lp > px2 && ecx * epx + ecy * epy < 0.82f * lc * lp) ok = 0;
-                    ac += cv[a].x * cv[b2].y - cv[b2].x * cv[a].y; ap += pv[a].x * pv[b2].y - pv[b2].x * pv[a].y;
-                }
-                if (ok && (ac > 0) != (ap > 0) && fabsf(ac) > 8.f && fabsf(ap) > 8.f) ok = 0;
+                                      * (> ~35 degrees an edge) that a straight-line blend would visibly shrink it, and then with its whole model instance */
+                uint32_t ob = c->obj[g_pair[2 * k]];
+                if (ob && g_nrigid) { int h = rigid_slot(ob); if (g_rkey[h] == ob && g_rsum[4 * h + 3] != 0.f) ok = 0; }
+                if (ok && !id_shape_ok(cv, pv, maxd)) ok = 0;
                 if (!ok) g_st_shape++;
             } else if (ok && !(g_dbg & 4)) {   /* shape: a true pair keeps its edges (length + direction) and winding between two ticks; a mismatch (a wheel/tire face, a shadow
                          * piece, a re-clipped poly paired with a differently oriented one) lerps into a twisted bow-tie = black spikes / flickering textures */
@@ -228,6 +267,8 @@ static void estimate(const Slot *p, const Slot *c, int nq)
         int q = c->ord[k], d, src = -1;
         if (pi[q] >= 0) continue;
         uint32_t ob = c->obj[q];   /* a model polygon borrows only from its own model instance (never from the next object in draw order) */
+        if (ob && g_nrigid) { int h = rigid_slot(ob); if (g_rkey[h] == ob && g_rsum[4 * h + 3] != 0.f) {
+            g_est[3 * q] = g_rsum[4 * h] / g_rsum[4 * h + 2]; g_est[3 * q + 1] = g_rsum[4 * h + 1] / g_rsum[4 * h + 2]; g_est[3 * q + 2] = 2.f; continue; } }
         for (d = 1; d <= (ob ? 64 : 8) && src < 0; d++) {
             if (k - d >= 0 && pi[c->ord[k - d]] >= 0 && c->obj[c->ord[k - d]] == ob) src = c->ord[k - d];
             else if (k + d < c->nord && pi[c->ord[k + d]] >= 0 && c->obj[c->ord[k + d]] == ob) src = c->ord[k + d];
