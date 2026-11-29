@@ -249,11 +249,9 @@ Shared files edited (hook build text unchanged; all guarded): src/game/math.c (A
 * **GitHub Pages** (`.github/workflows/pages.yml`): every push to main that touches src/cmake builds the WASM port with emsdk 3.1.74 and publishes
   index.html + vc2port.js + vc2port.wasm. No game data: the page asks for the player's own install folder (read in the browser, optionally kept in
   IndexedDB for the next visit).
-* **web.example.org** (pro, private network only): same page plus the game files under `game/` with `game/manifest.json`; the page sees the
-  manifest and offers "Play". Deploy with `tools/port/deploy_pro.sh BUILD_DIR GAME_DIR` (nginx vhost /etc/nginx/sites-available/web.example.org,
-  root /var/www/web.example.org).
-* **bundled.example.org** (box, a public host): the same bundled setup behind HTTP basic auth (an htpasswd file), since a public
-  host must not hand out the game data. Deploy with `tools/port/deploy_box.sh BUILD_DIR GAME_DIR` (one rsync; box rate-limits repeated ssh connections).
+* **Self-hosted with the game files** (private hosts only): the same page plus your own game files under `game/` with `game/manifest.json`; the
+  page sees the manifest and offers "Play". Deploy with `tools/port/deploy_bundled.sh BUILD_DIR GAME_DIR DEST` (DEST = a local web root or an rsync
+  target). Keep such a host on a private network or behind authentication: a public host must not hand out the game data.
 * **Was unoptimised on purpose** (fixed by web-opt below: the default is now -O2). -O1/-O2 builds ran ~2.2x faster but diverged (draw from t730 on menus/arcade-stage1): many callers pass 16-bit
   arguments through 32-bit `CALL(...)` prototypes (e.g. B26_RECT -> re_Hud_DrawSpriteRect(int16_t...)), and clang's wasm ABI lets an optimised callee
   trust that small-int parameters are already sign/zero-extended, so a zero-extended negative coordinate becomes 65535-ish. Fix before optimising:
@@ -387,7 +385,7 @@ New: `src/port/interp.c`, `interp.h`. Edited (owned): plat_sdl.c, plat.h, core_m
   must now keep their shape: each edge within 30% (+3 px) of its length/direction and the same winding / similar area; otherwise the quad moves rigidly with its
   neighbours. `VC2_INTERP_STATS` reports shape-rejected/tick (stage 1 replay: 7-11/tick). `VC2_INTERP_REPLAY=1` allows the blend during replay (debugging
   with `VC2_INTERP_DUMP`, which now also takes ':' separators for the page env); `VC2_INTERP_DBG` bits disable the UV signature (1), coherence (2), shape (4).
-- **System crosshair** (page toggle, default on, `VC2_HWCURSOR=1`): the browser's own pointer, a crosshair image, is the gun sight (zero display latency); the
+- **System crosshair** (`VC2_HWCURSOR=1`; default on at the time, now part of the Modern HUD and off by default, see "Web HUD modes"): the browser's own pointer, a crosshair image, is the gun sight (zero display latency); the
   game's player-1 sight quads are not drawn. Shots still use the game's tick position (same mapping). The page sets the cursor via a class with `!important`
   because emscripten's SDL writes inline canvas cursors; `plat_mouse_capture` no longer touches the cursor on the web.
 - Build note: `index.html` is copied from `src/port/wasm_shell.html` only when vc2port relinks (POST_BUILD); copy it by hand after an HTML-only change.
@@ -406,9 +404,14 @@ New: `src/port/interp.c`, `interp.h`. Edited (owned): plat_sdl.c, plat.h, core_m
 
 ### Web HUD modes: Classic / Modern (2026-11-29)
 
-The page bar has **HUD: Classic | Modern** (default Modern, saved per browser as `vc2.hud`; `?hud=classic|modern`) and, in Modern, **Rings: Subtle | Off**
-(`vc2.rings`, `?rings=`). The design (real stage 1 frames, the classic art and the options) is on a private claude.ai canvas; tracked in
-gitlab.example.org `github/virtua-cop-2-decomp`.
+The page bar has **HUD: Classic | Modern** (saved per browser as `vc2.hud`; `?hud=classic|modern`) and, in Modern, **Rings: Subtle | Off**
+(`vc2.rings`, `?rings=`).
+
+**Default: Classic (since the public release).** A first-time visitor gets the original picture: the game's own gun sight and HUD, nothing hidden or
+redrawn. Modern, and with it the system crosshair (`VC2_HWCURSOR`), is only on by choice: the bar button (which stores `vc2.hud=modern`) or
+`?hud=modern`. The older `vc2.hwcur` key is no longer read. Smooth motion is a separate setting and stays on by default. Test mode (`?src=`) is as
+before: the page only passes `VC2_HWCURSOR=1` when `?hud=modern` is given, and without `?hud=` it now also stays Classic after start-up (it used to
+switch the Modern presentation on once the runtime was up, which changed pictures but never state or the draw stream).
 
 - **Classic**: the game as it ships: its own sight, revolver drum, hearts, RELOAD banner, lock-on rings, credits and prompts.
 - **Modern**: the OS pointer is the crosshair (`VC2_HWCURSOR`, as before); the classic HUD sprites and lock-on rings are hidden at presentation and
