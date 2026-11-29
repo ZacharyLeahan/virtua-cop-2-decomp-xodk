@@ -235,7 +235,7 @@ uint32_t r_model_base(const void *model)
     }
     if (k == MINST) return 0;
     k = g_minst[i].n++;
-    return (h ^ (k * 0x85ebca6bu)) | 1u;
+    return (h & 0xfffff800u) | ((k & 0x3ffu) << 1) | 1u;   /* model hash in bits 11..31 (interp.c matches instances per model), draw count in 1..10 */
 }
 int r_quad_tag;   /* set by the port around the gun sight, the lock-on rings and the classic HUD sprites (render.h); copied into each quad queued meanwhile */
 float r_ring_t[4];
@@ -311,7 +311,7 @@ int r_draw_poly(const HglPoly *p)
     if (!grow((void **)&g_q, &g_capq, g_nq + 1, sizeof *g_q)) return 1;
     q = &g_q[g_nq++];
     q->flags = p->flags; q->tex = p->tex; q->col555 = p->col555; q->sprite = 0; q->tag = r_quad_tag;
-    if (r_quad_id) { if (r_quad_id == g_lastid) g_subid++; else { g_lastid = r_quad_id; g_subid = 0; } q->id = r_quad_id + g_subid * 0x632be5abu; } else q->id = 0;
+    if (r_quad_id) { if (r_quad_id == g_lastid) g_subid++; else { g_lastid = r_quad_id; g_subid = 0; } q->id = r_quad_id ^ ((g_subid * 0x632be5abu) & ~1u); } else q->id = 0;
     q->obj = r_quad_obj;
     for (i = 0; i < 4; i++) { q->x[i] = p->v[i].x; q->y[i] = p->v[i].y; q->w[i] = w4[i] = p->v[i].w; }
     for (i = 0; i < 3; i++)   /* HGL_D3D: value*2-0x20, or value/2 for colour-only polys */

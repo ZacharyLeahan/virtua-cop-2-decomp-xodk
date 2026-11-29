@@ -30,7 +30,7 @@ typedef struct Slot {
 static Slot g_s[2];                 /* g_s[g_cur] = newest tick, the other = previous */
 static int g_cur, g_have;           /* g_have: number of pushed frames (0, 1, 2+) */
 static int g_on = -1;
-static int g_dbg = -1;   /* VC2_INTERP_DBG bits (experiments): 1 = no UV signature, 2 = no coherence check, 4 = no shape check, 8 = no polygon identities, 16 = no rigid instances, 32 = log rigid instances per tick */
+static int g_dbg = -1;   /* VC2_INTERP_DBG bits (experiments): 1 = no UV signature, 2 = no coherence check, 4 = no shape check, 8 = no polygon identities, 16 = no rigid instances, 32 = log rigid / renumbered instances per tick, 64 = no instance matching (draw-order numbers) */
 static RVertex *g_out; static int g_capout;
 static RFrame g_of;
 static int *g_pair; static int g_cappair, g_npair;   /* pairs: [2k] = index in newest, [2k+1] = index in previous */
@@ -277,6 +277,105 @@ static void estimate(const Slot *p, const Slot *c, int nq)
     }
 }
 
+/* Instance matching. render.c numbers the instances of a model by draw order (obj = model hash in bits 11..31, draw count in bits 1..10), so
+ * when one of several look-alike enemies is skipped for a tick (a dying one blinks), the ones drawn after it take each other's numbers and their
+ * polygons would pair with a different enemy's. Here every instance of the newest tick is renumbered to the previous tick's instance of the same
+ * model nearest on screen (greedy, closest first, within maxd); one with no partner gets a number unused in the previous tick (it appears
+ * unblended). Its polygon identities follow (id = obj ^ an even per-polygon term, render.c / r3d_model.c). */
+typedef struct Inst { uint32_t ob, nob; float x, y, w; int n; } Inst;
+static int inst_collect(const Slot *s, Inst **pi, int *cap)
+{
+    static int *ht; static int capht;
+    int size = 64, k, n = 0;
+    while (size < 2 * s->nord + 2) size <<= 1;
+    ht = (int *)grow_(ht, &capht, size, sizeof *ht);
+    for (k = 0; k < size; k++) ht[k] = -1;
+    for (k = 0; k < s->nord; k++) {
+        int q = s->ord[k], a; uint32_t ob = s->obj[q], h;
+        if (!ob) continue;
+        for (h = (ob * 2654435761u) & (uint32_t)(size - 1); ht[h] >= 0; h = (h + 1) & (uint32_t)(size - 1)) if ((*pi)[ht[h]].ob == ob) break;
+        if (ht[h] < 0) {
+            *pi = (Inst *)grow_(*pi, cap, n + 1, sizeof **pi);
+            ht[h] = n; (*pi)[n].ob = (*pi)[n].nob = ob; (*pi)[n].x = (*pi)[n].y = (*pi)[n].w = 0.f; (*pi)[n].n = 0; n++;
+        }
+        Inst *in = &(*pi)[ht[h]];
+        for (a = 0; a < 4; a++) { const RVertex *v = &s->v[q * 4 + a]; if (fabsf(v->x) < 8192.f && fabsf(v->y) < 8192.f) { in->x += v->x; in->y += v->y; in->w += v->w; in->n++; } }
+    }
+    for (k = 0; k < n; k++) if ((*pi)[k].n) { float r = 1.f / (float)(*pi)[k].n; (*pi)[k].x *= r; (*pi)[k].y *= r; (*pi)[k].w *= r; }
+    return n;
+}
+static int inst_cmp(const void *a, const void *b) { uint32_t x = ((const Inst *)a)->ob, y = ((const Inst *)b)->ob; return x < y ? -1 : x > y; }
+typedef struct ICand { float d; int i, j; } ICand;
+static int icand_cmp(const void *a, const void *b) { float x = ((const ICand *)a)->d, y = ((const ICand *)b)->d; return x < y ? -1 : x > y; }
+static int g_nremap, g_nswap;
+static void match_instances(const Slot *p, Slot *c, float maxd)
+{
+    static Inst *ip, *ic; static int capip, capic;
+    static ICand *cd; static int capcd;
+    static uint8_t *usedp; static int capu;
+    int np = inst_collect(p, &ip, &capip), nc = inst_collect(c, &ic, &capic), a = 0, b = 0, k;
+    g_nremap = g_nswap = 0;
+    if (!nc) return;
+    qsort(ip, (size_t)np, sizeof *ip, inst_cmp);
+    qsort(ic, (size_t)nc, sizeof *ic, inst_cmp);
+    usedp = (uint8_t *)grow_(usedp, &capu, np + 1, 1);
+    memset(usedp, 0, (size_t)np + 1);
+    while (b < nc) {   /* per model: the instances [a0, a) of the previous tick and [b0, b) of the newest */
+        uint32_t m = ic[b].ob >> 11;
+        int b0 = b, a0, nn = 0, i, j;
+        while (a < np && (ip[a].ob >> 11) < m) a++;
+        a0 = a;
+        while (a < np && (ip[a].ob >> 11) == m) a++;
+        while (b < nc && (ic[b].ob >> 11) == m) b++;
+        if (a == a0 || (a - a0 == 1 && b - b0 == 1 && ip[a0].ob == ic[b0].ob)) { if (a > a0) usedp[a0] = 1; continue; }   /* the usual cases: a new model, or one instance with the same number */
+        for (j = b0; j < b; j++) ic[j].nob = 0;
+        if ((a - a0) * (b - b0) <= 4096) {
+            cd = (ICand *)grow_(cd, &capcd, (a - a0) * (b - b0) + 1, sizeof *cd);
+            for (i = a0; i < a; i++) for (j = b0; j < b; j++) {
+                float dx = ic[j].x - ip[i].x, dy = ic[j].y - ip[i].y, sw = ic[j].w + ip[i].w;
+                float d = sqrtf(dx * dx + dy * dy) + (sw > 0.f ? maxd * fabsf(ic[j].w - ip[i].w) / sw : 0.f);
+                if (d < maxd) { cd[nn].d = d - (ic[j].ob == ip[i].ob ? 0.5f : 0.f); cd[nn].i = i; cd[nn].j = j; nn++; }
+            }
+            qsort(cd, (size_t)nn, sizeof *cd, icand_cmp);
+            for (k = 0; k < nn; k++) if (!usedp[cd[k].i] && !ic[cd[k].j].nob) { usedp[cd[k].i] = 1; ic[cd[k].j].nob = ip[cd[k].i].ob; }
+        } else for (j = b0; j < b; j++) ic[j].nob = ic[j].ob;   /* (too many to match: keep the draw order numbers) */
+        for (j = b0; j < b; j++) if (!ic[j].nob) {   /* no partner: a number no previous instance of this model has, nor a newest one already holds */
+            uint32_t cand = (m << 11) | 1u; int t, clash = 1;
+            for (t = 1023; t >= 0 && clash; t--) {
+                cand = (m << 11) | ((uint32_t)t << 1) | 1u; clash = 0;
+                for (i = a0; i < a && !clash; i++) if (ip[i].ob == cand) clash = 1;
+                for (i = b0; i < b && !clash; i++) if (ic[i].nob == cand) clash = 1;
+            }
+            ic[j].nob = clash ? 0 : cand;
+        }
+        for (j = b0; j < b; j++) if (ic[j].nob != ic[j].ob) {
+            g_nremap++;
+            for (i = a0; i < a; i++) if (ip[i].ob == ic[j].ob) { g_nswap++; break; }   /* its draw-order number belongs to another previous instance: the old pairing was wrong */
+        }
+    }
+    if (!g_nremap) return;
+    {   /* rewrite the newest tick's instance numbers and identities (hash: old number -> new) */
+        static uint32_t *hk, *hv; static int caphk, caphv;
+        int size = 64; uint32_t h;
+        while (size < 2 * nc + 2) size <<= 1;
+        hk = (uint32_t *)grow_(hk, &caphk, size, sizeof *hk); hv = (uint32_t *)grow_(hv, &caphv, size, sizeof *hv);
+        memset(hk, 0, (size_t)size * sizeof *hk);
+        for (k = 0; k < nc; k++) if (ic[k].nob != ic[k].ob) {
+            for (h = (ic[k].ob * 2654435761u) & (uint32_t)(size - 1); hk[h]; h = (h + 1) & (uint32_t)(size - 1)) ;
+            hk[h] = ic[k].ob; hv[h] = ic[k].nob;
+        }
+        for (k = 0; k < c->nord; k++) {
+            int q = c->ord[k]; uint32_t ob = c->obj[q];
+            if (!ob) continue;
+            for (h = (ob * 2654435761u) & (uint32_t)(size - 1); hk[h] && hk[h] != ob; h = (h + 1) & (uint32_t)(size - 1)) ;
+            if (!hk[h]) continue;
+            c->obj[q] = hv[h];
+            c->id[q] = hv[h] && c->id[q] ? c->id[q] ^ ob ^ hv[h] : 0;
+        }
+    }
+    if (g_dbg & 32) { extern uint32_t plat_frame_count(void); fprintf(stderr, "interp: flip %u: %d instances renumbered, %d swapped\n", plat_frame_count(), g_nremap, g_nswap); }
+}
+
 void interp_report(void);
 void interp_push(const RFrame *f, double dt_ms)
 {
@@ -323,6 +422,7 @@ void interp_push(const RFrame *f, double dt_ms)
     g_lerp_ok = g_have >= 2 && dt_ms > 5.0 && dt_ms < 75.0 && g_on != 3;
     if (g_lerp_ok) {
         float maxd = 120.0f * (f->view_w ? f->view_w / 640.0f : 1.0f);
+        if (!(g_dbg & 64)) match_instances(p, c, maxd);
         pair_quads(p, c, maxd);
         if (c->nord >= 16 && g_n3d * 4 < c->nord) g_npair = g_n3d = 0;     /* barely any overlap with the last tick: a cut, show the new scene whole */
         if (g_npair) estimate(p, c, nq);

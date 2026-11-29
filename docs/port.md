@@ -442,3 +442,15 @@ is per model instance (`interp.c` rigid instances): if any identity face of an i
 whole instance shows the newest pose moved by its mean motion (mean over all its matched faces: the rotation cancels, the hub's travel is left), so
 it glides with the car and only its spin steps at 30 Hz. Stage 1 replay: 1-12 such instances on ~950 of 6200 ticks (car wheels, fast-swinging limbs).
 Before/after mid-blend crops at flips 1080, 1100, 2250: the wheels stay whole. `VC2_INTERP_DBG` bit 16 turns it off, bit 32 logs the count per tick.
+
+### Smooth motion: look-alike enemies (2026-11-29)
+
+User: stage 3, several black-suited enemies on screen, one dying: "the smoothing is ... confusing the live player with the dead player". Polygon
+identities numbered the instances of a model by draw order (render.c `r_model_base`), and a dying enemy blinks (drawn every other tick), so the
+enemies drawn after it swapped numbers each tick and their limbs blended toward another enemy (scattered limbs, a body missing mid-blend). Now
+`r_model_base` keeps the model hash in bits 11..31 and the draw count in bits 1..10, polygon identities are `obj ^ an even per-polygon term` (sub-quads
+too), and `interp.c match_instances` renumbers each newest instance to the previous tick's instance of the same model nearest on screen (centroid
++ depth, greedy closest first, within maxd); an instance without a partner gets an unused number and shows unblended (the blink stays a blink).
+Stage 3 replay: the old numbering was wrong on 866 ticks (alternating runs at 1206-1222, 1946-1962, 2799-2807 = the deaths); old vs new blend at
+flips 1207-1219, 1949-1953, 2800-2804: limbs no longer scatter. Replay state identical to the previous build. `VC2_INTERP_DBG` bit 64 turns it off;
+bit 32 also logs renumbered / swapped instances per tick.
