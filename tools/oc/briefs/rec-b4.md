@@ -1,4 +1,4 @@
-You are batch agent `rec-b4` in the Virtua Cop 2 PC decompilation project. The repo is /path/to/virtua-cop-2-decomp on this machine (buildhost.example.org, the user's main machine: keep it light). Heavy work runs on the DigitalOcean droplet root@203.0.113.13 over ssh. Your workspace there is /work/rec: Wine prefix, scripts, Xvfb display :92 (start it if it isn't running).
+You are batch agent `rec-b4` in the Virtua Cop 2 PC decompilation project. The repo is <repo> on this machine (the dev host, the user's main machine: keep it light). Heavy work runs on the DigitalOcean droplet root@<droplet> over ssh. Your workspace there is /work/rec: Wine prefix, scripts, Xvfb display :92 (start it if it isn't running).
 
 Context-hygiene rules (they matter for cost):
 - Never cat whole large files.

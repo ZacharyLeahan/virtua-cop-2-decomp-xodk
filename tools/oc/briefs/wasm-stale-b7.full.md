@@ -2,7 +2,7 @@
 This is the Virtua Cop 2 PC (1997) decompilation, a functional (not byte-matching) decomp.
 - Original functions in the running PPJ2DD.EXE are replaced one at a time with clean C, via a hook DLL (vc2re.dll).
 - Each replacement is proven equivalent by deterministic input replay. Both the per-tick game-state hash and the renderer draw-call stream must stay identical to the original.
-- Repo: /path/to/virtua-cop-2-decomp on this machine (buildhost.example.org, the user's main machine: keep it light).
+- Repo: <repo> on this machine (the dev host, the user's main machine: keep it light).
 - All builds and Wine runs happen on the droplet named in your task section (ssh works). Sync source with `rsync -a --delete --exclude extract --exclude build --exclude 'build*' --exclude .git` and touch the synced files so ninja rebuilds.
 
 Read only what you need:
@@ -21,7 +21,7 @@ Names: append to re/symbols/names.csv (address,kind,name,comment,module), never 
 
 ## Context hygiene (cost matters)
 - Never print whole large files or logs: redirect output to files and grep/tail them.
-- Temporary files go in /path/to/virtua-cop-2-decomp/extract/tmp/<your label>/, never /tmp (headless opencode rejects paths outside the repo).
+- Temporary files go in <repo>/extract/tmp/<your label>/, never /tmp (headless opencode rejects paths outside the repo).
 - Stay strictly in scope.
 
 ## Rules
@@ -60,8 +60,8 @@ Ground rules:
 
 ## Wave rules (2 agents run in parallel)
 - Machines:
-  - m7-interp: vc2-re-6 (root@203.0.113.15), no Wine. Work dirs under /work/m7, Xvfb :97.
-  - wasm-stale: vc2-re-5 (root@203.0.113.16). Work dirs under /work/ws; Wine lanes and baselines are there. Don't delete /work/lane-act/runs/pb-* or /work/wx/nc.
+  - m7-interp: vc2-re-6 (root@<droplet>), no Wine. Work dirs under /work/m7, Xvfb :97.
+  - wasm-stale: vc2-re-5 (root@<droplet>). Work dirs under /work/ws; Wine lanes and baselines are there. Don't delete /work/lane-act/runs/pb-* or /work/wx/nc.
 - File ownership:
   - m7-interp: src/port/plat_sdl.c, plat.h, the HGL/render backends in src/port (hgl_*, gl_*), core_main.c, core_wasm*.c, wasm_shell.html, cmake/port*.cmake.
   - wasm-stale: VC2_WASM/VC2_PORTC/VC2_PORTNC #ifdef edits in src/game, core_replay.c, tools/port/verify_*.sh, nc_residue.py, port_exclude.txt, new stale-stack tools.

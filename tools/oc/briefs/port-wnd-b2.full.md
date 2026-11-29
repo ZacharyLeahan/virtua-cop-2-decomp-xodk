@@ -2,7 +2,7 @@
 This is the Virtua Cop 2 PC (1997) decompilation, a functional (not byte-matching) decomp.
 - Original functions in the running PPJ2DD.EXE are replaced one at a time with clean C, via a hook DLL (vc2re.dll).
 - Each replacement is proven equivalent by deterministic input replay. Both the per-tick game-state hash and the renderer draw-call stream must stay identical to the original.
-- Repo: /path/to/virtua-cop-2-decomp on this machine (buildhost.example.org, the user's main machine: keep it light).
+- Repo: <repo> on this machine (the dev host, the user's main machine: keep it light).
 - All builds and Wine runs happen on the droplet named in your task section (ssh works). Sync source with `rsync -a --delete --exclude extract --exclude build --exclude 'build*' --exclude .git` and touch the synced files so ninja rebuilds.
 
 Read only what you need:
@@ -21,7 +21,7 @@ Names: append to re/symbols/names.csv (address,kind,name,comment,module), never 
 
 ## Context hygiene (cost matters)
 - Never print whole large files or logs: redirect output to files and grep/tail them.
-- Temporary files go in /path/to/virtua-cop-2-decomp/extract/tmp/<your label>/, never /tmp (headless opencode rejects paths outside the repo).
+- Temporary files go in <repo>/extract/tmp/<your label>/, never /tmp (headless opencode rejects paths outside the repo).
 - Stay strictly in scope.
 
 ## Rules
@@ -52,8 +52,8 @@ Ground rules:
   baselines in <lane>/base/<rec>/ read-only, copy them, never modify them).
 
 ## Wave rules (2 agents run in parallel)
-- port-replay: vc2-re-3 (root@203.0.113.12), work dir /work/port-core (already has the port build), Xvfb :96.
-- port-wnd: vc2-re-4 (root@203.0.113.11), work dir /work/port-plat (set up a port build there), Xvfb :97.
+- port-replay: vc2-re-3 (root@<droplet>), work dir /work/port-core (already has the port build), Xvfb :96.
+- port-wnd: vc2-re-4 (root@<droplet>), work dir /work/port-plat (set up a port build there), Xvfb :97.
 - File ownership: port-replay owns src/port/core_harness.c, new src/port/core_replay.c|h, cmake/port.cmake, tools/gen_port_*.py, src/generated/port_*;
   it may add at most a few call-site lines in src/port/core_main.c (mark them `/* port-replay */`). port-wnd owns src/port/core_main.c (rest),
   src/port/imports_*.c, src/port/plat_*.c|h, docs/port-platform.md. Both may append to docs/port.md (own section each).

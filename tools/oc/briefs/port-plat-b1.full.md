@@ -2,7 +2,7 @@
 This is the Virtua Cop 2 PC (1997) decompilation, a functional (not byte-matching) decomp.
 - Original functions in the running PPJ2DD.EXE are replaced one at a time with clean C, via a hook DLL (vc2re.dll).
 - Each replacement is proven equivalent by deterministic input replay. Both the per-tick game-state hash and the renderer draw-call stream must stay identical to the original.
-- Repo: /path/to/virtua-cop-2-decomp on this machine (buildhost.example.org, the user's main machine: keep it light).
+- Repo: <repo> on this machine (the dev host, the user's main machine: keep it light).
 - All builds and Wine runs happen on the droplet named in your task section (ssh works). Sync source with `rsync -a --delete --exclude extract --exclude build --exclude 'build*' --exclude .git` and touch the synced files so ninja rebuilds.
 
 Read only what you need:
@@ -21,7 +21,7 @@ Names: append to re/symbols/names.csv (address,kind,name,comment,module), never 
 
 ## Context hygiene (cost matters)
 - Never print whole large files or logs: redirect output to files and grep/tail them.
-- Temporary files go in /path/to/virtua-cop-2-decomp/extract/tmp/<your label>/, never /tmp (headless opencode rejects paths outside the repo).
+- Temporary files go in <repo>/extract/tmp/<your label>/, never /tmp (headless opencode rejects paths outside the repo).
 - Stay strictly in scope.
 
 ## Rules
@@ -54,8 +54,8 @@ Ground rules for the port:
 - Port builds and runs happen on the droplets, never on pro. Headless runs use Xvfb on your own display number.
 
 ## Wave rules (2 agents run in parallel)
-- port-core: vc2-re-3 (root@203.0.113.12); hook-build re-verification in /work/lane-act (Xvfb :93), port work in /work/port-core/, display :96.
-- port-plat: vc2-re-4 (root@203.0.113.11); port work in /work/port-plat/, display :97; lanes /work/lane-act and /work/lane-sys there are free if you
+- port-core: vc2-re-3 (root@<droplet>); hook-build re-verification in /work/lane-act (Xvfb :93), port work in /work/port-core/, display :96.
+- port-plat: vc2-re-4 (root@<droplet>); port work in /work/port-plat/, display :97; lanes /work/lane-act and /work/lane-sys there are free if you
   need a hook-build run (lane-act :93).
 - Never rsync into a lane root (rsync into <lane>/repo/ only; the lane root holds the Wine prefix). Kill a stuck game with `pkill -x PPJ2DD.EXE`.
 - File ownership: port-core owns CMake changes, src/port/core*.c|h, src/port/port.h, tools/gen_port_*.py, any #ifdef VC2_PORT edits in src/game/ and

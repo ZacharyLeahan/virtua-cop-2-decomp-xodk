@@ -2,7 +2,7 @@
 This is the Virtua Cop 2 PC (1997) decompilation, a functional (not byte-matching) decomp.
 - Original functions in the running PPJ2DD.EXE are replaced one at a time with clean C, via a hook DLL (vc2re.dll).
 - Each replacement is proven equivalent by deterministic input replay. Both the per-tick game-state hash and the renderer draw-call stream must stay identical to the original.
-- Repo: /path/to/virtua-cop-2-decomp on this machine (buildhost.example.org, the user's main machine: keep it light).
+- Repo: <repo> on this machine (the dev host, the user's main machine: keep it light).
 - All builds and Wine runs happen on the droplet named in your task section (ssh works). Sync source with `rsync -a --delete --exclude extract --exclude build --exclude 'build*' --exclude .git` and touch the synced files so ninja rebuilds.
 
 Read only what you need:
@@ -21,7 +21,7 @@ Names: append to re/symbols/names.csv (address,kind,name,comment,module), never 
 
 ## Context hygiene (cost matters)
 - Never print whole large files or logs: redirect output to files and grep/tail them.
-- Temporary files go in /path/to/virtua-cop-2-decomp/extract/tmp/<your label>/, never /tmp (headless opencode rejects paths outside the repo).
+- Temporary files go in <repo>/extract/tmp/<your label>/, never /tmp (headless opencode rejects paths outside the repo).
 - Stay strictly in scope.
 
 ## Rules
@@ -50,9 +50,9 @@ Ground rules:
 - Wine lanes /work/lane-* are not to be used by you (the coordinator's). Never kill processes you didn't start.
 
 ## Wave rules (2 agents run in parallel)
-- wasm-render: vc2-re-4 (root@203.0.113.11): native work dir /work/port-render (copy /work/port-plat/repo setup; use port-plat's baselines read-only), Xvfb :97.
+- wasm-render: vc2-re-4 (root@<droplet>): native work dir /work/port-render (copy /work/port-plat/repo setup; use port-plat's baselines read-only), Xvfb :97.
   If you need a wasm build too, ask in your report (emsdk is on vc2-re-3 only) or install emsdk 3.1.74 in /work/emsdk on vc2-re-4.
-- wasm-replay: vc2-re-3 (root@203.0.113.12): /work/port-wasm, Xvfb :98. Wine baselines: copy port-plat's pb-* dirs and nc/ from vc2-re-4
+- wasm-replay: vc2-re-3 (root@<droplet>): /work/port-wasm, Xvfb :98. Wine baselines: copy port-plat's pb-* dirs and nc/ from vc2-re-4
   (scp via pro is fine for a few MB, or droplet-to-droplet if keys allow) — never re-make them in /work/lane-*.
 - File ownership: wasm-render owns VC2_WASM/VC2_PORTC/VC2_PORTNC #ifdef edits in src/game (incl. r3d_*.c, r3d.h), src/render/*.
   wasm-replay owns src/port/core_wasm*.c|inc, wasm_*.js|html|h, cmake/port_wasm.cmake, tools/port/*wasm*, and wasm-only parts of core_replay.c

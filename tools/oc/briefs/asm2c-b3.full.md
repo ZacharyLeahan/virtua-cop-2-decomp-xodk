@@ -2,7 +2,7 @@
 This is the Virtua Cop 2 PC (1997) decompilation, a functional (not byte-matching) decomp.
 - Original functions in the running PPJ2DD.EXE are replaced one at a time with clean C, via a hook DLL (vc2re.dll).
 - Each replacement is proven equivalent by deterministic input replay. Both the per-tick game-state hash and the renderer draw-call stream must stay identical to the original.
-- Repo: /path/to/virtua-cop-2-decomp on this machine (buildhost.example.org, the user's main machine: keep it light).
+- Repo: <repo> on this machine (the dev host, the user's main machine: keep it light).
 - All builds and Wine runs happen on the droplet named in your task section (ssh works). Sync source with `rsync -a --delete --exclude extract --exclude build --exclude 'build*' --exclude .git` and touch the synced files so ninja rebuilds.
 
 Read only what you need:
@@ -21,7 +21,7 @@ Names: append to re/symbols/names.csv (address,kind,name,comment,module), never 
 
 ## Context hygiene (cost matters)
 - Never print whole large files or logs: redirect output to files and grep/tail them.
-- Temporary files go in /path/to/virtua-cop-2-decomp/extract/tmp/<your label>/, never /tmp (headless opencode rejects paths outside the repo).
+- Temporary files go in <repo>/extract/tmp/<your label>/, never /tmp (headless opencode rejects paths outside the repo).
 - Stay strictly in scope.
 
 ## Rules
@@ -37,7 +37,7 @@ Names: append to re/symbols/names.csv (address,kind,name,comment,module), never 
 
 
 ## Wave rules (2 agents run in parallel)
-- asm2c-b3: vc2-re-3 (root@203.0.113.12), lane /work/lane-act, Xvfb :93. asm-inv-b1: vc2-re-4 (root@203.0.113.11), lane /work/lane-act, Xvfb :93.
+- asm2c-b3: vc2-re-3 (root@<droplet>), lane /work/lane-act, Xvfb :93. asm-inv-b1: vc2-re-4 (root@<droplet>), lane /work/lane-act, Xvfb :93.
   Use ONLY your own droplet+lane (rsync into <lane>/repo/, never into the lane root: that wipes the prefix). Never `wineserver -k` without your own WINEPREFIX.
   Kill a stuck game with `pkill -x PPJ2DD.EXE` (never `pkill -f` inside ssh). First run in a lane after a long idle: do one warm-up run.
 - Bar for game code: `tools/act/verify.sh all` (6 standard recordings) AND `verify.sh all proving-ground-f2 proving-ground-f3 menus menu8 padhud rec7-a rec7-b rec7-d`,

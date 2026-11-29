@@ -2,7 +2,7 @@
 This is the Virtua Cop 2 PC (1997) decompilation, a functional (not byte-matching) decomp.
 - Original functions in the running PPJ2DD.EXE are replaced one at a time with clean C, via a hook DLL (vc2re.dll).
 - Each replacement is proven equivalent by deterministic input replay. Both the per-tick game-state hash and the renderer draw-call stream must stay identical to the original.
-- Repo: /path/to/virtua-cop-2-decomp on this machine (buildhost.example.org, the user's main machine: keep it light).
+- Repo: <repo> on this machine (the dev host, the user's main machine: keep it light).
 - All builds and Wine runs happen on the droplet named in your task section (ssh works). Sync source with `rsync -a --delete --exclude extract --exclude build --exclude 'build*' --exclude .git` and touch the synced files so ninja rebuilds.
 
 Read only what you need:
@@ -21,7 +21,7 @@ Names: append to re/symbols/names.csv (address,kind,name,comment,module), never 
 
 ## Context hygiene (cost matters)
 - Never print whole large files or logs: redirect output to files and grep/tail them.
-- Temporary files go in /path/to/virtua-cop-2-decomp/extract/tmp/<your label>/, never /tmp (headless opencode rejects paths outside the repo).
+- Temporary files go in <repo>/extract/tmp/<your label>/, never /tmp (headless opencode rejects paths outside the repo).
 - Stay strictly in scope.
 
 ## Rules
@@ -52,8 +52,8 @@ Ground rules:
   next hour and a port check in /work/snapchk on vc2-re-3 (Xvfb :96): don't touch those dirs or that display.
 
 ## Wave rules (2 agents run in parallel)
-- port-wasm: vc2-re-3 (root@203.0.113.12), work dir /work/port-wasm (new; copy from /work/port-core if handy), Xvfb :98.
-- port-audio: vc2-re-4 (root@203.0.113.11), work dir /work/port-plat, Xvfb :97.
+- port-wasm: vc2-re-3 (root@<droplet>), work dir /work/port-wasm (new; copy from /work/port-core if handy), Xvfb :98.
+- port-audio: vc2-re-4 (root@<droplet>), work dir /work/port-plat, Xvfb :97.
 - File ownership: port-wasm owns src/port/core*.c|h, src/port/port.h, cmake/port*.cmake, CMakeLists.txt port section, tools/gen_port_*.py,
   src/generated/port_*, src/port/imports_pe.c, and #ifdef edits in src/game. port-audio owns src/port/imports_user.c, imports_dsound.c,
   plat_sdl.c, plat_*.h, new src/port/audio_*.c|h, src/port/third_party/ (vendored single-header libs with their licence text), docs/port-platform.md.

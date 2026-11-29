@@ -2,7 +2,7 @@
 This is the Virtua Cop 2 PC (1997) decompilation, a functional (not byte-matching) decomp.
 - Original functions in the running PPJ2DD.EXE are replaced one at a time with clean C, via a hook DLL (vc2re.dll).
 - Each replacement is proven equivalent by deterministic input replay. Both the per-tick game-state hash and the renderer draw-call stream must stay identical to the original.
-- Repo: /path/to/virtua-cop-2-decomp on this machine (buildhost.example.org, the user's main machine: keep it light).
+- Repo: <repo> on this machine (the dev host, the user's main machine: keep it light).
 - All builds and Wine runs happen on the droplet named in your task section (ssh works). Sync source with `rsync -a --delete --exclude extract --exclude build --exclude 'build*' --exclude .git` and touch the synced files so ninja rebuilds.
 
 Read only what you need:
@@ -21,7 +21,7 @@ Names: append to re/symbols/names.csv (address,kind,name,comment,module), never 
 
 ## Context hygiene (cost matters)
 - Never print whole large files or logs: redirect output to files and grep/tail them.
-- Temporary files go in /path/to/virtua-cop-2-decomp/extract/tmp/<your label>/, never /tmp (headless opencode rejects paths outside the repo).
+- Temporary files go in <repo>/extract/tmp/<your label>/, never /tmp (headless opencode rejects paths outside the repo).
 - Stay strictly in scope.
 
 ## Rules
@@ -56,8 +56,8 @@ an Emscripten build (cmake/port_wasm.cmake, src/port/core_wasm.c, tools/port/run
 naked-asm functions are still stubs returning 0 under VC2_WASM (list in docs/port.md "WASM").
 
 ## Wave rules (2 agents run in parallel)
-- wasm-b2: vc2-re-3 (root@203.0.113.12), work dir /work/port-wasm, Xvfb :98.
-- port-fix: vc2-re-4 (root@203.0.113.11), work dir /work/port-plat, Xvfb :97 (Wine baselines for port replay: make your own with
+- wasm-b2: vc2-re-3 (root@<droplet>), work dir /work/port-wasm, Xvfb :98.
+- port-fix: vc2-re-4 (root@<droplet>), work dir /work/port-plat, Xvfb :97 (Wine baselines for port replay: make your own with
   tools/port/wine_baseline.sh using a PRIVATE prefix/M1_ROOT under /work/port-plat, never /work/lane-*).
 - The coordinator is running Wine verification in /work/lane-* on both droplets and a port check in /work/snapchk (:96) for about the next hour.
   Don't touch those dirs or displays, and never kill PPJ2DD.EXE processes you didn't start.

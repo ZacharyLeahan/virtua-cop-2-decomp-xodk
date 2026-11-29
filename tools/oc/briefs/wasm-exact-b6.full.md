@@ -2,7 +2,7 @@
 This is the Virtua Cop 2 PC (1997) decompilation, a functional (not byte-matching) decomp.
 - Original functions in the running PPJ2DD.EXE are replaced one at a time with clean C, via a hook DLL (vc2re.dll).
 - Each replacement is proven equivalent by deterministic input replay. Both the per-tick game-state hash and the renderer draw-call stream must stay identical to the original.
-- Repo: /path/to/virtua-cop-2-decomp on this machine (buildhost.example.org, the user's main machine: keep it light).
+- Repo: <repo> on this machine (the dev host, the user's main machine: keep it light).
 - All builds and Wine runs happen on the droplet named in your task section (ssh works). Sync source with `rsync -a --delete --exclude extract --exclude build --exclude 'build*' --exclude .git` and touch the synced files so ninja rebuilds.
 
 Read only what you need:
@@ -21,7 +21,7 @@ Names: append to re/symbols/names.csv (address,kind,name,comment,module), never 
 
 ## Context hygiene (cost matters)
 - Never print whole large files or logs: redirect output to files and grep/tail them.
-- Temporary files go in /path/to/virtua-cop-2-decomp/extract/tmp/<your label>/, never /tmp (headless opencode rejects paths outside the repo).
+- Temporary files go in <repo>/extract/tmp/<your label>/, never /tmp (headless opencode rejects paths outside the repo).
 - Stay strictly in scope.
 
 ## Rules
@@ -49,8 +49,8 @@ Ground rules:
 - Game data is never committed or published. Builds/runs only on the droplets, never on pro.
 
 ## Wave rules (2 agents run in parallel)
-- wasm-exact: vc2-re-5 (root@203.0.113.16), work dirs under /work (Wine lanes are yours on this droplet), Xvfb :93..:96.
-- web-opt: vc2-re-6 (root@203.0.113.15), work dirs under /work, Xvfb :97.
+- wasm-exact: vc2-re-5 (root@<droplet>), work dirs under /work (Wine lanes are yours on this droplet), Xvfb :93..:96.
+- web-opt: vc2-re-6 (root@<droplet>), work dirs under /work, Xvfb :97.
 - File ownership: wasm-exact owns VC2_WASM/VC2_PORTC/VC2_PORTNC #ifdef edits in src/game (incl. r3d_*), src/port/core_replay.c, tools/port/verify_port.sh,
   wine_baseline.sh, nc_residue.py, port_exclude.txt. web-opt owns tools/gen_port_calls.py, src/generated/port_*, new tools/port/check_call_abi.py,
   src/port/core_wasm*.c|inc, wasm_*.js|html|h, cmake/port_wasm.cmake, .github/workflows/pages.yml, tools/port/*wasm*. Shared (minimal, marked

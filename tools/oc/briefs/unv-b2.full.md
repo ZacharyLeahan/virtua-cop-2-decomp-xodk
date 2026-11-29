@@ -2,8 +2,8 @@
 This is the Virtua Cop 2 PC (1997) decompilation, a functional (not byte-matching) decomp.
 - Original functions in the running PPJ2DD.EXE are replaced one at a time with clean C, via a hook DLL (vc2re.dll).
 - Each replacement is proven equivalent by deterministic input replay. Both the per-tick game-state hash and the renderer draw-call stream must stay identical to the original.
-- Repo: /path/to/virtua-cop-2-decomp on this machine (buildhost.example.org, the user's main machine: keep it light).
-- All builds and Wine runs happen on the droplet root@203.0.113.11 (ssh works). Sync source with `rsync -a --delete --exclude extract --exclude build --exclude 'build*' --exclude .git` and touch the synced files so ninja rebuilds.
+- Repo: <repo> on this machine (the dev host, the user's main machine: keep it light).
+- All builds and Wine runs happen on the droplet root@<droplet> (ssh works). Sync source with `rsync -a --delete --exclude extract --exclude build --exclude 'build*' --exclude .git` and touch the synced files so ninja rebuilds.
 
 Read only what you need:
 - docs/harness.md §2: the recipe for adding a replacement.
@@ -21,7 +21,7 @@ Names: append to re/symbols/names.csv (address,kind,name,comment,module), never 
 
 ## Context hygiene (cost matters)
 - Never print whole large files or logs: redirect output to files and grep/tail them.
-- Temporary files go in /path/to/virtua-cop-2-decomp/extract/tmp/<your label>/, never /tmp (headless opencode rejects paths outside the repo).
+- Temporary files go in <repo>/extract/tmp/<your label>/, never /tmp (headless opencode rejects paths outside the repo).
 - Stay strictly in scope.
 
 ## Rules
@@ -36,7 +36,7 @@ Names: append to re/symbols/names.csv (address,kind,name,comment,module), never 
 - Addresses that are not 16-byte aligned may be mid-function entries or jump-table case bodies (see the 0x437b2c note in misc_b7.c). Check before hooking; skip them if they are not real function entries.
 
 
-You are batch agent `unv-b2` (UNREACHABLE functions, unverified C). Workspace /work/lane-act on vc2-re-4 (root@203.0.113.11, Xvfb :93).
+You are batch agent `unv-b2` (UNREACHABLE functions, unverified C). Workspace /work/lane-act on vc2-re-4 (root@<droplet>, Xvfb :93).
 One other agent (asm2c-b2, vc2-re-3) edits misc_b33.c / misc_fix3.c: use the committed versions of those in your droplet copy.
 
 ## Context

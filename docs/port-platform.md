@@ -207,7 +207,7 @@ Regenerate with `python3 src/port/gen_imports.py <PPJ2DD.EXE> <repo>` (writes `i
 
 `src/port/plat_test.c` + `src/port/plat_test.mk` (no change to CMakeLists.txt). On vc2-re-4:
 
-    rsync -a --exclude extract --exclude 'build*' --exclude .git ./ root@203.0.113.11:/work/port-plat/repo/
+    rsync -a --exclude extract --exclude 'build*' --exclude .git ./ root@<droplet>:/work/port-plat/repo/
     cd /work/port-plat/repo && make -f src/port/plat_test.mk          # gcc -m32 -> build-plat/plat_test
     Xvfb :97 -screen 0 1024x768x24 +extension GLX &
     DISPLAY=:97 SDL_AUDIODRIVER=dummy LIBGL_ALWAYS_SOFTWARE=1 build-plat/plat_test /work/game/VCOP2     # 50 checks, 0 failed
