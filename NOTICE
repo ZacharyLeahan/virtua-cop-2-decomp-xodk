@@ -14,3 +14,12 @@ NeuralF/Rea-Virtua-Cop-2-VR (https://github.com/NeuralF/Rea-Virtua-Cop-2-VR), MI
   Software is furnished to do so, subject to the following conditions: The above copyright notice
   and this permission notice shall be included in all copies or substantial portions of the Software.
   THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND.
+
+Vendored libraries (src/port/third_party, see README.txt there)
+  TinySoundFont (tsf.h) v0.9, Bernhard Schelling, MIT licence (LICENSE-tsf.txt).
+    https://github.com/schellingb/TinySoundFont
+  stb_vorbis.c v1.22 and stb_easy_font.h, Sean Barrett, MIT licence or public domain
+    (licence text at the end of each file). https://github.com/nothings/stb
+
+Virtua Cop 2 / Virtua Squad 2 is (c) SEGA. This project is not affiliated with or endorsed by SEGA
+and contains none of the game's code binaries or data; see README.md.
