@@ -237,7 +237,8 @@ uint32_t r_model_base(const void *model)
     k = g_minst[i].n++;
     return (h ^ (k * 0x85ebca6bu)) | 1u;
 }
-int r_quad_tag;   /* set by the port around the player's gun-sight sprite (misc_b38.c re_Cursor_Place); copied into each quad queued meanwhile */
+int r_quad_tag;   /* set by the port around the gun sight, the lock-on rings and the classic HUD sprites (render.h); copied into each quad queued meanwhile */
+float r_ring_t[4];
 static RFrame   g_frame;
 
 void r_init(const ROptions *o)
@@ -320,9 +321,26 @@ int r_draw_poly(const HglPoly *p)
     return 0;
 }
 
+/* debug probe (VC2_HUD_PROBE=<frame>:<frame>...): log every sprite draw of those frames with r_probe_ctx (set by the port around
+ * sprite-cache entries, misc_b5.c hud_tag_entry: 0x10000 | layer << 8 | slot, def pointer in r_probe_def) */
+int r_probe_ctx; uint32_t r_probe_def;
+#include <stdio.h>
+extern uint32_t plat_frame_count(void);
+int r_probe_on(void)
+{
+    static const char *e; static int init;
+    uint32_t f;
+    if (!init) { e = getenv("VC2_HUD_PROBE"); init = 1; }
+    if (!e || !*e) return 0;
+    f = plat_frame_count();
+    for (const char *p = e; p && *p; p = strchr(p, ':') ? strchr(p, ':') + 1 : NULL) if ((uint32_t)atoi(p) == f) return 1;
+    return 0;
+}
 int r_draw_sprite(const HglSprite *s)
 {
     int i;
+    if (r_probe_on()) fprintf(stderr, "probe f%u spr tex %u dyn %d ctx %x def %x tag %d rect %d,%d-%d,%d w0 %d\n", plat_frame_count(), (unsigned)s->tex,
+        s->tex < HGL_MAX_TEX && (g_raw[s->tex].flags & HGL_TEXF_DYNAMIC) ? 1 : 0, r_probe_ctx, r_probe_def, r_quad_tag, (int)s->x0, (int)s->y0, (int)s->x1, (int)s->y1, (int)s->w0);
     if (s->tex < HGL_MAX_TEX && (g_raw[s->tex].flags & HGL_TEXF_DYNAMIC)) {
         ROver *o;
         if (!grow((void **)&g_ov, &g_capov, g_nov + 1, sizeof *g_ov)) return 1;

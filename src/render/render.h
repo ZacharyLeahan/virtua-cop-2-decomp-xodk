@@ -104,7 +104,10 @@ const RFrame *r_build_frame(void);
 extern uint32_t r_quad_obj;  /* port: model instance of the polygons queued from now on (r_model_base), 0 = none */
 extern uint32_t r_quad_id;  /* port: identity of the polygon(s) queued from now on (r3d_model.c), 0 = none; repeats get a running sub-index */
 uint32_t r_model_base(const void *model);   /* port: identity base for this draw of `model` = (model, how many times it was drawn before in this frame) */
-extern int r_quad_tag;      /* port: tag for quads queued from now on (0 = none; 1 = player-1 gun sight, 2 = player 2) */
+extern int r_quad_tag;      /* port: tag for quads queued from now on (0 = none; 1 = player-1 gun sight, 2 = player 2; 3..6 = lock-on ring of cursor
+                              * record 0..3 (misc_b35.c re_Cursor_Draw, r_ring_t); classic HUD sprites (misc_b5.c hud_tag_entry): 7 revolver drum, 8 life
+                              * heart, 9 RELOAD, 10 credits, 11 PRESS START, 12 hit-score popup digits, 13 JUSTICE SHOT text, 14 continue SCORE label) */
+extern float r_ring_t[4];   /* port: per cursor record, the lock-on ring's progress 0..1 (shot timer) as of its last draw */
 extern int r_sight_xy[3];   /* port: player-1 sight position, cursor units (misc_b38.c re_Cursor_Place), + draw counter */
 
 RPage *r_page(int i);   /* NULL if out of range */

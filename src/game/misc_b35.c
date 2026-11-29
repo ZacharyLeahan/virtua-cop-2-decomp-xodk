@@ -869,6 +869,10 @@ void __cdecl re_Cursor_Draw(uint8_t *r)
     act = PTR(0x52bbe0 + (int)S8(r, 3) * 0x5d0);
     if (U8(act, 0x4ce) & 0xc0)
         return;
+#ifdef VC2_PORT
+    { extern int r_quad_tag; r_quad_tag = 3 + (int)((((uintptr_t)r - 0x4d42d0) / 0x38) & 3); }   /* port: lock-on ring quads carry tag 3 + record
+                                                       * (render.h): the web Modern HUD hides them and draws its own ring there; VC2_DUMP_NOHUD */
+#endif
     Mat_PushRaw();
     Mat_TransRaw(U32(r, 8), U32(r, 0xc), U32(r, 0x10));
     C3(0x40ea40, 0xc3200000, 0xc3200000, 0x43200000);
@@ -893,6 +897,9 @@ void __cdecl re_Cursor_Draw(uint8_t *r)
         else if (bits < 0x3f59999a) idx = 8;
         else idx = bits < 0x3f733333 ? 9 : 10;
     }
+#ifdef VC2_PORT
+    { extern float r_ring_t[4]; r_ring_t[(((uintptr_t)r - 0x4d42d0) / 0x38) & 3] = ratio; }
+#endif
     if (U8(PTR(MEM(uint32_t, 0x786aa0)), 7) == 0) {
         uint32_t *tb = (uint32_t *)(uintptr_t)(0x48aaa0 + idx * 16);
         uint32_t e, e2;
@@ -912,4 +919,7 @@ void __cdecl re_Cursor_Draw(uint8_t *r)
         Obj_Draw(MEM(uint32_t, 0x48ab50 + idx * 4));
         Mat_PopRaw();
     }
+#ifdef VC2_PORT
+    { extern int r_quad_tag; r_quad_tag = 0; }
+#endif
 }

@@ -12,5 +12,8 @@ const RFrame *interp_blend(float alpha);                /* alpha 0 = previous ti
 void interp_stats(int *matched, int *total3d, int *rejected);   /* of the last push */
 void interp_report(void);
 void interp_set_cursor_offset(float dx, float dy);
-void interp_hide_sight(int on);                          /* 1 = do not draw the player-1 sight (web: hardware crosshair cursor) */       /* view-unit offset for the player-1 gun-sight quads (live pointer minus the tick's) */                               /* totals since start on stderr (VC2_PORT_PROF / VC2_INTERP_STATS) */
+const RFrame *interp_strip_hud(const RFrame *f);            /* debug: f without overlay sprites, sight and lock-on rings */
+void interp_hide_sight(int on);
+void interp_set_hud(int modern);                         /* web Modern HUD: 1 = hide the classic HUD sprites and lock-on rings (tags 3..13), note what they showed */
+const int32_t *interp_hud(void);                         /* that note for the last picture (layout: interp.c hud_collect), NULL in classic mode */                          /* 1 = do not draw the player-1 sight (web: hardware crosshair cursor) */       /* view-unit offset for the player-1 gun-sight quads (live pointer minus the tick's) */                               /* totals since start on stderr (VC2_PORT_PROF / VC2_INTERP_STATS) */
 #endif

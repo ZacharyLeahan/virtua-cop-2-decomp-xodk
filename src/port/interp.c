@@ -38,6 +38,9 @@ static int *g_scr; static int g_capscr;
 static float *g_est; static int g_capest;           /* per newest quad: mean screen displacement since the previous tick (dx, dy) and a valid flag */
 static float g_cdx, g_cdy;
 static int g_hide_sight;                             /* 1: the player-1 sight is not drawn (the page shows the OS cursor as the crosshair: no display latency) */                           /* live gun-sight offset (view units) applied to tag-1 quads at presentation */
+static uint32_t g_hide_mask;                         /* web Modern HUD: quads with these tags (bit = tag, render.h r_quad_tag) are not drawn */
+static int *g_hid; static int g_caphid, g_nhid;      /* quads moved off screen by the last interp_blend (restored from the newest tick at the next) */
+static int32_t g_hud[64];                            /* what the hidden classic HUD showed in the last presented picture (interp.h interp_hud) */
 static int g_n3d;                                    /* pairs [0, g_n3d) are 3D quads, the rest HUD quads */
 static int g_lerp_ok;                                /* this interval may be blended */
 static int g_st_match, g_st_total, g_st_rej, g_st_shape;
@@ -273,6 +276,7 @@ void interp_push(const RFrame *f, double dt_ms)
     g_out = (RVertex *)grow_(g_out, &g_capout, nq * 4 + 4, sizeof *g_out);
     if (nq) memcpy(g_out, c->v, (size_t)nq * 4 * sizeof *g_out);
     g_of = c->f; g_of.verts = g_out;
+    g_nhid = 0;
     g_have++;
     g_npair = 0; g_st_match = g_st_rej = 0; g_st_total = c->nord;
     g_lerp_ok = g_have >= 2 && dt_ms > 5.0 && dt_ms < 75.0 && g_on != 3;
@@ -297,11 +301,70 @@ void interp_report(void)
     memset(g_tot, 0, sizeof g_tot);
 }
 
+/* Web Modern HUD: note what the tagged classic HUD quads show in this picture (presence per side, heart count, lock-on ring circles in
+ * view units with their progress), then move them off screen (they come back from the newest tick at the next call). g_hud layout:
+ * [0] sequence, [1] view_w, [2] view_h; per side (0 = left / player 1, 1 = right) at 4 + 8 * side: drum, hearts, RELOAD, PRESS START,
+ * hit-score popup, JUSTICE text, continue screen SCORE (shown, not hidden); [20] credits shown; [24] ring count, ring i at 25 + 5 * i: record, centre x * 16, centre y * 16,
+ * diameter * 16, progress * 1000. */
+static void hud_collect(const Slot *c)
+{
+    float bb[4][4]; int have[4] = { 0, 0, 0, 0 };
+    int k, a, i, n = c->f.nquads;
+    float half = (float)(c->f.view_w ? c->f.view_w : 640) * 0.5f;
+    memset(g_hud + 4, 0, sizeof g_hud - 4 * sizeof *g_hud);
+    g_hud[0]++; g_hud[1] = c->f.view_w ? c->f.view_w : 640; g_hud[2] = c->f.view_h ? c->f.view_h : 480;
+    for (k = 0; k < n; k++) {
+        int t = c->tag[k];
+        const RVertex *o = &g_out[k * 4];
+        if (t == 14) { g_hud[4 + 8 * ((o[0].x + o[2].x) * 0.5f >= half) + 6] = 1; continue; }   /* noted only */
+        if (!t || !(g_hide_mask >> t & 1)) continue;
+        if (t >= 3 && t <= 6) {
+            int r = t - 3;
+            for (a = 0; a < 4; a++) {
+                float x = o[a].x, y = o[a].y;
+                if (!(x > -8192.f && x < 8192.f && y > -8192.f && y < 8192.f)) continue;
+                if (!have[r]) { bb[r][0] = bb[r][2] = x; bb[r][1] = bb[r][3] = y; have[r] = 1; }
+                if (x < bb[r][0]) bb[r][0] = x;
+                if (x > bb[r][2]) bb[r][2] = x;
+                if (y < bb[r][1]) bb[r][1] = y;
+                if (y > bb[r][3]) bb[r][3] = y;
+            }
+        } else if (t >= 7 && t <= 13) {
+            int side = (o[0].x + o[2].x) * 0.5f >= half;
+            int32_t *h = g_hud + 4 + 8 * side;
+            switch (t) {
+            case 7: h[0] = 1; break;
+            case 8: h[1]++; break;
+            case 9: h[2] = 1; break;
+            case 10: g_hud[20] = 1; break;
+            case 11: h[3] = 1; break;
+            case 12: h[4] = 1; break;
+            case 13: h[5] = 1; break;
+            }
+        }
+        g_hid = (int *)grow_(g_hid, &g_caphid, g_nhid + 1, sizeof *g_hid);
+        g_hid[g_nhid++] = k;
+        for (a = 0; a < 4; a++) { g_out[k * 4 + a].x = -100000.f; g_out[k * 4 + a].y = -100000.f; }
+    }
+    for (i = 0; i < 4; i++) {
+        int32_t *r;
+        if (!have[i] || g_hud[24] >= 4) continue;
+        r = g_hud + 25 + 5 * g_hud[24]++;
+        r[0] = i; r[1] = (int32_t)lrintf((bb[i][0] + bb[i][2]) * 8.f); r[2] = (int32_t)lrintf((bb[i][1] + bb[i][3]) * 8.f);
+        { float w = bb[i][2] - bb[i][0], hh = bb[i][3] - bb[i][1]; r[3] = (int32_t)lrintf((w > hh ? w : hh) * 16.f); }
+        { float t = r_ring_t[i]; if (!(t >= 0.f)) t = 0.f; if (t > 1.f) t = 1.f; r[4] = (int32_t)lrintf(t * 1000.f); }
+    }
+}
+void interp_set_hud(int modern) { g_hide_mask = modern ? 0x3ff8u : 0u; }   /* tags 3..13 */
+const int32_t *interp_hud(void) { return g_hide_mask ? g_hud : NULL; }
+
 const RFrame *interp_blend(float alpha)
 {
     const Slot *c = &g_s[g_cur], *p = &g_s[g_cur ^ 1];
     int k, a;
     if (!g_have) return NULL;
+    for (k = 0; k < g_nhid; k++) memcpy(&g_out[g_hid[k] * 4], &c->v[g_hid[k] * 4], 4 * sizeof *g_out);   /* un-hide: positions are rebuilt below */
+    g_nhid = 0;
     if (alpha < 0.f) alpha = 0.f;
     if (alpha > 1.f) alpha = 1.f;
     if (g_npair) {   /* unpaired 3D quads with an estimate: newest position minus the rest of their object's motion */
@@ -329,7 +392,22 @@ const RFrame *interp_blend(float alpha)
             for (a = 0; a < 4; a++) { g_out[k * 4 + a].x = c->v[k * 4 + a].x + g_cdx * sx; g_out[k * 4 + a].y = c->v[k * 4 + a].y + g_cdy * sy; g_out[k * 4 + a].w = c->v[k * 4 + a].w; }
         }
     }
+    if (g_hide_mask) hud_collect(c);
     return &g_of;
+}
+
+/* Debug (VC2_DUMP_NOHUD): a copy of f without the HUD: overlay sprites (qsrc >= 0x100000), the gun sight (tags 1, 2) and the lock-on rings (tag 3) moved off screen. */
+const RFrame *interp_strip_hud(const RFrame *f)
+{
+    static RFrame o; static RVertex *v; static int cap;
+    int k, a;
+    if (!f || !f->qsrc) return f;
+    v = (RVertex *)grow_(v, &cap, f->nquads * 4 + 4, sizeof *v);
+    memcpy(v, f->verts, (size_t)f->nquads * 4 * sizeof *v);
+    for (k = 0; k < f->nquads; k++)
+        if (f->qsrc[k] >= 0x100000 || (f->qtag && f->qtag[k])) for (a = 0; a < 4; a++) { v[k * 4 + a].x = -100000.f; v[k * 4 + a].y = -100000.f; }
+    o = *f; o.verts = v;
+    return &o;
 }
 
 void interp_set_cursor_offset(float dx, float dy) { g_cdx = dx; g_cdy = dy; }

@@ -61,6 +61,15 @@ void __cdecl re_Cursor_SetFollowPtrs(uint8_t *r, uint8_t *base)
     U32(r, 0x28) = (uint32_t)(base + 0x78);
 }
 
+#ifdef VC2_PORT   /* port: the lock-on rings' quads carry tag 3 (render.h r_quad_tag), so debug dumps can leave them out (VC2_DUMP_NOHUD) */
+extern int r_quad_tag;
+#define RING_TAG_ON() (r_quad_tag = 3)
+#define RING_TAG_OFF() (r_quad_tag = 0)
+#else
+#define RING_TAG_ON() ((void)0)
+#define RING_TAG_OFF() ((void)0)
+#endif
+
 /* Draw the cursor model twice, spun by +-angle about Z, at the position the follow pointers give. */
 static inline __attribute__((always_inline)) void cursor_draw_spin(uint8_t *r, int16_t di)
 {
@@ -71,6 +80,7 @@ static inline __attribute__((always_inline)) void cursor_draw_spin(uint8_t *r, i
         model = (fr & 1) ? 0x607e10 : 0x607e00;
     else
         model = (fr & 1) ? 0x608200 : 0x6081f0;
+    RING_TAG_ON();
     MAT_PUSH();
     {
         uint32_t z = *PU32(r, 0x28), y = *PU32(r, 0x24), x = *PU32(r, 0x20);
@@ -82,6 +92,7 @@ static inline __attribute__((always_inline)) void cursor_draw_spin(uint8_t *r, i
     MAT_ROTZ((uint32_t)(int32_t)(int16_t)(-(int16_t)(di * 2)));
     DRAW_MODEL(model);
     MAT_POP();
+    RING_TAG_OFF();
 }
 
 /* 0x42e190: draw the "locked" cursor, spin angle = (G_CE << 14) / G_CC. */
@@ -187,6 +198,7 @@ void __cdecl re_Cursor_DrawSlot(uint8_t *r)
     float local = 1.0f;
     if (U8(r, 1) == 3)
         return;
+    RING_TAG_ON();
     MAT_PUSH();
     MAT_TRANSLATE(U32(r, 8), U32(r, 0xc), U32(r, 0x10));
     MAT_SETDIAG(0xc3200000u, 0xc3200000u, 0x43200000u);
@@ -226,11 +238,13 @@ void __cdecl re_Cursor_DrawSlot(uint8_t *r)
         MAT_ROTZ((uint32_t)(int32_t)(int16_t)(-(int16_t)(di * 2)));
         DRAW_MODEL(e[3]);
         MAT_POP();
+        RING_TAG_OFF();
         return;
     }
     MAT_SETDIAG(0xc3300000u, 0xc3200000u, 0x43200000u);
     DRAW_MODEL(*(uint32_t *)(0x48ab50 + idx * 4));
     MAT_POP();
+    RING_TAG_OFF();
 }
 
 /* 0x42e6d0: draw the spinning cursor for a slot; spin = (tick << 14) / length (0x4000 once at target). */

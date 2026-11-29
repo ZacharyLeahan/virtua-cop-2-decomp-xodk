@@ -221,12 +221,39 @@ static void shot_flush(int cw, int ch)
     g_shot_path[0] = 0;
 }
 
+#ifdef __EMSCRIPTEN__
+/* web Modern HUD: hand the page what the classic HUD showed in this picture (interp.c hud_collect) plus the players' numbers, read from
+ * the game's records; the page draws its own HUD over the canvas (wasm_shell.html vc2hud). [40 + 8 * player]: state, lives, score,
+ * ammo, last award; [56] credits; [60] flip number. Read-only. */
+static void hud_to_page(void)
+{
+    static int32_t h[64];
+    const int32_t *src = interp_hud();
+    int i;
+    if (!src) return;
+    memcpy(h, src, sizeof h);
+    for (i = 0; i < 2; i++) {
+        const uint8_t *p = (const uint8_t *)(uintptr_t)(0x4cf1c0 + 0x44 * i);
+        const uint8_t *port = *(const uint8_t *const *)(p + 0xc);
+        int32_t *o = h + 40 + 8 * i;
+        o[0] = p[1]; o[1] = (int8_t)p[2]; o[2] = (int32_t)*(const uint32_t *)(p + 0x10);
+        o[3] = port ? *(const int16_t *)(port + 0x28) : 0; o[4] = (int32_t)*(const uint32_t *)(p + 0x2c);
+    }
+    { const uint8_t *c = *(const uint8_t *const *)0x4cf164; h[56] = c ? c[0xd] : 0; }
+    h[60] = (int32_t)plat_frame_count();
+    EM_ASM({ if (Module.vc2hud) Module.vc2hud(HEAP32.subarray($0 >> 2, ($0 >> 2) + 64)); }, h);
+}
+#endif
+
 void plat_present(void)
 {
     int cw, ch;
     if (!g_glok || !plat_client_size(&cw, &ch)) return;
     g_splash_active = 0;
     rgl_present(cw, ch);
+#ifdef __EMSCRIPTEN__
+    hud_to_page();
+#endif
     plat_ov_text_draw(cw, ch);                      /* slot 7 debug text (FPS), when queued */
     shot_flush(cw, ch);
     SDL_GL_SwapWindow(g_win);
@@ -610,6 +637,7 @@ static void interp_dump(const RFrame *f)
     return;
 hit:
     rgl_draw(f); snprintf(name, sizeof name, "f%u_off.ppm", g_frame); ppm_write(name);
+    if (getenv("VC2_DUMP_NOHUD")) { rgl_draw(interp_strip_hud(f)); snprintf(name, sizeof name, "f%u_nohud.ppm", g_frame); ppm_write(name); }
     for (i = 0; i < 5; i++) { rgl_draw(interp_blend(i / 4.0f)); snprintf(name, sizeof name, "f%u_a%d.ppm", g_frame, i); ppm_write(name); }
     interp_stats(&m, &t, &r);
     HG_LOG("interp dump flip %u: %d of %d 3D quads paired (%d rejected by the delta bound)", g_frame, m, t, r);
@@ -620,6 +648,14 @@ static int PSTD s_Flip(int showText)
     const RFrame *f;
     int cw, ch;
     (void)showText;
+    {   /* debug probe (VC2_HUD_PROBE): player records, ports and the stage context at those frames */
+        extern int r_probe_on(void);
+        if (r_probe_on()) {
+            static const struct { const char *n; uintptr_t a; int len; } R[] = { { "P1", 0x4cf1c0, 0x44 }, { "P2", 0x4cf204, 0x44 }, { "port0", 0x52b8f0, 0x50 }, { "port1", 0x52b940, 0x50 } };
+            for (int k = 0; k < 4; k++) { fprintf(stderr, "probe f%u %s:", g_frame, R[k].n); for (int i = 0; i < R[k].len; i++) fprintf(stderr, " %02x", ((const uint8_t *)R[k].a)[i]); fprintf(stderr, "\n"); }
+            { const uint8_t *c = *(const uint8_t *const *)0x4cf164; fprintf(stderr, "probe f%u ctx:", g_frame); for (int i = 0; i < 0x40; i++) fprintf(stderr, " %02x", c[i]); fprintf(stderr, "\n"); }
+        }
+    }
     if (plat_headless()) { g_frame++; return 0; }   /* wasm-replay: nothing is built or drawn */
     if (!g_glok) return 1;
     uint64_t t0 = SDL_GetPerformanceCounter(), t1, t2;

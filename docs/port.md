@@ -403,3 +403,33 @@ New: `src/port/interp.c`, `interp.h`. Edited (owned): plat_sdl.c, plat.h, core_m
     signature sequence for the rest. Identity pairs skip the coherence and edge-length tests, are rejected only on a winding flip or an edge turning > ~35 degrees;
     an unpaired model polygon borrows motion only from its own model instance. Stage 1 replay, blendable ticks: rejected pairs 27/tick -> 3-7/tick,
     ~640 identity pairs/tick. `VC2_INTERP_DBG` bit 8 disables identities.
+
+### Web HUD modes: Classic / Modern (2026-11-29)
+
+The page bar has **HUD: Classic | Modern** (default Modern, saved per browser as `vc2.hud`; `?hud=classic|modern`) and, in Modern, **Rings: Subtle | Off**
+(`vc2.rings`, `?rings=`). The design (real stage 1 frames, the classic art and the options) is on a private claude.ai canvas; tracked in
+gitlab.example.org `github/virtua-cop-2-decomp`.
+
+- **Classic**: the game as it ships: its own sight, revolver drum, hearts, RELOAD banner, lock-on rings, credits and prompts.
+- **Modern**: the OS pointer is the crosshair (`VC2_HWCURSOR`, as before); the classic HUD sprites and lock-on rings are hidden at presentation and
+  the page draws its own HUD over the canvas (`#hud`, 2D canvas, `vc2hud` in wasm_shell.html): P1/P2 label + score (top corners) with the hit-score
+  popup (`+N`, `JUSTICE`) beside it, a small flat revolver drum (chambers = ammo, amber rim at <= 2) with hearts and a small RELOAD (bottom corners),
+  small `CREDITS n` (bottom centre), small `PRESS START` prompts, and a thin muted ring per lock-on ring (grey -> sand -> muted red with the shot timer,
+  about half the size of the game's ring, which shrinks with it) unless Rings is Off.
+- **Which sprites**: found with `VC2_HUD_PROBE=<flip>:<flip>...` (logs every sprite draw of those flips with its sprite-cache layer/slot/definition and
+  the player/port records) over the arcade recordings. `misc_b5.c hud_tag_entry` (called by Sprite_FlushBuckets per cache entry) tags by definition
+  pointer: layer 1 drum 0x456c00..0x456e9f (7), heart 0x456ea0 (8), RELOAD 0x457280..0x4572bf (9), CREDIT(S) 0x457400/0x457410 + digit
+  0x457590.. at y >= 400 (10), PRESS START 0x457690 (11), popup digits 0x457590.. at y < 100 (12), continue-screen SCORE label 0x457430 (14, noted only);
+  layer 2 JUSTICE SHOT 0x4573b0 (13). Lock-on rings: `re_Cursor_Draw` (misc_b35.c, 0x42de60) tags 3 + cursor record and stores its progress in
+  `r_ring_t`. Continue / game over / result / menu screens use other definitions and are untouched.
+- **Presentation**: `interp_set_hud(1)` hides tags 3..13 in `interp_blend` (moved off screen, restored from the newest tick at the next call) after
+  `hud_collect` notes what they showed: presence per side (x of the sprite), heart count, ring circles (bbox of the ring quads in the blended picture,
+  so the rings move smoothly) and progress. `plat_sdl.c hud_to_page` adds the numbers from the game records (player +1 state, +2 lives, +0x10 score,
+  +0x2c last award, port (+0xc) +0x28 ammo; stage context +0xd credits) and calls `Module.vc2hud` each presented picture. The page mirrors the game's
+  own visibility (blinking prompts, HUD off during cut-scenes) because it only draws what the game drew that picture. Read-only: the tags never reach
+  game memory or the draw stream. Needs the display-rate presentation (the web build always has it: Smooth motion on = 1, off = 3).
+- **Proof**: arcade-stage1 node replay with `VC2_EXCLUDE`: state hashes and draw stream byte-identical to the previous build (arcade-stage2: draw identical).
+  Browser replay (droplet, swiftshader) at flips 1500..6000: classic picture unchanged; Modern pictures as designed (`VC2_DUMP_NOHUD=1` also writes
+  `f<n>_nohud.ppm` with the HUD and rings left out, for design captures).
+- **Not covered**: player 2's drum / hearts definitions are assumed to be the same families as player 1's (no two-player recording); the native port
+  has the tags but no Modern HUD (the page draws it).

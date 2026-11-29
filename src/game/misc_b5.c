@@ -112,6 +112,32 @@ void __cdecl re_SprCache_ClearCell(void)
     }
 }
 
+#ifdef VC2_PORT
+/* port (web "Modern" HUD): tag the classic HUD sprites of the cache's layer 1 so the presentation can hide them and draw its own
+ * (render.h r_quad_tag; the tags only travel with the drawn quads, the game never sees them).  Families by definition pointer, found
+ * with VC2_HUD_PROBE over the arcade recordings: revolver drum 0x456c00..0x456e9f, life heart 0x456ea0.., RELOAD 0x457280..0x4572bf,
+ * CREDIT(S) 0x457400/0x457410 + its digit (0x457590.. at the bottom), PRESS START 0x457690, hit-score popup digits (0x457590.. at the
+ * top), the continue screen's SCORE label 0x457430 (tag 14, only noted) and, in layer 2, the JUSTICE SHOT text 0x4573b0.  Also sets the probe context (VC2_HUD_PROBE logs). */
+static void hud_tag_entry(uint8_t *e, uint8_t *def, int layer, int slot)
+{
+    extern int r_quad_tag, r_probe_ctx; extern uint32_t r_probe_def;
+    uint32_t d = (uint32_t)(uintptr_t)def;
+    float y0 = FF(e, 8);
+    int t = 0;
+    r_probe_ctx = 0x10000 | layer << 8 | slot; r_probe_def = d;
+    if (layer == 1) {
+        if (d >= 0x456c00 && d < 0x456ea0) t = 7;
+        else if (d >= 0x456ea0 && d < 0x456ec0) t = 8;
+        else if (d >= 0x457280 && d < 0x4572c0) t = 9;
+        else if (d == 0x457400 || d == 0x457410 || (d >= 0x457590 && d < 0x457690 && y0 >= 400.0f)) t = 10;
+        else if (d == 0x457690) t = 11;
+        else if (d >= 0x457590 && d < 0x457690 && y0 < 100.0f) t = 12;
+        else if (d == 0x457430) t = 14;   /* continue screen's SCORE label: noted, not hidden */
+    } else if (layer == 2 && d == 0x4573b0) t = 13;
+    r_quad_tag = t;
+}
+#endif
+
 /* 0x429bc0 Sprite_FlushBuckets: draw every cached sprite, layer 3 down to 0, entry 0..127; each entry's definition chain
  * (next pointer at +0xc) is drawn with Gfx_DrawSprite(rect = entry+4, attr = def->[0], w = layer width at 0x4888a0 + 4*layer). */
 void __cdecl re_Sprite_FlushBuckets(void)
@@ -125,6 +151,9 @@ void __cdecl re_Sprite_FlushBuckets(void)
         do {
             uint8_t *def = (uint8_t *)(uintptr_t)F32(e, 0);
             if (def) {
+#ifdef VC2_PORT
+                hud_tag_entry(e, def, (int)((base - 0x4d90a0) / 0xa00), 0x80 - n);
+#endif
                 do {
                     CALL(void, __cdecl, 0x4459d0, (void *, void *, int32_t))(e + 4, (void *)(uintptr_t)F32(def, 0),
                                                                               MEM(int32_t, wptr));
@@ -133,6 +162,9 @@ void __cdecl re_Sprite_FlushBuckets(void)
             }
             e += 0x14;
         } while (--n);
+#ifdef VC2_PORT
+        { extern int r_quad_tag, r_probe_ctx; r_quad_tag = 0; r_probe_ctx = 0; }
+#endif
         wptr -= 4;
         base -= 0xa00;
     } while (base >= 0x4d90a0);

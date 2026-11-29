@@ -23,7 +23,13 @@
  ul.keys{margin:0;padding-left:18px;color:var(--dim)}
  #stage{display:none;position:fixed;inset:0;background:#000;align-items:center;justify-content:center}
  #stage.on{display:flex}
- #canvas{aspect-ratio:4/3;width:min(100vw,calc(100vh*4/3));height:auto;max-height:100vh;background:#000;cursor:none;image-rendering:auto}
+ #view{position:relative;aspect-ratio:4/3;width:min(100vw,calc(100vh*4/3));max-height:100vh}
+ #canvas{display:block;width:100%;height:100%;background:#000;cursor:none;image-rendering:auto}
+ #hud{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+ #bar .seg{display:flex;background:rgba(0,0,0,.55);border-radius:6px;padding:2px;gap:2px}
+ #bar .seg button{background:transparent;color:#d5dce6;border:0;border-radius:4px;padding:5px 9px;font-size:12px}
+ #bar .seg button[aria-pressed="true"]{background:#7aa2ff;color:#0f141b}
+ #bar .lbl{font-size:12px;color:#fff;align-self:center;padding:0 2px 0 6px}
  #bar{position:fixed;top:8px;right:8px;display:flex;gap:6px;opacity:.25;transition:opacity .2s}
  #bar:hover{opacity:1}
  #bar button{padding:6px 10px;font-size:13px}
@@ -69,8 +75,8 @@
 </div>
 
 <div id="stage">
- <canvas id="canvas" width="640" height="480" tabindex="-1" oncontextmenu="event.preventDefault()"></canvas>
- <div id="bar"><label title="Use your system mouse pointer as the crosshair: it moves with no delay at all (the game's own sight sprite lags the pointer by a frame or two)"><input type="checkbox" id="hwcur"> System crosshair</label><label title="Draw in-between pictures at your display's refresh rate (the game itself runs at 30 ticks per second)"><input type="checkbox" id="smooth"> Smooth motion</label><button class="ghost" id="fs">Fullscreen</button></div>
+ <div id="view"><canvas id="canvas" width="640" height="480" tabindex="-1" oncontextmenu="event.preventDefault()"></canvas><canvas id="hud" aria-hidden="true"></canvas></div>
+ <div id="bar"><span class="lbl">HUD</span><div class="seg" role="group" aria-label="HUD style" title="Modern: your mouse pointer is the crosshair (no lag), slim HUD, subtle enemy rings. Classic: the game's own sight and HUD."><button type="button" id="hudClassic">Classic</button><button type="button" id="hudModern">Modern</button></div><span class="lbl" id="ringsLbl">Rings</span><div class="seg" id="ringsSeg" role="group" aria-label="Enemy rings" title="The lock-on rings around enemies about to shoot: a thin muted ring, or none at all"><button type="button" id="ringsSubtle">Subtle</button><button type="button" id="ringsOff">Off</button></div><label title="Draw in-between pictures at your display's refresh rate (the game itself runs at 30 ticks per second)"><input type="checkbox" id="smooth"> Smooth motion</label><button class="ghost" id="fs">Fullscreen</button></div>
 </div>
 
 <script>
@@ -86,15 +92,85 @@ if (q.has('debug')) logEl.style.display = 'block';
 // m7-interp: "Smooth motion" = interpolated presentation at the display rate (VC2_INTERP=1), saved per browser in localStorage (default: on)
 let smoothOn = true;
 try { smoothOn = localStorage.getItem('vc2.smooth') !== '0'; } catch (e) {}
-let hwCur = true;
-try { hwCur = localStorage.getItem('vc2.hwcur') !== '0'; } catch (e) {}
-if (q.has('hwcur')) hwCur = q.get('hwcur') !== '0';
+// HUD style (saved per browser): 'modern' = the OS pointer is the crosshair (no display latency), the classic HUD sprites and lock-on rings are
+// hidden and drawn here instead (vc2hud below, data from plat_sdl.c hud_to_page); 'classic' = the game's own sight and HUD. Rings: 'subtle' | 'off'.
+let hudMode = 'modern', rings = 'subtle';
+try { const v = localStorage.getItem('vc2.hud'); if (v === 'classic' || v === 'modern') hudMode = v; else if (localStorage.getItem('vc2.hwcur') === '0') hudMode = 'classic'; } catch (e) {}
+try { if (localStorage.getItem('vc2.rings') === 'off') rings = 'off'; } catch (e) {}
+if (q.has('hud')) hudMode = q.get('hud') === 'classic' ? 'classic' : 'modern';
+if (q.has('rings')) rings = q.get('rings') === 'off' ? 'off' : 'subtle';
+let hwCur = hudMode === 'modern';
 const CROSS = "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32'%3E%3Cg fill='none' stroke-linecap='round'%3E%3Ccircle cx='16' cy='16' r='7' stroke='%23fff' stroke-width='4'/%3E%3Cpath d='M16 2v8M16 22v8M2 16h8M22 16h8' stroke='%23fff' stroke-width='4'/%3E%3Ccircle cx='16' cy='16' r='7' stroke='%233a5cff' stroke-width='2'/%3E%3Cpath d='M16 2v8M16 22v8M2 16h8M22 16h8' stroke='%233a5cff' stroke-width='2'/%3E%3Ccircle cx='16' cy='16' r='1.5' fill='%233a5cff'/%3E%3C/g%3E%3C/svg%3E\") 16 16, crosshair";
 { const st = document.createElement('style'); st.textContent = '#canvas.hwcur{cursor:' + CROSS + ' !important}#canvas:not(.hwcur){cursor:none !important}'; document.head.appendChild(st); }   // !important: SDL writes inline canvas cursors
-function applyHwCur(){ $('canvas').classList.toggle('hwcur', hwCur); if (typeof Module !== 'undefined' && Module._vc2_set_hwcursor) Module._vc2_set_hwcursor(hwCur ? 1 : 0); }
-applyHwCur();
-$('hwcur').checked = hwCur;
-$('hwcur').onchange = () => { hwCur = $('hwcur').checked; try { localStorage.setItem('vc2.hwcur', hwCur ? '1' : '0'); } catch (e) {} applyHwCur(); $('canvas').focus(); };
+function applyHud(){
+  hwCur = hudMode === 'modern';
+  $('canvas').classList.toggle('hwcur', hwCur);
+  $('hudModern').setAttribute('aria-pressed', String(hwCur)); $('hudClassic').setAttribute('aria-pressed', String(!hwCur));
+  $('ringsSubtle').setAttribute('aria-pressed', String(rings === 'subtle')); $('ringsOff').setAttribute('aria-pressed', String(rings === 'off'));
+  $('ringsSeg').hidden = $('ringsLbl').hidden = !hwCur;
+  if (typeof Module !== 'undefined') { if (Module._vc2_set_hwcursor) Module._vc2_set_hwcursor(hwCur ? 1 : 0); if (Module._vc2_set_hud) Module._vc2_set_hud(hwCur ? 1 : 0); }
+  if (!hwCur) hudClear();
+}
+function setHud(m){ hudMode = m; try { localStorage.setItem('vc2.hud', m); } catch (e) {} applyHud(); $('canvas').focus(); }
+function setRings(r){ rings = r; try { localStorage.setItem('vc2.rings', r); } catch (e) {} applyHud(); $('canvas').focus(); }
+$('hudModern').onclick = () => setHud('modern'); $('hudClassic').onclick = () => setHud('classic');
+$('ringsSubtle').onclick = () => setRings('subtle'); $('ringsOff').onclick = () => setRings('off');
+
+// ---- Modern HUD, drawn over the game canvas each presented picture (h: plat_sdl.c hud_to_page / interp.c hud_collect) ----
+const hudC = $('hud'); let hctx = null;
+function hudFit(){ const r = hudC.getBoundingClientRect(), d = window.devicePixelRatio || 1, w = Math.round(r.width * d), ht = Math.round(r.height * d);
+  if (hudC.width !== w || hudC.height !== ht) { hudC.width = w; hudC.height = ht; } return [w, ht]; }
+function hudClear(){ if (hctx) hctx.clearRect(0, 0, hudC.width, hudC.height); }
+function ringTint(t){ const g = [205, 209, 214], sa = [206, 176, 120], re = [208, 118, 112]; let a, b, k;
+  if (t < 0.35) { a = g; b = g; k = 0; } else if (t < 0.7) { a = g; b = sa; k = (t - 0.35) / 0.35; } else { a = sa; b = re; k = Math.min(1, (t - 0.7) / 0.25); }
+  return 'rgba(' + a.map((v, i) => Math.round(v + (b[i] - v) * k)).join(',') + ',' + (0.45 + 0.45 * t).toFixed(2) + ')'; }
+const NUMF = '"Barlow Condensed","Roboto Condensed","Arial Narrow",system-ui,sans-serif', TXTF = 'Inter,system-ui,-apple-system,"Segoe UI",sans-serif';
+function txt(g, s, x, y, px, weight, color, spacing, align, fam){ g.font = weight + ' ' + px + 'px ' + (fam || TXTF); g.fillStyle = color; g.textAlign = align || 'left';
+  if ('letterSpacing' in g) g.letterSpacing = (spacing || 0) + 'px'; g.fillText(s, x, y); const w = g.measureText(s).width; return w; }
+function drawDrum(g, x, y, size, ammo){   // x, y = top-left; clean revolver drum (design: canvas "Gun HUD")
+  const k = size / 44, cx = x + 22 * k, cy = y + 22 * k, n = Math.max(0, Math.min(6, ammo));
+  g.beginPath(); g.arc(cx, cy, 20 * k, 0, Math.PI * 2); g.fillStyle = '#2b3038'; g.fill(); g.lineWidth = 1.5 * k; g.strokeStyle = ammo <= 2 ? '#ffb020' : '#aeb6c0'; g.stroke();
+  for (let i = 0; i < 6; i++) { const a = (i * 60 - 90) * Math.PI / 180, on = i < n;
+    g.beginPath(); g.arc(cx + 11.2 * k * Math.cos(a), cy + 11.2 * k * Math.sin(a), 4.6 * k, 0, Math.PI * 2);
+    g.fillStyle = on ? '#d8b25c' : '#0b0e12'; g.fill(); g.lineWidth = k; g.strokeStyle = on ? '#6e5520' : '#59626d'; g.stroke(); }
+  g.beginPath(); g.arc(cx, cy, 2.6 * k, 0, Math.PI * 2); g.fillStyle = '#aeb6c0'; g.fill(); }
+const HEART = typeof Path2D !== 'undefined' ? new Path2D('M8 13 L1.7 6.9 A3.5 3.5 0 0 1 8 2.5 A3.5 3.5 0 0 1 14.3 6.9 Z') : null;
+function drawHeart(g, x, y, w, last){ if (!HEART) return; const k = w / 16; g.save(); g.translate(x, y); g.scale(k, k);
+  g.fillStyle = last ? '#ff3b47' : '#d9434c'; g.fill(HEART); g.lineWidth = 1.1; g.lineJoin = 'round'; g.strokeStyle = '#f1f3f5'; g.stroke(HEART); g.restore(); }
+function fmtScore(v){ const s = String(Math.max(0, v)).padStart(7, '0'); return s.replace(/\B(?=(\d{3})+(?!\d))/g, ' '); }
+function vc2hud(h){
+  if (!hwCur) return;
+  const [W, H] = hudFit(), g = hctx || (hctx = hudC.getContext('2d')), s = W / 1280, vx = W / (h[1] || 640), vy = H / (h[2] || 480);
+  g.clearRect(0, 0, W, H);
+  if (rings === 'subtle') for (let i = 0; i < Math.min(4, h[24]); i++) {
+    const r = 25 + 5 * i, cx = h[r + 1] / 16 * vx, cy = h[r + 2] / 16 * vy, t = h[r + 4] / 1000, rad = Math.max(10 * s, h[r + 3] / 16 * vx * 0.25);
+    g.beginPath(); g.arc(cx, cy, rad, 0, Math.PI * 2); g.lineWidth = (1.25 + t) * s; g.strokeStyle = ringTint(t); g.stroke(); }
+  g.save(); g.shadowColor = 'rgba(0,0,0,.85)'; g.shadowBlur = 3 * s; g.shadowOffsetY = 1 * s;
+  for (let p = 0; p < 2; p++) {
+    const side = h.subarray(4 + 8 * p, 12 + 8 * p), st = h[40 + 8 * p], lives = h[41 + 8 * p], score = h[42 + 8 * p], ammo = h[43 + 8 * p], award = h[44 + 8 * p];
+    const right = p === 1, acc = right ? '#ff9a4d' : '#7aa2ff', X = right ? W - 36 * s : 36 * s, al = right ? 'right' : 'left', dir = right ? -1 : 1;
+    if (st === 2) {   // playing: label + score (+ the hit-score popup while the game shows it)
+      let x = X; const by = 60 * s;
+      if (!right) { x += txt(g, 'P' + (p + 1), x, by - 4 * s, 13 * s, 600, acc, 2 * s) + 12 * s; x += txt(g, fmtScore(score), x, by, 32 * s, 600, '#fff', 1 * s, 'left', NUMF);
+        if (side[4]) { x += 14 * s; x += txt(g, '+' + award, x, by, 24 * s, 600, '#fff', 0, 'left', NUMF); if (side[5]) txt(g, 'JUSTICE', x + 8 * s, by - 3 * s, 12 * s, 600, '#ffd27a', 2 * s); } }
+      else { x -= txt(g, 'P' + (p + 1), x, by - 4 * s, 13 * s, 600, acc, 2 * s, 'right') + 12 * s; x -= txt(g, fmtScore(score), x, by, 32 * s, 600, '#fff', 1 * s, 'right', NUMF);
+        if (side[4]) { x -= 14 * s; const w = txt(g, '+' + award, x, by, 24 * s, 600, '#fff', 0, 'right', NUMF); if (side[5]) txt(g, 'JUSTICE', x - w - 8 * s, by - 3 * s, 12 * s, 600, '#ffd27a', 2 * s, 'right'); } }
+    } else if (side[3] && !side[6]) {   // the game shows this side's PRESS START (it blinks there, so here too); not over the continue screen's SCORE line
+      const by = 52 * s; if (!right) { const w = txt(g, 'P' + (p + 1), X, by, 13 * s, 600, acc, 2 * s); txt(g, 'PRESS START', X + w + 12 * s, by, 13 * s, 600, 'rgba(255,255,255,.8)', 2 * s); }
+      else { const w = txt(g, 'P' + (p + 1), X, by, 13 * s, 600, acc, 2 * s, 'right'); txt(g, 'PRESS START', X - w - 12 * s, by, 13 * s, 600, 'rgba(255,255,255,.8)', 2 * s, 'right'); }
+    }
+    if (side[0] || side[1] || side[2]) {   // drum, hearts, RELOAD (bottom corner)
+      const D = 56 * s, bottom = H - 30 * s, dx = right ? X - D : X;
+      if (side[0]) { drawDrum(g, dx, bottom - D, D, ammo); if (ammo > 6) txt(g, String(ammo), right ? dx - 8 * s : dx + D + 8 * s, bottom - D + 14 * s, 16 * s, 600, '#fff', 0, al, NUMF); }
+      const hx = right ? dx - 10 * s : dx + D + 10 * s, hw = 18 * s, n = side[1];
+      for (let i = 0; i < n; i++) drawHeart(g, right ? hx - (i + 1) * hw - i * 4 * s : hx + i * (hw + 4 * s), bottom - 18 * s, hw, n === 1);
+      if (lives > 5 && n) txt(g, '\u00d7' + lives, right ? hx - n * (hw + 4 * s) - 2 * s : hx + n * (hw + 4 * s) + 2 * s, bottom - 4 * s, 14 * s, 600, '#fff', 0, al, NUMF);
+      if (side[2]) txt(g, 'RELOAD', hx, bottom - 26 * s, 12 * s, 600, '#ffb020', 2.2 * s, al);
+    }
+  }
+  if (h[20]) txt(g, (h[56] === 1 ? 'CREDIT ' : 'CREDITS ') + h[56], W / 2, H - 36 * s, 12 * s, 600, 'rgba(255,255,255,.8)', 2.4 * s, 'center');
+  g.restore();
+}
 if (q.get('src')) smoothOn = false;   // droplet test mode keeps the plain 30 Hz path unless ?smooth=1
 if (q.has('smooth')) smoothOn = q.get('smooth') !== '0';
 $('smooth').checked = smoothOn;
@@ -102,8 +178,8 @@ $('smooth').onchange = () => { smoothOn = $('smooth').checked; try { localStorag
 var Module = {
   noInitialRun: true, canvas: $('canvas'),
   print: log, printErr: log,
-  vc2env: (hwCur && !q.get('src') ? 'VC2_HWCURSOR=1,' : '') + (q.get('env') || '') + (!/VC2_INTERP=/.test(q.get('env') || '') && !q.get('src') ? (smoothOn ? ',VC2_INTERP=1' : ',VC2_INTERP=3') : (smoothOn && !/VC2_INTERP=/.test(q.get('env') || '') ? ',VC2_INTERP=1' : '')),   // 3 = smooth off: no blending, but redrawn at the display rate so the gun sight follows the pointer live   // wasm_pre.js copies these into the C environment
-  onRuntimeInitialized(){ window.vc2_ready = true; applyHwCur(); },
+  vc2env: (hwCur && (!q.get('src') || q.has('hud')) ? 'VC2_HWCURSOR=1,' : '') + (q.get('env') || '') + (!/VC2_INTERP=/.test(q.get('env') || '') && !q.get('src') ? (smoothOn ? ',VC2_INTERP=1' : ',VC2_INTERP=3') : (smoothOn && !/VC2_INTERP=/.test(q.get('env') || '') ? ',VC2_INTERP=1' : '')),   // 3 = smooth off: no blending, but redrawn at the display rate so the gun sight follows the pointer live   // wasm_pre.js copies these into the C environment
+  onRuntimeInitialized(){ window.vc2_ready = true; applyHud(); },
   onExit(){ window.vc2_exited = true; },
   onAbort(w){ status('The game stopped: ' + w, true); $('stage').classList.remove('on'); },
 };
@@ -114,6 +190,7 @@ function trackPointer(e){ const r = $('canvas').getBoundingClientRect(); if (!r.
   Module.vc2my = Math.max(0, Math.min(479, Math.floor((e.clientY - r.top) * 480 / r.height))); }
 window.addEventListener('pointermove', trackPointer, { passive: true });
 window.addEventListener('pointerdown', trackPointer, { passive: true });
+Module.vc2hud = vc2hud; applyHud();
 const ready = new Promise(res => { const t = setInterval(() => { if (window.vc2_ready) { clearInterval(t); res(); } }, 30); });
 
 function putFile(rel, data){
