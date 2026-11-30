@@ -350,7 +350,7 @@ Port-only. Simulation, state hash and the hashed draw stream (the HGL slot calls
 * **Timing**: `alpha = (now - flip_time) / 33 ms`, clamped. The Flip presents alpha 0 (the previous tick's picture), later frames move toward the newest, so the picture is one tick (33 ms) behind the simulation: the standard price of interpolation, and the reason it is a switch. Alpha 1 reproduces the plain frame exactly (checked pixel-exact, below).
 * **Native** (`plat_interp_wait`, plat_sdl.c): instead of sleeping until the next tick the loop presents blended frames; vsync paces it (display rate: whatever the swap interval gives, 60/120/144). Without vsync it caps itself at `SDL_GetWindowDisplayMode` refresh (`VC2_INTERP_HZ=n` overrides). No new thread; events are still pumped once per tick as before.
 * **WASM**: the rAF callback that has no tick due calls `plat_interp_frame()` (draw + present at the current alpha), so frames go out at the display rate and the tick accumulator (`g_wait_until` / `nextTick`) is unchanged. `vc2_set_interp(0|1)` (core_wasm.c) is the page toggle.
-* **Controls**: env `VC2_INTERP=0|1|2` (1 = live; 2 = proof mode: the blend is computed at every Flip and drawn once, then the real frame is drawn as without it, also in replay), the play page's "Smooth motion" checkbox (stage bar, saved in `localStorage` `vc2.smooth`, default on in the page; droplet test mode `?src=` stays off unless `&smooth=1`). Replay (`VC2_INPUT`) and `VC2_HEADLESS=1` never show blended frames.
+* **Controls**: env `VC2_INTERP=0|1|2` (1 = live; 2 = proof mode: the blend is computed at every Flip and drawn once, then the real frame is drawn as without it, also in replay), the play page's "Smooth motion" switch (launcher Settings card and the in-game ⚙ panel, saved in `localStorage` `vc2.smooth`, default on in the page; droplet test mode `?src=` stays off unless `&smooth=1`). Replay (`VC2_INPUT`) and `VC2_HEADLESS=1` never show blended frames.
 * Debug: `VC2_INTERP_DUMP=<flip>,<flip>` (+ `VC2_INTERP_DUMP_DIR`) writes `f<flip>_off.ppm` and `f<flip>_a0..a4.ppm` (alpha 0, .25, .5, .75, 1); `VC2_INTERP_STATS=1` / `VC2_PORT_PROF=1` print pairing statistics and costs. The FPS text box (slot 7) is only drawn on the Flip's own present.
 
 ### Files
@@ -402,13 +402,32 @@ New: `src/port/interp.c`, `interp.h`. Edited (owned): plat_sdl.c, plat.h, core_m
     an unpaired model polygon borrows motion only from its own model instance. Stage 1 replay, blendable ticks: rejected pairs 27/tick -> 3-7/tick,
     ~640 identity pairs/tick. `VC2_INTERP_DBG` bit 8 disables identities.
 
+### Web page: launcher settings, in-game panel, recording (2026-11-30)
+
+- **Settings** (HUD, enemy rings, smooth motion) are one block (`#settings`). Before play it sits in the launcher's Settings card; `start()` moves it into
+  the in-game panel, so both places are the same controls and every change applies live (`vc2_set_hud`, `vc2_set_hwcursor`, `vc2_set_interp`). A choice
+  made in the launcher is applied when the game starts.
+- **In game** there is no bar over the picture any more: one small ⚙ button in the window's top-right corner opens the panel (settings, Fullscreen,
+  Record). When the window isn't 4:3 the button sits in the black side or top bar; at 4:3 it is a faint 34 px circle in the corner. Esc or a click outside closes the panel.
+- **Keys the page keeps** (capture phase, never seen by the game; not in test mode `?src=`): F11 fullscreen, F9 record, Esc while the panel is open.
+- **Recording** (F9 or the panel's Record button): MediaRecorder on a 2D canvas (4:3, 720 to 1080 lines from the on-screen size) plus the SDL audio
+  output (`Module.SDL2.audio.scriptProcessorNode` connected to a `MediaStreamDestination`: effects and music are both mixed there). The WebGL canvas
+  has no `preserveDrawingBuffer`, so it can only be read in the task that drew it: the page wraps `requestAnimationFrame` (the game's main loop runs
+  in it) and, while recording, instance-level wrappers on the context's draw/clear calls tell whether the callback drew; if so the frame is copied (in
+  Modern also the `#hud` canvas and the crosshair at the pointer) and `requestFrame()` is called, at most 60 a second, spread evenly on 120/144 Hz
+  displays. Nothing is hooked when not recording. The file is `virtua-cop-2-<date>-<time>.mp4` (Chrome/Edge: H.264 + AAC) or `.webm` (Firefox,
+  headless shell: VP9 + Opus), 16 Mbit/s at 1080 lines, held in memory until it is saved, about 120 MB a minute. `window.vc2_rec` = {start, stop, state} for tests.
+- Checked in headless Chrome (SwiftShader) on a droplet: launcher at 1400 px and 390 px, smooth off chosen in the launcher reached the game, ⚙ panel,
+  Classic -> Modern live, Esc, F9 start/stop: every frame the game drew was captured (53 of 53; SwiftShader draws ~4 fps), Opus audio with game sound
+  (mean -17 dB). The 60 fps cap was checked by simulation at 30-240 Hz display rates.
+
 ### Web HUD modes: Classic / Modern (2026-11-29)
 
-The page bar has **HUD: Classic | Modern** (saved per browser as `vc2.hud`; `?hud=classic|modern`) and, in Modern, **Rings: Subtle | Off**
+The Settings block (launcher card, and the in-game ⚙ panel) has **HUD: Classic | Modern** (saved per browser as `vc2.hud`; `?hud=classic|modern`) and, in Modern, **Rings: Subtle | Off**
 (`vc2.rings`, `?rings=`).
 
 **Default: Classic (since the public release).** A first-time visitor gets the original picture: the game's own gun sight and HUD, nothing hidden or
-redrawn. Modern, and with it the system crosshair (`VC2_HWCURSOR`), is only on by choice: the bar button (which stores `vc2.hud=modern`) or
+redrawn. Modern, and with it the system crosshair (`VC2_HWCURSOR`), is only on by choice: the Settings button (which stores `vc2.hud=modern`) or
 `?hud=modern`. The older `vc2.hwcur` key is no longer read. Smooth motion is a separate setting and stays on by default. Test mode (`?src=`) is as
 before: the page only passes `VC2_HWCURSOR=1` when `?hud=modern` is given, and without `?hud=` it now also stays Classic after start-up (it used to
 switch the Modern presentation on once the runtime was up, which changed pictures but never state or the draw stream).

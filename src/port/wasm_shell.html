@@ -3,80 +3,154 @@
 <title>Virtua Cop 2 Web</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Ccircle cx=%2716%27 cy=%2716%27 r=%2712%27 fill=%27none%27 stroke=%27%23e8b931%27 stroke-width=%273%27/%3E%3Cpath d=%27M16 2v8M16 22v8M2 16h8M22 16h8%27 stroke=%27%23e8b931%27 stroke-width=%273%27/%3E%3C/svg%3E">
 <style>
- :root{--bg:#0d0f12;--panel:#171a1f;--fg:#e4e6ea;--dim:#8b919a;--ac:#e8b931;--err:#ff6b6b;--line:#2a2f37}
+ :root{--bg:#0b0d10;--panel:#14171c;--panel2:#1a1e24;--fg:#e6e8ec;--dim:#8d949e;--ac:#e8b931;--ac2:#7aa2ff;--err:#ff6b6b;--line:#262b33;--rec:#ff4d4f}
  *{box-sizing:border-box}
- html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
- #intro{max-width:640px;margin:0 auto;padding:40px 16px}
- h1{margin:0 0 4px;font-size:28px;letter-spacing:.02em} h1 span{color:var(--ac)}
- .sub{color:var(--dim);margin:0 0 24px}
- .card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:20px;margin-bottom:16px}
- .card h2{margin:0 0 8px;font-size:16px}
+ html,body{margin:0;min-height:100%;background:var(--bg);color:var(--fg);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+ body{background:radial-gradient(1200px 500px at 50% -120px,#2a2410 0%,transparent 60%),var(--bg)}
+ #intro{max-width:920px;margin:0 auto;padding:48px 16px 32px}
+ header.hero{display:flex;gap:16px;align-items:center;margin-bottom:28px}
+ header.hero svg{flex:none;width:56px;height:56px}
+ h1{margin:0;font-size:30px;line-height:1.1;letter-spacing:.02em} h1 span{color:var(--ac)}
+ .sub{color:var(--dim);margin:4px 0 0}
+ .grid{display:grid;gap:16px;grid-template-columns:1fr}
+ @media (min-width:780px){.grid{grid-template-columns:1.1fr 1fr}}
+ .col{display:flex;flex-direction:column;gap:16px;min-width:0}
+ .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px}
+ .card h2{margin:0 0 10px;font-size:13px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--dim)}
  .card p{margin:0 0 12px;color:var(--dim)} .card p:last-child{margin-bottom:0}
+ .card.play{border-color:#4a3d12;background:linear-gradient(180deg,#1d1a10,var(--panel) 70%)}
+ .card.play h2{color:var(--ac)}
  button,.btn{font:inherit;font-weight:600;background:var(--ac);color:#111;border:0;border-radius:8px;padding:10px 18px;cursor:pointer}
+ button:hover{filter:brightness(1.08)}
  button:disabled{opacity:.4;cursor:default}
  button.ghost{background:transparent;color:var(--fg);border:1px solid var(--line)}
+ button.big{font-size:17px;padding:12px 28px}
+ .btns{display:flex;flex-wrap:wrap;gap:8px}
  input[type=file]{display:none}
  label.check{display:flex;gap:8px;align-items:center;color:var(--dim);margin-top:12px;font-size:14px}
- #status{min-height:1.5em;color:var(--dim);font-size:14px;margin-top:12px} #status.err{color:var(--err)}
+ #status:empty{display:none} #status{color:var(--dim);font-size:14px;margin-top:12px} #status.err{color:var(--err)}
  progress{width:100%;height:6px;margin-top:8px;accent-color:var(--ac)}
- kbd{background:#0006;border:1px solid var(--line);border-radius:4px;padding:0 5px;font-size:13px}
- ul.keys{margin:0;padding-left:18px;color:var(--dim)}
+ kbd{background:#0006;border:1px solid var(--line);border-radius:4px;padding:0 5px;font-size:12px;font-family:inherit}
+ ul.keys{margin:0;padding:0;list-style:none;color:var(--dim);display:grid;gap:6px}
+ ul.keys b{color:var(--fg);font-weight:600}
+ code{font-size:13px;color:var(--fg)}
+ footer{color:var(--dim);font-size:12px;margin-top:24px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center}
+ #log{display:none;white-space:pre-wrap;font:12px monospace;max-height:12em;overflow:auto;background:#000;padding:8px;margin-top:12px;border-radius:6px}
+
+ /* settings: one block, shown in the launcher card before play and in the in-game panel after */
+ #settings{display:grid;gap:2px}
+ .row{display:grid;grid-template-columns:1fr auto;align-items:center;column-gap:14px;row-gap:4px;padding:12px 0;border-top:1px solid var(--line)}
+ .row:first-child{border-top:0;padding-top:0}
+ .row[hidden]{display:none}
+ .rl{display:contents} .rl b{grid-row:1;grid-column:1;font-weight:600;font-size:14px}
+ .rl small{grid-row:2;grid-column:1/-1;color:var(--dim);font-size:12px;line-height:1.4}
+ .row>.seg,.row>.sw{grid-row:1;grid-column:2}
+ .seg{display:flex;flex:none;background:#0b0d10;border:1px solid var(--line);border-radius:8px;padding:3px;gap:2px}
+ .seg button{background:transparent;color:#c9d0da;border:0;border-radius:6px;padding:5px 11px;font-size:13px;font-weight:600}
+ .seg button[aria-pressed="true"]{background:var(--ac);color:#111}
+ .sw{position:relative;flex:none;width:42px;height:24px;cursor:pointer}
+ .sw input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+ .sw span{position:absolute;inset:0;border-radius:12px;background:#30363f;transition:background .15s;pointer-events:none}
+ .sw span::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#e6e8ec;transition:transform .15s}
+ .sw input:checked+span{background:var(--ac)} .sw input:checked+span::after{transform:translateX(18px);background:#111}
+ .sw input:focus-visible+span{outline:2px solid var(--ac2);outline-offset:2px}
+
+ /* game stage */
  #stage{display:none;position:fixed;inset:0;background:#000;align-items:center;justify-content:center}
  #stage.on{display:flex}
  #view{position:relative;aspect-ratio:4/3;width:min(100vw,calc(100vh*4/3));max-height:100vh}
  #canvas{display:block;width:100%;height:100%;background:#000;cursor:none;image-rendering:auto}
  #hud{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
- #bar .seg{display:flex;background:rgba(0,0,0,.55);border-radius:6px;padding:2px;gap:2px}
- #bar .seg button{background:transparent;color:#d5dce6;border:0;border-radius:4px;padding:5px 9px;font-size:12px}
- #bar .seg button[aria-pressed="true"]{background:#7aa2ff;color:#0f141b}
- #bar .lbl{font-size:12px;color:#fff;align-self:center;padding:0 2px 0 6px}
- #bar{position:fixed;top:8px;right:8px;display:flex;gap:6px;opacity:.25;transition:opacity .2s}
- #bar:hover{opacity:1}
- #bar button{padding:6px 10px;font-size:13px}
- #bar label{display:flex;align-items:center;gap:4px;font-size:13px;color:#fff;padding:0 6px;cursor:pointer}
- #hint{position:fixed;bottom:10px;left:0;right:0;text-align:center;color:#fff8;font-size:13px;pointer-events:none}
- footer{color:var(--dim);font-size:12px;margin-top:24px}
- #log{display:none;white-space:pre-wrap;font:12px monospace;max-height:12em;overflow:auto;background:#000;padding:8px;margin-top:12px;border-radius:6px}
+ /* the gear sits in the corner of the window: in the black side (or top) bar whenever the window isn't 4:3, so it never covers the picture there */
+ #gear{position:fixed;top:10px;right:10px;width:34px;height:34px;padding:0;border-radius:50%;background:rgba(20,23,28,.7);border:1px solid #ffffff22;
+   color:#e6e8ec;display:grid;place-items:center;opacity:.35;transition:opacity .2s,transform .3s;cursor:pointer;z-index:3}
+ #gear:hover,#gear[aria-expanded="true"]{opacity:1} #gear[aria-expanded="true"]{transform:rotate(60deg)}
+ #gear svg{width:18px;height:18px}
+ #panel{position:fixed;top:52px;right:10px;width:min(340px,calc(100vw - 20px));max-height:calc(100vh - 62px);overflow:auto;background:rgba(20,23,28,.94);
+   backdrop-filter:blur(8px);border:1px solid var(--line);border-radius:12px;padding:16px;z-index:3;cursor:auto;box-shadow:0 12px 40px #000a}
+ #panel[hidden]{display:none}
+ #panel h2{margin:0 0 12px;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);display:flex;justify-content:space-between;align-items:center}
+ #panel h2 button{background:none;color:var(--dim);padding:0 4px;font-size:18px;line-height:1}
+ #panel .btns{margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
+ #panel .btns button{flex:1;padding:8px 10px;font-size:14px}
+ #recBtn.on{background:var(--rec);color:#fff}
+ #recBadge{position:fixed;top:16px;right:52px;display:flex;align-items:center;gap:6px;font:600 12px/1 system-ui,sans-serif;color:#fff;background:rgba(0,0,0,.55);
+   padding:5px 8px;border-radius:6px;pointer-events:none;z-index:3;font-variant-numeric:tabular-nums}
+ #recBadge[hidden]{display:none}
+ #recBadge i{width:8px;height:8px;border-radius:50%;background:var(--rec);animation:blink 1s steps(2,start) infinite}
+ @keyframes blink{to{visibility:hidden}}
+ #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:rgba(20,23,28,.94);border:1px solid var(--line);color:var(--fg);
+   padding:8px 14px;border-radius:8px;font-size:14px;z-index:4;pointer-events:none;transition:opacity .3s;opacity:0}
+ #toast.on{opacity:1}
 </style></head><body>
 <div id="intro">
- <h1>Virtua Cop 2 <span>Web</span></h1>
- <p class="sub">A browser port of the 1997 PC version, rebuilt from a C decompilation of the game.</p>
+ <header class="hero">
+  <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="11" fill="none" stroke="#e8b931" stroke-width="2.5"/><path d="M16 1v9M16 22v9M1 16h9M22 16h9" stroke="#e8b931" stroke-width="2.5" stroke-linecap="round"/><circle cx="16" cy="16" r="1.8" fill="#e8b931"/></svg>
+  <div><h1>Virtua Cop 2 <span>Web</span></h1>
+  <p class="sub">A browser port of the 1997 PC version, rebuilt from a C decompilation of the game.</p></div>
+ </header>
 
- <div class="card" id="bundled" hidden>
-  <h2>Ready to play</h2>
-  <p>The game files are hosted on this server.</p>
-  <button id="playBundled">Play</button>
+ <div class="grid">
+  <div class="col">
+   <div class="card play" id="bundled" hidden>
+    <h2>Ready to play</h2>
+    <p>The game files are hosted on this server.</p>
+    <button id="playBundled" class="big">Play</button>
+   </div>
+
+   <div class="card play" id="byo" hidden>
+    <h2>Load your game files</h2>
+    <p>This site doesn't include the game. Choose the folder of your own Virtua Cop 2 PC install, the one that contains <code>PROJECT</code>, <code>BIN</code> and <code>SE</code>.
+       The files are read in your browser and never uploaded.</p>
+    <p>For music, add a <code>MUSIC</code> folder to it with the CD audio tracks ripped from your disc (<code>track02.ogg</code>, <code>track03.ogg</code>, …),
+       plus any General MIDI soundfont (<code>.sf2</code>) for the MIDI songs.</p>
+    <div class="btns"><button id="pick" class="big">Choose folder…</button>
+    <button id="playSaved" class="ghost big" hidden>Play with saved files</button></div>
+    <input id="dir" type="file" webkitdirectory multiple>
+    <label class="check"><input type="checkbox" id="remember" checked> Remember the files in this browser for next time</label>
+   </div>
+   <div id="status"></div><progress id="prog" hidden></progress>
+
+   <div class="card">
+    <h2>Controls</h2>
+    <ul class="keys">
+     <li>The mouse is the gun. <b>Left click</b> shoots, <b>right click</b> reloads.</li>
+     <li><kbd>F11</kbd> toggles fullscreen.</li>
+     <li><kbd>F9</kbd> starts and stops a video recording (60 fps, with sound). It is saved as a file when you stop.</li>
+     <li>The <b>⚙</b> button in the top-right corner opens these settings during the game.</li>
+    </ul>
+   </div>
+  </div>
+
+  <div class="col">
+   <div class="card" id="setCard">
+    <h2>Settings</h2>
+    <div id="settings">
+     <div class="row"><div class="rl"><b>HUD</b><small>Classic is the original game's sight and HUD. Modern makes your mouse pointer the crosshair (no lag) and draws a slim HUD.</small></div>
+      <div class="seg" role="group" aria-label="HUD style"><button type="button" id="hudClassic">Classic</button><button type="button" id="hudModern">Modern</button></div></div>
+     <div class="row" id="ringsRow"><div class="rl"><b>Enemy rings</b><small>The lock-on rings around enemies about to shoot (Modern HUD).</small></div>
+      <div class="seg" role="group" aria-label="Enemy rings"><button type="button" id="ringsSubtle">Subtle</button><button type="button" id="ringsOff">Off</button></div></div>
+     <div class="row"><div class="rl"><b>Smooth motion</b><small>Draws in-between pictures at your display's refresh rate. The game itself runs at 30 ticks per second.</small></div>
+      <label class="sw" title="Smooth motion"><input type="checkbox" id="smooth"><span></span></label></div>
+    </div>
+   </div>
+  </div>
  </div>
 
- <div class="card" id="byo" hidden>
-  <h2>Load your game files</h2>
-  <p>This site doesn't include the game. Choose the folder of your own Virtua Cop 2 PC install, the one that contains <code>PROJECT</code>, <code>BIN</code> and <code>SE</code>.
-     The files are read in your browser and never uploaded.</p>
-  <p>For music, add a <code>MUSIC</code> folder to it with the CD audio tracks ripped from your disc (<code>track02.ogg</code>, <code>track03.ogg</code>, …),
-     plus any General MIDI soundfont (<code>.sf2</code>) for the MIDI songs.</p>
-  <button id="pick">Choose folder…</button>
-  <button id="playSaved" class="ghost" hidden>Play with saved files</button>
-  <input id="dir" type="file" webkitdirectory multiple>
-  <label class="check"><input type="checkbox" id="remember" checked> Remember the files in this browser for next time</label>
- </div>
-
- <div class="card">
-  <h2>Controls</h2>
-  <ul class="keys">
-   <li>The mouse is the gun: the crosshair follows your cursor.</li>
-   <li><b>Left click</b> shoots. <b>Right click</b> reloads.</li>
-   <li><kbd>F11</kbd> or the <b>Fullscreen</b> button (top-right corner) toggles fullscreen.</li>
-  </ul>
- </div>
- <p style="margin:0 0 12px"><button id="resetSaves" class="ghost" hidden>Clear saved settings and scores</button></p>
- <div id="status"></div><progress id="prog" hidden></progress>
  <div id="log"></div>
- <footer>Virtua Cop 2 is © SEGA. This project contains no game data.</footer>
+ <footer><span>Virtua Cop 2 is © SEGA. This project contains no game data.</span><button id="resetSaves" class="ghost" hidden>Clear saved settings and scores</button></footer>
 </div>
 
 <div id="stage">
  <div id="view"><canvas id="canvas" width="640" height="480" tabindex="-1" oncontextmenu="event.preventDefault()"></canvas><canvas id="hud" aria-hidden="true"></canvas></div>
- <div id="bar"><span class="lbl">HUD</span><div class="seg" role="group" aria-label="HUD style" title="Classic: the original game's own gun sight and HUD. Modern: your mouse pointer is the crosshair (no lag), slim HUD, subtle enemy rings."><button type="button" id="hudClassic">Classic</button><button type="button" id="hudModern">Modern</button></div><span class="lbl" id="ringsLbl">Rings</span><div class="seg" id="ringsSeg" role="group" aria-label="Enemy rings" title="The lock-on rings around enemies about to shoot: a thin muted ring, or none at all"><button type="button" id="ringsSubtle">Subtle</button><button type="button" id="ringsOff">Off</button></div><label title="Draw in-between pictures at your display's refresh rate (the game itself runs at 30 ticks per second)"><input type="checkbox" id="smooth"> Smooth motion</label><button class="ghost" id="fs">Fullscreen</button></div>
+ <button type="button" id="gear" title="Settings" aria-label="Settings" aria-expanded="false" aria-controls="panel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
+ <div id="recBadge" hidden><i></i><span id="recTime">0:00</span></div>
+ <div id="panel" hidden role="dialog" aria-label="Settings">
+  <h2>Settings <button type="button" id="panelClose" aria-label="Close">×</button></h2>
+  <div id="panelBody"></div>
+  <div class="btns"><button type="button" class="ghost" id="fs">Fullscreen</button><button type="button" class="ghost" id="recBtn" title="F9">● Record</button></div>
+ </div>
+ <div id="toast"></div>
 </div>
 
 <script>
@@ -108,7 +182,7 @@ function applyHud(){
   $('canvas').classList.toggle('hwcur', hwCur);
   $('hudModern').setAttribute('aria-pressed', String(hwCur)); $('hudClassic').setAttribute('aria-pressed', String(!hwCur));
   $('ringsSubtle').setAttribute('aria-pressed', String(rings === 'subtle')); $('ringsOff').setAttribute('aria-pressed', String(rings === 'off'));
-  $('ringsSeg').hidden = $('ringsLbl').hidden = !hwCur;
+  $('ringsRow').hidden = !hwCur;
   if (typeof Module !== 'undefined') { if (Module._vc2_set_hwcursor) Module._vc2_set_hwcursor(hwCur ? 1 : 0); if (Module._vc2_set_hud) Module._vc2_set_hud(hwCur ? 1 : 0); }
   if (!hwCur) hudClear();
 }
@@ -182,7 +256,7 @@ var Module = {
   vc2env: (hwCur && (!q.get('src') || q.has('hud')) ? 'VC2_HWCURSOR=1,' : '') + (q.get('env') || '') + (!/VC2_INTERP=/.test(q.get('env') || '') && !q.get('src') ? (smoothOn ? ',VC2_INTERP=1' : ',VC2_INTERP=3') : (smoothOn && !/VC2_INTERP=/.test(q.get('env') || '') ? ',VC2_INTERP=1' : '')),   // 3 = smooth off: no blending, but redrawn at the display rate so the gun sight follows the pointer live   // wasm_pre.js copies these into the C environment
   onRuntimeInitialized(){ window.vc2_ready = true; applyHud(); },
   onExit(){ window.vc2_exited = true; },
-  onAbort(w){ status('The game stopped: ' + w, true); $('stage').classList.remove('on'); },
+  onAbort(w){ recStop(); status('The game stopped: ' + w, true); $('stage').classList.remove('on'); $('intro').hidden = false; },
 };
 // Gun position: the pointer over the canvas in 640x480 game units, read by the C side every poll (plat_sdl.c). Taken from the canvas's on-screen rect,
 // so it is exact at any size, in or out of fullscreen, at any devicePixelRatio, and follows the OS pointer speed 1:1.
@@ -202,6 +276,7 @@ async function start(){
   if (!q.get('src')) { await restoreSaves(); trackSaves(); }   // test mode (?src=) leaves saved state alone
   status(''); $('prog').hidden = true;
   $('intro').hidden = true; $('stage').classList.add('on');
+  if (!q.get('src')) { $('panelBody').appendChild($('settings')); applyHud(); if (Module._vc2_set_interp) Module._vc2_set_interp(smoothOn ? 1 : 3); }
   Module.FS.mkdirTree('/game'); Module.FS.mkdirTree('/shots');
   $('canvas').focus();
   Module.callMain(['/game']);
@@ -323,11 +398,94 @@ async function testMode(prefix){
 // ?rafstat: log the display's requestAnimationFrame rate every 4 s (m7-interp: the rate the smooth path can reach)
 if (q.has('rafstat')) { let n = 0, t = performance.now(); const f = () => { n++; const d = performance.now() - t; if (d >= 4000) { log('raf ' + (n * 1000 / d).toFixed(1) + '/s'); n = 0; t = performance.now(); } requestAnimationFrame(f); }; requestAnimationFrame(f); }
 
-// ---- stage chrome ----
+// ---- stage chrome: the settings gear and panel (changes apply live), fullscreen, recording ----
 function toggleFs(){ const s = $('stage'); (document.fullscreenElement ? document.exitFullscreen() : s.requestFullscreen()).catch(() => {}); $('canvas').focus(); }
 $('fs').onclick = toggleFs;
-// F11 = our fullscreen (the stage, not the browser chrome); capture phase so the game (SDL) never sees it
-window.addEventListener('keydown', e => { if (e.key === 'F11' && $('stage').classList.contains('on')) { e.preventDefault(); e.stopImmediatePropagation(); toggleFs(); } }, true);
+function panel(open){ $('panel').hidden = !open; $('gear').setAttribute('aria-expanded', String(open)); if (!open) $('canvas').focus(); }
+$('gear').onclick = () => panel($('panel').hidden);
+$('panelClose').onclick = () => panel(false);
+// a click outside the panel closes it (the click still reaches the game, as a shot)
+window.addEventListener('pointerdown', e => { if (!$('panel').hidden && !$('panel').contains(e.target) && !$('gear').contains(e.target)) panel(false); }, true);
+let toastT = 0;
+function toast(s){ const t = $('toast'); t.textContent = s; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 3500); }
+// Keys the page keeps for itself (capture phase, so the game never sees them): F11 fullscreen, F9 record, Esc closes the open panel
+window.addEventListener('keydown', e => {
+  if (!$('stage').classList.contains('on') || q.get('src')) return;
+  if (e.key === 'F11') { e.preventDefault(); e.stopImmediatePropagation(); toggleFs(); }
+  else if (e.key === 'F9') { e.preventDefault(); e.stopImmediatePropagation(); if (!e.repeat) recToggle(); }
+  else if (e.key === 'Escape' && !$('panel').hidden) { e.preventDefault(); e.stopImmediatePropagation(); panel(false); }
+}, true);
+
+// ---- gameplay recording: picture (+ the Modern HUD and crosshair) and the game's audio, up to 60 fps, saved as .mp4 (or .webm) on stop ----
+// The game canvas is WebGL without preserveDrawingBuffer, so it can only be read in the same task that drew it: every requestAnimationFrame callback
+// (the game's main loop runs in one) is wrapped, and while recording a frame that drew anything is copied to a 2D canvas whose stream is recorded.
+// The audio is the SDL output node (game sound and music are mixed into it), tapped into a MediaStreamDestination. Not recording costs nothing.
+const rec = { n: 0, d: 0, on: false, mr: null, chunks: [], cv: null, g: null, track: null, next: 0, t0: 0, src: null, dest: null, ui: 0, mime: '', cross: null };
+let drew = false, glc = null;
+{ const raf0 = window.requestAnimationFrame.bind(window);
+  window.requestAnimationFrame = cb => raf0(t => { drew = false; cb(t); if (rec.on && drew) { rec.d++; recFrame(t); } }); }
+const GLDRAW = ['drawArrays', 'drawElements', 'drawArraysInstanced', 'drawElementsInstanced', 'drawRangeElements', 'clear'];
+function glHook(on){
+  if (!glc) glc = $('canvas').getContext('webgl2');
+  if (!glc) return;
+  for (const f of GLDRAW) { if (on) { const o = WebGL2RenderingContext.prototype[f]; glc[f] = function () { drew = true; return o.apply(this, arguments); }; } else delete glc[f]; }
+}
+function recFrame(t){
+  if (t < rec.next - 2) return;   // at most 60 a second, evenly spread on 120/144 Hz displays
+  rec.next = rec.next + 1000 / 60 < t ? t + 1000 / 60 : rec.next + 1000 / 60;
+  const g = rec.g, W = rec.cv.width, H = rec.cv.height, c = $('canvas');
+  g.drawImage(c, 0, 0, W, H);
+  if (hwCur) {   // Modern: the page-drawn HUD and the OS-pointer crosshair aren't in the game canvas
+    if (hudC.width) g.drawImage(hudC, 0, 0, W, H);
+    if (rec.cross.complete && Module.vc2mx !== undefined) { const r = c.getBoundingClientRect(), k = r.width ? W / r.width : 1, x = (Module.vc2mx + .5) * W / 640, y = (Module.vc2my + .5) * H / 480;
+      g.drawImage(rec.cross, x - 16 * k, y - 16 * k, 32 * k, 32 * k); }
+  }
+  rec.track.requestFrame(); rec.n++;
+}
+function recUi(){
+  $('recBadge').hidden = !rec.on; $('recBtn').classList.toggle('on', rec.on); $('recBtn').textContent = rec.on ? '■ Stop recording' : '● Record';
+  clearInterval(rec.ui);
+  if (rec.on) { const f = () => { const s = Math.floor((performance.now() - rec.t0) / 1000); $('recTime').textContent = Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }; f(); rec.ui = setInterval(f, 500); }
+}
+function recStart(){
+  if (!window.MediaRecorder || !HTMLCanvasElement.prototype.captureStream) { toast('This browser cannot record video.'); return; }
+  const r = $('canvas').getBoundingClientRect(), d = window.devicePixelRatio || 1;
+  const H = Math.round(Math.max(720, Math.min(1080, r.height * d)) / 12) * 12, W = H * 4 / 3;   // 960x720 .. 1440x1080, 4:3
+  rec.cv = document.createElement('canvas'); rec.cv.width = W; rec.cv.height = H;
+  rec.g = rec.cv.getContext('2d', { alpha: false }); rec.g.fillStyle = '#000'; rec.g.fillRect(0, 0, W, H); rec.g.imageSmoothingQuality = 'high';
+  if (!rec.cross) { rec.cross = new Image(); rec.cross.src = CROSS.slice(5, CROSS.indexOf('")')); }
+  const vs = rec.cv.captureStream(0); rec.track = vs.getVideoTracks()[0];
+  const tracks = [rec.track], S = Module.SDL2;
+  if (S && S.audioContext && S.audio && S.audio.scriptProcessorNode) {
+    try { rec.dest = S.audioContext.createMediaStreamDestination(); rec.src = S.audio.scriptProcessorNode; rec.src.connect(rec.dest); tracks.push(...rec.dest.stream.getAudioTracks()); }
+    catch (e) { log('record: no audio: ' + e); rec.src = rec.dest = null; }
+  }
+  const types = ['video/mp4;codecs=avc1.640028,mp4a.40.2', 'video/mp4;codecs=avc1,mp4a.40.2', 'video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/mp4', 'video/webm'];
+  rec.mime = types.find(t => MediaRecorder.isTypeSupported(t)) || '';
+  try { rec.mr = new MediaRecorder(new MediaStream(tracks), { mimeType: rec.mime, videoBitsPerSecond: H >= 1080 ? 16e6 : 10e6, audioBitsPerSecond: 192e3 }); }
+  catch (e) { toast('Recording failed to start: ' + e.message); recCleanup(); return; }
+  rec.chunks = []; rec.mr.ondataavailable = e => { if (e.data && e.data.size) rec.chunks.push(e.data); };
+  rec.mr.onstop = recSave;
+  rec.mr.start(1000);
+  glHook(true); rec.on = true; rec.next = 0; rec.n = rec.d = 0; rec.t0 = performance.now(); recUi();
+  log('recording ' + W + 'x' + H + ' ' + (rec.mime || 'default') + (rec.src ? ' with audio' : ' without audio'));
+  toast('Recording. Press F9 to stop.');
+}
+function recCleanup(){ glHook(false); if (rec.src && rec.dest) { try { rec.src.disconnect(rec.dest); } catch (e) {} } rec.src = rec.dest = null; if (rec.track) rec.track.stop(); rec.track = null; }
+function recStop(){ if (!rec.on) return; rec.on = false; recUi(); recCleanup(); try { rec.mr.stop(); } catch (e) { log('record stop: ' + e); } }
+function recSave(){
+  const type = (rec.mr && rec.mr.mimeType) || rec.mime || 'video/webm', ext = /mp4/.test(type) ? 'mp4' : 'webm';
+  const blob = new Blob(rec.chunks, { type: type.split(';')[0] }); rec.chunks = []; rec.mr = null;
+  if (!blob.size) { toast('Nothing was recorded.'); return; }
+  const d = new Date(), p = n => String(n).padStart(2, '0');
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+  a.download = 'virtua-cop-2-' + d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + '-' + p(d.getHours()) + p(d.getMinutes()) + p(d.getSeconds()) + '.' + ext;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+  toast('Saved ' + a.download + ' (' + (blob.size / 1048576).toFixed(1) + ' MB)');
+}
+function recToggle(){ if (rec.on) recStop(); else recStart(); }
+$('recBtn').onclick = () => { recToggle(); panel(false); };
+window.vc2_rec = { start: recStart, stop: recStop, state: () => ({ on: rec.on, mime: rec.mime, frames: rec.n, drawn: rec.d, secs: (performance.now() - rec.t0) / 1000 }) };   // test hook
 
 // ---- boot ----
 (async () => {
