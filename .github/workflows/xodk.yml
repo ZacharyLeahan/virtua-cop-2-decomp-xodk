@@ -1,0 +1,29 @@
+name: Xbox build
+on:
+  push:
+    paths: ['xbox/**', 'src/render/**', 'Makefile.xodk', '.github/workflows/xodk.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    container: ubuntu:26.04
+    steps:
+      - name: Install build tools
+        run: |
+          apt-get -qq update
+          DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends ca-certificates curl unzip git make python3 clang-21 llvm-21 lld-21
+      - uses: actions/checkout@v4
+      - name: Build with XODK 0.1.2
+        run: |
+          curl --fail --location --retry 3 -o /tmp/xodk.zip https://github.com/kooscode/xodk/releases/download/v0.1.2/xodk_v0.1.2_linux_x86_64.zip
+          echo 'b15f9809e0fb8935ea76c80ab3506e5778c7d761c32676df52f59784801fe93b  /tmp/xodk.zip' | sha256sum -c -
+          unzip -q /tmp/xodk.zip -d /tmp
+          make -f Makefile.xodk XODK_DIR=/tmp/xodk_v0.1.2_linux_x86_64/xodk iso
+      - uses: actions/upload-artifact@v4
+        with:
+          name: virtua-cop-2-xodk
+          path: |
+            build/xodk/xbox/default.xbe
+            build/xodk/Virtua_Cop_2.iso

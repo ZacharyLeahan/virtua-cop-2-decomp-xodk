@@ -1,0 +1,9 @@
+XODK_TITLE := Virtua Cop 2
+XODK_TITLE_ID := 56433258
+XODK_SOURCES := src/render/render.c xbox/main.c
+XODK_CFLAGS_EXTRA := -Isrc/render
+XODK_BUILD_DIR := build/xodk
+ifndef XODK_DIR
+$(error Set XODK_DIR to the extracted xodk folder containing xodk.mk)
+endif
+include $(XODK_DIR)/xodk.mk
